@@ -6,8 +6,18 @@
   "input_size": 67108864,
   "linear_copy_size": 67108864,
   "entry": "0x80000c0",
-  "symbol_file": null,
-  "gdb_output": "The target architecture is set to \"armv4t\".\n0x00000000 in ?? ()\nHardware assisted breakpoint 1 at 0x80000c0\n\nBreakpoint 1, 0x080000c0 in ?? ()\nHIT 80000c0\n=> 0x80000c0:\tmov\tr0, #18\n   0x80000c4:\tmsr\tCPSR_fc, r0\n0x080000c4 in ?? ()\nSTEP 80000c4\nwarning: No executable has been specified and target does not support\ndetermining executable automatically.  Try using the \"file\" command.\nwarning: Overlapping regions in memory map: ignoring\n",
+  "symbol_file": {
+    "filename": "fe8u-startup.elf",
+    "sha256": "40e02b7b983698ffd2c6514918b410d24ef3b1599a675882b9e856d678ca62ad",
+    "matched_rom_code_sections": [
+      {
+        "address": "0x80000c0",
+        "bytes": 360
+      }
+    ]
+  },
+  "entry_symbol": "crt0",
+  "gdb_output": "The target architecture is set to \"armv4t\".\n0x00000000 in ?? ()\nHardware assisted breakpoint 1 at 0x80000c0\n\nBreakpoint 1, 0x080000c0 in crt0 ()\nHIT 80000c0\n=> 0x80000c0 <crt0>:\tmov\tr0, #18\n   0x80000c4 <crt0+4>:\tmsr\tCPSR_fc, r0\n0x080000c4 in crt0 ()\nSTEP 80000c4\nwarning: Overlapping regions in memory map: ignoring\n",
   "reads": {
     "entry": {
       "address": "0x80000c0",
@@ -28,6 +38,11 @@
       "address": "0xa047f18",
       "bytes": 4100,
       "sha256": "cc681fed2fd31f56edce85f006f1da04801b567234f0d953dda0a2eb68a5d139"
+    },
+    "elf_section_0": {
+      "address": "0x80000c0",
+      "bytes": 360,
+      "sha256": "145bf3eff699a2147a5c8f011d1d8e435f6e92cd415b497273528a5ebab9e593"
     }
   },
   "emulator_copy_sha256": "fbd4c4d9b3f7a1e14669618b3b3887e28a94d084fbd9ccd4766086148a6adf08"

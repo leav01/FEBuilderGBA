@@ -93,6 +93,21 @@ def audit(directory, exe, package):
         raise ValueError("Inconsistent emulator or EA build")
     if results["project-cli"]["project_sha256"] != results["project-gdb"]["project_sha256"]:
         raise ValueError("Project CLI and GDB did not use the same project")
+    for name in ("project-gdb", "portrait-project-gdb"):
+        project = results[name]
+        symbols = project.get("symbol_file")
+        if not symbols:
+            continue
+        for i, section in enumerate(symbols["matched_rom_code_sections"]):
+            observed = project["reads"]["elf_section_" + str(i)]
+            if any(observed[field] != section[field] for field in ("address", "bytes")):
+                raise ValueError("ELF section readback differs: " + name)
+        if project.get("entry_symbol"):
+            stop = " in " + project["entry_symbol"] + " ()"
+            if stop not in project["gdb_output"] or "STEP " not in project["gdb_output"]:
+                raise ValueError("Missing named project breakpoint or step: " + name)
+    counts["named_project_breakpoints"] = sum(bool(results[name].get("entry_symbol"))
+                                              for name in ("project-gdb", "portrait-project-gdb"))
     actual=results["rebuild-fe8u"]["real_project"]
     if not actual["preserved"] or actual["sha256"]!=results["portrait-project-gdb"]["project_sha256"]:
         raise ValueError("Actual FE8U project evidence differs")

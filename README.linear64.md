@@ -197,11 +197,17 @@ FE8J 和 FE8U 的词典主表、章节标题表、据点标题表各有 56、9�
 
 原生事件另有 14 组脚本布局。测试先用 FEB 的事件文本编译器写入脚本，重新反汇编各条命令并逐字节核对磁盘文件，再由 mGBA 运行原游戏的事件引擎。FE8J/U 的两层事件调用从高区进入低区子事件再进入高区，交换地址并修改内层行为后，RAM 标记由 27 变为 23。FE7J/U 的两次顺序调用验证了相同的返回顺序；额外构造的两层 CALL 在全低区与混合布局均留下中间值 6。FE6J 使用该版事件原有的 Thumb 子程序调用来验证低区和高区之间的返回。[FE6J](tests/linear64/evidence/event-flow-fe6j.json) · [FE7U](tests/linear64/evidence/event-flow-fe7u.json) · [FE8U](tests/linear64/evidence/event-flow-fe8u.json)
 
-F5 用各版原游戏的 GAMECTRL 和原生事件分派函数运行高区脚本，核对 FEB 的 Proc 树、事件地址、运行行和两类 RAM 的写回。事件从 `0x0A012000` 开始，各版报告记录采样时的实际执行行。关闭实例后，调试器报告断开；打开第二个工程并再次 F5，五版都读取到第二个工程专有的 `0x0A019000`。单位窗用受控的 RAM 选择指向高区的原版人物记录，逐像素核对头像并检查姓名，最后恢复选择。GDB 用匹配的 ELF 按函数名 `arm_fn` 和 `thumb_fn` 设置硬件断点，并检查指令、状态位和返回地址。真实项目的链接符号、完整游戏流程，以及每个编辑入口的运行结果仍按规划独立验收。
+F5 用各版原游戏的 GAMECTRL 和原生事件分派函数运行高区脚本，核对 FEB 的 Proc 树、事件地址、运行行和两类 RAM 的写回。事件从 `0x0A012000` 开始，各版报告记录采样时的实际执行行。关闭实例后，调试器报告断开；打开第二个工程并再次 F5，五版都读取到第二个工程专有的 `0x0A019000`。单位窗用受控的 RAM 选择指向高区的原版人物记录，逐像素核对头像并检查姓名，最后恢复选择。GDB 用匹配的 ELF 按函数名 `arm_fn` 和 `thumb_fn` 设置硬件断点，并检查指令、状态位和返回地址。完整游戏流程及各编辑入口的验收范围见下方逐入口矩阵。
 
-实际工程另从 FE8 详细菜单点击 Ctrl+F5 对应的调试项，检查 GDB 监听端口属于 FEB 登记的子进程。用户的《明日的黄金国度》在隔离副本中扩至 40 MiB；已有高区头像的 FE8U 工程保持 64 MiB。两次调试都在原游戏入口 `0x080000C0` 命中硬件断点，撤断后单步到 `0x080000C4`。GDB 读回的入口指令、卡带头，以及头像工程的指针槽和高区 4100 字节都与磁盘一致。两份工程均用地址调试，缺少能与具体工程匹配的原始 ELF 或链接映射。[明日的黄金国度](tests/linear64/evidence/project-gdb.json) · [64 MiB 头像工程](tests/linear64/evidence/portrait-project-gdb.json)
+实际工程另从 FE8 详细菜单点击 Ctrl+F5 对应的调试项，检查 GDB 监听端口属于 FEB 登记的子进程。用户的《明日的黄金国度》在隔离副本中扩至 40 MiB；已有高区头像的 FE8U 工程保持 64 MiB。两次调试都在原游戏入口 `0x080000C0` 命中硬件断点，撤断后单步到 `0x080000C4`。GDB 读回的入口指令、卡带头，以及头像工程的指针槽和高区 4100 字节都与磁盘一致。两次都用从独立 FE8U 反汇编工程的 `src/crt0.s` 重建的局部 ELF，按函数名 `crt0` 设置硬件断点。可执行段 `[0x080000C0, 0x08000228)` 共 360 字节，已在干净底版、这两个工程和两次模拟器读回中逐字节核对。该 ELF 给出原版启动与中断单元的符号。改版新增函数需要各自的构建符号。[明日的黄金国度](tests/linear64/evidence/project-gdb.json) · [64 MiB 头像工程](tests/linear64/evidence/portrait-project-gdb.json)
 
 有匹配的工程 ELF 时，可在完整套件命令追加 `--project-elf D:/build/project.elf` 或 `--portrait-elf D:/build/portrait.elf`。测试会先比对 ELF 中映射到卡带的可执行代码段与 ROM 的相应字节，再交给 GDB。每份报告分别记录 ELF 摘要和匹配区间。
+
+可用与原版 SHA-1 匹配的 FE8U 反汇编工程复现启动单元。以下命令中四个路径均由调用者指定。生成后，将同一 ELF 的路径传给上面的两个参数，即可复现两份实际工程的断点验收。
+
+```powershell
+python tests/linear64/stock_startup_symbols.py --source D:/src/fireemblem8u --arm-bin C:/devkitPro/devkitARM/bin --original D:/fixtures/FE8U.gba --output D:/build/fe8u-startup.elf
+```
 
 ## 交付包与证据核对
 

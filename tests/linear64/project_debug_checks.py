@@ -43,6 +43,17 @@ def matching_elf(path, rom):
     return dict(filename=path.name,sha256=sha(path),matched_rom_code_sections=sections)
 
 
+def find_entry_symbol(elf,arm_bin,address,sections):
+    if not any(int(s["address"],16)<=address<int(s["address"],16)+s["bytes"] for s in sections):
+        return None
+    records=subprocess.check_output([arm_bin/"arm-none-eabi-nm.exe","--numeric-sort","--defined-only",elf],text=True)
+    for line in records.splitlines():
+        match=re.fullmatch(r"([0-9a-fA-F]+) T ([A-Za-z_][A-Za-z0-9_]*)",line)
+        if match and (int(match[1],16) & ~1) == address:
+            return match[2]
+    return None
+
+
 def check(args, work, result):
     original = args.rom.read_bytes()
     digest = hashlib.sha256(original).hexdigest()
@@ -70,8 +81,13 @@ def check(args, work, result):
         regions.update(portrait_slot=(slot,4), portrait=(high-BUS,4100))
     result.update(project_sha256=digest,input_size=len(original),linear_copy_size=rom.stat().st_size,
                   entry=hex(BUS+entry),symbol_file=None)
+    entry_name=None
     if args.elf:
         result["symbol_file"]=matching_elf(args.elf,original)
+        entry_name=find_entry_symbol(args.elf,args.arm_bin,BUS+entry,result["symbol_file"]["matched_rom_code_sections"])
+        result["entry_symbol"]=entry_name
+        for i,section in enumerate(result["symbol_file"]["matched_rom_code_sections"]):
+            regions["elf_section_"+str(i)]=(int(section["address"],16)-BUS,section["bytes"])
     library = args.runner or work/"ProjectTests.dll"
     if not args.runner: build_library(library,args.exe)
     pidfile=work/"mgba.pid"
@@ -100,8 +116,9 @@ def check(args, work, result):
                 if any(re.search(r":2345\s+\S+\s+\S+\s+"+str(pid)+r"\s*$",line) for line in ports): break
                 if host.poll() is not None or time.monotonic()>end: raise RuntimeError("GDB port owner differs")
                 time.sleep(.2)
+            target=entry_name or f"{BUS+entry:#x}"
             commands=["set pagination off","set confirm off","set architecture armv4t","set remotetimeout 6",
-                      "target remote 127.0.0.1:2345",f"hbreak *{BUS+entry:#x}","continue",
+                      "target remote 127.0.0.1:2345","hbreak *"+target,"continue",
                       'printf "HIT %x\\n", $pc',"delete breakpoints","x/2i $pc","stepi",'printf "STEP %x\\n", $pc']
             for key,(offset,size) in regions.items():
                 commands.append(f"dump binary memory {key}.bin {BUS+offset:#x} {BUS+offset+size:#x}")
@@ -116,6 +133,8 @@ def check(args, work, result):
             step=re.search(r"^STEP ([0-9a-f]+)$",output,re.M)
             if proc.returncode or f"HIT {BUS+entry:x}" not in output or not step or int(step[1],16)==BUS+entry:
                 raise RuntimeError("The project's reset target did not execute under GDB")
+            if entry_name and not re.search(r"\b"+re.escape(entry_name)+r"\b",output):
+                raise ValueError("GDB did not resolve the selected entry symbol")
             if original[entry:entry+4]==bytes.fromhex("1200a0e3") and int(step[1],16)!=BUS+entry+4:
                 raise RuntimeError("The reset MOV instruction did not advance by four bytes")
             result["reads"]={}
