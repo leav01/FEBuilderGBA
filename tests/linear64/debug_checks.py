@@ -128,7 +128,8 @@ def verify(args, work, report):
     launchlog = (work / "launch.log").open("wb")
     while True:
         try:
-            host = subprocess.Popen(runner_command(runner, "ram" if args.ram else "debugger", rom, pidfile, args.exe, args.mgba, second),
+            emulator = "--bundled" if args.bundled else args.mgba
+            host = subprocess.Popen(runner_command(runner, "ram" if args.ram else "debugger", rom, pidfile, args.exe, emulator, second),
                                     cwd=args.exe.parent, stdout=launchlog, stderr=subprocess.STDOUT)
             break
         except PermissionError as e:
@@ -214,6 +215,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runner", type=Path, help="Use a previously built x86 RomChecks.dll or .exe")
     parser.add_argument("--ram", action="store_true", help="Test F5 and the real FE8 Proc/event loop")
+    parser.add_argument("--bundled", action="store_true", help="Launch through FEB defaults from a different working directory")
     for option in ("exe", "mgba", "rom", "arm-bin", "report"):
         parser.add_argument("--" + option, type=lambda path: Path(path).resolve(), required=True)
     args = parser.parse_args()

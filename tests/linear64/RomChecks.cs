@@ -1659,7 +1659,17 @@ internal static partial class RomChecks
             SetProgram("IsCommandLine", true);
         }
         string key = debugger ? "emulator2" : "emulator";
-        config[key] = args[4];
+        bool bundled = args[4] == "--bundled";
+        string expected = args[4];
+        if (bundled)
+        {
+            string app = Path.GetDirectoryName(args[3]);
+            SetProgram("BaseDirectory", app);
+            config.GetType().GetMethod("Load").Invoke(config, new object[] { Path.Combine(app, "config", "config.xml") });
+            Environment.CurrentDirectory = Path.GetDirectoryName(args[1]);
+            expected = Path.Combine(app, @"tools\mGBA-rom64\mGBA.exe");
+        }
+        else config[key] = args[4];
         config["func_auto_connect_emulator"] = "0";
         // A change only in this editing session must be visible to GDB.
         if (debugger) rom.write_u32(0x0200100c, 0x64384246);
@@ -1672,12 +1682,16 @@ internal static partial class RomChecks
             {
                 if (debugger)
                 {
+                    Check(String.Equals(child.StartInfo.FileName, expected, StringComparison.OrdinalIgnoreCase), "debugger executable");
                     File.WriteAllText(args[2], child.Id.ToString());
                     DateTime deadline = DateTime.UtcNow.AddSeconds(90);
                     while (!child.WaitForExit(100) && DateTime.UtcNow < deadline && !File.Exists(args[2] + ".stop")) { }
                 }
                 else
+                {
+                    Check(String.Equals(child.StartInfo.FileName, expected, StringComparison.OrdinalIgnoreCase), "F5 executable");
                     CheckRam(rom, program.GetProperty("RAM").GetValue(null, null));
+                }
             }
             finally
             {

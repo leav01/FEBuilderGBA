@@ -1,5 +1,6 @@
 """Package the tested Windows FEB build with the repository's tracked runtime resources."""
 import argparse
+import hashlib
 from pathlib import Path
 import shutil
 import subprocess
@@ -20,6 +21,16 @@ def package(repo, build, destination, git):
     for path in ea.rglob("*"):
         if path.is_file():
             entries[path.relative_to(build).as_posix()]=path
+    # Only ship pristine upstream files. A used portable emulator also contains personal settings and game history.
+    mgba = build / "tools/mGBA-rom64"
+    for line in (repo / "tools/mgba-rom64-files.sha256").read_text(encoding="utf8").splitlines():
+        expected, name = line.split("  ", 1)
+        path = mgba / name
+        if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+            raise ValueError("Bundled emulator file differs from rom64-netlink-9: " + name)
+        entries[path.relative_to(build).as_posix()] = path
+    guide = repo / "docs/FEBuilderGBA64-用户指南.docx"
+    entries[guide.name] = guide
     for name in ("README.md","README.7-zip32.dll.md"):
         entries[name]=repo/name
     destination.parent.mkdir(parents=True,exist_ok=True)

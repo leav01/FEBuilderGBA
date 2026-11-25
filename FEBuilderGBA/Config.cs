@@ -38,7 +38,9 @@ namespace FEBuilderGBA
                 item_elem.AppendChild(value_elem);
 
                 item_node = xml.CreateNode(XmlNodeType.Text, "", "");
-                item_node.Value = pair.Value;
+                string bundled = IsEmulatorKey(pair.Key) ? BundledEmulatorPath() : null;
+                item_node.Value = bundled != null && String.Equals(pair.Value, bundled, StringComparison.OrdinalIgnoreCase)
+                    ? BundledEmulator : pair.Value;
                 value_elem.AppendChild(item_node);
             }
             try
@@ -87,10 +89,28 @@ namespace FEBuilderGBA
             }
         }
 
+        const string BundledEmulator = @"tools\mGBA-rom64\mGBA.exe";
+
+        static bool IsEmulatorKey(string key)
+        {
+            return key == "emulator" || key == "emulator2";
+        }
+
+        static string BundledEmulatorPath()
+        {
+            return String.IsNullOrEmpty(Program.BaseDirectory) ? null : Path.Combine(Program.BaseDirectory, BundledEmulator);
+        }
+
         public string at(string key, string def = "")
         {
             string r;
-            if (this.TryGetValue(key, out r))
+            bool found = this.TryGetValue(key, out r);
+            if (IsEmulatorKey(key) && (String.IsNullOrEmpty(r) || String.Equals(r, BundledEmulator, StringComparison.OrdinalIgnoreCase)))
+            {
+                string bundled = BundledEmulatorPath();
+                if (File.Exists(bundled)) return bundled;
+            }
+            if (found)
             {
                 return r;
             }

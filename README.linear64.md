@@ -29,14 +29,16 @@ Pop-Location
 
 生成的程序位于 `FEBuilderGBA/bin/Debug/FEBuilderGBA.exe`。单独复制产物做测试时，一并带上同目录的 `config/`、`7-zip32.dll` 和 `FEBuilderGBA.exe.config`，保留它们的相对位置。
 
-Windows x86 便携包为 `dist/FEBuilderGBA64-Windows-x86-b8093f8c.zip`，大小为 51,131,790 字节，SHA-256 为 `db976853badf64632a08b8a0f3b9e96cf6dcca9d308fe378967a7342a389df59`。对应 FEB 程序 SHA-256 为 `b8093f8c52704dc72d7468a30f73be0f56984779f009ddff347930ce21365456`，产品源码提交为 `cf53cf15`。本版在两处本地 ROM 收藏上重新验证打开、另存、真实文本高区迁移和 mGBA。具体范围及逐项结果见[本地改版验证](tests/linear64/corpus/README.md)。解压到可写目录，运行包根目录的 `FEBuilderGBA.exe`。包内含配置、翻译、补丁目录、7-Zip DLL 和适配 64 MiB 的 Event Assembler。F5 与 CPU 调试另外指定本机 mGBA 和 ARM GDB。五底版及个人工程由使用者提供。
+当前 64 位 Windows 便携包为 `dist/FEBuilderGBA64-mGBA-rom64-Windows-x64.zip`。FEB 是 x86 程序，随包的 mGBA 是 x64 程序。解压到可写目录后，F5 和线性工程的 Ctrl+F5 默认使用 `tools/mGBA-rom64/mGBA.exe`；已选过其他模拟器的用户可以在选项里更改。整包移动后，内置路径按 FEB 所在目录解析。另备 ARM GDB 可做 CPU 断点和单步。[可转发的 Word 使用指南](docs/FEBuilderGBA64-用户指南.docx) · [本版解压验收](tests/linear64/bundled-emulator.json)
 
-先完成构建并准备 Event Assembler，再运行下面的命令可生成便携包。在空目录解压后，便携包测试会从五个简易编辑入口写入并重开 FE8U，再分别验证 F5 的运行时内存和 Ctrl+F5 的高区 ARM、Thumb 断点。[打包脚本](tools/package-linear64.py) · [本版便携验收](tests/linear64/corpus/portable.json)
+构建前请准备 Event Assembler，再将上游 `mGBA-celio-2.0.0-rom64-netlink9-win64.zip` 中 `mGBA-celio-rom64-netlink9` 文件夹的内容解压至 `FEBuilderGBA/bin/Debug/tools/mGBA-rom64`。上游 ZIP 的 SHA-256 为 `fd8f4fa3f135f8b08b5c265fe5feeec9c81e65534e31d32e0f5b0107b03c3ea6`。打包脚本只收入清单中逐项校验通过的发行文件，含上游使用说明和源码差分。[mGBA 发行页](https://github.com/pm-start/mGBA_celio_edition/releases/tag/rom64-netlink-9) · [文件清单](tools/mgba-rom64-files.sha256)
 
 ```powershell
-python tools/package-linear64.py --build FEBuilderGBA/bin/Debug --output dist/FEBuilderGBA64-Windows-x86.zip
-python tests/linear64/portable_checks.py --package dist/FEBuilderGBA64-Windows-x86.zip --exe FEBuilderGBA/bin/Debug/FEBuilderGBA.exe --rom D:/ROMs/FE8U.gba --mgba 'D:/Program Files/mGBA/rom64-netlink9/mGBA.exe' --arm-bin C:/devkitPro/devkitARM/bin --report tests/linear64/evidence/portable-smoke.json
+python tools/package-linear64.py --build FEBuilderGBA/bin/Debug --output dist/FEBuilderGBA64-mGBA-rom64-Windows-x64.zip
+python tests/linear64/portable_checks.py --package dist/FEBuilderGBA64-mGBA-rom64-Windows-x64.zip --exe FEBuilderGBA/bin/Debug/FEBuilderGBA.exe --rom D:/ROMs/FE8U.gba --mgba FEBuilderGBA/bin/Debug/tools/mGBA-rom64/mGBA.exe --arm-bin C:/devkitPro/devkitARM/bin --report tests/linear64/bundled-emulator.json
 ```
+
+此前的 `b8093f8c` 版对两处收藏的 423 个正常打开的 ROM 验证了编辑保存与启动。本版便携测试另从空目录运行编辑器、默认 F5 和 Ctrl+F5。[上版逐 ROM 结果](tests/linear64/corpus/README.md)
 
 ## 复现基线检查
 
@@ -65,7 +67,7 @@ python tests/linear64/inventory.py --check
 
 从较短的线性工程保存后，FEB 会在 ROM 旁创建 `<文件名>.feb64` 目录，以 SHA-256 记录本编辑器可以继续分配的尾部。移动工程时可一并移动这个目录。缺少匹配记录时，现有字节仍可读取和原位编辑，自动分配会保护来源未知的区域，包括连续的 `00` 和 `FF`。
 
-在选项中把第一个模拟器设为支持线性映射和 Lua 脚本的 mGBA。本机验证的路径是 `D:/Program Files/mGBA/rom64-netlink9/mGBA.exe`。F5 使用当前会话生成副本，FEB 的模拟器内存窗口通过运行实例的脚本读取 Proc、事件和 RAM。第二个模拟器选同一程序并将参数留空时，Ctrl+F5 会开启 GDB 服务。使用 ARM GDB 加载该 ROM 对应的 ELF，连接 `target remote 127.0.0.1:2345`。测试脚本会先验证监听端口属于此次启动的 mGBA 进程。[F5 实测](tests/linear64/evidence/ram-fe8u.json) · [高区 ARM/Thumb 断点实测](tests/linear64/evidence/debug-fe8u.json)
+第一和第二模拟器默认为包内线性 mGBA。F5 使用当前会话生成副本，模拟器内存窗口从运行实例读取 Proc、事件和 RAM。在线性工程中保持第二模拟器参数为空，Ctrl+F5 会开启 GDB 服务。使用 ARM GDB 加载该 ROM 对应的 ELF，连接 `target remote 127.0.0.1:2345`。测试脚本会先验证监听端口属于此次启动的 mGBA 进程。[F5 实测](tests/linear64/evidence/ram-fe8u.json) · [高区 ARM/Thumb 断点实测](tests/linear64/evidence/debug-fe8u.json)
 
 ## 验证范围
 

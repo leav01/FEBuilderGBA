@@ -16,4 +16,6 @@ FEBuilderGBA/obj
 .vs/
 /tests/linear64/__pycache__/
 /FEBuilderGBA/bin/Debug/tools/EventAssembler64/
+/FEBuilderGBA/bin/Debug/tools/mGBA-rom64/
+/dist/FEBuilderGBA64-mGBA-rom64-Windows-x64.zip
 /dist/FEBuilderGBA64-Windows-x86-*.zip

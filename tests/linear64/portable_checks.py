@@ -23,11 +23,15 @@ def smoke(args,folder,report):
     digest=sha(exe)
     if digest!=sha(args.exe): raise ValueError("Packaged executable differs from the verified build")
     report.update(exe_sha256=digest,ea_sha256=sha(app/"tools/EventAssembler64/ColorzCore.exe"),cases={})
+    mgba = app/"tools/mGBA-rom64/mGBA.exe"
+    if sha(mgba) != sha(args.mgba):
+        raise ValueError("Bundled mGBA differs from the tested emulator")
+    report["bundled_mgba_sha256"] = sha(mgba)
     here=Path(__file__).resolve().parent
     for name,tool,extra in (
             ("editor-write-save-reopen","menu_checks",[]),
-            ("f5-game-ram","debug_checks",["--ram","--arm-bin",args.arm_bin,"--mgba",args.mgba]),
-            ("ctrl-f5-arm-thumb","debug_checks",["--arm-bin",args.arm_bin,"--mgba",args.mgba])):
+            ("f5-game-ram","debug_checks",["--bundled","--ram","--arm-bin",args.arm_bin,"--mgba",mgba]),
+            ("ctrl-f5-arm-thumb","debug_checks",["--bundled","--arm-bin",args.arm_bin,"--mgba",mgba])):
         proof=folder/(name+".json")
         out=subprocess.run([sys.executable,here/(tool+".py"),"--rom",args.rom,"--exe",exe,"--report",proof,*extra],
                            cwd=here,capture_output=True,timeout=500)
