@@ -451,7 +451,7 @@ namespace FEBuilderGBA
                 byte[] ap = File.ReadAllBytes(filename);
                 uint ap_address = U.toOffset(P4.Value);
 
-                List<uint> pointers = U.GrepPointerAll(Program.ROM.Data, U.toPointer(ap_address), this.InputFormRef.BaseAddress, this.InputFormRef.BaseAddress + this.InputFormRef.BlockSize * this.InputFormRef.DataCount);
+                List<uint> pointers = U.GrepPointerAll(Program.ROM.Data, U.toROMPointer(ap_address), this.InputFormRef.BaseAddress, this.InputFormRef.BaseAddress + this.InputFormRef.BlockSize * this.InputFormRef.DataCount);
                 if (pointers.Count >= 2)
                 {//他からも参照されているので、上書き禁止
                     ap_address = 0;
@@ -473,7 +473,7 @@ namespace FEBuilderGBA
                 }
                 Program.Undo.Push(undodata);
 
-                this.P4.Value = U.toPointer(newaddr);
+                this.P4.Value = U.toROMPointer(newaddr);
             }
 
             //ポインタの書き込み
@@ -596,7 +596,7 @@ namespace FEBuilderGBA
             }
             else
             {
-                this.P4.Value = U.toPointer(ap_addr);
+                this.P4.Value = U.toROMPointer(ap_addr);
             }
 
             this.AP_UpdateUILock = false;

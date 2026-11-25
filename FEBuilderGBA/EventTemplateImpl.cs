@@ -76,7 +76,7 @@ namespace FEBuilderGBA
             {
                 addr = EventUnitForm.INVALIDATE_UNIT_POINTER;
             }
-            return U.ToHexString8(U.ChangeEndian32(U.toPointer(addr)));
+            return U.ToHexString8(U.ChangeEndian32(U.toROMPointer(addr)));
         }
         static string ToUShortToString(uint addr)
         {

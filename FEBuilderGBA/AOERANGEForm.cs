@@ -280,7 +280,7 @@ namespace FEBuilderGBA
             {
                 if (this.ParentNumnic != null && this.ParentNumnic.IsDisposed == false)
                 {
-                    U.ForceUpdate(this.ParentNumnic, (int)U.toPointer(newaddr));
+                    U.ForceUpdate(this.ParentNumnic, (int)U.toROMPointer(newaddr));
                 }
             }
 

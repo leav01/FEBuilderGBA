@@ -638,7 +638,7 @@ namespace FEBuilderGBA
             if (U.isSafetyOffset(addr))
             {
                 string dummy;
-                string comment = Program.AsmMapFileAsmCache.GetEventName(U.toPointer(addr), out dummy);
+                string comment = Program.AsmMapFileAsmCache.GetEventName(U.toROMPointer(addr), out dummy);
                 name = addr.ToString("X");
                 if (comment.Length > 0)
                 {

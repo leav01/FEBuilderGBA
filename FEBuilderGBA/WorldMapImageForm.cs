@@ -528,7 +528,7 @@ namespace FEBuilderGBA
                 Program.Undo.Rollback(undodata);
                 return;
             }
-            this.BORDER_P4.Value = U.toPointer(newaddr);
+            this.BORDER_P4.Value = U.toROMPointer(newaddr);
             Program.Undo.Push(undodata);
 
             //ポインタの書き込み

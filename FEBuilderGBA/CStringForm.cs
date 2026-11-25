@@ -52,7 +52,7 @@ namespace FEBuilderGBA
             }
             if (this.Numeric != null)
             {
-                U.ForceUpdate(this.Numeric, (int) U.toPointer(this.Pointer));
+                U.ForceUpdate(this.Numeric, (int) U.toROMPointer(this.Pointer));
             }
 
             this.DialogResult = System.Windows.Forms.DialogResult.OK;

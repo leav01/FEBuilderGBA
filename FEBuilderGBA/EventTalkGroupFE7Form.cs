@@ -58,7 +58,7 @@ namespace FEBuilderGBA
                 DialogResult dr = R.ShowYesNo(alllocQMessage);
                 if (dr == System.Windows.Forms.DialogResult.Yes)
                 {
-                    src.Value = U.toPointer(NewAlloc());
+                    src.Value = U.toROMPointer(NewAlloc());
                 }
             }
             return (uint)src.Value;

@@ -569,13 +569,13 @@ namespace FEBuilderGBA
             {
                 uint p;
                 p = ra.Write(anime_list[i].image, undodata);
-                U.append_u32(image_list, U.toPointer(p));
+                U.append_u32(image_list, U.toROMPointer(p));
 
                 p = ra.Write(anime_list[i].tsa, undodata);
-                U.append_u32(tsa_list, U.toPointer(p));
+                U.append_u32(tsa_list, U.toROMPointer(p));
 
                 p = ra.Write(anime_list[i].pal, undodata);
-                U.append_u32(pal_list, U.toPointer(p));
+                U.append_u32(pal_list, U.toROMPointer(p));
             }
 
             List<byte> mainData = new List<byte>();
@@ -602,16 +602,16 @@ namespace FEBuilderGBA
             {
                 uint p;
                 p = ra.Write(frames.ToArray(), undodata);
-                U.append_u32(mainData,U.toPointer(p));
+                U.append_u32(mainData,U.toROMPointer(p));
 
                 p = ra.Write(tsa_list.ToArray(), undodata);
-                U.append_u32(mainData, U.toPointer(p));
+                U.append_u32(mainData, U.toROMPointer(p));
 
                 p = ra.Write(image_list.ToArray(), undodata);
-                U.append_u32(mainData, U.toPointer(p));
+                U.append_u32(mainData, U.toROMPointer(p));
 
                 p = ra.Write(pal_list.ToArray(), undodata);
-                U.append_u32(mainData, U.toPointer(p));
+                U.append_u32(mainData, U.toROMPointer(p));
 
                 U.append_u32(mainData, sound_id);
             }

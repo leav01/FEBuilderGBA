@@ -1427,7 +1427,7 @@ namespace FEBuilderGBA
                     {
                         return ;
                     }
-                    value = U.toPointer(value);
+                    value = U.toROMPointer(value);
                     src_object.Value = value;
                 }
 
@@ -1480,7 +1480,7 @@ namespace FEBuilderGBA
                 f.JumpToAddr(value);
                 f.ShowDialog();
                 U.SetActiveControl(src_object);
-                U.ForceUpdate(src_object, U.toPointer(f.GetBaseAddress()));
+                U.ForceUpdate(src_object, U.toROMPointer(f.GetBaseAddress()));
             }
             else if (arg.Type == EventScript.ArgType.POINTER_AIRANGE)
             {
@@ -1489,7 +1489,7 @@ namespace FEBuilderGBA
                 f.JumpToAddr(value);
                 f.ShowDialog();
                 U.SetActiveControl(src_object);
-                U.ForceUpdate(src_object, U.toPointer(f.GetBaseAddress()));
+                U.ForceUpdate(src_object, U.toROMPointer(f.GetBaseAddress()));
             }
             else if (arg.Type == EventScript.ArgType.POINTER_AICALLTALK)
             {
@@ -1498,7 +1498,7 @@ namespace FEBuilderGBA
                 f.JumpToAddr(value);
                 f.ShowDialog();
                 U.SetActiveControl(src_object);
-                U.ForceUpdate(src_object, U.toPointer(f.GetBaseAddress()));
+                U.ForceUpdate(src_object, U.toROMPointer(f.GetBaseAddress()));
             }
             else if (arg.Type == EventScript.ArgType.POINTER_UNITSSHORTTEXT)
             {
@@ -1507,7 +1507,7 @@ namespace FEBuilderGBA
                 f.JumpTo(value);
                 f.ShowDialog();
                 U.SetActiveControl(src_object);
-                U.ForceUpdate(src_object, U.toPointer(f.GetBaseAddress()));
+                U.ForceUpdate(src_object, U.toROMPointer(f.GetBaseAddress()));
             }
             else if (arg.Type == EventScript.ArgType.POINTER_TEXT)
             {
@@ -1620,7 +1620,7 @@ namespace FEBuilderGBA
                 uint addr = eearg.NewBaseAddress;
 
                 injectionCallback.Focus(); //フォーカスの是非を見ているので一度フォーカス一度が必要.
-                U.ForceUpdate(injectionCallback, U.toPointer(addr));
+                U.ForceUpdate(injectionCallback, U.toROMPointer(addr));
 
                 HideFloatingControlpanel(); //popアップがでることがあるので黙らせる. 
 
@@ -1667,7 +1667,7 @@ namespace FEBuilderGBA
                 if (isGetAddr)
                 {
                     value = InputFormRef.SelectToAddr(addressList);
-                    value = U.toPointer(value);
+                    value = U.toROMPointer(value);
                 }
                 else
                 {

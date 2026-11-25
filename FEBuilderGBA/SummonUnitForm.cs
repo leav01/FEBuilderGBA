@@ -91,7 +91,7 @@ namespace FEBuilderGBA
                     {
                         continue;
                     }
-                    Program.ROM.write_u32(write_count_addr[i], U.toPointer(eearg.NewBaseAddress+1));
+                    Program.ROM.write_u32(write_count_addr[i], U.toROMPointer(eearg.NewBaseAddress+1));
                 }
             }
 

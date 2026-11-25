@@ -307,7 +307,7 @@ namespace FEBuilderGBA
             {
                 return;
             }
-            P12.Value = U.toPointer(newAddr);
+            P12.Value = U.toROMPointer(newAddr);
             WriteButton.PerformClick();
             InputFormRef.WriteButtonToYellow(this.PaletteWriteButton, false);
             InputFormRef.ShowWriteNotifyAnimation(this,newAddr);

@@ -266,11 +266,11 @@ namespace FEBuilderGBA
             }
 
             //ひとつ前のフォントリストのポインタを、現在追加した最後尾にすげかえる.
-            Program.ROM.write_u32(prevaddr + 0, U.toPointer(newaddr), this.UndoData);
+            Program.ROM.write_p32(prevaddr, newaddr, this.UndoData);
 
             if (kf.rewitePointer != U.NOT_FOUND)
             {
-                Program.ROM.write_u32(kf.rewitePointer, U.toPointer(newaddr), this.UndoData);
+                Program.ROM.write_p32(kf.rewitePointer, newaddr, this.UndoData);
             }
         }
 

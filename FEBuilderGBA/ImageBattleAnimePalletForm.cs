@@ -64,7 +64,7 @@ namespace FEBuilderGBA
             {
                 return;
             }
-            PALETTE_ADDRESS.Value = U.toPointer(newAddr);
+            PALETTE_ADDRESS.Value = U.toROMPointer(newAddr);
             InputFormRef.WriteButtonToYellow(this.PaletteWriteButton, false);
             InputFormRef.ShowWriteNotifyAnimation(this, newAddr);
         }

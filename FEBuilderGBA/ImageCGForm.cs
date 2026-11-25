@@ -192,7 +192,7 @@ namespace FEBuilderGBA
         //FE8のパレットはバグっていて、となりのパレットに浸食している.
         static bool IsPaletteDuplicate(uint paletteAddrP , uint currentIndex)
         {
-            paletteAddrP = U.toPointer(paletteAddrP);
+            paletteAddrP = U.toROMPointer(paletteAddrP);
             uint paletteEndAddrP = paletteAddrP + (0x20 * 8);
 
             InputFormRef InputFormRef = Init(null);
@@ -214,7 +214,7 @@ namespace FEBuilderGBA
         //画像データの重複を判定する
         static bool IsImageDuplicate(uint imageAddrP, uint currentIndex)
         {
-            imageAddrP = U.toPointer(imageAddrP);
+            imageAddrP = U.toROMPointer(imageAddrP);
 
             InputFormRef InputFormRef = Init(null);
             uint addr = InputFormRef.BaseAddress;

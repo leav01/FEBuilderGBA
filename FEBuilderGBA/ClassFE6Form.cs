@@ -453,7 +453,7 @@ namespace FEBuilderGBA
             {
                 return;
             }
-            P48.Value = U.toPointer(newAddr);
+            P48.Value = U.toROMPointer(newAddr);
         }
     }
 }

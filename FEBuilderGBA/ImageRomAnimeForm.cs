@@ -1078,7 +1078,7 @@ namespace FEBuilderGBA
                     for (int i = 0; i < anime_list.Count; i++)
                     {
                         p = ra.Write(anime_list[i].pal, undodata);
-                        U.append_u32(pal_list, U.toPointer(p));
+                        U.append_u32(pal_list, U.toROMPointer(p));
                     }
 
                     ra.WriteAndWritePointer(this.TSAPointer, anime_list[0].tsa, undodata);
@@ -1093,13 +1093,13 @@ namespace FEBuilderGBA
                     for (int i = 0; i < anime_list.Count; i++)
                     {
                         p = ra.Write(anime_list[i].image, undodata);
-                        U.append_u32(image_list, U.toPointer(p));
+                        U.append_u32(image_list, U.toROMPointer(p));
 
                         p = ra.Write(anime_list[i].tsa, undodata);
-                        U.append_u32(tsa_list, U.toPointer(p));
+                        U.append_u32(tsa_list, U.toROMPointer(p));
 
                         p = ra.Write(anime_list[i].pal, undodata);
-                        U.append_u32(pal_list, U.toPointer(p));
+                        U.append_u32(pal_list, U.toROMPointer(p));
                     }
 
                     ra.WriteAndWritePointer(this.TSAPointer, tsa_list.ToArray(), undodata);
@@ -1116,10 +1116,10 @@ namespace FEBuilderGBA
                     for (int i = 0; i < anime_list.Count; i++)
                     {
                         p = ra.Write(anime_list[i].image, undodata);
-                        U.append_u32(image_list, U.toPointer(p));
+                        U.append_u32(image_list, U.toROMPointer(p));
 
                         p = ra.Write(anime_list[i].tsa, undodata);
-                        U.append_u32(tsa_list, U.toPointer(p));
+                        U.append_u32(tsa_list, U.toROMPointer(p));
                     }
 
                     ra.WriteAndWritePointer(this.FramePointer, frames.ToArray(), undodata);
@@ -1135,13 +1135,13 @@ namespace FEBuilderGBA
                     for (int i = 0; i < anime_list.Count; i++)
                     {
                         p = ra.Write(anime_list[i].image, undodata);
-                        U.append_u32(image_list, U.toPointer(p));
+                        U.append_u32(image_list, U.toROMPointer(p));
 
                         p = ra.Write(anime_list[i].tsa, undodata);
-                        U.append_u32(tsa_list, U.toPointer(p));
+                        U.append_u32(tsa_list, U.toROMPointer(p));
 
                         p = ra.Write(anime_list[i].pal, undodata);
-                        U.append_u32(pal_list, U.toPointer(p));
+                        U.append_u32(pal_list, U.toROMPointer(p));
                     }
 
                     ra.WriteAndWritePointer(this.FramePointer, frames.ToArray(), undodata);

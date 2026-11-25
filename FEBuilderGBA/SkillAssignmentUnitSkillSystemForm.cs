@@ -560,7 +560,7 @@ namespace FEBuilderGBA
             //拡張したアドレスを書き込む.
             uint write_addr = AssignLevelUpBaseAddress + (((uint)AddressList.SelectedIndex) * 4);
             Program.ROM.write_p32(write_addr, addr, undodata);
-            this.X_LevelUpAddr.Value = U.toPointer(addr);
+            this.X_LevelUpAddr.Value = U.toROMPointer(addr);
 
             Program.Undo.Push(undodata);
 

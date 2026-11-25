@@ -219,7 +219,7 @@ namespace FEBuilderGBA
         //画像データの重複を判定する
         static bool IsImageDuplicate(uint imageAddrP, uint currentIndex)
         {
-            imageAddrP = U.toPointer(imageAddrP);
+            imageAddrP = U.toROMPointer(imageAddrP);
 
             InputFormRef InputFormRef = Init(null);
             uint addr = InputFormRef.BaseAddress;

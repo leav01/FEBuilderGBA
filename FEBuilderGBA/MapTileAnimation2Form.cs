@@ -548,7 +548,7 @@ namespace FEBuilderGBA
                         , filename, i);
                 }
 
-                U.append_u32(writedata, U.toPointer(newaddr)); //パレットポインタ
+                U.append_u32(writedata, U.toROMPointer(newaddr)); //パレットポインタ
                 U.append_u8(writedata, wait);  //wait
                 U.append_u8(writedata, count);  //count
                 U.append_u8(writedata, startindex);  //startindex

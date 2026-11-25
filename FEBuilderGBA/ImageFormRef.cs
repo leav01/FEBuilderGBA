@@ -465,7 +465,7 @@ namespace FEBuilderGBA
             {
                 return U.NOT_FOUND;
             }
-            numObj.Value = U.toPointer(addr);
+            numObj.Value = U.toROMPointer(addr);
 
             //ポインタ先を書き換える.
             Program.ROM.write_p32(U.toOffset(pointer), addr, undodata);
@@ -479,7 +479,7 @@ namespace FEBuilderGBA
             {
                 return U.NOT_FOUND;
             }
-            numObj.Value = U.toPointer(addr);
+            numObj.Value = U.toROMPointer(addr);
 
             return addr;
         }
@@ -511,7 +511,7 @@ namespace FEBuilderGBA
             {
                 return U.NOT_FOUND;
             }
-            numObj.Value = U.toPointer(newAddr);
+            numObj.Value = U.toROMPointer(newAddr);
             return newAddr;
         }
 
@@ -523,7 +523,7 @@ namespace FEBuilderGBA
                 return true;
             }
 
-            uint p = U.toPointer(addr);
+            uint p = U.toROMPointer(addr);
             if (p == ImageFormRef.system_tsa_16color_304x240_address())
             {//汎用TSAだから上書きしてはいけない
                 return true;
@@ -532,7 +532,7 @@ namespace FEBuilderGBA
             {
                 for (int i = 0; i < forceSeparationAddress.Length; i++)
                 {
-                    if ( p == U.toPointer(forceSeparationAddress[i]))
+                    if ( p == U.toROMPointer(forceSeparationAddress[i]))
                     {//上書きしてはいけない
                         return true;
                     }
@@ -600,7 +600,7 @@ namespace FEBuilderGBA
                 {
                     return U.NOT_FOUND;
                 }
-                numObj.Value = U.toPointer(newAddr);
+                numObj.Value = U.toROMPointer(newAddr);
             }
             {
                 byte[] pimage = U.subrange(image
@@ -609,12 +609,12 @@ namespace FEBuilderGBA
                 );
 
                 uint addr = (uint)num2Obj.Value;
-                uint newAddr = WriteImageData(self, addr, pointer, pimage, useLZ77, undodata, forceSeparationAddress);
+                uint newAddr = WriteImageData(self, addr, pointer2, pimage, useLZ77, undodata, forceSeparationAddress);
                 if (newAddr == U.NOT_FOUND)
                 {
                     return U.NOT_FOUND;
                 }
-                num2Obj.Value = U.toPointer(newAddr);
+                num2Obj.Value = U.toROMPointer(newAddr);
                 return newAddr;
             }
         }

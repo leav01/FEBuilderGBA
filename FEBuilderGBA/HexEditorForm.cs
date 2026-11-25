@@ -42,7 +42,7 @@ namespace FEBuilderGBA
 
         void ShowHint(uint addr)
         {
-            uint pointer = U.toPointer(addr);
+            uint pointer = U.toROMPointer(addr);
             AsmMapFile asmMap = Program.AsmMapFileAsmCache.GetAsmMapFile(); 
             AsmMapFile.AsmMapSt p ;
 

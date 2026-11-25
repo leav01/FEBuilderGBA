@@ -96,7 +96,7 @@ namespace FEBuilderGBA
             {//道データがnull 必須0x01 があるので 0はありえない
                 return;
             }
-            U.ForceUpdate(MapAddress, U.toPointer(p));
+            U.ForceUpdate(MapAddress, U.toROMPointer(p));
             LoadPathLow(Program.ROM.Data ,p);
         }
         void LoadPathLow(byte[] bin,uint addr)
@@ -433,7 +433,7 @@ namespace FEBuilderGBA
             {
                 return;
             }
-            U.ForceUpdate(MapAddress, U.toPointer(newaddr));
+            U.ForceUpdate(MapAddress, U.toROMPointer(newaddr));
 
             //道データのポインタ1を書き換える.
             Program.ROM.write_p32(ar.addr + 0, newaddr, undodata);

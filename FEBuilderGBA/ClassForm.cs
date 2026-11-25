@@ -1174,7 +1174,7 @@ namespace FEBuilderGBA
             {
                 return;
             }
-            P52.Value = U.toPointer(newAddr);
+            P52.Value = U.toROMPointer(newAddr);
         }
     }
 }

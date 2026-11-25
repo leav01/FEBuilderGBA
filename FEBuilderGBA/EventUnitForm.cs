@@ -408,7 +408,7 @@ namespace FEBuilderGBA
             }
             Program.Undo.Push(undodata);
 
-            P8.Value = U.toPointer(newaddr);
+            P8.Value = U.toROMPointer(newaddr);
             B7.Value = count;
 
             HowDoYouLikePatchForm.CheckAndShowPopupDialog(HowDoYouLikePatchForm.TYPE.Fix_GenerateBestMovementScript);

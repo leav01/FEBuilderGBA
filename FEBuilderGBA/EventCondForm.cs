@@ -2214,7 +2214,7 @@ namespace FEBuilderGBA
                 }
                 Program.Undo.Push(undodata);
 
-                addr = U.toPointer(addr);
+                addr = U.toROMPointer(addr);
                 this.EventPointer.Value = addr;
                 //イベントアドレスの書き込み
                 this.WriteButton.PerformClick();

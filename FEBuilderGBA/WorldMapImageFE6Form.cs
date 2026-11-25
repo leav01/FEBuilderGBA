@@ -34,11 +34,11 @@ namespace FEBuilderGBA
             //There's 2 256-clrs palettes. One for the zoomed out map, and one for all the zoomed in ones (they use the same palette)
             //$082D1964: Elibe world map palette (all, zoomed in)
             //$082D1BA0: Elibe world map palette (global, zoomed out)
-            WMZoomOut = new ImageFormRef(this, "WMZoomOUT", 240, 160, 16, Program.ROM.RomInfo.worldmap_big_image_pointer, 0, U.toPointer(Program.ROM.RomInfo.worldmap_big_palette_pointer));
-            WMZoomNW = new ImageFormRef(this, "WMZoomNW", 240, 160, 16, Program.ROM.RomInfo.worldmap_big_image_pointer + 8, 0, U.toPointer(Program.ROM.RomInfo.worldmap_big_palette_pointer + 8));
-            WMZoomNE = new ImageFormRef(this, "WMZoomNE", 240, 160, 16, Program.ROM.RomInfo.worldmap_big_image_pointer + 16, 0, U.toPointer(Program.ROM.RomInfo.worldmap_big_palette_pointer + 16));
-            WMZoomSW = new ImageFormRef(this, "WMZoomSW", 240, 160, 16, Program.ROM.RomInfo.worldmap_big_image_pointer + 24, 0, U.toPointer(Program.ROM.RomInfo.worldmap_big_palette_pointer + 24));
-            WMZoomSE = new ImageFormRef(this, "WMZoomSE", 240, 160, 16, Program.ROM.RomInfo.worldmap_big_image_pointer + 32, 0, U.toPointer(Program.ROM.RomInfo.worldmap_big_palette_pointer + 32));
+            WMZoomOut = new ImageFormRef(this, "WMZoomOUT", 240, 160, 16, Program.ROM.RomInfo.worldmap_big_image_pointer, 0, U.toROMPointer(Program.ROM.RomInfo.worldmap_big_palette_pointer));
+            WMZoomNW = new ImageFormRef(this, "WMZoomNW", 240, 160, 16, Program.ROM.RomInfo.worldmap_big_image_pointer + 8, 0, U.toROMPointer(Program.ROM.RomInfo.worldmap_big_palette_pointer + 8));
+            WMZoomNE = new ImageFormRef(this, "WMZoomNE", 240, 160, 16, Program.ROM.RomInfo.worldmap_big_image_pointer + 16, 0, U.toROMPointer(Program.ROM.RomInfo.worldmap_big_palette_pointer + 16));
+            WMZoomSW = new ImageFormRef(this, "WMZoomSW", 240, 160, 16, Program.ROM.RomInfo.worldmap_big_image_pointer + 24, 0, U.toROMPointer(Program.ROM.RomInfo.worldmap_big_palette_pointer + 24));
+            WMZoomSE = new ImageFormRef(this, "WMZoomSE", 240, 160, 16, Program.ROM.RomInfo.worldmap_big_image_pointer + 32, 0, U.toROMPointer(Program.ROM.RomInfo.worldmap_big_palette_pointer + 32));
         }
         private void WriteButton_Click(object sender, EventArgs e)
         {

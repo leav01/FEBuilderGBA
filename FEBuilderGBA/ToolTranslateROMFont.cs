@@ -327,7 +327,7 @@ namespace FEBuilderGBA
             }
 
             //ひとつ前のフォントリストのポインタを、現在追加した最後尾にすげかえる.
-            Program.ROM.write_u32(prevaddress_my + 0, U.toPointer(newaddr), this.UndoData);
+            Program.ROM.write_p32(prevaddress_my, newaddr, this.UndoData);
         }
 
         void AliasFont()
@@ -414,7 +414,7 @@ namespace FEBuilderGBA
                     return;
                 }
                 //ひとつ前のフォントリストのポインタを、現在追加した最後尾にすげかえる.
-                Program.ROM.write_u32(prevaddress_to + 0, U.toPointer(newaddr), this.UndoData);
+                Program.ROM.write_p32(prevaddress_to, newaddr, this.UndoData);
             }
             else
             {

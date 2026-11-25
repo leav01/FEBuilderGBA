@@ -632,7 +632,7 @@ namespace FEBuilderGBA
 
         uint refPointer(uint addr)
         {
-            return U.GrepPointer(Program.ROM.Data,U.toPointer(addr));
+            return U.GrepPointer(Program.ROM.Data,U.toROMPointer(addr));
         }
 
         string MakePatch()

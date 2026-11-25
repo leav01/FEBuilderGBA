@@ -602,7 +602,7 @@ namespace FEBuilderGBA
 
                 U.append_u16(writedata, wait);  //wait
                 U.append_u16(writedata, length);   //length
-                U.append_u32(writedata, U.toPointer(newaddr)); //画像ポインタ
+                U.append_u32(writedata, U.toROMPointer(newaddr)); //画像ポインタ
             }
             //終端データ
             U.append_u16(writedata, 0); //term

@@ -9231,7 +9231,7 @@ namespace FEBuilderGBA
             addressList.MouseDoubleClick += (sender, e) =>
             {
                 uint addr = InputFormRef.SelectToAddr(addressList);
-                addr = U.toPointer(addr);
+                addr = U.toROMPointer(addr);
                 U.ForceUpdate(injectionCallback, addr);
                 f.Close();
             };
@@ -11376,7 +11376,7 @@ namespace FEBuilderGBA
         public static void WritePointerButton(Form self,uint write_addr,uint write_pointer_value,string undo_name)
         {
             write_addr = U.toOffset(write_addr);
-            write_pointer_value = U.toPointer(write_pointer_value);
+            write_pointer_value = U.toROMPointer(write_pointer_value);
 
             if (!U.CheckZeroAddressWrite(write_addr))
             {//ポインタなので CheckZeroAddressWriteHighは過剰
