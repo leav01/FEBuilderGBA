@@ -4001,49 +4001,49 @@
   "cli": [
     {
       "option": "--lint",
-      "line": 112,
+      "line": 139,
       "conditions": []
     },
     {
       "option": "--rebuild",
-      "line": 118,
+      "line": 145,
       "conditions": []
     },
     {
       "option": "--pointercalc",
-      "line": 124,
+      "line": 151,
       "conditions": []
     },
     {
       "option": "--translate",
-      "line": 130,
+      "line": 157,
       "conditions": []
     },
     {
       "option": "--makeups",
-      "line": 136,
+      "line": 163,
       "conditions": []
     },
     {
       "option": "--songexchange",
-      "line": 142,
+      "line": 169,
       "conditions": []
     },
     {
       "option": "--disasm",
-      "line": 148,
+      "line": 175,
       "conditions": []
     },
     {
       "option": "--translate_batch",
-      "line": 159,
+      "line": 183,
       "conditions": [
         "DEBUG"
       ]
     },
     {
       "option": "--testonly",
-      "line": 163,
+      "line": 187,
       "conditions": [
         "DEBUG"
       ]

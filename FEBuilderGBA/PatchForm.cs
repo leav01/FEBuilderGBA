@@ -7270,7 +7270,7 @@ namespace FEBuilderGBA
             }
             if (!File.Exists(filename))
             {
-                Debug.Assert(false);
+                Log.Notify("Missing patch mapping file: " + filename);
                 return U.NOT_FOUND;
             }
 
@@ -7393,7 +7393,7 @@ namespace FEBuilderGBA
             EventScript.Script script = EventScript.ParseScriptLine(eventscript);
             if (script == null)
             {
-                Debug.Assert(false);
+                Log.Notify("Invalid patch event definition: " + eventscript);
                 return;
             }
             script.IsExdends = true;

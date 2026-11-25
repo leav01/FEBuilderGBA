@@ -19,6 +19,15 @@ namespace FEBuilderGBA
         {
             //オプション引数 --mode=foo とかを、dic["--mode"]="foo" みたいに変換します. 
             ArgsDic = U.OptionMap(args, "--rom");
+            // These commands load and inspect the project before ProcCommandLine runs.
+            IsCommandLine = ArgsDic.ContainsKey("--lint") || ArgsDic.ContainsKey("--rebuild");
+#if DEBUG
+            if (IsCommandLine)
+            {
+                Debug.Listeners.Clear();
+                Debug.Listeners.Add(new BatchTraceListener());
+            }
+#endif
             //メインスレッド判定に利用するためにスレッドIDを保存
             MainThreadID = System.Threading.Thread.CurrentThread.ManagedThreadId;
 #if !DEBUG
@@ -57,6 +66,12 @@ namespace FEBuilderGBA
                 MainFormUtil.Open(null, ArgsDic["--rom"], false, forceversion);
             }
             
+            if (IsCommandLine && Program.ROM == null)
+            {
+                U.echo("Cannot open the ROM required by this command.");
+                Environment.ExitCode = 1;
+                return;
+            }
             {
                 //自動アップデートがやりたいので、初期化だけはやろうか...
                 WelcomeForm f = (WelcomeForm)InputFormRef.JumpFormLow<WelcomeForm>();
@@ -107,6 +122,18 @@ namespace FEBuilderGBA
             Log.SyncLog();
         }
 
+#if DEBUG
+        sealed class BatchTraceListener : DefaultTraceListener
+        {
+            public override void Fail(string message, string detailMessage)
+            {
+                U.echo("FEB assertion: " + message + " " + detailMessage + Environment.NewLine
+                    + new StackTrace(2, true).ToString());
+                Environment.Exit(2);
+            }
+            public override void Fail(string message) { Fail(message, ""); }
+        }
+#endif
         static bool ProcCommandLine()
         {
             if (ArgsDic.ContainsKey("--lint"))
@@ -153,15 +180,13 @@ namespace FEBuilderGBA
             }
 
 #if DEBUG
-            //デバッグの場合はテストを実行
-            DebugTESTRunner();
-
             if (ArgsDic.ContainsKey("--translate_batch"))
             {//翻訳を自動実行
                 DevTranslateForm.CommandLineTranslateOnly();
             }
             if (ArgsDic.ContainsKey("--testonly"))
             {
+                DebugTESTRunner();
                 //フルテストの場合、終了する.
                 Environment.Exit(0);
                 return true;

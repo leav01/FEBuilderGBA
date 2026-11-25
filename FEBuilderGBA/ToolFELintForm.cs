@@ -107,6 +107,7 @@ namespace FEBuilderGBA
 
                 if (errorList.Count > 0)
                 {//エラーがある
+                    PrintLintDetails(FELint.SYSTEM_MAP_ID, errorList);
                     U.AddrResult ar = new U.AddrResult();
                     ar.addr = FELint.SYSTEM_MAP_ID;
                     ar.name = R._("システム");
@@ -138,6 +139,7 @@ namespace FEBuilderGBA
                 }
 
                 ar.addr = mapid;
+                PrintLintDetails(mapid, errorList);
                 ar.name = maps[i].name;
                 ar.tag = (uint)errorList.Count;
 
@@ -146,6 +148,13 @@ namespace FEBuilderGBA
 
 
             return errorMapUI;
+        }
+
+        static void PrintLintDetails(uint map, List<FELint.ErrorSt> errors)
+        {
+            if (!Program.IsCommandLine || !Program.ArgsDic.ContainsKey("--lint-details")) return;
+            foreach (FELint.ErrorSt error in errors)
+                U.echo(String.Format("[{0:X} {1} {2:X8}] {3}", map, error.DataType, error.Addr, error.ErrorMessage));
         }
 
         //エラーがない場合のフック

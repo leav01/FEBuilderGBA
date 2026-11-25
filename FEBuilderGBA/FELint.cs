@@ -798,11 +798,10 @@ namespace FEBuilderGBA
         }
         static void ROMCheck(List<FELint.ErrorSt> errors)
         {
-            if (Program.ROM.Data.Length > 1024 * 1024 * 32)
+            if (Program.ROM.Data.Length > RomAddressSpace.Capacity(Program.ROM.Data.Length))
             {
                 errors.Add(new FELint.ErrorSt(FELint.Type.FELINT_SYSTEM_ERROR, U.NOT_FOUND
-                    , R._("ROMの容量が32MBを超えています。\r\nGBAでは、32MBを超えたROMは実行できません。"
-                )));
+                    , R._("ROM size exceeds the linear 64 MiB address space.")));
             }
 
             //ROM Headerのチェック

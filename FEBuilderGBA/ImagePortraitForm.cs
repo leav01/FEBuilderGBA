@@ -1539,13 +1539,14 @@ namespace FEBuilderGBA
             for (int i = 0; i < InputFormRef.DataCount; i++, portrait_addr += InputFormRef.BlockSize)
             {
                 uint id = (uint)i;
-                uint seet_image = Program.ROM.p32(portrait_addr + 0);
+                uint imagePointer = Program.ROM.u32(portrait_addr);
+                uint seet_image = U.toOffset(imagePointer);
                 //uint map_face = Program.ROM.p32(portrait_addr + 4);
                 //uint palette_face = Program.ROM.p32(portrait_addr + 8);
                 //uint mouth_face = Program.ROM.p32(portrait_addr + 12);
-                uint class_face = Program.ROM.p32(portrait_addr + 16);
+                uint classPointer = Program.ROM.u32(portrait_addr + 16);
 
-                if (U.isSafetyOffset(seet_image))
+                if (U.isSafetyPointer(imagePointer))
                 {//4バイトヘッダ+無圧縮
                     uint header00 = Program.ROM.u8(seet_image);
                     if (header00 == 0x10)
@@ -1564,9 +1565,9 @@ namespace FEBuilderGBA
                 }
                 if (seet_image == 0)
                 {
-                    if (U.isSafetyOffset(class_face))
+                    if (U.isSafetyPointer(classPointer))
                     {
-                        FELint.CheckLZ77(class_face, errors, FELint.Type.PORTRAIT, portrait_addr, id);
+                        FELint.CheckLZ77(U.toOffset(classPointer), errors, FELint.Type.PORTRAIT, portrait_addr, id);
                     }
                 }
             }
