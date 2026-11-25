@@ -76,205 +76,46 @@ namespace FEBuilderGBA
             return FindFontData(topaddress, moji, out prevaddr, Program.ROM, priorityCode);
         }
 
-        static uint FindFontDataSJIS(uint topaddress
-            , uint moji, out uint prevaddr , ROM rom
-            )
+        public static uint FindFontData(uint topaddress, uint moji, out uint prevaddr,
+            ROM rom, PatchUtil.PRIORITY_CODE priorityCode)
         {
-            uint moji1 = ((moji >> 8) & 0xff);
-            uint moji2 = (moji & 0xff);
-            uint list;
-            if (moji1 == 0)
-            {//拡張 半角アルファベットフォント
-                moji1 = 0x40;
-            }
-            else if (moji1 < 0x1f)
+            prevaddr = U.NOT_FOUND;
+            if (!U.isSafetyOffset(topaddress, rom)) return U.NOT_FOUND;
+            bool utf8 = priorityCode == PatchUtil.PRIORITY_CODE.UTF8;
+            bool linked = utf8 || rom.RomInfo.is_multibyte || moji > 0xff || priorityCode == PatchUtil.PRIORITY_CODE.SJIS;
+            uint bucket = moji & 0xff;
+            uint key = bucket;
+            if (utf8) key = (moji >> 8) & 0xff;
+            else if (linked)
             {
-                prevaddr = U.NOT_FOUND;
-                //moji1バイト目が 0x1F より小さい コントロールコードにはフォントは存在しません
-                return U.NOT_FOUND;
+                bucket = (moji >> 8) & 0xff;
+                if (bucket == 0) bucket = 0x40;
+                if (bucket < 0x1f) return U.NOT_FOUND;
+                topaddress -= 0x100;
             }
-
-            //リストの元になるポインタへ移動.
-            list = topaddress + (moji1 << 2) - 0x100;
-            prevaddr = list;
-
-            if (!U.isSafetyOffset(list))
+            uint slot = topaddress + 4 * bucket;
+            if (!RomAddressSpace.Contains((uint)rom.Data.Length, slot, 4)) return U.NOT_FOUND;
+            HashSet<uint> visited = null;
+            while (true)
             {
-                return U.NOT_FOUND;
-            }
-            uint p = rom.p32(list);
-            if (!U.isSafetyOffset(p,rom))
-            {
-                return U.NOT_FOUND;
-            }
-
-            //同一ハッシュキーがあるため、リストをたどりながら目的のフォントを探します.
-            //日本語版
-            //struct{
-            //    void* next;
-            //    byte  moji2
-            //    byte  width
-            //    byte  nazo1
-            //    byte  nazo2
-            //} //sizeof()==8
-            while (p > 0)
-            {
-                uint next = rom.u32(p);
-                uint check = rom.u8(p + 4);
-
-                //日本語版は、 moji1でハッシュして、 以下listをmoji2で探索します.
-                if (check == moji2)
+                uint pointer = rom.u32(slot);
+                if (pointer == 0)
                 {
-                    //探していた文字コードである.
-                    return p;
+                    prevaddr = slot; // Empty bucket or last link, safe to append.
+                    return U.NOT_FOUND;
                 }
-
-                //現在地の保存.
-                prevaddr = p;
-
-                if (next == 0)
-                {//リスト終端.
-                    break;
-                }
-
-                if (!U.isSafetyPointer(next, rom))
-                {//リストが壊れている.
-                    break;
-                }
-
-                //次のリストへ進む.
-                p = U.toOffset(next);
-
-            }
-
-            //探していたフォントは存在しない!
-            return U.NOT_FOUND;
-        }
-
-
-        static uint FindFontDataUTF8(uint topaddress
-            , uint moji, out uint prevaddr, ROM rom
-            )
-        {
-            uint moji1 = (moji & 0xff);
-
-            //リストの元になるポインタへ移動.
-            uint list = topaddress + (moji1 << 2);
-            prevaddr = list;
-
-            if (!U.isSafetyOffset(list))
-            {
-                return U.NOT_FOUND;
-            }
-            uint p = rom.p32(list);
-            if (!U.isSafetyOffset(p, rom))
-            {
-                return U.NOT_FOUND;
-            }
-
-            //同一ハッシュキーがあるため、リストをたどりながら目的のフォントを探します.
-            //日本語版
-            //struct{
-            //    void* next;
-            //    byte  moji2
-            //    byte  width
-            //    byte  moji3
-            //    byte  moji4
-            //} //sizeof()==8
-            uint moji2 = ((moji >> 8) & 0xff);
-            uint moji3 = ((moji >> 16) & 0xff);
-            uint moji4 = ((moji >> 24) & 0xff);
-
-            while (p > 0)
-            {
-                uint next = rom.u32(p);
-                uint check2 = rom.u8(p + 4);
-                uint check3 = rom.u8(p + 6);
-                uint check4 = rom.u8(p + 7);
-
-                //日本語版は、 moji1でハッシュして、 以下listをmoji2で探索します.
-                if (check2 == moji2 
-                    && check3 == moji3
-                    && check4 == moji4
-                    )
+                if (!U.isSafetyPointer(pointer, rom)) return U.NOT_FOUND;
+                uint glyph = RomAddressSpace.DecodePointer(pointer, rom.Data.Length);
+                if (!RomAddressSpace.Contains((uint)rom.Data.Length, glyph, 72)) return U.NOT_FOUND;
+                if (!linked || (rom.u8(glyph+4) == key && (!utf8 ||
+                    (rom.u8(glyph+6) == ((moji >> 16) & 0xff) && rom.u8(glyph+7) == (moji >> 24)))))
                 {
-                    //探していた文字コードである.
-                    return p;
+                    prevaddr = slot;
+                    return glyph;
                 }
-
-                //現在地の保存.
-                prevaddr = p;
-
-                if (next == 0)
-                {//リスト終端.
-                    break;
-                }
-
-                if (!U.isSafetyPointer(next, rom))
-                {//リストが壊れている.
-                    break;
-                }
-
-                //次のリストへ進む.
-                p = U.toOffset(next);
-            }
-
-            //探していたフォントは存在しない!
-            return U.NOT_FOUND;
-        }
-
-        static uint FindFontDataLat1(uint topaddress
-            , uint moji, out uint prevaddr, ROM rom
-            )
-        {
-            uint moji2 = (moji & 0xff);
-
-            //リストの元になるポインタへ移動. -0x100 は英語版では不要.
-            uint list;
-            list = topaddress + (moji2 << 2);
-            prevaddr = list;
-
-            if (!U.isSafetyOffset(list))
-            {
-                return U.NOT_FOUND;
-            }
-            uint p = rom.p32(list);
-            if (!U.isSafetyOffset(p, rom))
-            {
-                return U.NOT_FOUND;
-            }
-
-            //英語版は 探索不要です.
-            return p;
-        }
-
-
-        public static uint FindFontData(uint topaddress
-            , uint moji, out uint prevaddr
-            , ROM rom, PatchUtil.PRIORITY_CODE priorityCode
-            )
-        {
-            if (!U.isSafetyOffset(topaddress))
-            {
-                prevaddr = U.NOT_FOUND;
-                return U.NOT_FOUND;
-            }
-
-            if (priorityCode == PatchUtil.PRIORITY_CODE.UTF8)
-            {
-                return FindFontDataUTF8(topaddress, moji, out prevaddr, rom);
-            }
-            else if (rom.RomInfo.is_multibyte)
-            {
-                return FindFontDataSJIS(topaddress, moji, out prevaddr, rom);
-            }
-            else
-            {
-                if (moji > 0xff || priorityCode == PatchUtil.PRIORITY_CODE.SJIS)
-                {
-                    return FindFontDataSJIS(topaddress, moji, out prevaddr, rom);
-                }
-                return FindFontDataLat1(topaddress, moji, out prevaddr, rom);
+                if (visited == null) visited = new HashSet<uint>();
+                if (!visited.Add(glyph)) return U.NOT_FOUND;
+                slot = glyph;
             }
         }
         static byte[] NewFontDataSJIS(uint moji, uint width, byte[] SelectFontBitmapByte)
@@ -439,7 +280,7 @@ namespace FEBuilderGBA
             {
                 int width;
                 this.SelectFontBitmapByte = ReadFontData(fontaddr, out width);
-                this.Address.Value = U.toPointer(fontaddr);
+                this.Address.Value = U.toROMPointer(fontaddr);
 
                 if (width >= 30)
                 {//たまにでかい値が来る時があるらしい.
@@ -496,7 +337,8 @@ namespace FEBuilderGBA
                 }
 
                 //ひとつ前のフォントリストのポインタを、現在追加した最後尾にすげかえる.
-                Program.ROM.write_u32(prevaddr + 0, U.toPointer(newaddr), undodata);
+                Program.ROM.write_p32(prevaddr, newaddr, undodata);
+                Program.Undo.Push(undodata);
                 fontaddr = newaddr;
             }
             else
@@ -505,7 +347,7 @@ namespace FEBuilderGBA
                 Program.ROM.write_u8(fontaddr + 5, (uint)this.FontWidth.Value );
                 Program.ROM.write_range(fontaddr + 8, this.SelectFontBitmapByte); //64バイト書き込み
             }
-            this.Address.Value = U.toPointer(fontaddr);
+            this.Address.Value = U.toROMPointer(fontaddr);
             InputFormRef.ShowWriteNotifyAnimation(this, fontaddr);
         }
 
@@ -516,7 +358,7 @@ namespace FEBuilderGBA
         public static Bitmap DrawFont(string one, bool IsItemFont, out int out_width, PatchUtil.PRIORITY_CODE priorityCode)
         {
             uint search_char = U.ConvertMojiCharToUnitFast(one, priorityCode);
-            return DrawFont(one, IsItemFont, out out_width, priorityCode);
+            return DrawFont(search_char, IsItemFont, out out_width, priorityCode);
         }
         public static Bitmap DrawFont(string one, bool IsItemFont, PatchUtil.PRIORITY_CODE priorityCode)
         {
@@ -819,7 +661,7 @@ namespace FEBuilderGBA
             uint topaddress = GetFontPointer(isItemFont);
             PatchUtil.PRIORITY_CODE priorityCode = PatchUtil.SearchPriorityCode();
 
-            if (Program.ROM.RomInfo.is_multibyte)
+            if (Program.ROM.RomInfo.is_multibyte && priorityCode != PatchUtil.PRIORITY_CODE.UTF8)
             {//日本語版
                 FEBuilderGBA.Address.AddAddress(list, topaddress
                     , 4 * (0xff - 0x1f)
@@ -837,7 +679,7 @@ namespace FEBuilderGBA
                     }
 
                     uint p = Program.ROM.p32(fontlist);
-                    if (!U.isSafetyOffset(p))
+                    if (!U.isSafetyPointer(Program.ROM.u32(fontlist)))
                     {
                         continue;
                     }
@@ -852,7 +694,8 @@ namespace FEBuilderGBA
                     //    byte  nazo2
                     //} //sizeof()==8
                     //+64byte bitmap(4pp)
-                    while (p > 0)
+                    var visited = new HashSet<uint>();
+                    while (RomAddressSpace.Contains((uint)Program.ROM.Data.Length, p, 72) && visited.Add(p))
                     {
                         uint moji2 = Program.ROM.u8(p + 4);
                         FEBuilderGBA.Address.AddAddress(list
@@ -896,7 +739,7 @@ namespace FEBuilderGBA
                         continue;
                     }
                     uint p = Program.ROM.p32(fontlist);
-                    if (!U.isSafetyOffset(p))
+                    if (!U.isSafetyPointer(Program.ROM.u32(fontlist)))
                     {
                         continue;
                     }
@@ -912,7 +755,8 @@ namespace FEBuilderGBA
                     //    byte  nazo4
                     //} //sizeof()==8
                     //+64byte bitmap(4pp)
-                    while (p > 0)
+                    var visited = new HashSet<uint>();
+                    while (RomAddressSpace.Contains((uint)Program.ROM.Data.Length, p, 72) && visited.Add(p))
                     {
                         uint moji2 = Program.ROM.u8(p + 4);
                         uint moji3 = Program.ROM.u8(p + 6);
@@ -958,7 +802,7 @@ namespace FEBuilderGBA
                         continue;
                     }
                     uint p = Program.ROM.p32(fontlist);
-                    if (!U.isSafetyOffset(p))
+                    if (!U.isSafetyPointer(Program.ROM.u32(fontlist)))
                     {
                         continue;
                     }
@@ -974,7 +818,8 @@ namespace FEBuilderGBA
                     //    byte  nazo2
                     //} //sizeof()==8
                     //+64byte bitmap(4pp)
-                    while (p > 0)
+                    var visited = new HashSet<uint>();
+                    while (RomAddressSpace.Contains((uint)Program.ROM.Data.Length, p, 72) && visited.Add(p))
                     {
                         FEBuilderGBA.Address.AddAddress(list,p
                             , 8 + 64
@@ -1347,6 +1192,20 @@ namespace FEBuilderGBA
         }
         static string ImportAll(InputFormRef.AutoPleaseWait wait, string filename)
         {
+            string error = "";
+            try
+            {
+                Program.Undo.RunEditGroup("FontImportAll", delegate {
+                    error = ImportGlyphFiles(filename);
+                    return error.Length == 0;
+                });
+            }
+            catch (Exception ex) { error = ex.Message; }
+            return error;
+        }
+
+        static string ImportGlyphFiles(string filename)
+        {
             string dir = Path.GetDirectoryName(filename);
             PatchUtil.PRIORITY_CODE priorityCode = PatchUtil.SearchPriorityCode();
             Undo.UndoData undodata = Program.Undo.NewUndoData("FontImportAll");
@@ -1384,19 +1243,16 @@ namespace FEBuilderGBA
                 }
 
                 Color bgcolor = GetFontColor(isItemFont);
-                Bitmap paletteHint = ImageUtil.ByteToImage4(16, 16, new byte[64], 0, bgcolor);
                 string errormessage;
-                Bitmap bitmap = ImageUtil.OpenBitmap(font_filename
-                    , paletteHint
-                    , out errormessage);
-                if (bitmap == null)
+                byte[] fontimage;
+                using (Bitmap paletteHint = ImageUtil.ByteToImage4(16, 16, new byte[64], 0, bgcolor))
+                using (Bitmap bitmap = ImageUtil.OpenBitmap(font_filename, paletteHint, out errormessage))
                 {
-                    Program.Undo.Rollback(undodata);
-                    return errormessage;
+                    if (bitmap == null) return errormessage;
+                    if (bitmap.Width != 16 || bitmap.Height != 16)
+                        return R.Error("Expected a 16 x 16 glyph in {0}.", font_filename);
+                    fontimage = ImageUtil.Image4ToByte(bitmap);
                 }
-
-                //画像
-                byte[] fontimage = ImageUtil.Image4ToByte(bitmap);
 
                 uint topaddress = FontForm.GetFontPointer(isItemFont);
                 uint prevaddress;
@@ -1411,6 +1267,10 @@ namespace FEBuilderGBA
                 }
                 else
                 {//ない
+                    if (prevaddress == U.NOT_FOUND)
+                    {
+                        return R.Error("Cannot append a glyph to an invalid font chain.");
+                    }
                     byte[] newFontData = FontForm.MakeNewFontData(moji
                         , width
                         , fontimage
@@ -1422,12 +1282,11 @@ namespace FEBuilderGBA
                     uint newaddr = InputFormRef.AppendBinaryData(newFontData, undodata);
                     if (newaddr == U.NOT_FOUND)
                     {//エラー
-                        Program.Undo.Rollback(undodata);
                         return R.Error("空き領域の確保に失敗しました。");
                     }
 
                     //ひとつ前のフォントリストのポインタを、現在追加した最後尾にすげかえる.
-                    Program.ROM.write_u32(prevaddress + 0, U.toPointer(newaddr), undodata);
+                    Program.ROM.write_p32(prevaddress, newaddr, undodata);
                 }
             }
 

@@ -35,7 +35,7 @@ namespace FEBuilderGBA
             uint length = (uint)need.Length;
 
             bool[] isSkip = new bool[U.Padding4(length)];
-            for (uint i = 0; i < length - 3; i += 4)
+            for (uint i = 0; i + 4 <= length; i += 4)
             {
                 if (U.isPointer( U.u32(need, i) ))
                 {
@@ -57,7 +57,7 @@ namespace FEBuilderGBA
             uint ldrCount = 0;
 
             bool[] isSkip = new bool[U.Padding4(length)];
-            for (uint i = 0; i < length - 3; )
+            for (uint i = 0; i + 4 <= length; )
             {
                 if(isFunctionEnd)
                 {//関数は抜けてしまったので、ldr用のポインタだけを見る.
@@ -231,7 +231,7 @@ namespace FEBuilderGBA
                 pleaseWait.DoEvents(R._("MakeOtherROMLDRFuncList"));
                 {
                     uint address = U.atoh(Address.Text);
-                    uint pointer = U.toPointer(address);
+                    uint pointer = U.toROMPointer(address);
                     this.OtherROMLDRFuncList = MakeOtherROMLDRFuncList(pointer);
                 }
 
@@ -359,7 +359,7 @@ namespace FEBuilderGBA
             {
                 out_isNearMatch = true;
                 this.ERROR_VERYFAR1.Visible = checkVeryFar(address, foundaddress);
-                this.ERROR_ZERO1.Visible = checkZeroData(this.OtherROMData, foundaddress, foundaddress + 0x200);
+                this.ERROR_ZERO1.Visible = checkZeroData(this.OtherROMData, foundaddress);
 
                 if (warningLevel == 0)
                 {//警告をエラーにする
@@ -391,7 +391,7 @@ namespace FEBuilderGBA
             {
                 out_isNearMatch = true;
                 this.ERROR_VERYFAR3.Visible = checkVeryFar(address, foundaddress);
-                this.ERROR_ZERO3.Visible = checkZeroData(this.OtherROMData, foundaddress, foundaddress + 0x200);
+                this.ERROR_ZERO3.Visible = checkZeroData(this.OtherROMData, foundaddress);
 
                 if (warningLevel == 0)
                 {//警告をエラーにする
@@ -531,16 +531,14 @@ namespace FEBuilderGBA
         }
 
         //データ数の半分を0が占めたら警告する
-        bool checkZeroData(byte[] data,uint start,uint end)
+        bool checkZeroData(byte[] data, uint address)
         {
-            if (data.Length < start)
+            uint start = RomAddressSpace.DecodePointer(address, data.Length);
+            if (start >= data.Length)
             {
                 return false;
             }
-            if (data.Length < end)
-            {
-                end = (uint)data.Length;
-            }
+            uint end = Math.Min((uint)data.Length, start + 0x200);
 
             int zeroCount = 0;
             for (uint i = start; i < end; i++)
@@ -561,9 +559,10 @@ namespace FEBuilderGBA
         //元データとあまりに離れている場合警告する.
         bool checkVeryFar(uint search_addr ,uint addr)
         {
-            int diff1 = Math.Abs(((int)U.toOffset(addr)) - ((int)U.toOffset(search_addr)));
+            uint targetOffset = RomAddressSpace.DecodePointer(addr, OtherROMData.Length);
+            int diff1 = Math.Abs((int)targetOffset - (int)U.toOffset(search_addr));
 
-            int yoningosa = GetYoninGosa(Math.Min(U.toPointer(addr), U.toPointer(search_addr)));
+            int yoningosa = GetYoninGosa(Math.Min(RomAddressSpace.EncodePointer(addr, OtherROMData.Length), U.toROMPointer(search_addr)));
 
             if (diff1 >= yoningosa)
             {
@@ -620,7 +619,7 @@ namespace FEBuilderGBA
                     if ( code.Type == DisassemblerTrumb.CodeType.PUSH )
                     {
                         OtherROMLDRFuncSt pp = new OtherROMLDRFuncSt();
-                        pp.FuncAddr = U.toPointer(n);
+                        pp.FuncAddr = U.toROMPointer(n);
                         pp.BackSize = ldr.ldr_address - n;
                         list.Add(pp);
                     }
@@ -656,7 +655,7 @@ namespace FEBuilderGBA
                     continue;
                 }
 
-                otherrom_addr = U.toOffset(otherrom_addr + OtherROMLDRFuncList[i].BackSize);
+                otherrom_addr = RomAddressSpace.DecodePointer(otherrom_addr, OtherROMData.Length) + OtherROMLDRFuncList[i].BackSize;
                 for (int n = 0; n < this.OtherLDRMAPs.Count; n++)
                 {
                     DisassemblerTrumb.LDRPointer otherldr = this.OtherLDRMAPs[n];
@@ -689,11 +688,12 @@ namespace FEBuilderGBA
             thisPointer = U.toOffset(thisPointer);
 
             //少し先を探す場合はここで加算.
-            if (thisPointer + appendoffset < 0)
+            long start = (long)thisPointer + appendoffset;
+            if (start < 0 || testMatchDataSize <= 0 || start + testMatchDataSize > Program.ROM.Data.Length)
             {
                 return false;
             }
-            thisPointer = (uint)((int)thisPointer + appendoffset);
+            thisPointer = (uint)start;
 
             byte[] data2 = Program.ROM.getBinaryData(thisPointer, testMatchDataSize);
             uint otherROMAddres2 = DGrep(this.OtherROMData, data2);
@@ -706,9 +706,9 @@ namespace FEBuilderGBA
             if (otherROMAddres2 != U.NOT_FOUND)
             {
                 //加算していた場合は戻す.
-                otherROMAddres2 = (uint)((int)otherROMAddres2 - appendoffset);
-
-                otherROMAddres2 = U.toPointer(otherROMAddres2);
+                long matched = (long)otherROMAddres2 - appendoffset;
+                if (matched < 0 || matched >= this.OtherROMData.Length) return false;
+                otherROMAddres2 = RomAddressSpace.EncodePointer((uint)matched, this.OtherROMData.Length);
 
                 uint otherROMlittleendian2 = ((otherROMAddres2 >> 24) & 0xFF) + (((otherROMAddres2 >> 16) & 0xFF) << 8) + (((otherROMAddres2 >> 8) & 0xFF) << 16) + (((otherROMAddres2) & 0xFF) << 24);
                 byte[] otherROMB2 = new byte[4];
@@ -716,7 +716,7 @@ namespace FEBuilderGBA
                 otherROMB2[1] = (byte)((otherROMlittleendian2 >> 16) & 0xFF);
                 otherROMB2[2] = (byte)((otherROMlittleendian2 >> 8) & 0xFF);
                 otherROMB2[3] = (byte)((otherROMlittleendian2) & 0xFF);
-                otherROMRefPointer2 = DGrep(this.OtherROMData, otherROMB2);
+                otherROMRefPointer2 = U.Grep(this.OtherROMData, otherROMB2, 0, 0, 2);
             }
 
             out_addr = otherROMAddres2;
@@ -792,7 +792,7 @@ namespace FEBuilderGBA
         private void WhatIsButton_Click(object sender, EventArgs e)
         {
             uint addr = U.atoh(Address.Text);
-            uint pointer = U.toPointer(addr);
+            uint pointer = U.toROMPointer(addr);
             addr = U.toOffset(addr);
 
             string hint = "";
@@ -1117,11 +1117,11 @@ namespace FEBuilderGBA
             //ポインタ化が必要ならばポインタ化する
             if (U.isPointer(addr))
             {
-                foundAddr = U.toPointer(foundAddr);
+                foundAddr = RomAddressSpace.EncodePointer(foundAddr, OtherROMData.Length);
             }
-            else if (U.isOffset(addr))
+            else if (addr < Program.ROM.Data.Length)
             {
-                foundAddr = U.toOffset(foundAddr);
+                foundAddr = RomAddressSpace.DecodePointer(foundAddr, OtherROMData.Length);
             }
 
             addressCache[addr] = foundAddr;

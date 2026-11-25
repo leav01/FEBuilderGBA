@@ -721,7 +721,7 @@ namespace FEBuilderGBA
                 f.JumpTo(value);
                 f.ShowDialog();
                 U.SetActiveControl(src_object);
-                U.ForceUpdate(src_object, U.toPointer(f.GetBaseAddress()));
+                U.ForceUpdate(src_object, U.toROMPointer(f.GetBaseAddress()));
             }
             else if (arg.Type == EventScript.ArgType.POINTER_AITILE)
             {
@@ -729,7 +729,7 @@ namespace FEBuilderGBA
                 f.JumpTo(value);
                 f.ShowDialog();
                 U.SetActiveControl(src_object);
-                U.ForceUpdate(src_object, U.toPointer(f.GetBaseAddress()));
+                U.ForceUpdate(src_object, U.toROMPointer(f.GetBaseAddress()));
             }
             else if (arg.Type == EventScript.ArgType.POINTER_AICOORDINATE)
             {
@@ -738,7 +738,7 @@ namespace FEBuilderGBA
                 f.JumpToAddr(value);
                 f.ShowDialog();
                 U.SetActiveControl(src_object);
-                U.ForceUpdate(src_object, U.toPointer(f.GetBaseAddress()));
+                U.ForceUpdate(src_object, U.toROMPointer(f.GetBaseAddress()));
             }
             else if (arg.Type == EventScript.ArgType.POINTER_AIRANGE)
             {
@@ -747,7 +747,7 @@ namespace FEBuilderGBA
                 f.JumpToAddr(value);
                 f.ShowDialog();
                 U.SetActiveControl(src_object);
-                U.ForceUpdate(src_object, U.toPointer(f.GetBaseAddress()));
+                U.ForceUpdate(src_object, U.toROMPointer(f.GetBaseAddress()));
             }
             else if (arg.Type == EventScript.ArgType.POINTER_AICALLTALK)
             {
@@ -756,7 +756,7 @@ namespace FEBuilderGBA
                 f.JumpToAddr(value);
                 f.ShowDialog();
                 U.SetActiveControl(src_object);
-                U.ForceUpdate(src_object, U.toPointer(f.GetBaseAddress()));
+                U.ForceUpdate(src_object, U.toROMPointer(f.GetBaseAddress()));
             }
             
         }
@@ -781,7 +781,7 @@ namespace FEBuilderGBA
                 if (isGetAddr)
                 {
                     value = InputFormRef.SelectToAddr(addressList);
-                    value = U.toPointer(value);
+                    value = U.toROMPointer(value);
                 }
                 else
                 {

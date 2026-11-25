@@ -33,6 +33,37 @@ namespace FEBuilderGBA
             Cache = snapshot;
         }
 
+        internal sealed class Changes
+        {
+            readonly Dictionary<uint,string> before = new Dictionary<uint,string>();
+            readonly Dictionary<uint,string> after = new Dictionary<uint,string>();
+
+            internal static Changes Between(Dictionary<uint,string> previous, EtcCache current)
+            {
+                if (previous == null || current == null) return null;
+                var keys = new HashSet<uint>(previous.Keys);
+                keys.UnionWith(current.Cache.Keys);
+                var result = new Changes();
+                foreach (uint key in keys)
+                {
+                    string oldValue, newValue;
+                    previous.TryGetValue(key, out oldValue);
+                    current.Cache.TryGetValue(key, out newValue);
+                    if (oldValue == newValue) continue;
+                    result.before.Add(key, oldValue);
+                    result.after.Add(key, newValue);
+                }
+                return result.before.Count == 0 ? null : result;
+            }
+
+            internal void Apply(EtcCache cache, bool forward)
+            {
+                if (cache == null) return;
+                foreach (var pair in forward ? after : before)
+                    cache.Update(pair.Key, pair.Value ?? "");
+            }
+        }
+
         [MethodImpl(256)]
         public bool CheckFast(uint num)
         {
@@ -160,24 +191,17 @@ namespace FEBuilderGBA
             }
         }
 
-        public void RepointEtcData(uint oldAddr, uint oldSize, uint newAddr)
+        public void RepointEtcData(uint oldAddr, uint oldSize, uint newAddr, bool keepSource = false)
         {
-            string fullfilename = U.ConfigEtcFilename(this.Type);
-            Dictionary<uint, string> newDic = new Dictionary<uint, string>();
+            var moved = new Dictionary<uint, string>();
             foreach (var pair in this.Cache)
             {
                 if (pair.Key >= oldAddr && pair.Key < oldAddr + oldSize)
-                {
-                    uint addr = (pair.Key - oldAddr) + newAddr;
-                    newDic[(pair.Key - oldAddr) + newAddr] = pair.Value;
-                }
-                else
-                {
-                    newDic[pair.Key] = pair.Value;
-                }
+                    moved.Add(pair.Key, pair.Value);
             }
-
-            this.Cache = newDic;
+            if (!keepSource)
+                foreach (uint key in moved.Keys) this.Cache.Remove(key);
+            foreach (var pair in moved) this.Cache[newAddr + (pair.Key - oldAddr)] = pair.Value;
         }
         public void ShrinkEtcData(uint blank_start_addr, uint blank_size)
         {

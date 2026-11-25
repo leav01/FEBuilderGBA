@@ -13,6 +13,8 @@ namespace FEBuilderGBA
     {
         //実行完了後のコールバック
         Func<uint,uint,int> CallbackAfterRun = null;
+        InputFormRef tableOwner;
+        bool updatingOwner;
         //関連ずけられていないデータの拡張を許可する
         public bool CanAllowExtensionUnrelatedData = false;
 
@@ -48,6 +50,7 @@ namespace FEBuilderGBA
 
         public void FromInputFormRef(InputFormRef inputFormRef, Func<uint,uint,int> callbackAfterRun)
         {
+            this.tableOwner = inputFormRef;
             this.CallbackAfterRun = callbackAfterRun;
             if (inputFormRef.ReadStartAddress == null)
             {
@@ -339,15 +342,38 @@ namespace FEBuilderGBA
             }
             return 16;
         }
+        uint RequestedTableBytes()
+        {
+            decimal bytes = MoveBlockSize.Value * (NewDataCount.Value + 1);
+            return bytes > 0 && bytes <= RomAddressSpace.LinearSize ? (uint)bytes : 0;
+        }
+
+        bool PrepareDestination(uint start, uint bytes, uint padding, out uint destination)
+        {
+            ROM rom = Program.ROM;
+            destination = start;
+            if (bytes == 0 || start <= 0x100 || !RomAddressSpace.Contains(RomAddressSpace.LinearSize, start, bytes))
+            {
+                R.ShowStopError("Table does not fit in the cartridge address space.");
+                return false;
+            }
+            if (start != MoveAddress.Value && (ulong)start + bytes + padding <= (uint)rom.Data.Length)
+                destination += padding;
+            uint end = destination + bytes;
+            return end <= rom.Data.Length || rom.ResizeForStagedEdit(end, Text);
+        }
+
         //空き領域の探索
         private void SearchFreespaceButton_Click(object sender, EventArgs e)
         {
             FreeSpaceList.Items.Clear();
+            uint bytes = RequestedTableBytes();
+            if (bytes == 0) return;
 
             if (U.isSafetyOffset((uint)MoveAddress.Value))
             {
                 //現在のデータが末尾の場合
-                uint currentDataLength = (uint)(this.MoveBlockSize.Value * (DataCount.Value + 1) + MoveAddress.Value);
+                decimal currentDataLength = this.MoveBlockSize.Value * (DataCount.Value + 1) + MoveAddress.Value;
                 if (currentDataLength == Program.ROM.Data.Length)
                 {
                     uint p = (uint)this.MoveAddress.Value;
@@ -355,9 +381,7 @@ namespace FEBuilderGBA
                 }
             }
 
-            uint newSize = (uint)(MoveBlockSize.Value * (NewDataCount.Value + 1)) + GetPaddingSpace();
-
-            List<uint> list = SearchFreeSpace(newSize, CondFreeSpace.SelectedIndex);
+            List<uint> list = SearchFreeSpace(bytes, GetPaddingSpace(), CondFreeSpace.SelectedIndex);
             foreach (uint addr in list)
             {
                 if (addr >= Program.ROM.Data.Length)
@@ -378,12 +402,18 @@ namespace FEBuilderGBA
         }
 
         //空き領域の探索
-        static List<uint> SearchFreeSpace(uint newSize, int condFreeSpace)
+        static List<uint> SearchFreeSpace(uint bytes, uint padding, int condFreeSpace)
         {
             List<uint> addrList = new List<uint>();
+            uint newSize = bytes + padding;
             if (Program.ROM.IsLinear64)
             {
                 uint end = Program.ROM.FindOwnedTail(newSize);
+                if (end == U.NOT_FOUND)
+                {
+                    uint tight = Program.ROM.FindOwnedTail(bytes);
+                    if ((ulong)tight + bytes + padding > (uint)Program.ROM.Data.Length) end = tight;
+                }
                 if (end != U.NOT_FOUND) addrList.Add(end);
                 return addrList;
             }
@@ -437,8 +467,10 @@ namespace FEBuilderGBA
             
             //末尾
             addr = U.Padding4((uint)Program.ROM.Data.Length);
-            if (RomAddressSpace.Contains(RomAddressSpace.StandardSize, addr, newSize))
-            {//32MBを超えられないためチェック.
+            uint limit = OptionForm.rom_extends() == OptionForm.rom_extends_enum.YES
+                ? (uint)RomAddressSpace.LinearSize : RomAddressSpace.StandardSize;
+            if (RomAddressSpace.Contains(limit, addr, bytes))
+            {
                 addrList.Add(addr);
             }
             return addrList;
@@ -547,7 +579,7 @@ namespace FEBuilderGBA
         {
             //末尾
             uint addr = U.Padding4((uint)Program.ROM.Data.Length);
-            if (addr + newSize < 0x02000000)
+            if (RomAddressSpace.Contains(RomAddressSpace.StandardSize, addr, newSize))
             {//32MBを超えられないためチェック.
                 return addr;
             }
@@ -736,18 +768,51 @@ namespace FEBuilderGBA
                 return;
             }
 
+            uint oldBase = tableOwner == null ? 0 : tableOwner.BaseAddress;
+            uint oldCount = tableOwner == null ? 0 : tableOwner.DataCount;
+            var list = tableOwner == null ? null : tableOwner.AddressList;
+            int oldRow = list == null ? -1 : list.SelectedIndex;
+            try
+            {
+                Program.Undo.RunEditGroup(Text, ApplyTableChange);
+            }
+            catch (Exception error)
+            {
+                if (updatingOwner && tableOwner != null &&
+                    (tableOwner.SelfForm == null || !tableOwner.SelfForm.IsDisposed))
+                {
+                    tableOwner.ReInit(oldBase, oldCount);
+                    if (list != null && oldRow < list.Items.Count) list.SelectedIndex = oldRow;
+                }
+                R.ShowStopError("Table resize failed: {0}", error.Message);
+            }
+            finally { updatingOwner = false; }
+        }
+
+        bool FinishTableChange(uint address)
+        {
+            InputFormRef.ClearCacheDataCount();
+            if (CallbackAfterRun != null)
+            {
+                updatingOwner = true;
+                CallbackAfterRun(address, (uint)NewDataCount.Value);
+            }
+            Close();
+            return true;
+        }
+
+        bool ApplyTableChange()
+        {
             //もともとのアドレスが0の場合は確保だけやる.
             if (IsBadBaseAddress((uint)this.MoveAddress.Value))
             {
-                AllocOnly();
-                return;
+                return AllocOnly();
             }
 
             //既存のデータより小さくなる、または同数の場合
             if (NewDataCount.Value <= DataCount.Value)
             {
-                ShrinkAlloc();
-                return ;
+                return ShrinkAlloc();
             }
 
             if (FreeSpaceList.SelectedIndex < 0)
@@ -759,7 +824,7 @@ namespace FEBuilderGBA
                     , title
                     , MessageBoxButtons.OK
                     , MessageBoxIcon.Error);
-                return;
+                return false;
             }
 
             if (this.DataPointerList.Items.Count <= 0)
@@ -769,19 +834,19 @@ namespace FEBuilderGBA
                     DialogResult dr = R.ShowNoYes("書き換えるポインタが一つもありません。\r\nこのデータは参照されていない可能性があります。\r\n危険なので停止することを推奨しますが、続行しますか？");
                     if (dr != DialogResult.Yes)
                     {
-                        return;
+                        return false;
                     }
                 }
             }
             else if (this.DataPointerList.SelectedIndex < 0)
             {
                 R.ShowStopError("書き換えるポインタを一つは選択してください");
-                return;
+                return false;
             }
 
             uint paddingSize = GetPaddingSpace();
             uint freeSpaceAddr = U.atoh(FreeSpaceList.Text);
-            uint newSize = (uint)(MoveBlockSize.Value * (NewDataCount.Value + 1));
+            uint newSize = RequestedTableBytes();
             if (freeSpaceAddr <= 0x100 || newSize <= 0)
             {//空き領域のアドレスの指定がおかしい.
                 string text = R.Error("空き領域のポインタまたはサイズが正しくありません");
@@ -790,12 +855,11 @@ namespace FEBuilderGBA
                     , title
                     , MessageBoxButtons.OK
                     , MessageBoxIcon.Error);
-                return;
+                return false;
             }
 
             uint moveAddress = (uint)MoveAddress.Value;
-            uint movesize = (uint)(MoveBlockSize.Value * (DataCount.Value) );
-            if ( !U.isSafetyOffset(moveAddress) )
+            if (!U.isSafetyOffset(moveAddress) || MoveAddress.Value + MoveBlockSize.Value * (DataCount.Value + 1) > Program.ROM.Data.Length)
             {//データ元のアドレスの指定がおかしい.
                 string text = R.Error("コピー元のアドレス指定が正しくありません");
                 string title = R._("エラー");
@@ -803,28 +867,16 @@ namespace FEBuilderGBA
                     , title
                     , MessageBoxButtons.OK
                     , MessageBoxIcon.Error);
-                return;
+                return false;
             }
 
-            {
-                uint currentDataLength = (uint)(this.MoveBlockSize.Value * (DataCount.Value + 1) + MoveAddress.Value);
-                if (currentDataLength == Program.ROM.Data.Length)
-                {
-                    uint p = (uint)this.MoveAddress.Value;
-                    if (freeSpaceAddr == p)
-                    {
-                        //現在のデータが末尾の場合、移動させずにそのまま利用する FAST ALLOC
-                        //移動させないため、元のデータをクリアしてはいけない
-                        TreatmentOldData.SelectedIndex = 2;
-                    }
-                }
-            }
+            uint movesize = (uint)(MoveBlockSize.Value * DataCount.Value);
             
             //移動前ポインタがおかしい.
             foreach (string item in this.DataPointerList.SelectedItems)
             {
                 uint p = U.atoh(item);
-                if (!U.isSafetyOffset(p))
+                if (!U.isSafetyOffset(p) || !RomAddressSpace.Contains((uint)Program.ROM.Data.Length, p, 4))
                 {
                     string text = R.Error("影響を受けるポインタ({0})が正しくありません", U.ToHexString(p));
                     string title = R._("エラー");
@@ -832,32 +884,19 @@ namespace FEBuilderGBA
                         , title
                         , MessageBoxButtons.OK
                         , MessageBoxIcon.Error);
-                    return;
+                    return false;
                 }
             }
 
 
-            Undo.UndoData undodata = Program.Undo.NewUndoData(this.Text);
-            if (freeSpaceAddr + newSize + paddingSize> Program.ROM.Data.Length)
-            {//ファイル末尾に追加するなどで、既存のデータ領域を超えてしまう場合は、データを延ばす.
-                paddingSize = 0; //末尾に入れる場合 paddingいる？
-                bool isResizeSuccess  = Program.ROM.write_resize_data(freeSpaceAddr + newSize + paddingSize);
-                if (isResizeSuccess == false)
-                {
-                    return;
-                }
+            uint newDataAddr;
+            if (!PrepareDestination(freeSpaceAddr, newSize, paddingSize, out newDataAddr)) return false;
+            if (newDataAddr != moveAddress && newDataAddr < moveAddress + movesize + (uint)MoveBlockSize.Value
+                && moveAddress < newDataAddr + newSize)
+            {
+                R.ShowStopError("The destination overlaps the source table.");
+                return false;
             }
-            if (freeSpaceAddr + paddingSize + movesize > Program.ROM.Data.Length)
-            {//newSizeが元サイズより小さい場合???
-                bool isResizeSuccess = Program.ROM.write_resize_data(freeSpaceAddr + paddingSize + movesize);
-                if (isResizeSuccess == false)
-                {
-                    return;
-                }
-            }
-
-            //移動後の場所
-            uint newDataAddr = freeSpaceAddr + paddingSize;
             //各種サイズ
             uint dataCount = (uint)(DataCount.Value);
             uint blockSize = (uint)(MoveBlockSize.Value);
@@ -867,36 +906,19 @@ namespace FEBuilderGBA
 
             //移動処理
             byte[] original =  Program.ROM.getBinaryData(moveAddress,movesize);
-            Program.ROM.write_range(newDataAddr, original, undodata);
+            Program.ROM.write_range(newDataAddr, original);
 
-            if (NewDataInit.SelectedIndex == 2)
-            {//02=新規確保部分はデータの2番目で埋める
-                if (movesize <= blockSize * 2)
-                {//サイズが足りないのでオーダーは実行不可能
-                    NewDataInit.SelectedIndex = 0;
-                }
-                else
-                {
-                    byte[] top_seconddata = U.getBinaryData(original, blockSize, blockSize);
-                    for (uint i = dataCount; i < newDataCount; i++)
-                    {
-                        Program.ROM.write_range(newDataAddr + (i * blockSize), top_seconddata);
-                    }
-                }
+            uint addedBytes = (newDataCount - dataCount) * blockSize;
+            if (NewDataInit.SelectedIndex == 1 || dataCount == 0)
+            {
+                Program.ROM.write_fill(newDataAddr + movesize, addedBytes, 0);
             }
-            if (NewDataInit.SelectedIndex == 0)
-            {//00=新規確保部分はデータの1番目で埋める
-                if (movesize <= 0)
-                {//サイズ0なのでオーダーは実行不可能
-                }
-                else
-                {
-                    byte[] top_onedata = U.getBinaryData(original, 0, blockSize);
-                    for (uint i = dataCount; i < newDataCount; i++)
-                    {
-                        Program.ROM.write_range(newDataAddr + (i * blockSize), top_onedata);
-                    }
-                }
+            else
+            {
+                uint sample = NewDataInit.SelectedIndex == 2 && dataCount >= 2 ? blockSize : 0;
+                byte[] record = U.getBinaryData(original, sample, blockSize);
+                for (uint i = dataCount; i < newDataCount; i++)
+                    Program.ROM.write_range(newDataAddr + i * blockSize, record);
             }
 
             //もともとの終端データを末尾に移動.
@@ -907,48 +929,38 @@ namespace FEBuilderGBA
             {
                 uint p = U.atoh(item);
 
-                Program.ROM.write_p32(p, newDataAddr, undodata);
+                Program.ROM.write_p32(p, newDataAddr);
             }
             //etcデータの変更
-            RepointEtcData(moveAddress, movesize, newDataAddr);
+            bool keepSource = DataPointerList.SelectedItems.Count != DataPointerList.Items.Count;
+            RepointEtcData(moveAddress, movesize, newDataAddr, keepSource);
 
-            //元データの処遇
-            if (TreatmentOldData.SelectedIndex == 0)
-            {//00=移動前のデータは0x00でクリア
-                byte[] fill = U.FillArray(movesize, 0x00);
-                Program.ROM.write_range(moveAddress, fill, undodata);
-            }
-            else if (TreatmentOldData.SelectedIndex == 0)
-            {//01=移動前のデータは0xFFでクリア
-                byte[] fill = U.FillArray(movesize, 0xff);
-                Program.ROM.write_range(moveAddress, fill, undodata);
-            }
-
-            Program.Undo.Push(undodata);
-            this.Close();
-
-            if (this.CallbackAfterRun != null)
+            // Unselected references still own the old table.
+            if (newDataAddr != moveAddress && !keepSource
+                && TreatmentOldData.SelectedIndex < 2)
             {
-                this.CallbackAfterRun(newDataAddr, (uint)NewDataCount.Value);
+                byte fill = TreatmentOldData.SelectedIndex == 1 ? (byte)0xff : (byte)0;
+                Program.ROM.write_fill(moveAddress, movesize, fill);
             }
 
+            return FinishTableChange(newDataAddr);
         }
 
         //縮小処理
-        private void ShrinkAlloc()
+        bool ShrinkAlloc()
         {
             //もともとのアドレスが0の場合は確保だけやる専用ルーチンなのでここには来ない.
             Debug.Assert(IsBadBaseAddress((uint)this.MoveAddress.Value) == false);
 
             uint moveAddress = (uint)MoveAddress.Value;
-            uint movesize = (uint)(MoveBlockSize.Value * (DataCount.Value));
-            if (!U.isSafetyOffset(moveAddress))
+            if (!U.isSafetyOffset(moveAddress) || MoveAddress.Value + MoveBlockSize.Value * (DataCount.Value + 1) > Program.ROM.Data.Length)
             {//データ元のアドレスの指定がおかしい.
                 Debug.Assert(false);
-                return;
+                return false;
             }
 
             //各種サイズ
+            uint movesize = (uint)(MoveBlockSize.Value * DataCount.Value);
             uint dataCount = (uint)(DataCount.Value);
             uint blockSize = (uint)(MoveBlockSize.Value);
             uint newDataCount = (uint)(NewDataCount.Value);
@@ -965,7 +977,6 @@ namespace FEBuilderGBA
             else
             {
                 //縮小処理
-                Undo.UndoData undodata = Program.Undo.NewUndoData(this.Text);
 
                 //終端データ
                 byte[] term_onedata = Program.ROM.getBinaryData(moveAddress + movesize, blockSize);
@@ -974,43 +985,21 @@ namespace FEBuilderGBA
                 Program.ROM.write_range(moveAddress + ((newDataCount) * blockSize), term_onedata);
 
                 //元データの処遇
-                uint blank_size = (dataCount - (newDataCount + 1)) * blockSize;
-                uint blank_start_addr = moveAddress + ((newDataCount + 1) * blockSize);
-                if (blank_size == 0)
+                uint blankSize = (dataCount - newDataCount) * blockSize;
+                uint blankStart = moveAddress + (newDataCount + 1) * blockSize;
+                if (TreatmentOldData.SelectedIndex < 2)
                 {
-                    //元データを消す必要がない
-                }
-                else if (TreatmentOldData.SelectedIndex == 0)
-                {//00=移動前のデータは0x00でクリア
-                    byte[] fill = U.FillArray(blank_size, 0x00);
-                    Program.ROM.write_range(blank_start_addr, fill, undodata);
-
-                    //etcデータの変更
-                    ShrinkEtcData(blank_start_addr, blank_size);
-                }
-                else if (TreatmentOldData.SelectedIndex == 0)
-                {//01=移動前のデータは0xFFでクリア
-                    byte[] fill = U.FillArray(blank_size, 0xff);
-                    Program.ROM.write_range(blank_start_addr, fill, undodata);
-
-                    //etcデータの変更
-                    ShrinkEtcData(blank_start_addr, blank_size);
+                    byte fill = TreatmentOldData.SelectedIndex == 1 ? (byte)0xff : (byte)0;
+                    Program.ROM.write_fill(blankStart, blankSize, fill);
+                    ShrinkEtcData(blankStart, blankSize);
                 }
 
-
-                Program.Undo.Push(undodata);
             }
 
-            this.Close();
-
-            if (this.CallbackAfterRun != null)
-            {
-                this.CallbackAfterRun(moveAddress, (uint)NewDataCount.Value);
-            }
-
+            return FinishTableChange(moveAddress);
         }
         //確保だけやる.
-        private void AllocOnly()
+        bool AllocOnly()
         {
             if (FreeSpaceList.SelectedIndex < 0)
             {
@@ -1021,12 +1010,12 @@ namespace FEBuilderGBA
                     , title
                     , MessageBoxButtons.OK
                     , MessageBoxIcon.Error);
-                return;
+                return false;
             }
 
             uint paddingSize = GetPaddingSpace();
             uint freeSpaceAddr = U.atoh(FreeSpaceList.Text);
-            uint newSize = (uint)(MoveBlockSize.Value * (NewDataCount.Value + 1));
+            uint newSize = RequestedTableBytes();
             if (freeSpaceAddr <= 0x100 || newSize <= 0)
             {//空き領域のアドレスの指定がおかしい.
                 string text = R.Error("空き領域のポインタまたはサイズが正しくありません。0x0 - 0x100までの領域は危険なので移動できません");
@@ -1035,39 +1024,18 @@ namespace FEBuilderGBA
                     , title
                     , MessageBoxButtons.OK
                     , MessageBoxIcon.Error);
-                return;
+                return false;
             }
 
 
-            Undo.UndoData undodata = Program.Undo.NewUndoData(this.Text);
 
-            if (freeSpaceAddr + newSize + paddingSize > Program.ROM.Data.Length)
-            {//ファイル末尾に追加するなどで、既存のデータ領域を超えてしまう場合は、データを延ばす.
-                paddingSize = 0; //末尾に入れる場合 paddingいる？
-                bool isResizeSuccess = Program.ROM.write_resize_data(freeSpaceAddr + newSize + paddingSize);
-                if (isResizeSuccess == false)
-                {
-                    return;
-                }
-            }
-
-            //移動後の場所
-            uint newDataAddr = freeSpaceAddr + paddingSize;
-
-            uint dataCount = (uint)(MoveBlockSize.Value);
-            uint newDataCount = (uint)(NewDataCount.Value);
+            uint newDataAddr;
+            if (!PrepareDestination(freeSpaceAddr, newSize, paddingSize, out newDataAddr)) return false;
 
             //確保処理
             Program.ROM.write_range(newDataAddr, U.FillArray(newSize, 0));
 
-            Program.Undo.Push(undodata);
-            this.Close();
-
-            if (this.CallbackAfterRun != null)
-            {
-                this.CallbackAfterRun(newDataAddr, (uint)NewDataCount.Value);
-            }
-
+            return FinishTableChange(newDataAddr);
         }
 
         private void DataSize_ValueChanged(object sender, EventArgs e)
@@ -1084,10 +1052,15 @@ namespace FEBuilderGBA
             SimpleDataCount.Text = DataCount.Value.ToString();
         }
 
-        public static void RepointEtcData(uint oldAddr,uint oldSize , uint newAddr)
+        public static void RepointEtcData(uint oldAddr,uint oldSize, uint newAddr)
         {
-            Program.LintCache.RepointEtcData(oldAddr, oldSize, newAddr);
-            Program.CommentCache.RepointEtcData(oldAddr, oldSize, newAddr);
+            RepointEtcData(oldAddr, oldSize, newAddr, false);
+        }
+
+        static void RepointEtcData(uint oldAddr,uint oldSize, uint newAddr, bool keepSource)
+        {
+            Program.LintCache.RepointEtcData(oldAddr, oldSize, newAddr, keepSource);
+            Program.CommentCache.RepointEtcData(oldAddr, oldSize, newAddr, keepSource);
         }
         public static void ShrinkEtcData(uint blank_start_addr,uint blank_size)
         {

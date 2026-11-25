@@ -7693,7 +7693,7 @@ namespace FEBuilderGBA
         }
         public static string GetDigitHintAndLabel(uint v)
         {
-            if (v >= 0x02000000 && v < 0x0A000000)
+            if ((v >= 0x02000000 && v < 0x08000000) || U.isPointer(v))
             {
                 string label = Program.AsmMapFileAsmCache.GetName(v);
                 if (label != "")
@@ -7705,7 +7705,7 @@ namespace FEBuilderGBA
         }
         public static string GetU32Hint(uint v)
         {
-            if (v >= 0x02000000 && v < 0x0A000000)
+            if ((v >= 0x02000000 && v < 0x08000000) || U.isPointer(v))
             {
                 string label = Program.AsmMapFileAsmCache.GetName(v);
                 if (label != "")
@@ -10294,8 +10294,11 @@ namespace FEBuilderGBA
             , Undo.UndoData undodata
         )
         {
+            uint length = (uint)Program.ROM.Data.Length;
+            if (writeindex >= datacount || baseaddress > length || datacount > (length-baseaddress)/4)
+                return U.NOT_FOUND;
             uint write_pointer = baseaddress + (4 * writeindex);
-            if (U.isSafetyOffset(write_pointer) == false)
+            if (!U.isSafetyOffset(write_pointer))
             {
                 return U.NOT_FOUND;
             }
@@ -10313,7 +10316,10 @@ namespace FEBuilderGBA
             write_addr = U.toOffset(write_addr);
 
             //オリジナルのサイズを求めます.
-            uint original_size = OriginalDataSize(
+            uint original_size;
+            if (Program.ROM.IsLinear64)
+                TextForm.ExclusiveTextLengths(baseaddress,datacount).TryGetValue(writeindex,out original_size);
+            else original_size = OriginalDataSize(
                  baseaddress
                 , baseaddress + (datacount * 4)
                 , data_start
@@ -10326,24 +10332,25 @@ namespace FEBuilderGBA
                 R.Error("この領域({0})は、余りに長すぎます({1} bytes)。おそらくデータが壊れている。よって、再利用しません", U.To0xHexString(write_addr), original_size);
                 original_size = 0;
             }
-            else if (write_addr + original_size > Program.ROM.Data.Length)
+            else if (!RomAddressSpace.Contains(length,write_addr,original_size))
             {//実データより長すぎる
                 R.Error("この領域({0})は、実データより長い({1} bytes)と判定された。実データのサイズに合わせる", U.To0xHexString(write_addr), original_size);
-                original_size = (uint)Program.ROM.Data.Length - write_addr;
+                original_size = write_addr < length ? length - write_addr : 0;
             }
 
 
             Debug.Assert(original_size < 0x100000);
             if (dataByte.Length == 0)
             {//文字列長が0
-                undodata.list.Add(new Undo.UndoPostion(write_addr, original_size));
-
-                //文字列データの書き込み.
-                Program.ROM.write_fill(write_addr, original_size, 0x00);
+                if (original_size != 0)
+                {
+                    undodata.list.Add(new Undo.UndoPostion(write_addr, original_size));
+                    Program.ROM.write_fill(write_addr, original_size, 0x00);
+                }
 
                 //Text00のnullアドレスに戻します。
                 uint text_id_0_pointer = Program.ROM.u32(baseaddress);
-                Program.ROM.write_u32(write_pointer, text_id_0_pointer);
+                Program.ROM.write_u32(write_pointer, text_id_0_pointer, undodata);
                 return U.toOffset(text_id_0_pointer);
             }
             if (dataByte.Length <= original_size)
@@ -10358,11 +10365,11 @@ namespace FEBuilderGBA
 
                 if (raiseUnHuffman)
                 {//un-Huffman化する.
-                    Program.ROM.write_u32(write_pointer, FETextEncode.ConvertPointerToUnHuffmanPatchPointer(U.toROMPointer(write_addr)));
+                      Program.ROM.write_u32(write_pointer, FETextEncode.ConvertPointerToUnHuffmanPatchPointer(U.toROMPointer(write_addr)), undodata);
                 }
                 else
                 {//un-Huffman化しない.
-                    Program.ROM.write_u32(write_pointer, U.toROMPointer(write_addr));
+                    Program.ROM.write_p32(write_pointer, write_addr, undodata);
                 }
 
                 return write_addr;
@@ -10378,9 +10385,9 @@ namespace FEBuilderGBA
 
             //元データの保存
             undodata.list.Add(new Undo.UndoPostion(write_pointer, 4));
-            undodata.list.Add(new Undo.UndoPostion(write_addr, original_size));
             if (original_size > 0)
             {
+                undodata.list.Add(new Undo.UndoPostion(write_addr, original_size));
                 //元データをクリアします.
                 byte[] fill = U.FillArray(original_size, 0x00);
                 Program.ROM.write_range(write_addr, fill);

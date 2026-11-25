@@ -286,9 +286,18 @@ namespace FEBuilderGBA
 
                 //上書きするテキスト領域を再利用リストに突っ込む
                 List<Address> list = new List<FEBuilderGBA.Address>();
+                var exclusive = Program.ROM.IsLinear64 ? TextForm.ExclusiveTextLengths(this.TextBaseAddress,this.MaxTextCount) : null;
                 foreach (var pair in textDataDic)
                 {
-                    AddRecycle(pair.Key, list);
+                    if (exclusive == null) AddRecycle(pair.Key, list);
+                    else
+                    {
+                        uint size;
+                        if (pair.Key == 0 || !exclusive.TryGetValue(pair.Key,out size)) continue;
+                        uint ptr = Program.ROM.u32(this.TextBaseAddress+4*pair.Key) & 0x7fffffff;
+                        FEBuilderGBA.Address.AddAddress(list,U.toOffset(ptr),size,U.NOT_FOUND,
+                            "text " + U.ToHexString(pair.Key),FEBuilderGBA.Address.DataTypeEnum.BIN);
+                    }
                 }
                 this.Recycle.AddRecycle(list);
                 this.Recycle.RecycleOptimize();
@@ -301,7 +310,6 @@ namespace FEBuilderGBA
 
                 foreach (var pair in textDataDic)
                 {
-                    AddRecycle(pair.Key, list);
                     //次の数字があったので、現在のテキストの書き込み.
                     pleaseWait.DoEvents("Write:" + U.To0xHexString(pair.Key));
                     WriteText(pair.Key, pair.Value, undodata);

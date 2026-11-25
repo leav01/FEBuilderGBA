@@ -329,6 +329,52 @@ namespace FEBuilderGBA
             return aal;
         }
 
+        // Return only complete text ranges owned by a single table entry. A later
+        // entry can start inside an earlier stream, even when its encoding flag differs.
+        internal static Dictionary<uint,uint> ExclusiveTextLengths(uint table, uint count)
+        {
+            ROM rom = Program.ROM;
+            var sizes = new Dictionary<uint,uint>();
+            uint limit = (uint)rom.Data.Length;
+            if (table > limit || count > (limit-table)/4) return sizes;
+            var entries = new List<KeyValuePair<uint,uint>>();
+            var lengths = new Dictionary<uint,uint>();
+            var decoder = new FETextDecode();
+            for (uint id = 0; id < count; id++)
+            {
+                uint raw = rom.u32(table+4*id);
+                bool literal = FETextEncode.IsUnHuffmanPatchPointer(raw);
+                uint ptr = literal ? FETextEncode.ConvertUnHuffmanPatchToPointer(raw) : raw;
+                if (!U.isSafetyPointer(ptr,rom)) continue;
+                uint start = ptr - RomAddressSpace.Base;
+                if (!lengths.ContainsKey(raw))
+                {
+                    int length;
+                    if (literal)
+                    {
+                        uint end = start;
+                        while (end < limit && rom.Data[end] != 0) end++;
+                        length = end < limit ? (int)(end - start + 1) : 0;
+                    }
+                    else decoder.huffman_decode(start,out length);
+                    lengths.Add(raw, length > 0 && length <= limit-start ? (uint)length : 0);
+                }
+                entries.Add(new KeyValuePair<uint,uint>(start,id));
+            }
+            entries.Sort((a,b) => a.Key.CompareTo(b.Key));
+            uint previousEnd = 0;
+            for (int i = 0; i < entries.Count; i++)
+            {
+                uint start = entries[i].Key, id = entries[i].Value;
+                uint length = lengths[rom.u32(table+id*4)];
+                uint end = length == 0 ? limit : start + length;
+                if (length != 0 && previousEnd <= start && (i+1 == entries.Count || end <= entries[i+1].Key)
+                    && (end <= table || start >= table+count*4)) sizes.Add(id,length);
+                previousEnd = Math.Max(previousEnd,end);
+            }
+            return sizes;
+        }
+
         public static bool Is_RAMPointerArea(uint addr)
         {
             return (U.is_03RAMPointer(addr)

@@ -46,7 +46,7 @@ namespace FEBuilderGBA
             public uint filesize { get; internal set; }
             internal uint usedEnd;
             internal bool wasModified;
-            internal Dictionary<uint, string> notesBefore, notesAfter;
+            internal EtcCache.Changes notes, lint;
             public bool is_f5test { get; internal set; }
 
         };
@@ -55,16 +55,21 @@ namespace FEBuilderGBA
         public int PostionWhenFileSaving { get; private set; } //ファイルを保存したときの終端
         byte[] RollBackCancelBackup; //ロールバックをキャンセルするためのバックアップ
         uint rollbackUsedEnd;
-        internal bool InPatchGroup { get; private set; }
+        internal bool InEditGroup { get; private set; }
 
-        internal bool RunPatchGroup(string name, Func<bool> install)
+        internal bool RunEditGroup(string name, Func<bool> apply)
         {
             var notes = Program.CommentCache == null ? null : Program.CommentCache.Snapshot();
+            var lint = Program.LintCache == null ? null : Program.LintCache.Snapshot();
             bool success = false;
-            if (InPatchGroup)
+            if (InEditGroup)
             {
-                try { return success = install(); }
-                finally { if (!success && notes != null) Program.CommentCache.Restore(notes); }
+                try { return success = apply(); }
+                finally
+                {
+                    if (!success && notes != null) Program.CommentCache.Restore(notes);
+                    if (!success && lint != null) Program.LintCache.Restore(lint);
+                }
             }
 
             ROM rom = Program.ROM;
@@ -74,10 +79,10 @@ namespace FEBuilderGBA
             int cursor = Postion;
             byte[] redo = RollBackCancelBackup;
             uint redoEnd = rollbackUsedEnd;
-            InPatchGroup = true;
+            InEditGroup = true;
             try
             {
-                if (!install()) return false;
+                if (!apply()) return false;
                 // Some imports use direct array writes. Compare the whole image, keeping
                 // only changed pages in long-lived history, including any truncated tail.
                 for (int start = 0; start < original.Length; start += 4096)
@@ -90,23 +95,8 @@ namespace FEBuilderGBA
                     Buffer.BlockCopy(original, i, bytes, 0, bytes.Length);
                     group.list.Add(new UndoPostion((uint)i, bytes));
                 }
-                if (notes != null)
-                {
-                    var after = Program.CommentCache.Snapshot();
-                    var keys = new HashSet<uint>(notes.Keys);
-                    keys.UnionWith(after.Keys);
-                    group.notesBefore = new Dictionary<uint, string>();
-                    group.notesAfter = new Dictionary<uint, string>();
-                    foreach (uint key in keys)
-                    {
-                        string oldValue, newValue;
-                        notes.TryGetValue(key, out oldValue);
-                        after.TryGetValue(key, out newValue);
-                        if (oldValue == newValue) continue;
-                        group.notesBefore.Add(key, oldValue);
-                        group.notesAfter.Add(key, newValue);
-                    }
-                }
+                group.notes = EtcCache.Changes.Between(notes, Program.CommentCache);
+                group.lint = EtcCache.Changes.Between(lint, Program.LintCache);
                 success = true;
                 return true;
             }
@@ -124,20 +114,21 @@ namespace FEBuilderGBA
                     if (success)
                     {
                         if (hadCommit || group.list.Count != 0 || original.Length != rom.Data.Length ||
-                            group.usedEnd != rom.UsedEnd || (group.notesAfter != null && group.notesAfter.Count != 0))
+                            group.usedEnd != rom.UsedEnd || group.notes != null || group.lint != null)
                             Push(group);
                     }
                     else
                     {
                         rom.RestoreEditSnapshot(original, group.usedEnd, group.wasModified);
                         if (notes != null) Program.CommentCache.Restore(notes);
+                        if (lint != null) Program.LintCache.Restore(lint);
                         PatchForm.ClearCheckIF();
                         if (hadCommit) Program.ReLoadSetting();
                         InputFormRef.ClearCacheDataCount();
                         InputFormRef.InvalidateALLForms();
                     }
                 }
-                finally { InPatchGroup = false; }
+                finally { InEditGroup = false; }
             }
         }
 
@@ -256,9 +247,9 @@ namespace FEBuilderGBA
             int old = Postion;
             if (!RollbackROM(pos, Program.ROM)) return;
             for (int i = old - 1; i >= pos; i--)
-                RestoreNotes(UndoBuffer[i].notesBefore);
+                RestoreAnnotations(UndoBuffer[i], false);
             for (int i = old; i < pos; i++)
-                RestoreNotes(UndoBuffer[i].notesAfter);
+                RestoreAnnotations(UndoBuffer[i], true);
             PatchForm.ClearCheckIF();
             //書き込んだのでデータの長さキャッシュをクリアする.
             InputFormRef.ClearCacheDataCount();
@@ -267,11 +258,10 @@ namespace FEBuilderGBA
             //すべてのフォームを再描画
             InputFormRef.InvalidateALLForms();
         }
-        static void RestoreNotes(Dictionary<uint, string> changes)
+        static void RestoreAnnotations(UndoData data, bool forward)
         {
-            if (changes == null || Program.CommentCache == null) return;
-            foreach (var pair in changes)
-                Program.CommentCache.Update(pair.Key, pair.Value ?? "");
+            if (data.notes != null) data.notes.Apply(Program.CommentCache, forward);
+            if (data.lint != null) data.lint.Apply(Program.LintCache, forward);
         }
 
         public void TestPlayThisVersion(int pos)

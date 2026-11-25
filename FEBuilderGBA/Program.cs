@@ -607,7 +607,7 @@ namespace FEBuilderGBA
         static void ReLoadEventScript()
         {
             // Installing code reloads script definitions in the same editing session.
-            if (Undo == null || !Undo.InPatchGroup || CommentCache == null)
+            if (Undo == null || !Undo.InEditGroup || CommentCache == null)
             {
                 FlagCache = new EtcCacheFLag();
                 UseTextIDCache = new EtcCacheTextID();

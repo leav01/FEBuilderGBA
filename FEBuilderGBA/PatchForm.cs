@@ -104,7 +104,7 @@ namespace FEBuilderGBA
         {
             string path = Path.GetFullPath(patch.PatchFileName);
             if (!installing.Add(path)) return;
-            try { Program.Undo.RunPatchGroup(patch.Name, install); }
+            try { Program.Undo.RunEditGroup(patch.Name, install); }
             finally { installing.Remove(path); }
         }
 
@@ -8879,7 +8879,7 @@ namespace FEBuilderGBA
         public string UpdatePatch(PatchSt patch)
         {
             string error = "";
-            Program.Undo.RunPatchGroup(patch.Name, delegate {
+            Program.Undo.RunEditGroup(patch.Name, delegate {
                 error = UpdatePatchCore(patch);
                 return error.Length == 0;
             });

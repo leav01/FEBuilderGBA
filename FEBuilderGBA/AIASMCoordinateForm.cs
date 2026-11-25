@@ -27,7 +27,7 @@ namespace FEBuilderGBA
                 DialogResult dr = R.ShowYesNo(alllocQMessage);
                 if (dr == System.Windows.Forms.DialogResult.Yes)
                 {
-                    uint addr = U.toPointer(NewAlloc());
+                    uint addr = U.toROMPointer(NewAlloc());
                     U.ForceUpdate(src, addr);
                 }
             }
@@ -37,7 +37,7 @@ namespace FEBuilderGBA
                 DialogResult dr = R.ShowYesNo(alllocQMessage);
                 if (dr == System.Windows.Forms.DialogResult.Yes)
                 {
-                    uint addr = U.toPointer(NewAlloc());
+                    uint addr = U.toROMPointer(NewAlloc());
                     U.ForceUpdate(src, addr);
                 }
             }

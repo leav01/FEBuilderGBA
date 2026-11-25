@@ -13,16 +13,16 @@ namespace FEBuilderGBA
         const int High = RomAddressSpace.StandardSize;
         const int Limit = RomAddressSpace.LinearSize;
         const string Magic = "FEB-LINEAR64-1\n";
-        // Portraits, texts, chapters and battle terrains in each fingerprinted original.
+        // Portraits, texts, chapters, battle terrains and song entries in each fingerprinted original.
         static readonly Dictionary<string, int[]> Profiles = new Dictionary<string, int[]> {
-            {"e62288883544705b18f1a0753896fdd865a628fb4589135813b16a972a4c1557", new[]{231,3342,45,66}},
-            {"7ec691a7411864ab51765028156c5b8a3c23a317d23c95fbf07ac201212e25c0", new[]{229,4661,69,106}},
-            {"f1200d19771b366b6ead15dec0eee4a7785b538d894c069c36f7592321ee799b", new[]{229,4926,67,106}},
-            {"44fd343625ab9e6b90f63a80758c15066d526e6873fae91474006314a5ead464", new[]{175,3339,79,115}},
-            {"638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f", new[]{173,3404,79,115}}
+            {"e62288883544705b18f1a0753896fdd865a628fb4589135813b16a972a4c1557", new[]{231,3342,45,66,621}},
+            {"7ec691a7411864ab51765028156c5b8a3c23a317d23c95fbf07ac201212e25c0", new[]{229,4661,69,106,1000}},
+            {"f1200d19771b366b6ead15dec0eee4a7785b538d894c069c36f7592321ee799b", new[]{229,4926,67,106,1000}},
+            {"44fd343625ab9e6b90f63a80758c15066d526e6873fae91474006314a5ead464", new[]{175,3339,79,115,1000}},
+            {"638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f", new[]{173,3404,79,115,1000}}
         };
 
-        enum Resource { Palette, Text, Miniportrait, Map, BattleTerrain, Portrait }
+        enum Resource { Palette, Text, Miniportrait, Map, BattleTerrain, Portrait, SongHeader }
         sealed class Block
         {
             internal int Start, Size, Target, Equivalent = -1;
@@ -36,9 +36,12 @@ namespace FEBuilderGBA
                 return BitConverter.ToString(hash.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant();
         }
 
-        static InvalidDataException Conflict(int address, string reason)
+        static InvalidDataException Conflict(int address, string reason, int width = 1, uint? target = null)
         {
-            return new InvalidDataException(String.Format("Cannot relocate: conflict at 0x{0:X8}. {1}", Bus + address, reason));
+            string destination = target.HasValue ? String.Format("0x{0:X8}", target.Value) : "undetermined";
+            return new InvalidDataException(String.Format(
+                "Cannot relocate: conflict at 0x{0:X8}. {1} Source [0x{0:X8}, 0x{2:X8}); target {3}; operation: rebuild high ROM.",
+                Bus + address, reason, Bus + address + width, destination));
         }
 
         static string RecordDigest(byte[] data, uint used)
@@ -86,6 +89,12 @@ namespace FEBuilderGBA
 
         static IEnumerable<int> PointerSlots(ROM vanilla, int[] counts, Resource kind)
         {
+            if (kind == Resource.SongHeader)
+            {
+                int table = (int)vanilla.p32(vanilla.RomInfo.sound_table_pointer);
+                for (int i = 0; i < counts[4]; i++) yield return table + i * 8;
+                yield break;
+            }
             if (kind == Resource.BattleTerrain || kind == Resource.Palette)
             {
                 int table = (int)vanilla.p32(vanilla.RomInfo.battle_terrain_pointer);
@@ -146,6 +155,26 @@ namespace FEBuilderGBA
             return at - start;
         }
 
+        static int SongHeaderSize(byte[] data, int start, byte[] original, int low)
+        {
+            if (start > data.Length - 8 || low > original.Length - 8 ||
+                data[start] == 0 || data[start] > 16 || data[start] != original[low] ||
+                data[start+1] != 0 || original[low+1] != 0)
+                throw Conflict(start, "Unsupported MP2K track count or pattern block layout.");
+            int size = 8 + 4 * data[start];
+            if (size > data.Length - start || size > original.Length - low)
+                throw Conflict(start, "Truncated MP2K song header.");
+            // Priority and reverb are scalars. Preserve every instrument/track dependency
+            // until its format and internal references can be reconstructed independently.
+            for (int i = 4; i < size; i += 4)
+            {
+                uint ptr = BitConverter.ToUInt32(data, start + i);
+                if (ptr != BitConverter.ToUInt32(original, low + i) || ptr < Bus || ptr >= Bus + original.Length)
+                    throw Conflict(start + i, "Unverified MP2K instrument or track pointer.", 4, ptr);
+            }
+            return size;
+        }
+
         static byte[] Plan(ROM source, ROM vanilla, int[] counts, uint floor, out string report)
         {
             byte[] original = vanilla.Data, input = source.Data;
@@ -167,10 +196,11 @@ namespace FEBuilderGBA
                         palettes[Convert.ToBase64String(original, low, 32)] = low;
                     if (ptr == old) continue;
                     if (ptr < Bus + High || ptr >= Bus + input.Length)
-                        throw Conflict(slot, "Expected a pointer into the loaded high ROM.");
+                        throw Conflict(slot, "Expected a pointer into the loaded high ROM.", 4, ptr);
                     int start = (int)(ptr - Bus);
                     int size = 32;
                     if (text) size = TextSize(vanilla, input, start);
+                    else if (kind == Resource.SongHeader) size = SongHeaderSize(input, start, original, low);
                     else if (kind == Resource.Miniportrait && vanilla.RomInfo.version == 6) size = 512;
                     else if (kind == Resource.Portrait && vanilla.u8((uint)low) != 0x10)
                     {
@@ -178,14 +208,14 @@ namespace FEBuilderGBA
                         // Half-body extensions also change palette and mouth layouts.
                         if (start > input.Length - 4 || vanilla.u32((uint)low) != 0x00100400 ||
                             BitConverter.ToUInt32(input, start) != 0x00100400)
-                            throw Conflict(start, "Unsupported full portrait header or tile layout.");
+                            throw Conflict(start, "Unsupported full portrait header or tile layout.", Math.Min(4,input.Length-start), ptr);
                         size = 4 + 0x1000;
                     }
                     else if (!palette) size = ImageSize(input, start, kind, LZ77.getUncompressSize(original, (uint)low));
                     if (size <= 0 || size > input.Length - start)
-                        throw Conflict(slot, "The referenced object crosses the ROM boundary.");
+                        throw Conflict(slot, "The referenced object crosses the ROM boundary.", 4, ptr);
                     if (!text && (start & 3) != 0)
-                        throw Conflict(start, "Unaligned image or palette.");
+                        throw Conflict(start, "Unaligned " + kind.ToString() + " resource.", size, ptr);
                     Block block;
                     if (!blocks.TryGetValue(start, out block))
                     {
@@ -193,7 +223,7 @@ namespace FEBuilderGBA
                         blocks.Add(start, block);
                     }
                     if (block.Size != size || block.Kind != kind)
-                        throw Conflict(start, "Shared references disagree about the resource type or size.");
+                        throw Conflict(slot, "Shared references disagree about the resource type or size.", 4, ptr);
                     if (!palette && size <= original.Length-low && Equal(input, start, original, low, size))
                         block.Equivalent = low;
                     slots.Add(slot);
@@ -207,7 +237,7 @@ namespace FEBuilderGBA
             int end = original.Length;
             foreach (Block b in blocks.Values)
             {
-                if (b.Start < end) throw Conflict(b.Start, "Two typed resources overlap.");
+                if (b.Start < end) throw Conflict(b.Start, "Two typed resources overlap.", Math.Min(end-b.Start,b.Size), Bus+(uint)b.Start);
                 CheckGap(input, end, b.Start, blocks);
                 end = b.Start + b.Size;
             }
@@ -241,7 +271,7 @@ namespace FEBuilderGBA
             byte[] result = Expanded(input);
             foreach (Block b in blocks.Values)
                 if (!RomAddressSpace.Contains(Limit, (uint)b.Target, (uint)b.Size))
-                    throw Conflict(b.Start, "Proposed destination crosses the ROM boundary.");
+                    throw Conflict(b.Start, "Proposed destination crosses the ROM boundary.", b.Size, Bus+(uint)b.Target);
             foreach (Block b in blocks.Values)
                 if (b.Start != b.Target)
                     for (int i = 0; i < b.Size; i++) result[b.Start+i] = 0xff;
@@ -252,7 +282,7 @@ namespace FEBuilderGBA
             }
             foreach (Block b in blocks.Values)
                 if (!Equal(input, b.Start, result, b.Target, b.Size))
-                    throw Conflict(b.Start, "Read-back at the relocation destination differs.");
+                    throw Conflict(b.Start, "Read-back at the relocation destination differs.", b.Size, Bus+(uint)b.Target);
             report = String.Format("Moved {0} of {1} high objects. Unclaimed ranges preserved.\n{2}", moved, blocks.Count, moves);
             return result;
         }
@@ -268,7 +298,7 @@ namespace FEBuilderGBA
                     uint word = BitConverter.ToUInt32(input, slot);
                     foreach (Block b in blocks.Values)
                         if (word >= Bus+b.Start && word < Bus+b.Start+b.Size)
-                            throw Conflict(slot, String.Format("Unclassified word 0x{0:X8} points into {1} at 0x{2:X8}. Its target must remain fixed.", word, b.Kind, Bus+b.Start));
+                            throw Conflict(slot, String.Format("Unclassified word 0x{0:X8} points into {1} at 0x{2:X8}. Its target must remain fixed.", word, b.Kind, Bus+b.Start), 4, word);
                 }
                 throw Conflict(i, "Unclassified extension data may reference any target in 0x0A000000-0x0BFFFFFF.");
             }
