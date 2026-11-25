@@ -1,0 +1,28 @@
+{
+  "passed": false,
+  "exe_sha256": "ff17b530d1d55f72baf7c64615cdc7db11b31e530d73884fe899432998c518fe",
+  "original_sha256": "2bec6cf136bdb20f60d48dc7fa1a28c7b27a04dabc40d78ea88e4e52260677db",
+  "linear": false,
+  "character": "在",
+  "text_id": "0xa76",
+  "expected_address": "0x85bd800",
+  "selected_address": "0x85bd800",
+  "action": "width + 1, Write (PNG import hidden)",
+  "prior_header": "0d0c0d00",
+  "saved_header": "0d0e0d00",
+  "next_header_before": "0a0d0900",
+  "next_header_after": "ecffbf00",
+  "complete_bitmap_cleared": false,
+  "unrelated_bytes_preserved": false,
+  "ewram": "02029404",
+  "changed_frames": [
+    990,
+    1020,
+    1050,
+    1080,
+    1110,
+    1140,
+    1170,
+    1200
+  ]
+}

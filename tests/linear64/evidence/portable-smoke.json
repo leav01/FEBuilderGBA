@@ -1,14 +1,14 @@
 {
   "passed": true,
-  "package_sha256": "f3fdbeb9684740932c21c3551278ed757b4e2089f41779daf9c003b366bb09f5",
+  "package_sha256": "d3d3138629eafb0ce6d7226021c97b89ad938ce768e27f134a2a60862e8f5434",
   "game_sha256": "638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f",
   "archive_members": 43179,
-  "exe_sha256": "63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3",
+  "exe_sha256": "41b648da1ac587d2bfd9f0ad9f5a2769d4a401e3cd349f904a990b0309e016b8",
   "ea_sha256": "40559bb1a9671c46ddf070398806dab9edefd41c56a35934568bbbfdbe3f16d2",
   "cases": {
     "editor-write-save-reopen": {
       "game": "FE8U",
-      "exe_sha256": "63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3",
+      "exe_sha256": "41b648da1ac587d2bfd9f0ad9f5a2769d4a401e3cd349f904a990b0309e016b8",
       "original_sha256": "638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f",
       "cases": [
         {
@@ -657,7 +657,7 @@
       "passed": true
     },
     "f5-game-ram": {
-      "feb_sha256": "63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3",
+      "feb_sha256": "41b648da1ac587d2bfd9f0ad9f5a2769d4a401e3cd349f904a990b0309e016b8",
       "mgba_sha256": "148743efa1f9f0cab1185159a19e4efb3b0904ee256b57aad7b11f25808ee3b2",
       "passed": true,
       "game": "FE8U",
@@ -665,14 +665,14 @@
       "observed": "\u30d7\u30ed\u30bb\u30b9\u3092\u8d77\u52d5\u4e2d:emulator\r\nProc=0A010000 event=0A012000 line=0A012008 RAM=\r\nEWRAM/IWRAM verified\r\n\u30d7\u30ed\u30bb\u30b9\u3092\u8d77\u52d5\u4e2d:emulator\r\nSecond GAMECTRL 0A019000\r\nUnit pane verified: 0A01B000 portrait E36BD771E6D431D53A332C4676F65FD2417DE2359056F457D67FB3868BE12A22"
     },
     "ctrl-f5-arm-thumb": {
-      "feb_sha256": "63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3",
+      "feb_sha256": "41b648da1ac587d2bfd9f0ad9f5a2769d4a401e3cd349f904a990b0309e016b8",
       "mgba_sha256": "148743efa1f9f0cab1185159a19e4efb3b0904ee256b57aad7b11f25808ee3b2",
       "passed": true,
       "game": "FE8U",
       "base_sha256": "638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f",
       "symbol_file": {
         "filename": "probe.elf",
-        "sha256": "fe64f09f75bdb0456337f34820d0c14141eefbeab6345482b295ea50d41f9a5a",
+        "sha256": "0c6bf2dc9d88dba143874a570238b210c3b728e8e79a867670a4e699bcd55f09",
         "matched_rom_code_sections": [
           {
             "address": "0x80000c0",
@@ -724,7 +724,11 @@
           3818913834,
           8525
         ]
-      }
+      },
+      "breakpoint_symbols": [
+        "arm_fn",
+        "thumb_fn"
+      ]
     }
   }
 }

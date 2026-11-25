@@ -29,7 +29,7 @@ Pop-Location
 
 生成的程序位于 `FEBuilderGBA/bin/Debug/FEBuilderGBA.exe`。单独复制产物做测试时，一并带上同目录的 `config/`、`7-zip32.dll` 和 `FEBuilderGBA.exe.config`，保留它们的相对位置。
 
-Windows x86 便携包为 `dist/FEBuilderGBA64-Windows-x86-63037bd3.zip`，大小为 51,131,829 字节，SHA-256 为 `f3fdbeb9684740932c21c3551278ed757b4e2089f41779daf9c003b366bb09f5`。解压到可写目录，运行包根目录的 `FEBuilderGBA.exe`。包内含配置、翻译、补丁目录、7-Zip DLL 和适配 64 MiB 的 Event Assembler。F5 与 CPU 调试另外指定本机 mGBA 和 ARM GDB。五底版及个人工程由使用者提供。
+Windows x86 便携包为 `dist/FEBuilderGBA64-Windows-x86-41b648da.zip`，大小为 51,132,108 字节，SHA-256 为 `d3d3138629eafb0ce6d7226021c97b89ad938ce768e27f134a2a60862e8f5434`。解压到可写目录，运行包根目录的 `FEBuilderGBA.exe`。包内含配置、翻译、补丁目录、7-Zip DLL 和适配 64 MiB 的 Event Assembler。F5 与 CPU 调试另外指定本机 mGBA 和 ARM GDB。五底版及个人工程由使用者提供。
 
 先完成构建并准备 Event Assembler，再运行下面的命令可生成便携包。在空目录解压后，便携包测试会从五个简易编辑入口写入并重开 FE8U，再分别验证 F5 的运行时内存和 Ctrl+F5 的高区 ARM、Thumb 断点。[打包脚本](tools/package-linear64.py) · [便携验收](tests/linear64/evidence/portable-smoke.json)
 
@@ -131,7 +131,7 @@ python tests/linear64/verify.py --exe $feb --fixtures D:/ROMs --project D:/ROMs/
 
 ## 五底版验收记录
 
-本次交付的 WinForms 程序 SHA-256 为 `63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3`，对应源码提交为 `78f937ea`，配套 ColorzCore 为 `40559bb1a9671c46ddf070398806dab9edefd41c56a35934568bbbfdbe3f16d2`。重建报告记录每个对象的原址、目标、大小和引用数。归档用例需要 Python 的 pywin32，测试程序只向自己的 WinForms 对话框发送选择。
+本次交付的 WinForms 程序 SHA-256 为 `41b648da1ac587d2bfd9f0ad9f5a2769d4a401e3cd349f904a990b0309e016b8`，对应源码提交为 `119720e2`，配套 ColorzCore 为 `40559bb1a9671c46ddf070398806dab9edefd41c56a35934568bbbfdbe3f16d2`。重建报告记录每个对象的原址、目标、大小和引用数。归档用例需要 Python 的 pywin32，测试程序只向自己的 WinForms 对话框发送选择。
 
 | 底版 | 高区重建与回滚 | 保存、资源与外部补丁 | 7z 编辑及保存对话框 | 游戏内 Proc 与 RAM | ARM/Thumb 断点 | 简易与详细菜单 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -141,7 +141,7 @@ python tests/linear64/verify.py --exe $feb --fixtures D:/ROMs --project D:/ROMs/
 | FE8J | [重建](tests/linear64/evidence/rebuild-fe8j.json) | [读写](tests/linear64/evidence/io-fe8j.json) | [归档](tests/linear64/evidence/archive-fe8j.json) | [F5](tests/linear64/evidence/ram-fe8j.json) | [GDB](tests/linear64/evidence/debug-fe8j.json) | [简易](tests/linear64/evidence/menus-fe8j.json) · [详细](tests/linear64/evidence/details-fe8j.json) |
 | FE8U | [重建及真实改版](tests/linear64/evidence/rebuild-fe8u.json) | [读写及真实头像](tests/linear64/evidence/io-fe8u.json) | [归档](tests/linear64/evidence/archive-fe8u.json) | [F5 和游戏事件](tests/linear64/evidence/ram-fe8u.json) | [GDB](tests/linear64/evidence/debug-fe8u.json) | [简易](tests/linear64/evidence/menus-fe8u.json) · [详细](tests/linear64/evidence/details-fe8u.json) |
 
-五版均从简易菜单打开人物、职业、道具、歌曲及章节设置。详细菜单覆盖支援、章节 AI、武器相克、盗取道具、AI 目标、斗技场武器、死亡对话、战斗对话和状态选项顺序。FE7/8 另有首领音乐，FE8 还有世界地图、魔物、召唤和通信斗技场。详细菜单再加入补充表格后，按 FE6J、FE7J、FE7U、FE8J、FE8U 分别计 15、16、16、26、26 项。加上每版五个简易入口，在普通与高区副本各执行一次，共 248 次操作。其中 247 次写入成功。FE8U 原版的 AI 杖行为字段位于受保护的 0x000D869C，窗口拒绝写入，新进程读回原值。搬到高区后的同一字段可以写入。另起进程打开已保存的 ROM，从同一编辑器读回记录数和所选字段，并独立核对磁盘字节。FE6 人物编辑器按原版行为跳过编号零。另有 22 次 AI 脚本参数子窗回填，FE6J 验证人物与地形，其余四版另加范围、坐标与对话。更换目标、返回脚本并保存后，在磁盘上独立读回 0x0A 区操作数。[FE6J AI](tests/linear64/evidence/ai-operands-fe6j.json) · [FE8U AI](tests/linear64/evidence/ai-operands-fe8u.json)
+五版均从简易菜单打开人物、职业、道具、歌曲及章节设置。详细菜单覆盖支援、章节 AI、武器相克、盗取道具、AI 目标、斗技场武器、死亡对话、战斗对话和状态选项顺序。FE7/8 另有首领音乐，FE8 还有世界地图、魔物、召唤和通信斗技场。详细菜单再加入补充表格后，按 FE6J、FE7J、FE7U、FE8J、FE8U 分别计 20、23、25、37、38 项。加上每版五个简易入口，在普通与高区副本各执行一次，共 336 次操作。其中 334 次写入成功。FE6J 原版的字符编码表也有一处受保护字段，搬迁后能正常写入。FE8U 原版的 AI 杖行为字段位于受保护的 0x000D869C，窗口拒绝写入，新进程读回原值。搬到高区后的同一字段可以写入。另起进程打开已保存的 ROM，从同一编辑器读回记录数和所选字段，并独立核对磁盘字节。FE6 人物编辑器按原版行为跳过编号零。另有 22 次 AI 脚本参数子窗回填，FE6J 验证人物与地形，其余四版另加范围、坐标与对话。更换目标、返回脚本并保存后，在磁盘上独立读回 0x0A 区操作数。[FE6J AI](tests/linear64/evidence/ai-operands-fe6j.json) · [FE8U AI](tests/linear64/evidence/ai-operands-fe8u.json)
 
 键盘用例把第 15 个快捷键配置槽依次设为人物、职业和道具。在普通及高区工程中用 F6 开窗、Ctrl+K 写入、Ctrl+W 关闭，共 30 次，均由新进程读回。商店用例覆盖备战、章节和 FE8 的世界地图商店。每张商品表先后搬迁两次，每次都从商店编辑窗口修改列表并核对保存文件，共 20 次。报告列出五个底版各自实际存在的商店。[补充表格](tests/linear64/evidence/more-tables-fe8u.json) · [快捷键](tests/linear64/evidence/keys-fe8u.json) · [商店](tests/linear64/evidence/shops-fe8u.json)
 
@@ -150,6 +150,10 @@ python tests/linear64/verify.py --exe $feb --fixtures D:/ROMs --project D:/ROMs/
 五个底版各从命令行运行四种双 ROM 指针比较，覆盖两个普通文件、两个扩展文件及两个混合方向。另用真正的 `--makeups` 生成 UPS，独立解析长度、异或段和三个 CRC，将五个原版分别重放为预期的 64 MiB 文件。[双 ROM 比较](tests/linear64/evidence/pointer-cli-fe8u.json) · [UPS 独立重放](tests/linear64/evidence/ups-cli-fe8u.json)
 
 八种图像窗口从各版详细菜单直接打开。分别从原表及第一次、第二次迁移后的表选择记录，比较相同记录的预览尺寸和解码后的 ARGB 像素。涉及背景图、人像小图、道具图标、移动和待机单位、战斗背景、战斗地形及通用敌兵头像。通用敌兵头像的调色板指针数组在图像指针数组起点后 32 字节处，两张数组共同搬迁。道具图标另用窗口导出 16 × 16 的索引 PNG，再通过文件拖入事件导入修改后的 PNG；每次写回都独立编码 GBA 的 4 bpp 图块并比对整份 ROM。[图像窗口](tests/linear64/evidence/graphic-previews-fe8u.json) · [图标 PNG](tests/linear64/evidence/icon-png-fe8u.json)
+
+通用图像工具按实际 ROM 长度搜寻图像、调色板及 TSA 的指针，并检查末尾完整四字节。每个底版分别在 32、40、64 MiB 副本中从窗口导出 16 色压缩图、双图块压缩图及 224 色压缩图。测试独立解码 PNG，逐字节核对主图、第二图块和调色板，原文件摘要保持一致。[通用图像导出](tests/linear64/evidence/graphics-dump-fe8u.json)
+
+字符编码编辑器会在写入前检查改动后的 Huffman 树是否仍有可达终止符。五版低区和高区分别重建整套码字并与独立遍历比对，共核对 8,728 项。删除唯一终止符的五次写入都保留了撤销位置、修改标记和数据摘要。[字符编码与菜单](tests/linear64/evidence/more-tables-fe6j.json)
 
 歌曲交换从实际命令行向两个目标歌曲槽导入同一段双轨测试曲。独立检查 MP2K 歌曲头、B2/B3 跳转、乐器重编号和两个槽共享的 16 字节波形。普通与高区分别验证，向歌曲 0 写入会被拒绝并保持目标文件不变。[歌曲交换](tests/linear64/evidence/song-exchange-fe8u.json)
 
@@ -178,6 +182,16 @@ FE8J 和 FE8U 的词典主表、章节标题表、据点标题表各有 56、9�
 | 无名英雄 20260712 汉化公测版 | BE8J | 0x577FF4、0x578020 | 1,748 |
 
 三个样本都未检出直接指向上述候选根的完整总线地址。游戏仍可能通过寄存器加法、相对引用或不同字库引擎取字。上述静态比较无法确定这三个汉化引擎实际采用的字形地址，也无法据此安全重定位；此分支保留为待验收。五版原生字库的游戏画面对照见上节。[汉化样本指纹与区间摘要](tests/linear64/zh-layout-observations.json) · [复核脚本](tests/linear64/zh_layout_checks.py)
+
+在狼组与火花天龙剑的三份日版汉化中，可以复现 FEB 的配对字库。原生指令从下表的指针槽装入基址。每个字符占 84 字节，对话字形在前，第二种字形位于同一记录的 +44。测试把字库移至总线地址 `0x0B140000`，保留原址内容，分别比较原址、高区、高低区各改同一个字，以及只改第二种字形。未改字时每个采样帧完全相同，高低区对同一字的修改也产生完全相同的画面。报告记录游戏、码表及模拟器的 SHA-256。[复现脚本](tests/linear64/zh_engine_checks.py)
+
+| 游戏和场景 | 字库指针槽（总线） | 文本 ID、字符及码值 | 对照帧与变化像素 |
+| --- | --- | --- | --- |
+| 封印之剑，正常开始新游戏后的序章世界地图 | `0x08005714` | `0xA76`，“在” `92DE` | 第 1200 帧，48 个像素。[报告](tests/linear64/zh-evidence/zh-engine-fe6j.json) |
+| 烈火之剑，游戏对白 | `0x080052F0` | `0x7CB`，“泥” `8DA8` | 第 600 帧，44 个像素。[报告](tests/linear64/zh-evidence/zh-engine-fe7j.json) |
+| 圣魔之光石，游戏对白 | `0x08003C34` | `0x8C9`，“竟” `8A80` | 第 270 帧，53 个像素。[报告](tests/linear64/zh-evidence/zh-engine-fe8j.json) |
+
+另用上游原版 FEB 的“中文（ZH_TBL）”字体窗口，查找同一字，增加一个单位字宽并点击写入。三次都能在游戏中看到变化，但也都改写了紧邻的另一字形头。原版窗口隐藏了单字 PNG 导入按钮，使用固定字库基址。上述画面对照只证明这些具体汉化引擎可以从高区取字。第三方 UTF-8、Anti-Huffman 等方案需要按各自引擎识别。[封印之剑原版编辑器](tests/linear64/zh-evidence/zh-original-editor-fe6j.json) · [烈火之剑原版编辑器](tests/linear64/zh-evidence/zh-original-editor-fe7j.json) · [圣魔之光石原版编辑器](tests/linear64/zh-evidence/zh-original-editor-fe8j.json)
 
 ### 原游戏中的对白、主头像和音乐
 
@@ -211,11 +225,11 @@ python tests/linear64/stock_startup_symbols.py --source D:/src/fireemblem8u --ar
 
 ## 交付包与证据核对
 
-发布审计校验 134 份本次候选的 JSON 报告、五个干净底版的 SHA-256、FEB 与 EA 的构建身份、mGBA 的一致性，以及便携包摘要。每个底版另保留两份上游对照报告。主要计数为 75 次重定位、50 项冲突回滚、247 次菜单写入、1 次有意拒绝、30 次快捷键写入、20 次商店写入、22 次 AI 操作数回填、20 次双 ROM 指针对照和 20 次歌曲导入。40 个「底版 × 图像窗体」组合产生 240 张预览对照，另有 15 次 PNG 往返、10 份完整反汇编导出及 14 组事件布局。
+发布审计校验 139 份本次候选的 JSON 报告、五个干净底版的 SHA-256、FEB 与 EA 的构建身份、mGBA 的一致性，以及便携包摘要。每个底版另保留两份上游对照报告。主要计数为 75 次重定位、50 项冲突回滚、334 次菜单写入、2 次受保护字段拒绝、30 次快捷键写入、20 次商店写入、22 次 AI 操作数回填、20 次双 ROM 指针对照和 20 次歌曲导入。40 个「底版 × 图像窗体」组合产生 240 张预览对照，另有 15 次 PNG 往返、10 份完整反汇编导出及 14 组事件布局。
 
 ```powershell
-python tests/linear64/audit_release.py --reports tests/linear64/evidence --exe FEBuilderGBA/bin/Debug/FEBuilderGBA.exe --package dist/FEBuilderGBA64-Windows-x86-63037bd3.zip
+python tests/linear64/audit_release.py --reports tests/linear64/evidence --exe FEBuilderGBA/bin/Debug/FEBuilderGBA.exe --package dist/FEBuilderGBA64-Windows-x86-41b648da.zip
 python tests/linear64/inventory.py --routes --runtime --check
 ```
 
-逐入口矩阵共有 3,770 行。五列中分别有 3,164、3,163、3,163、3,153、3,153 个单元标为 `unverified`。这些单元也含尚未判定地区适用性的控件，不能用来计算功能通过率。当前仍需核对更多编辑与导入入口、受限地址字段、未建模的资源引用及装有自定义引擎的工程。
+逐入口矩阵共有 3,787 行。五列中分别有 3,138、3,130、3,126、3,101、3,099 个单元标为 `unverified`。这些单元也含尚未判定地区适用性的控件，不能用来计算功能通过率。当前仍需核对更多编辑与导入入口、受限地址字段、未建模的资源引用及装有自定义引擎的工程。

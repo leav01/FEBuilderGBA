@@ -1,0 +1,28 @@
+{
+  "passed": false,
+  "exe_sha256": "ff17b530d1d55f72baf7c64615cdc7db11b31e530d73884fe899432998c518fe",
+  "original_sha256": "7a9477ec47be4e1cb5d0a1505eab1929b9e7622295464c3a88b919da543015d6",
+  "linear": false,
+  "character": "竟",
+  "text_id": "0x8c9",
+  "expected_address": "0x858f9f4",
+  "selected_address": "0x858f9f4",
+  "action": "width + 1, Write (PNG import hidden)",
+  "prior_header": "0d0c0d00",
+  "saved_header": "0d0e0d00",
+  "next_header_before": "0a0d0900",
+  "next_header_after": "2fc0bf00",
+  "complete_bitmap_cleared": false,
+  "unrelated_bytes_preserved": false,
+  "ewram": "0202A6A8",
+  "changed_frames": [
+    60,
+    90,
+    120,
+    150,
+    180,
+    210,
+    240,
+    270
+  ]
+}

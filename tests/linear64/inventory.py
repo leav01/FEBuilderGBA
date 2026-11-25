@@ -221,11 +221,14 @@ def entry_evidence(report, output, tables):
     for r in csv.DictReader(io.StringIO(tables["runtime-menus.csv"])):
         roots[r["form"],r["control"],r["event"],r["handler"]] = r
     observed = {}
+    shown = {}
+    designer_actions = {}
     for game in GAMES:
         for mode in ("menus","details","more-tables"):
             name = f"{mode}-{game.lower()}.json"
             data = json.loads((proof_dir/name).read_text(encoding="utf8"))
             for r in data["cases"][1]["routes"]:
+                shown[r["form"], game] = f"window loaded, selected record verified after reopening [evidence/{name}]"
                 observed.setdefault((r["form"],"WriteButton","Click"),{})[game] = (
                     f"write/reopen {r['edited_field']} [evidence/{name}]")
         name=f"shops-{game.lower()}.json"
@@ -234,6 +237,17 @@ def entry_evidence(report, output, tables):
         outcome=f"two relocated shop catalogs, write/reopen B0 [evidence/{name}]"
         observed.setdefault(("ItemShopForm","WriteButton","Click"),{})[game]=outcome
         observed.setdefault(("MainFE"+game[2]+"Form","ItemShopButton","Click"),{})[game]=outcome
+        shown["ItemShopForm",game] = f"shop window loaded, catalogs reopened [evidence/{name}]"
+        designer_actions["ItemShopForm","B0","ValueChanged",game] = f"changed item ID, checked persisted catalog [evidence/{name}]"
+        if all(len(s["shops"])>1 for s in shops["stages"]):
+            designer_actions["ItemShopForm","SHOP_LIST","SelectedIndexChanged",game] = f"selected different catalogs and checked base address and goods [evidence/{name}]"
+        name=f"ai-operands-{game.lower()}.json"
+        ai=json.loads((proof_dir/name).read_text(encoding="utf-8"))
+        if not ai["passed"] or not ai["saved_operands"]: raise ValueError(name)
+        for control in ("UpdateButton","AllWriteButton"):
+            designer_actions["AIScriptForm",control,"Click",game]=f"high operands applied and saved, independently read from disk [evidence/{name}]"
+        for operand in ai["saved_operands"]:
+            shown[operand["dialog"],game]=f"modal window visible, checked initial and returned operand [evidence/{name}]"
         name = f"resource-pointers-{game.lower()}.json"
         pointer_proof = json.loads((proof_dir / name).read_text(encoding="utf-8"))
         if not pointer_proof["passed"] or len(pointer_proof["cases"]) != 2: raise ValueError(name)
@@ -244,10 +258,18 @@ def entry_evidence(report, output, tables):
         for form, editor in previews["editors"].items():
             outcome = f"opened {form}, rendered {len(editor['images'])} selections at three addresses [evidence/{name}]"
             observed.setdefault(("MainFE"+game[2]+"Form",editor["control"],"Click"),{})[game] = outcome
+            shown[form,game] = outcome
         name = f"icon-png-{game.lower()}.json"
         icon = json.loads((proof_dir / name).read_text(encoding="utf-8"))
         if not icon["passed"] or len(icon["stages"]) != 3: raise ValueError(name)
         observed.setdefault(("ImageItemIconForm","ExportButton","Click"),{})[game] = f"indexed PNG saved and tile bytes checked at three table addresses [evidence/{name}]"
+        name = f"graphics-dump-{game.lower()}.json"
+        exports = json.loads((proof_dir/name).read_text(encoding="utf-8"))
+        if not exports["passed"] or [r["mode"] for r in exports["cases"]] != [0,2,4]: raise ValueError(name)
+        outcome = f"last pointer found, recommended palette checked, three PNG and binary exports verified [evidence/{name}]"
+        shown["GraphicsToolForm",game] = outcome
+        designer_actions["MainFE"+game[2]+"Form","GraphicsToolStripMenuItem","Click",game] = outcome
+        designer_actions["GraphicsToolForm","DataDumpButton","Click",game] = outcome
     buffer = io.StringIO(newline="")
     writer = csv.writer(buffer,lineterminator="\n")
     writer.writerow(["binding","source","line","owner","control","event","handler","conditions",*GAMES])
@@ -258,15 +280,27 @@ def entry_evidence(report, output, tables):
         key = owner,control,r["event"]
         indexed.add(key)
         state = roots.get((*key,r["handler"]),{})
-        proof = observed.get(key,{})
-        writer.writerow(["designer",r["designer"],r["line"],owner,control,r["event"],r["handler"],"",
-            *[proof.get(g,state.get(g,"unverified")) for g in GAMES]])
+        proof = dict(observed.get(key,{}))
+        for game in GAMES:
+            if (*key,game) in designer_actions:
+                proof[game] = designer_actions[(*key,game)]
+            if control == owner and r["event"] == "Load" and (owner,game) in shown:
+                proof[game] = shown[owner,game]
+        cells=[]
+        for game in GAMES:
+            value=proof.get(game,state.get(game,"unverified"))
+            if game in proof and "write/reopen" in state.get(game,"") and owner in ROOT_FORMS:
+                value=state[game]+" | "+value
+            cells.append(value)
+        writer.writerow(["designer",r["designer"],r["line"],owner,control,r["event"],r["handler"],"",*cells])
     registrations=output.with_name("form-registrations.csv")
     with registrations.open(encoding="utf-8",newline="") as f:
         generic=next(r for r in csv.DictReader(f) if r["owner"]=="InputFormRef" and r["receiver"]=="this.WriteButton"
                      and r["event_or_helper"]=="Click" and r["handler_or_arguments"]=="WriteHandler")
     for (owner,control,event),proof in sorted(observed.items()):
         if (owner,control,event) not in indexed:
+            if (control,event) != ("WriteButton","Click"):
+                raise ValueError(f"Missing Designer binding for {owner}.{control}.{event}")
             writer.writerow(["observed control",generic["source"],generic["line"],owner,control,event,"WriteHandler","",
                              *[proof.get(g,"unverified") for g in GAMES]])
     with registrations.open(encoding="utf-8",newline="") as f:

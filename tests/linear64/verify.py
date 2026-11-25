@@ -96,6 +96,7 @@ def main():
             check("graphic_preview_checks", "graphic-previews-"+game.lower(), args.exe, "--rom", roms[game], "--runner", library)
             check("icon_png_checks", "icon-png-"+game.lower(), args.exe, "--rom", roms[game], "--runner", library,
                   "--previews", args.reports/("graphic-previews-"+game.lower()+".json"))
+            check("graphics_dump_checks","graphics-dump-"+game.lower(),args.exe,"--rom",roms[game],"--runner",library)
             check("disasm_cli_checks", "disasm-"+game.lower(), args.exe, "--rom", roms[game])
 
         def inspect_mgba(debugger, native):

@@ -1,5 +1,5 @@
 {
-  "exe_sha256": "63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3",
+  "exe_sha256": "41b648da1ac587d2bfd9f0ad9f5a2769d4a401e3cd349f904a990b0309e016b8",
   "original_sha256": "e62288883544705b18f1a0753896fdd865a628fb4589135813b16a972a4c1557",
   "cases": [
     {
@@ -18,7 +18,7 @@
     },
     {
       "bytes": 5352020,
-      "input_sha256": "a1a5207f745605105a2dc0616c39f9f47b223d335a0aa7bdea36fd0111732c55",
+      "input_sha256": "c50d8879cfff6b907cc3bbbfd433ce7ab05c252513b903dcda9e482244bf3f23",
       "passed": true,
       "window_title": "详细的菜单 FE6J-GUI.gba.7z.VIRTUAL [Linear64 | 41,943,040 B → 64 MiB]",
       "normal_close": true,

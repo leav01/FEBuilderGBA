@@ -4,7 +4,7 @@
   "bytes": 16777216,
   "crc32": "2A524221",
   "rom_sha256": "f1200d19771b366b6ead15dec0eee4a7785b538d894c069c36f7592321ee799b",
-  "exe_sha256": "63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3",
+  "exe_sha256": "41b648da1ac587d2bfd9f0ad9f5a2769d4a401e3cd349f904a990b0309e016b8",
   "command": "--rom=<isolated copy> --lint",
   "exit_code": 0,
   "green_marker": true,

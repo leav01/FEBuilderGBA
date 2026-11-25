@@ -3,6 +3,7 @@ import argparse
 import csv
 import json
 import shutil
+import struct
 from pathlib import Path
 
 from run_checks import build_library, run_case, sha, test_directory
@@ -38,6 +39,23 @@ DETAIL_FIELDS = {
 
 
 MORE_FIELDS = {
+    "ArenaClassForm": ("arena_class_near_weapon_pointer","B0"),
+    "MenuDefinitionForm": ("menu_definiton_pointer","B1"),
+    "StatusOptionForm": ("status_game_option_pointer","W10"),
+    "StatusUnitsMenuForm": ("status_units_menu_pointer","D0"),
+    "MonsterWMapProbabilityForm": ("monster_wmap_base_point_pointer","B0"),
+    "MapTerrainNameEngForm": ("map_terrain_name_pointer","W0"),
+    "TextCharCodeForm": ("mask_pointer","W0"),
+    "TextDicForm": ("dic_main_pointer","W6"),
+    "OPClassDemoFE7Form": ("op_class_demo_pointer","B12"),
+    "OPClassDemoFE7UForm": ("op_class_demo_pointer","B13"),
+    "OPClassDemoFE8UForm": ("op_class_demo_pointer","B13"),
+    "OPClassDemoForm": ("op_class_demo_pointer","B13"),
+    "OPPrologueForm": ("op_prologue_image_pointer","B10"),
+    "UnitPaletteForm": ("unit_palette_color_pointer","B2"),
+    "ImagePortraitFE6Form": ("portrait_pointer","B12"),
+    "ImagePortraitForm": ("portrait_pointer","B20"),
+    "ImageCGFE7UForm": ("bigcg_pointer","B0"),
     "SoundRoomFE6Form": ("sound_room_pointer","D0"),
     "SoundRoomForm": ("sound_room_pointer","D0"),
     "ItemWeaponEffectForm": ("item_effect_pointer","B3"),
@@ -57,6 +75,30 @@ def detail_routes(game, fields=DETAIL_FIELDS):
         return [(r["control"],r["target"],*fields[r["target"]]) for r in csv.DictReader(f)
                 if r["form"] == "MainFE"+game[2]+"Form" and r[game]=="candidate"
                 and r["event"]=="Click" and r["target"] in fields]
+
+
+def stock_character_codes(rom, game):
+    data=rom.read_bytes()
+    def word(offset):
+        return struct.unpack_from("<I",data,offset)[0]
+    slot=0x6b8 if game=="FE7U" else 0x6dc
+    base=word(slot+4)-0x08000000
+    root=word(word(slot)-0x08000000)-0x08000000
+    codes={}
+    def visit(offset, path):
+        left,right=struct.unpack_from("<HH",data,offset)
+        for index,child in enumerate((left,right)):
+            address=base+4*child
+            node=word(address)
+            bits=path+str(index)
+            if node & 0x80000000:
+                codes[node & 0xffff]=(int(bits[::-1],2),len(bits))
+            else:
+                visit(address,bits)
+    visit(root,"")
+    bits,length=codes[0]
+    codes[0]=(bits,max(length,8 if game.endswith("J") else 7))
+    return codes
 
 
 if __name__ == "__main__":
@@ -130,7 +172,19 @@ if __name__ == "__main__":
                 if len(routes)!=expected_count or sha(source)!=before:
                     raise ValueError("Incomplete menu observations or input changed")
                 if args.detailed or args.keyboard:
-                    result["cases"].append(dict(input_bytes=source.stat().st_size,routes=routes,saved_sha256=sha(persisted)))
+                    case=dict(input_bytes=source.stat().st_size,routes=routes,saved_sha256=sha(persisted))
+                    if args.more_tables:
+                        codes=Path(str(output)+".codes")
+                        observed={n:(bits,length) for n,bits,length in
+                                  (map(int,line.split()) for line in codes.read_text(encoding="utf-8-sig").splitlines())}
+                        if observed != stock_character_codes(args.rom, game):
+                            raise ValueError("Huffman encoder differs from the stock tree")
+                        case["character_codes"]=dict(count=len(observed),sha256=sha(codes))
+                        if linear:
+                            if Path(str(output)+".refused").read_text() != "preserved":
+                                raise ValueError("Missing transactional rejection")
+                            case["sole_terminator_edit_refused"]=True
+                    result["cases"].append(case)
                     continue
                 observed = {}
                 for row in Path(str(output)+".controls").read_text(encoding="utf-8-sig").splitlines():

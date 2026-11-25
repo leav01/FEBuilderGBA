@@ -1,0 +1,44 @@
+{
+  "exe_sha256": "41b648da1ac587d2bfd9f0ad9f5a2769d4a401e3cd349f904a990b0309e016b8",
+  "original_sha256": "638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f",
+  "cases": [
+    {
+      "mode": 0,
+      "input_bytes": 33554432,
+      "slot": "0x1fffffc",
+      "image": "0x1a56000",
+      "palette": "0x1a58000",
+      "png_sha256": "fa7ad69a3ef0c07d705ad017ac0ffe0a00443ac5a50aea99a0debb45002766a0",
+      "streams": {
+        ".dmp": "2419fb683159390e9fef71c2c4de5d536fab9b3c508ce4b88f92d0d2c0ee3baa",
+        ".pal.dmp": "b0e9de49a5b5208e37e9e76c63a1a98aa9ab7e7247e65540b517b7fd1c5ceae7"
+      }
+    },
+    {
+      "mode": 2,
+      "input_bytes": 41943040,
+      "slot": "0x27ffffc",
+      "image": "0x2156000",
+      "palette": "0x2158000",
+      "png_sha256": "fa7ad69a3ef0c07d705ad017ac0ffe0a00443ac5a50aea99a0debb45002766a0",
+      "streams": {
+        ".dmp": "95b40963ad36e09f4e0caa4ebe3237ce36d69a132a4694d8b291db75e5bf8be4",
+        ".pal.dmp": "b0e9de49a5b5208e37e9e76c63a1a98aa9ab7e7247e65540b517b7fd1c5ceae7",
+        ".img2.dmp": "a65b210c02c39df7edac1407df1977a0e453846acf65147e6bd90893a23dcad9"
+      }
+    },
+    {
+      "mode": 4,
+      "input_bytes": 67108864,
+      "slot": "0x3fffffc",
+      "image": "0x3156000",
+      "palette": "0x3158000",
+      "png_sha256": "b6ad314305d31a67e6f3fc418ab052e983c344d23b0120725988e1b2ac209153",
+      "streams": {
+        ".dmp": "a3f2afdfbee7086b3e1a46993cace6760bf58d7105dfeeee22b52486a9a34b9f",
+        ".pal.dmp": "aac4a9046e75893152867149882965817ab62d197404f528012ecb040f83af9a"
+      }
+    }
+  ],
+  "passed": true
+}

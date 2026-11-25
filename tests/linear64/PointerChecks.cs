@@ -6,6 +6,52 @@ using FEBuilderGBA;
 
 internal static partial class RomChecks
 {
+    static void GraphicsDump(string source,string output)
+    {
+        ROM rom=OpenMenuProject(source);
+        var program=typeof(ROM).Assembly.GetType("FEBuilderGBA.Program");
+        var config=(Dictionary<string,string>)program.GetProperty("Config").GetValue(null,null);
+        config["func_select_in_explorer_when_export"]="0";
+        var spec=System.IO.File.ReadAllLines(output+".spec");
+        int mode=int.Parse(spec[0]);
+        uint slot=Convert.ToUInt32(spec[1],16);
+        uint image=rom.p32(slot), palette=rom.p32(slot-4), image2=rom.p32(slot-8);
+        using (Form menu=DetailedMenu((int)rom.RomInfo.version))
+        {
+            menu.Show();
+            var action=(ToolStripMenuItem)menu.GetType().GetField("GraphicsToolStripMenuItem",
+                BindingFlags.Instance|BindingFlags.NonPublic).GetValue(menu);
+            action.PerformClick();
+            Application.DoEvents();
+            using (var edit=(GraphicsToolForm)Application.OpenForms["GraphicsToolForm"])
+            {
+                Check(edit!=null && edit.Visible,"opened graphics tool");
+                var hits=(List<GraphicsToolForm.FoundImage>)edit.GetType().GetField("FoundImages",
+                    BindingFlags.NonPublic|BindingFlags.Instance).GetValue(edit);
+                Check(hits.Exists(h=>h.addr==image && h.pointer==slot),"image discovered from its cartridge pointer");
+                var list=new List<Address>();
+                GraphicsToolForm.MakeLZ77DataList(list);
+                Check(list.Exists(a=>a.Addr==image && a.Pointer==slot),"LZ77 directory captured the same slot");
+                edit.GetType().GetMethod("MakeTSAAndPaletteRecomend",BindingFlags.NonPublic|BindingFlags.Instance)
+                    .Invoke(edit,new object[]{image});
+                var choices=(ComboBox)edit.Controls.Find("PALETTE_Recomend",true)[0];
+                bool recommended=false;
+                foreach (var choice in choices.Items)
+                    if (U.atoh(choice.ToString())==palette) recommended=true;
+                Check(recommended,"palette suggested from a neighboring ROM slot");
+                edit.Jump(16,16,image,mode,0,0,palette,0,mode==4 ? 16 : 1,image2);
+                var zoom=(ComboBox)edit.Controls.Find("ZoomComboBox",true)[0];
+                zoom.SelectedIndex=zoom.SelectedIndex==0 ? 1 : 0;
+                Application.DoEvents();
+                System.IO.File.WriteAllText(output+".pid",System.Diagnostics.Process.GetCurrentProcess().Id.ToString());
+                ((Button)edit.Controls.Find("DataDumpButton",true)[0]).PerformClick();
+                Check(!rom.Modified,"export left the active ROM unchanged");
+                edit.Close();
+            }
+            RomTests.StopMenuWorker(typeof(ROM).Assembly);
+        }
+    }
+
     static void ImportExportIcon(string source, string output)
     {
         ROM rom = OpenMenuProject(source);

@@ -1010,6 +1010,8 @@ internal static partial class RomChecks
             else if (args[0]=="resource-pointers") ResourcePointers(args[1],args[2]);
             else if (args[0]=="graphic-previews") GraphicPreviews(args[1],args[2]);
             else if (args[0]=="icon-png") ImportExportIcon(args[1],args[2]);
+            else if (args[0]=="graphics-dump") GraphicsDump(args[1],args[2]);
+            else if (args[0]=="zh-glyph-png") ChineseGlyph(args[1],args[2]);
             else if (args[0]=="event-flow") EventFlow(args[1],args[2]);
             else if (args[0] == "save-fixture") SaveFixture(args[1],args[2]);
             else Boundary(args[1], args[2]);
@@ -1323,6 +1325,39 @@ internal static partial class RomChecks
         Check(key.Handled, form.Name+" handled "+keys);
     }
 
+    static void CheckHuffmanEditor(Form child, ListBox list, ROM rom, uint tableBase, string output, Type program)
+    {
+        program.GetMethod("ReBuildFETextEncoder").Invoke(null,null);
+        object encoder=program.GetProperty("FETextEncoder").GetValue(null,null);
+        var map=(System.Collections.IDictionary)encoder.GetType().GetField("huffman_map",
+            BindingFlags.NonPublic|BindingFlags.Instance).GetValue(encoder);
+        var codes=new SortedDictionary<uint,string>();
+        foreach (System.Collections.DictionaryEntry pair in map)
+        {
+            Type type=pair.Value.GetType();
+            codes[(uint)pair.Key]=pair.Key+"\t"+type.GetField("bit").GetValue(pair.Value)+"\t"+type.GetField("bitcount").GetValue(pair.Value);
+        }
+        File.WriteAllLines(output+".codes",new List<string>(codes.Values).ToArray());
+        if (!rom.IsLinear64) return;
+        list.SelectedIndex=0;
+        Application.DoEvents();
+        var glyph=(NumericUpDown)child.Controls.Find("W0",true)[0];
+        Check(glyph.Value==0 && rom.u32(tableBase)==0xffff0000, "existing terminating character");
+        var undo=(Undo)program.GetProperty("Undo").GetValue(null,null);
+        int position=undo.Postion;
+        bool modified=rom.Modified;
+        using (var hash=SHA256.Create())
+        {
+            string before=Convert.ToBase64String(hash.ComputeHash(rom.Data));
+            glyph.Value=65;
+            ((Button)child.Controls.Find("WriteButton",true)[0]).PerformClick();
+            Application.DoEvents();
+            Check(position==undo.Postion && rom.Modified==modified && before==Convert.ToBase64String(hash.ComputeHash(rom.Data)),
+                "removing the only Huffman terminator was refused before changing the ROM or undo stack");
+        }
+        File.WriteAllText(output+".refused","preserved");
+    }
+
     static void MenuEditors(string path, string output, bool reopen, bool detailed, bool keyboard)
     {
         ROM rom = OpenMenuProject(path);
@@ -1372,6 +1407,14 @@ internal static partial class RomChecks
                     Check(bytes<=0x20000 && rom.p32(roots[i])+bytes<=rom.Data.Length,"bounded table copy "+forms[i]);
                 }
                 uint old = rom.p32(roots[i]);
+                if (forms[i]=="TextCharCodeForm")
+                {
+                    uint rootSlot = rom.p32(rom.RomInfo.mask_point_base_pointer);
+                    uint treeRoot = rom.p32(rootSlot);
+                    Check(treeRoot >= old && treeRoot - old < 0x20000 - 4, "bounded stock Huffman tree");
+                    bytes = Math.Max(bytes, treeRoot - old + 4);
+                    rom.write_p32(rootSlot, target + (treeRoot - old));
+                }
                 rom.write_range(target, rom.getBinaryData(old, bytes));
                 if (forms[i]=="SupportUnitForm" || forms[i]=="SupportUnitFE6Form")
                 {
@@ -1414,7 +1457,10 @@ internal static partial class RomChecks
                 Check(child!=null && child.Visible && child.GetType().Name==forms[i], controls[i]+" opened "+forms[i]);
                 var list = (System.Windows.Forms.ListBox)child.Controls.Find("AddressList",true)[0];
                 Check(list.Items.Count>0, forms[i]+" has selectable records");
+                if (!reopen && forms[i]=="TextCharCodeForm")
+                    CheckHuffmanEditor(child,list,rom,rom.p32(roots[i]),output,program);
                 int selected=Math.Min(2,list.Items.Count-1);
+                if (forms[i]=="TextCharCodeForm") selected=Math.Min(100,list.Items.Count-1);
                 list.SelectedIndex=selected;
                 System.Windows.Forms.Application.DoEvents();
                 var table=(InputFormRef)child.GetType().GetField("InputFormRef").GetValue(child);
@@ -1428,12 +1474,17 @@ internal static partial class RomChecks
                 Func<uint> currentValue = delegate { return field[0]=='D' ? rom.u32(address) : field[0]=='W' ? rom.u16(address) : rom.u8(address); };
                 uint value = currentValue();
                 Check(editor.Value == value, forms[i]+" displays the persisted field");
-                bool protectedRecord = forms[i]=="AIPerformStaffForm" && version==8 && region=="U"
-                    && table.BaseAddress < 0x0DB000;
+                uint protectedLimit = table.CheckProtectionAddrHigh ? rom.RomInfo.compress_image_borderline_address : 0x100u;
+                bool protectedRecord = record <= protectedLimit;
                 if (!reopen)
                 {
                     uint originalValue=value;
                     value = detailed ? (value == 1 ? 2u : 1u) : value ^ 1;
+                    if (forms[i]=="TextCharCodeForm")
+                    {
+                        Check(rom.u16(record+2)==0xffff, "Huffman character node is a leaf");
+                        value=originalValue==0x41 ? 0x42u : 0x41u;
+                    }
                     editor.Value = value;
                     var undo = (Undo)program.GetProperty("Undo").GetValue(null,null);
                     int previous = undo.Postion;
@@ -1448,7 +1499,7 @@ internal static partial class RomChecks
                     // This editor also records its automatic reciprocal update on the support partner.
                     if (protectedRecord)
                     {
-                        Check(undoCount==0 && currentValue()==originalValue,"protected FE8U staff record refused unchanged");
+                        Check(undoCount==0 && currentValue()==originalValue,"protected record refused unchanged: "+forms[i]);
                         value=originalValue;
                     }
                     else Check((undoCount==1 || (forms[i]=="SupportUnitForm" && undoCount==2)) && currentValue()==value,

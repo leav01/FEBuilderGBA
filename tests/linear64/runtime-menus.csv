@@ -4,7 +4,7 @@ MainFE6Form,MenuButton,Click,MenuButton_Click,enabled/shown,other main window,ot
 MainFE6Form,MapTerrainNameButton,Click,MapTerrainNameButton_Click,enabled/shown,other main window,other main window,other main window,other main window
 MainFE6Form,SongTableButton,Click,SongTableButton_Click,enabled/shown,other main window,other main window,other main window,other main window
 MainFE6Form,SoundRoomuttoBn,Click,SoundRoomuttoBn_Click,enabled/shown write/reopen SoundRoomFE6Form.D0,other main window,other main window,other main window,other main window
-MainFE6Form,TextCharCodeButton,Click,TextCharCodeButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,TextCharCodeButton,Click,TextCharCodeButton_Click,"normal enabled/shown write refused, original value reopened TextCharCodeForm.W0 | linear enabled/shown write/reopen TextCharCodeForm.W0",other main window,other main window,other main window,other main window
 MainFE6Form,MapExitPointButton,Click,MapExitPointButton_Click,enabled/shown,other main window,other main window,other main window,other main window
 MainFE6Form,EventHaikuButton,Click,EventHaikuButton_Click,enabled/shown write/reopen EventHaikuFE6Form.B3,other main window,other main window,other main window,other main window
 MainFE6Form,EventBattleTalkButton,Click,EventBattleTalkButton_Click,enabled/shown write/reopen EventBattleTalkFE6Form.B1,other main window,other main window,other main window,other main window
@@ -25,7 +25,7 @@ MainFE6Form,MapPointerButton,Click,MapPointerButton_Click,enabled/shown,other ma
 MainFE6Form,MapSettingButton,Click,MapSettingButton_Click,enabled/shown,other main window,other main window,other main window,other main window
 MainFE6Form,ImageUnitMoveIconButton,Click,ImageUnitMoveIconButton_Click,enabled/shown,other main window,other main window,other main window,other main window
 MainFE6Form,ImageUnitWaitIconButton,Click,ImageUnitWaitIconButton_Click,enabled/shown,other main window,other main window,other main window,other main window
-MainFE6Form,ImagePortraitButton,Click,ImagePortraitButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ImagePortraitButton,Click,ImagePortraitButton_Click,enabled/shown write/reopen ImagePortraitFE6Form.B12,other main window,other main window,other main window,other main window
 MainFE6Form,ImageBGButton,Click,ImageBGButton_Click,enabled/shown,other main window,other main window,other main window,other main window
 MainFE6Form,ImageIconButton,Click,ImageIconButton_Click,enabled/shown,other main window,other main window,other main window,other main window
 MainFE6Form,ClassButton,Click,ClassButton_Click,enabled/shown,other main window,other main window,other main window,other main window
@@ -73,7 +73,7 @@ MainFE6Form,toolStripMenuItem6,Click,OnlineHelpToolStripMenuItem_Click,enabled/s
 MainFE6Form,toolStripMenuItem7,Click,DiscordURLToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
 MainFE6Form,SettingVersionToolStripMenuItem,Click,SettingVersionToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
 MainFE6Form,EventMapChangeButton,Click,EventMapChangeButton_Click,enabled/shown,other main window,other main window,other main window,other main window
-MainFE6Form,ArenaClassButton,Click,ArenaClassButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ArenaClassButton,Click,ArenaClassButton_Click,enabled/shown write/reopen ArenaClassForm.B0,other main window,other main window,other main window,other main window
 MainFE6Form,ImageUnitPaletteButton,Click,ImageUnitPaletteButton_Click,enabled/shown,other main window,other main window,other main window,other main window
 MainFE6Form,EDButton,Click,EDButton_Click,enabled/shown,other main window,other main window,other main window,other main window
 MainFE6Form,ItemCCButton,Click,ItemCCButton_Click,enabled/shown,other main window,other main window,other main window,other main window
@@ -88,7 +88,7 @@ MainFE6Form,MapMiniMapTerrainImageButton,Click,MapMiniMapTerrainImageButton_Clic
 MainFE6Form,ImageBattleFieldButton,Click,ImageBattleFieldButton_Click,enabled/shown,other main window,other main window,other main window,other main window
 MainFE6Form,AIPerformItemButton,Click,AIPerformItemButton_Click,enabled/shown write/reopen AIPerformItemForm.W2,other main window,other main window,other main window,other main window
 MainFE6Form,GameOptionOrderButton,Click,GameOptionOrderButton_Click,enabled/shown write/reopen StatusOptionOrderForm.B0,other main window,other main window,other main window,other main window
-MainFE6Form,GameOptionButton,Click,GameOptionButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,GameOptionButton,Click,GameOptionButton_Click,enabled/shown write/reopen StatusOptionForm.W10,other main window,other main window,other main window,other main window
 MainFE6Form,UnitActionPointerButton,Click,UnitActionPointerButton_Click,enabled/shown,other main window,other main window,other main window,other main window
 MainFE6Form,ToolUseFlagButton,Click,ToolUseFlagButton_Click,enabled/shown,other main window,other main window,other main window,other main window
 MainFE6Form,OPClassAlphaNameButton,Click,OPClassAlphaNameButton_Click,enabled/shown,other main window,other main window,other main window,other main window
@@ -125,7 +125,7 @@ MainFE6Form,AIFormButton,Click,AIFormButton_Click,enabled/shown,other main windo
 MainFE6Form,AI3FormButton,Click,AI3FormButton_Click,enabled/shown write/reopen AITargetForm.B1,other main window,other main window,other main window,other main window
 MainFE6Form,StatusRMenuButton,Click,StatusRMenuButton_Click,enabled/shown,other main window,other main window,other main window,other main window
 MainFE6Form,StatusParamButton,Click,StatusParamButton_Click,enabled/shown,other main window,other main window,other main window,other main window
-MainFE6Form,MenuDefinitionButton,Click,MenuDefinitionButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,MenuDefinitionButton,Click,MenuDefinitionButton_Click,enabled/shown write/reopen MenuDefinitionForm.B1,other main window,other main window,other main window,other main window
 MainFE6Form,BattleScreenButton,Click,BattleScreenButton_Click,enabled/shown,other main window,other main window,other main window,other main window
 MainFE6Form,OtherTextButton,Click,OtherTextButton_Click,enabled/shown,other main window,other main window,other main window,other main window
 MainFE6Form,HexEditorButton,Click,HexEditorButton_Click,enabled/shown,other main window,other main window,other main window,other main window
@@ -144,13 +144,13 @@ MainFE6Form,MainFE6Form,Shown,MainFE6Form_Shown,enabled/shown,other main window,
 MainFE7Form,ImageBattleFieldButton,Click,ImageBattleFieldButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
 MainFE7Form,FontButton,Click,FontButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
 MainFE7Form,MenuButton,Click,MenuButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
-MainFE7Form,MapTerrainNameButton,Click,MapTerrainNameButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,MapTerrainNameButton,Click,MapTerrainNameButton_Click,other main window,enabled/shown,enabled/shown write/reopen MapTerrainNameEngForm.W0,other main window,other main window
 MainFE7Form,SongTableButton,Click,SongTableButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
 MainFE7Form,SoundBossBGMButton,Click,SoundBossBGMButton_Click,other main window,enabled/shown write/reopen SoundBossBGMForm.D4,enabled/shown write/reopen SoundBossBGMForm.D4,other main window,other main window
 MainFE7Form,SoundRoomuttoBn,Click,SoundRoomuttoBn_Click,other main window,enabled/shown write/reopen SoundRoomForm.D0,enabled/shown write/reopen SoundRoomForm.D0,other main window,other main window
-MainFE7Form,TextCharCodeButton,Click,TextCharCodeButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,TextCharCodeButton,Click,TextCharCodeButton_Click,other main window,enabled/shown write/reopen TextCharCodeForm.W0,enabled/shown write/reopen TextCharCodeForm.W0,other main window,other main window
 MainFE7Form,ImageChapterTitleButton,Click,ImageChapterTitleButton_Click,other main window,enabled/shown,enabled/hidden,other main window,other main window
-MainFE7Form,BigCGButton,Click,BigCGButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,BigCGButton,Click,BigCGButton_Click,other main window,enabled/shown,enabled/shown write/reopen ImageCGFE7UForm.B0,other main window,other main window
 MainFE7Form,MapExitPointButton,Click,MapExitPointButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
 MainFE7Form,EventHaikuButton,Click,EventHaikuButton_Click,other main window,enabled/shown write/reopen EventHaikuFE7Form.B1,enabled/shown write/reopen EventHaikuFE7Form.B1,other main window,other main window
 MainFE7Form,EventBattleTalkButton,Click,EventBattleTalkButton_Click,other main window,enabled/shown write/reopen EventBattleTalkFE7Form.B1,enabled/shown write/reopen EventBattleTalkFE7Form.B1,other main window,other main window
@@ -172,7 +172,7 @@ MainFE7Form,MapPointerButton,Click,MapPointerButton_Click,other main window,enab
 MainFE7Form,MapSettingButton,Click,MapSettingButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
 MainFE7Form,ImageUnitMoveIconButton,Click,ImageUnitMoveIconButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
 MainFE7Form,ImageUnitWaitIconButton,Click,ImageUnitWaitIconButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
-MainFE7Form,ImagePortraitButton,Click,ImagePortraitButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ImagePortraitButton,Click,ImagePortraitButton_Click,other main window,enabled/shown write/reopen ImagePortraitForm.B20,enabled/shown write/reopen ImagePortraitForm.B20,other main window,other main window
 MainFE7Form,ImageBGButton,Click,ImageBGButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
 MainFE7Form,ImageIconButton,Click,ImageIconButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
 MainFE7Form,ClassButton,Click,ClassButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
@@ -221,13 +221,13 @@ MainFE7Form,toolStripMenuItem6,Click,OnlineHelpToolStripMenuItem_Click,other mai
 MainFE7Form,toolStripMenuItem7,Click,DiscordURLToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
 MainFE7Form,SettingVersionToolStripMenuItem,Click,SettingVersionToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
 MainFE7Form,EventMapChangeButton,Click,EventMapChangeButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
-MainFE7Form,ArenaClassButton,Click,ArenaClassButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ArenaClassButton,Click,ArenaClassButton_Click,other main window,enabled/shown write/reopen ArenaClassForm.B0,enabled/shown write/reopen ArenaClassForm.B0,other main window,other main window
 MainFE7Form,ImageUnitPaletteButton,Click,ImageUnitPaletteButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
 MainFE7Form,EDButton,Click,EDButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
 MainFE7Form,ItemCCButton,Click,ItemCCButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
 MainFE7Form,ImageBattleTerrainButton,Click,ImageBattleTerrainButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
 MainFE7Form,SensekiCommentButton,Click,SensekiCommentButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
-MainFE7Form,ClassOPDemoButton,Click,ClassOPDemoButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ClassOPDemoButton,Click,ClassOPDemoButton_Click,other main window,enabled/shown write/reopen OPClassDemoFE7Form.B12,enabled/shown write/reopen OPClassDemoFE7UForm.B13,other main window,other main window
 MainFE7Form,WorldMapEventPointerButton,Click,WorldMapEventPointerButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
 MainFE7Form,MapStyleEditorButton,Click,MapStyleEditorButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
 MainFE7Form,PatchButton,Click,PatchButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
@@ -238,11 +238,11 @@ MainFE7Form,UnitCustomBattleAnime,Click,UnitCustomBattleAnime_Click,other main w
 MainFE7Form,MapMiniMapTerrainImageButton,Click,MapMiniMapTerrainImageButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
 MainFE7Form,AIPerformItemButton,Click,AIPerformItemButton_Click,other main window,enabled/shown write/reopen AIPerformItemForm.W2,enabled/shown write/reopen AIPerformItemForm.W2,other main window,other main window
 MainFE7Form,EventFinalSerifButton,Click,EventFinalSerifButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
-MainFE7Form,StatusUnitsMenuButton,Click,StatusUnitsMenuButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,StatusUnitsMenuButton,Click,StatusUnitsMenuButton_Click,other main window,enabled/shown write/reopen StatusUnitsMenuForm.D0,enabled/shown write/reopen StatusUnitsMenuForm.D0,other main window,other main window
 MainFE7Form,UnitActionPointerButton,Click,UnitActionPointerButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
 MainFE7Form,ToolUseFlagButton,Click,ToolUseFlagButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
 MainFE7Form,GameOptionOrderButton,Click,GameOptionOrderButton_Click,other main window,enabled/shown write/reopen StatusOptionOrderForm.B0,enabled/shown write/reopen StatusOptionOrderForm.B0,other main window,other main window
-MainFE7Form,GameOptionButton,Click,GameOptionButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,GameOptionButton,Click,GameOptionButton_Click,other main window,enabled/shown write/reopen StatusOptionForm.W10,enabled/shown write/reopen StatusOptionForm.W10,other main window,other main window
 MainFE7Form,TacticianAffinity,Click,TacticianAffinity_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
 MainFE7Form,SoundRoomCGButton,Click,SoundRoomCGButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
 MainFE7Form,AIPerformStaffButton,Click,AIPerformStaffButton_Click,other main window,enabled/shown write/reopen AIPerformStaffForm.W2,enabled/shown write/reopen AIPerformStaffForm.W2,other main window,other main window
@@ -278,7 +278,7 @@ MainFE7Form,AIFormButton,Click,AIFormButton_Click,other main window,enabled/show
 MainFE7Form,AI3FormButton,Click,AI3FormButton_Click,other main window,enabled/shown write/reopen AITargetForm.B1,enabled/shown write/reopen AITargetForm.B1,other main window,other main window
 MainFE7Form,StatusRMenuButton,Click,StatusRMenuButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
 MainFE7Form,StatusParamButton,Click,StatusParamButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
-MainFE7Form,MenuDefinitionButton,Click,MenuDefinitionButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,MenuDefinitionButton,Click,MenuDefinitionButton_Click,other main window,enabled/shown write/reopen MenuDefinitionForm.B1,enabled/shown write/reopen MenuDefinitionForm.B1,other main window,other main window
 MainFE7Form,UnitIncreaseHeightFormButton,Click,UnitIncreaseHeightFormButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
 MainFE7Form,BattleScreenButton,Click,BattleScreenButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
 MainFE7Form,OtherTextButton,Click,OtherTextButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
@@ -297,7 +297,7 @@ MainFE7Form,MainFE7Form,Shown,MainFE7Form_Shown,other main window,enabled/shown,
 MainFE8Form,UnitButton,Click,UnitButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
 MainFE8Form,ClassButton,Click,ClassButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
 MainFE8Form,ImageBGButton,Click,ImageBGButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
-MainFE8Form,ImagePortraitButton,Click,ImagePortraitButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ImagePortraitButton,Click,ImagePortraitButton_Click,other main window,other main window,other main window,enabled/shown write/reopen ImagePortraitForm.B20,enabled/shown write/reopen ImagePortraitForm.B20
 MainFE8Form,ImageIconButton,Click,ImageIconButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
 MainFE8Form,ImageUnitWaitIconButton,Click,ImageUnitWaitIconButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
 MainFE8Form,ImageUnitMoveIconButton,Click,ImageUnitMoveIconButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
@@ -352,7 +352,7 @@ MainFE8Form,TextButton,Click,TextButton_Click,other main window,other main windo
 MainFE8Form,EventUnitButton,Click,EventUnitButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
 MainFE8Form,SupportUnitButton,Click,SupportUnitButton_Click,other main window,other main window,other main window,enabled/shown write/reopen SupportUnitForm.B20,enabled/shown write/reopen SupportUnitForm.B20
 MainFE8Form,SupportTalkButton,Click,SupportTalkButton_Click,other main window,other main window,other main window,enabled/shown write/reopen SupportTalkForm.B0,enabled/shown write/reopen SupportTalkForm.B0
-MainFE8Form,UnitPaletteButton,Click,UnitPaletteButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,UnitPaletteButton,Click,UnitPaletteButton_Click,other main window,other main window,other main window,enabled/shown write/reopen UnitPaletteForm.B2,enabled/shown write/reopen UnitPaletteForm.B2
 MainFE8Form,SupportAttributeButton,Click,SupportAttributeButton_Click,other main window,other main window,other main window,enabled/shown write/reopen SupportAttributeForm.B1,enabled/shown write/reopen SupportAttributeForm.B1
 MainFE8Form,MoveCostButton,Click,MoveCostButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
 MainFE8Form,CCBranchButton,Click,CCBranchButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
@@ -373,18 +373,18 @@ MainFE8Form,WorldMapEventPointerButton,Click,WorldMapEventPointerButton_Click,ot
 MainFE8Form,WorldMapRoadButton,Click,WorldMapRoadButton_Click,other main window,other main window,other main window,enabled/shown write/reopen WorldMapPathForm.B5,enabled/shown write/reopen WorldMapPathForm.B5
 MainFE8Form,WorldMapEventPointButton,Click,WorldMapEventPointButton_Click,other main window,other main window,other main window,enabled/shown write/reopen WorldMapPointForm.W24,enabled/shown write/reopen WorldMapPointForm.W24
 MainFE8Form,WorldMapImageButton,Click,WorldMapImageButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
-MainFE8Form,OPPrologueButton,Click,OPPrologueButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,OPPrologueButton,Click,OPPrologueButton_Click,other main window,other main window,other main window,enabled/shown write/reopen OPPrologueForm.B10,enabled/shown write/reopen OPPrologueForm.B10
 MainFE8Form,BigCGButton,Click,BigCGButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
 MainFE8Form,ImageChapterTitleButton,Click,ImageChapterTitleButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
 MainFE8Form,ImageUnitPaletteButton,Click,ImageUnitPaletteButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
-MainFE8Form,TextCharCodeButton,Click,TextCharCodeButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
-MainFE8Form,ArenaClassButton,Click,ArenaClassButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,TextCharCodeButton,Click,TextCharCodeButton_Click,other main window,other main window,other main window,enabled/shown write/reopen TextCharCodeForm.W0,enabled/shown write/reopen TextCharCodeForm.W0
+MainFE8Form,ArenaClassButton,Click,ArenaClassButton_Click,other main window,other main window,other main window,enabled/shown write/reopen ArenaClassForm.B0,enabled/shown write/reopen ArenaClassForm.B0
 MainFE8Form,SoundFootStepsButton,Click,SoundFootStepsButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
 MainFE8Form,SoundRoomuttoBn,Click,SoundRoomuttoBn_Click,other main window,other main window,other main window,enabled/shown write/reopen SoundRoomForm.D0,enabled/shown write/reopen SoundRoomForm.D0
 MainFE8Form,SoundBossBGMButton,Click,SoundBossBGMButton_Click,other main window,other main window,other main window,enabled/shown write/reopen SoundBossBGMForm.D4,enabled/shown write/reopen SoundBossBGMForm.D4
 MainFE8Form,SongTableButton,Click,SongTableButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
-MainFE8Form,ClassOPDemoButton,Click,ClassOPDemoButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
-MainFE8Form,MapTerrainNameButton,Click,MapTerrainNameButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ClassOPDemoButton,Click,ClassOPDemoButton_Click,other main window,other main window,other main window,enabled/shown write/reopen OPClassDemoForm.B13,enabled/shown write/reopen OPClassDemoFE8UForm.B13
+MainFE8Form,MapTerrainNameButton,Click,MapTerrainNameButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown write/reopen MapTerrainNameEngForm.W0
 MainFE8Form,MenuButton,Click,MenuButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
 MainFE8Form,UnitIncreaseHeightFormButton,Click,UnitIncreaseHeightFormButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
 MainFE8Form,ClassOPFontButton,Click,ClassOPFontButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
@@ -410,13 +410,13 @@ MainFE8Form,ImageMapActionButton,Click,ImageMapActionButton_Click,other main win
 MainFE8Form,AIPerformItemButton,Click,AIPerformItemButton_Click,other main window,other main window,other main window,enabled/shown write/reopen AIPerformItemForm.W2,enabled/shown write/reopen AIPerformItemForm.W2
 MainFE8Form,ToolCustomBuildButton,Click,ToolCustomBuildButton_Click,other main window,other main window,other main window,enabled/hidden,enabled/shown
 MainFE8Form,FE8SpellMenuExtendsButton,Click,FE8SpellMenuExtendsButton_Click,other main window,other main window,other main window,enabled/hidden,enabled/shown
-MainFE8Form,StatusUnitsMenuButton,Click,StatusUnitsMenuButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,StatusUnitsMenuButton,Click,StatusUnitsMenuButton_Click,other main window,other main window,other main window,enabled/shown write/reopen StatusUnitsMenuForm.D0,enabled/shown write/reopen StatusUnitsMenuForm.D0
 MainFE8Form,UnitActionPointerButton,Click,UnitActionPointerButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
 MainFE8Form,ToolUseFlagButton,Click,ToolUseFlagButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
 MainFE8Form,GameOptionOrderButton,Click,GameOptionOrderButton_Click,other main window,other main window,other main window,enabled/shown write/reopen StatusOptionOrderForm.B0,enabled/shown write/reopen StatusOptionOrderForm.B0
 MainFE8Form,AIPerformStaffButton,Click,AIPerformStaffButton_Click,other main window,other main window,other main window,enabled/shown write/reopen AIPerformStaffForm.W2,"normal enabled/shown write refused, original value reopened AIPerformStaffForm.W2 | linear enabled/shown write/reopen AIPerformStaffForm.W2"
 MainFE8Form,ImageTSAAnime2Button,Click,ImageTSAAnime2Button_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
-MainFE8Form,GameOptionButton,Click,GameOptionButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,GameOptionButton,Click,GameOptionButton_Click,other main window,other main window,other main window,enabled/shown write/reopen StatusOptionForm.W10,enabled/shown write/reopen StatusOptionForm.W10
 MainFE8Form,MapTerrainBGLookupTableButton,Click,MapTerrainBGLookupTableButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
 MainFE8Form,MapTerrainFloorLookupTableButton,Click,MapTerrainFloorLookupTableButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
 MainFE8Form,WorldMapBGMButton,Click,WorldMapBGMButton_Click,other main window,other main window,other main window,enabled/shown write/reopen WorldMapBGMForm.W2,enabled/shown write/reopen WorldMapBGMForm.W2
@@ -428,11 +428,11 @@ MainFE8Form,ROMRebuildButton,Click,ROMRebuildButton_Click,other main window,othe
 MainFE8Form,AIStealItemButton,Click,AIStealItemButton_Click,other main window,other main window,other main window,enabled/shown write/reopen AIStealItemForm.B0,enabled/shown write/reopen AIStealItemForm.B0
 MainFE8Form,AIMapSettingButton,Click,AIMapSettingButton_Click,other main window,other main window,other main window,enabled/shown write/reopen AIMapSettingForm.B3,enabled/shown write/reopen AIMapSettingForm.B3
 MainFE8Form,ROMAnimeButton,Click,ROMAnimeButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
-MainFE8Form,TextDicButton,Click,TextDicButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,TextDicButton,Click,TextDicButton_Click,other main window,other main window,other main window,enabled/shown write/reopen TextDicForm.W6,enabled/shown write/reopen TextDicForm.W6
 MainFE8Form,ImageTSAAnimeButton,Click,ImageTSAAnimeButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
 MainFE8Form,FlagNameToolButton,Click,FlagNameToolButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
 MainFE8Form,ExportEAEventToolButton,Click,ExportEAEventToolButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
-MainFE8Form,MonsterWMapProbabilityButton,Click,MonsterWMapProbabilityButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,MonsterWMapProbabilityButton,Click,MonsterWMapProbabilityButton_Click,other main window,other main window,other main window,enabled/shown write/reopen MonsterWMapProbabilityForm.B0,enabled/shown write/reopen MonsterWMapProbabilityForm.B0
 MainFE8Form,PatchResult,Click,PatchResult_Click,other main window,other main window,other main window,enabled/hidden,enabled/hidden
 MainFE8Form,DecreaseColorToolButton,Click,DecreaseColorToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
 MainFE8Form,PointerToolButton,Click,PointerToolStripMenuItem2_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
@@ -456,7 +456,7 @@ MainFE8Form,AI3FormButton,Click,AI3FormButton_Click,other main window,other main
 MainFE8Form,StatusRMenuButton,Click,StatusRMenuButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
 MainFE8Form,StatusParamButton,Click,StatusParamButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
 MainFE8Form,WelcomeDialogButton,Click,WelcomeDialogButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
-MainFE8Form,MenuDefinitionButton,Click,MenuDefinitionButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,MenuDefinitionButton,Click,MenuDefinitionButton_Click,other main window,other main window,other main window,enabled/shown write/reopen MenuDefinitionForm.B1,enabled/shown write/reopen MenuDefinitionForm.B1
 MainFE8Form,BattleScreenButton,Click,BattleScreenButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
 MainFE8Form,SummonButton,Click,SummonButton_Click,other main window,other main window,other main window,enabled/shown write/reopen SummonUnitForm.B1,enabled/shown write/reopen SummonUnitForm.B1
 MainFE8Form,OtherTextButton,Click,OtherTextButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown

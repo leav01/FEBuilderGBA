@@ -1,11 +1,21 @@
 {
   "game": "FE8U",
-  "exe_sha256": "63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3",
+  "exe_sha256": "41b648da1ac587d2bfd9f0ad9f5a2769d4a401e3cd349f904a990b0309e016b8",
   "original_sha256": "638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f",
   "cases": [
     {
       "input_bytes": 16777216,
       "routes": [
+        {
+          "control": "ImagePortraitButton",
+          "form": "ImagePortraitForm",
+          "table_offset": "008ACBC4",
+          "selected_offset": "008ACBFC",
+          "count": 173,
+          "edited_field": "B20",
+          "file_offset": "008ACC10",
+          "reopened_value": 1
+        },
         {
           "control": "SupportUnitButton",
           "form": "SupportUnitForm",
@@ -14,6 +24,16 @@
           "count": 33,
           "edited_field": "B20",
           "file_offset": "008AEBF0",
+          "reopened_value": 1
+        },
+        {
+          "control": "UnitPaletteButton",
+          "form": "UnitPaletteForm",
+          "table_offset": "0095EEA4",
+          "selected_offset": "0095EEB2",
+          "count": 255,
+          "edited_field": "B2",
+          "file_offset": "0095EEB4",
           "reopened_value": 1
         },
         {
@@ -57,6 +77,36 @@
           "reopened_value": 1
         },
         {
+          "control": "OPPrologueButton",
+          "form": "OPPrologueForm",
+          "table_offset": "00206FE4",
+          "selected_offset": "00206FFC",
+          "count": 7,
+          "edited_field": "B10",
+          "file_offset": "00207006",
+          "reopened_value": 1
+        },
+        {
+          "control": "TextCharCodeButton",
+          "form": "TextCharCodeForm",
+          "table_offset": "0015A72C",
+          "selected_offset": "0015A8BC",
+          "count": 1451,
+          "edited_field": "W0",
+          "file_offset": "0015A8BC",
+          "reopened_value": 65
+        },
+        {
+          "control": "ArenaClassButton",
+          "form": "ArenaClassForm",
+          "table_offset": "0059D9FC",
+          "selected_offset": "0059D9FE",
+          "count": 37,
+          "edited_field": "B0",
+          "file_offset": "0059D9FE",
+          "reopened_value": 1
+        },
+        {
           "control": "SoundRoomuttoBn",
           "form": "SoundRoomForm",
           "table_offset": "00A20E74",
@@ -67,6 +117,26 @@
           "reopened_value": 1
         },
         {
+          "control": "ClassOPDemoButton",
+          "form": "OPClassDemoFE8UForm",
+          "table_offset": "00A2F6C0",
+          "selected_offset": "00A2F6E8",
+          "count": 65,
+          "edited_field": "B13",
+          "file_offset": "00A2F6F5",
+          "reopened_value": 1
+        },
+        {
+          "control": "MapTerrainNameButton",
+          "form": "MapTerrainNameEngForm",
+          "table_offset": "0080D374",
+          "selected_offset": "0080D378",
+          "count": 65,
+          "edited_field": "W0",
+          "file_offset": "0080D378",
+          "reopened_value": 1
+        },
+        {
           "control": "AIPerformItemButton",
           "form": "AIPerformItemForm",
           "table_offset": "000D86F4",
@@ -74,6 +144,16 @@
           "count": 3,
           "edited_field": "W2",
           "file_offset": "000D8706",
+          "reopened_value": 1
+        },
+        {
+          "control": "StatusUnitsMenuButton",
+          "form": "StatusUnitsMenuForm",
+          "table_offset": "00A17C48",
+          "selected_offset": "00A17C68",
+          "count": 90,
+          "edited_field": "D0",
+          "file_offset": "00A17C68",
           "reopened_value": 1
         },
         {
@@ -88,6 +168,36 @@
           "operation": "write refused, original value reopened"
         },
         {
+          "control": "GameOptionButton",
+          "form": "StatusOptionForm",
+          "table_offset": "00A2E99C",
+          "selected_offset": "00A2E9F4",
+          "count": 17,
+          "edited_field": "W10",
+          "file_offset": "00A2E9FE",
+          "reopened_value": 1
+        },
+        {
+          "control": "TextDicButton",
+          "form": "TextDicForm",
+          "table_offset": "00B19E0C",
+          "selected_offset": "00B19E24",
+          "count": 56,
+          "edited_field": "W6",
+          "file_offset": "00B19E2A",
+          "reopened_value": 1
+        },
+        {
+          "control": "MonsterWMapProbabilityButton",
+          "form": "MonsterWMapProbabilityForm",
+          "table_offset": "00206948",
+          "selected_offset": "0020694A",
+          "count": 9,
+          "edited_field": "B0",
+          "file_offset": "0020694A",
+          "reopened_value": 1
+        },
+        {
           "control": "SummonsDemonKingButton",
           "form": "SummonsDemonKingForm",
           "table_offset": "008D1F54",
@@ -96,105 +206,244 @@
           "edited_field": "B6",
           "file_offset": "008D1F82",
           "reopened_value": 1
+        },
+        {
+          "control": "MenuDefinitionButton",
+          "form": "MenuDefinitionForm",
+          "table_offset": "0059CFB0",
+          "selected_offset": "0059CFF8",
+          "count": 18,
+          "edited_field": "B1",
+          "file_offset": "0059CFF9",
+          "reopened_value": 1
         }
       ],
-      "saved_sha256": "5016a66383432cc0e16d23fb1771ab1451f1cfe705ecb213d2290b0d15fa73cb"
+      "saved_sha256": "1aff634511aaef8bc1307bd631c07333083a402425f2d175b293a92e554f361f",
+      "character_codes": {
+        "count": 1452,
+        "sha256": "d179e2d5405b3a09bd7d6730633c04e24b0c9ae8fffe342f958f20d4d1e27df5"
+      }
     },
     {
       "input_bytes": 67108864,
       "routes": [
         {
+          "control": "ImagePortraitButton",
+          "form": "ImagePortraitForm",
+          "table_offset": "03020000",
+          "selected_offset": "03020038",
+          "count": 173,
+          "edited_field": "B20",
+          "file_offset": "0302004C",
+          "reopened_value": 1
+        },
+        {
           "control": "SupportUnitButton",
           "form": "SupportUnitForm",
-          "table_offset": "03020000",
-          "selected_offset": "03020030",
+          "table_offset": "03040000",
+          "selected_offset": "03040030",
           "count": 33,
           "edited_field": "B20",
-          "file_offset": "03020044",
+          "file_offset": "03040044",
+          "reopened_value": 1
+        },
+        {
+          "control": "UnitPaletteButton",
+          "form": "UnitPaletteForm",
+          "table_offset": "03060000",
+          "selected_offset": "0306000E",
+          "count": 255,
+          "edited_field": "B2",
+          "file_offset": "03060010",
           "reopened_value": 1
         },
         {
           "control": "ItemEffectButton",
           "form": "ItemWeaponEffectForm",
-          "table_offset": "03040000",
-          "selected_offset": "03040020",
+          "table_offset": "03080000",
+          "selected_offset": "03080020",
           "count": 161,
           "edited_field": "B3",
-          "file_offset": "03040023",
+          "file_offset": "03080023",
           "reopened_value": 1
         },
         {
           "control": "EventForceSortieButton",
           "form": "EventForceSortieForm",
-          "table_offset": "03060000",
-          "selected_offset": "03060008",
+          "table_offset": "030A0000",
+          "selected_offset": "030A0008",
           "count": 9,
           "edited_field": "B3",
-          "file_offset": "0306000B",
+          "file_offset": "030A000B",
           "reopened_value": 1
         },
         {
           "control": "EDButton",
           "form": "EDForm",
-          "table_offset": "03080000",
-          "selected_offset": "03080008",
+          "table_offset": "030C0000",
+          "selected_offset": "030C0008",
           "count": 33,
           "edited_field": "B1",
-          "file_offset": "03080009",
+          "file_offset": "030C0009",
           "reopened_value": 1
         },
         {
           "control": "WorldMapRoadButton",
           "form": "WorldMapPathForm",
-          "table_offset": "030A0000",
-          "selected_offset": "030A0018",
+          "table_offset": "030E0000",
+          "selected_offset": "030E0018",
           "count": 32,
           "edited_field": "B5",
-          "file_offset": "030A001D",
+          "file_offset": "030E001D",
+          "reopened_value": 1
+        },
+        {
+          "control": "OPPrologueButton",
+          "form": "OPPrologueForm",
+          "table_offset": "03100000",
+          "selected_offset": "03100018",
+          "count": 7,
+          "edited_field": "B10",
+          "file_offset": "03100022",
+          "reopened_value": 1
+        },
+        {
+          "control": "TextCharCodeButton",
+          "form": "TextCharCodeForm",
+          "table_offset": "03120000",
+          "selected_offset": "03120190",
+          "count": 1451,
+          "edited_field": "W0",
+          "file_offset": "03120190",
+          "reopened_value": 65
+        },
+        {
+          "control": "ArenaClassButton",
+          "form": "ArenaClassForm",
+          "table_offset": "03140000",
+          "selected_offset": "03140002",
+          "count": 37,
+          "edited_field": "B0",
+          "file_offset": "03140002",
           "reopened_value": 1
         },
         {
           "control": "SoundRoomuttoBn",
           "form": "SoundRoomForm",
-          "table_offset": "030C0000",
-          "selected_offset": "030C0020",
+          "table_offset": "03160000",
+          "selected_offset": "03160020",
           "count": 69,
           "edited_field": "D0",
-          "file_offset": "030C0020",
+          "file_offset": "03160020",
+          "reopened_value": 1
+        },
+        {
+          "control": "ClassOPDemoButton",
+          "form": "OPClassDemoFE8UForm",
+          "table_offset": "03180000",
+          "selected_offset": "03180028",
+          "count": 65,
+          "edited_field": "B13",
+          "file_offset": "03180035",
+          "reopened_value": 1
+        },
+        {
+          "control": "MapTerrainNameButton",
+          "form": "MapTerrainNameEngForm",
+          "table_offset": "031A0000",
+          "selected_offset": "031A0004",
+          "count": 65,
+          "edited_field": "W0",
+          "file_offset": "031A0004",
           "reopened_value": 1
         },
         {
           "control": "AIPerformItemButton",
           "form": "AIPerformItemForm",
-          "table_offset": "030E0000",
-          "selected_offset": "030E0010",
+          "table_offset": "031C0000",
+          "selected_offset": "031C0010",
           "count": 3,
           "edited_field": "W2",
-          "file_offset": "030E0012",
+          "file_offset": "031C0012",
+          "reopened_value": 1
+        },
+        {
+          "control": "StatusUnitsMenuButton",
+          "form": "StatusUnitsMenuForm",
+          "table_offset": "031E0000",
+          "selected_offset": "031E0020",
+          "count": 90,
+          "edited_field": "D0",
+          "file_offset": "031E0020",
           "reopened_value": 1
         },
         {
           "control": "AIPerformStaffButton",
           "form": "AIPerformStaffForm",
-          "table_offset": "03100000",
-          "selected_offset": "03100010",
+          "table_offset": "03200000",
+          "selected_offset": "03200010",
           "count": 12,
           "edited_field": "W2",
-          "file_offset": "03100012",
+          "file_offset": "03200012",
+          "reopened_value": 1
+        },
+        {
+          "control": "GameOptionButton",
+          "form": "StatusOptionForm",
+          "table_offset": "03220000",
+          "selected_offset": "03220058",
+          "count": 17,
+          "edited_field": "W10",
+          "file_offset": "03220062",
+          "reopened_value": 1
+        },
+        {
+          "control": "TextDicButton",
+          "form": "TextDicForm",
+          "table_offset": "03240000",
+          "selected_offset": "03240018",
+          "count": 56,
+          "edited_field": "W6",
+          "file_offset": "0324001E",
+          "reopened_value": 1
+        },
+        {
+          "control": "MonsterWMapProbabilityButton",
+          "form": "MonsterWMapProbabilityForm",
+          "table_offset": "03260000",
+          "selected_offset": "03260002",
+          "count": 9,
+          "edited_field": "B0",
+          "file_offset": "03260002",
           "reopened_value": 1
         },
         {
           "control": "SummonsDemonKingButton",
           "form": "SummonsDemonKingForm",
-          "table_offset": "03120000",
-          "selected_offset": "03120028",
+          "table_offset": "03280000",
+          "selected_offset": "03280028",
           "count": 12,
           "edited_field": "B6",
-          "file_offset": "0312002E",
+          "file_offset": "0328002E",
+          "reopened_value": 1
+        },
+        {
+          "control": "MenuDefinitionButton",
+          "form": "MenuDefinitionForm",
+          "table_offset": "032A0000",
+          "selected_offset": "032A0048",
+          "count": 18,
+          "edited_field": "B1",
+          "file_offset": "032A0049",
           "reopened_value": 1
         }
       ],
-      "saved_sha256": "6ed4f20b5f4f61f1dd455f4c7fc990e21e130f97ff72db8b3cd98fdb9858079f"
+      "saved_sha256": "ed835b98a91d15ed9b5e7bf85a2c42dfccba3861d10c150c26a02fa448dc35cb",
+      "character_codes": {
+        "count": 1452,
+        "sha256": "d179e2d5405b3a09bd7d6730633c04e24b0c9ae8fffe342f958f20d4d1e27df5"
+      },
+      "sole_terminator_edit_refused": true
     }
   ],
   "passed": true

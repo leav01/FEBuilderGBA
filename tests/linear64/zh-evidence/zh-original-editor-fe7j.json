@@ -1,0 +1,30 @@
+{
+  "passed": false,
+  "exe_sha256": "ff17b530d1d55f72baf7c64615cdc7db11b31e530d73884fe899432998c518fe",
+  "original_sha256": "828b8bb1bff54a66b89cb1e43901d88bb783a4da6e543ac31aa6edc17e162d25",
+  "linear": false,
+  "character": "泥",
+  "text_id": "0x7cb",
+  "expected_address": "0x8be0bb8",
+  "selected_address": "0x8be0bb8",
+  "action": "width + 1, Write (PNG import hidden)",
+  "prior_header": "0c0c0c00",
+  "saved_header": "0c0d0c00",
+  "next_header_before": "0a0d0900",
+  "next_header_after": "00000000",
+  "complete_bitmap_cleared": false,
+  "unrelated_bytes_preserved": false,
+  "ewram": "0202A5B0",
+  "changed_frames": [
+    330,
+    360,
+    390,
+    420,
+    450,
+    480,
+    510,
+    540,
+    570,
+    600
+  ]
+}

@@ -1,12 +1,12 @@
 {
-  "feb_sha256": "63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3",
+  "feb_sha256": "41b648da1ac587d2bfd9f0ad9f5a2769d4a401e3cd349f904a990b0309e016b8",
   "mgba_sha256": "148743efa1f9f0cab1185159a19e4efb3b0904ee256b57aad7b11f25808ee3b2",
   "passed": true,
   "game": "FE8J",
   "base_sha256": "44fd343625ab9e6b90f63a80758c15066d526e6873fae91474006314a5ead464",
   "symbol_file": {
     "filename": "probe.elf",
-    "sha256": "9c076dcd97f2444959cd8ab2c886e6eacb15dc648fc21722497c31069d3f289e",
+    "sha256": "2f6f4767d2d6795cf5572a3611d6d48366ce085fc9815cfb03588652d1be332c",
     "matched_rom_code_sections": [
       {
         "address": "0x80000c0",

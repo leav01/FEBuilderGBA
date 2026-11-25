@@ -11,7 +11,7 @@ def audit(directory, exe, package):
     bases=json.loads(Path(__file__).with_name("fixtures.json").read_text(encoding="utf-8"))["originals"]
     expected={}
     families=("gui","menus","details","more-tables","keys","archive","io","ai-operands","pointer-cli","ups-cli","shops",
-              "resource-pointers","graphic-previews","icon-png","disasm","song-exchange","debug","ram","dialogue","font-play","music","portrait-play","event-flow","rebuild")
+              "resource-pointers","graphic-previews","icon-png","graphics-dump","disasm","song-exchange","debug","ram","dialogue","font-play","music","portrait-play","event-flow","rebuild")
     for base in bases:
         game=base["game"].lower()
         names=[f"{f}-{game}" for f in families]+[game+"-candidate-lint", game+"-extended-cli"]
@@ -30,7 +30,7 @@ def audit(directory, exe, package):
         results[name]=data
     counts={"reports":len(results),"menu_writes":0,"protected_writes":0,"shortcut_writes":0,"shop_writes":0,
             "ai_operands":0,"pointer_comparisons":0,"relocations":0,"conflicts":0,"song_imports":0,"image_editors":0,"preview_images":0,
-            "png_roundtrips":0, "disassembly_listings":0,"event_layouts":0}
+            "png_roundtrips":0, "disassembly_listings":0,"event_layouts":0,"graphics_dumps":0,"huffman_codes":0,"terminator_refusals":0}
     for base in bases:
         game=base["game"].lower()
         cases=results["io-"+game]["cases"]
@@ -69,6 +69,18 @@ def audit(directory, exe, package):
         if len(stages)!=3 or not stages[0]["file_offset"]<32<<20<=stages[1]["file_offset"]<stages[2]["file_offset"]:
             raise ValueError("Missing PNG relocation: "+game)
         counts["png_roundtrips"] += len(stages)
+        exports=results["graphics-dump-"+game]["cases"]
+        if ([case["mode"] for case in exports]!=[0,2,4]
+                or any(int(case["slot"],16)+4!=case["input_bytes"] for case in exports)
+                or ".img2.dmp" not in exports[1]["streams"]):
+            raise ValueError("Incomplete compressed-graphics exports: "+game)
+        counts["graphics_dumps"]+=len(exports)
+        normal,linear=results["more-tables-"+game]["cases"]
+        if (not linear["sole_terminator_edit_refused"] or normal["character_codes"]!=linear["character_codes"]
+                or not linear["character_codes"]["count"]):
+            raise ValueError("Huffman codes or rejected edit differ: "+game)
+        counts["huffman_codes"]+=linear["character_codes"]["count"]
+        counts["terminator_refusals"]+=1
         listings=results["disasm-"+game]["cases"]
         if [c["linear"] for c in listings] != [False,True] or not all(len(c["instructions"])==2 for c in listings):
             raise ValueError("Missing low/high listing: "+game)

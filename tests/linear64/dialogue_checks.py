@@ -41,7 +41,7 @@ def read_text(base, game, slot):
     raise ValueError("Dialogue did not terminate")
 
 
-def observe(mgba, rom, raw, game, last_frame=None):
+def observe(mgba, rom, raw, game, last_frame=None, keyframes=()):
     prefix = rom.with_suffix("")
     lua = prefix.with_suffix(".lua")
     receipt = prefix.with_suffix(".receipt")
@@ -51,8 +51,10 @@ def observe(mgba, rom, raw, game, last_frame=None):
     lua.write_text("""
 local frame, address = 0, nil
 local wanted = string.char(%s)
+local keys = {%s}
 callbacks:add('frame', function()
   frame = frame + 1
+  if keys[frame] then emu:setKeys(keys[frame]) end
   if frame %% 10 == 0 and not address then
     local pos = string.find(emu:readRange(0x02000000,0x40000), wanted, 1, true)
     if pos then address = 0x02000000 + pos - 1 end
@@ -66,13 +68,14 @@ callbacks:add('frame', function()
     f:close()
   end
 end)
-""" % (",".join(map(str,raw[:32])),last_frame,json.dumps(image.as_posix()),last_frame,json.dumps(receipt.as_posix())),encoding="utf-8")
+""" % (",".join(map(str,raw[:32])),",".join("[%d]=%d" % pair for pair in keyframes),
+       last_frame,json.dumps(image.as_posix()),last_frame,json.dumps(receipt.as_posix())),encoding="utf-8")
     startup = subprocess.STARTUPINFO()
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     proc = subprocess.Popen([mgba,"--script",lua,rom],cwd=mgba.parent,startupinfo=startup,
                             stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     try:
-        end = time.monotonic()+35
+        end = time.monotonic()+25+last_frame/45
         while not receipt.exists() or not receipt.stat().st_size:
             if proc.poll() is not None or time.monotonic()>end:
                 raise RuntimeError("mGBA did not complete the dialogue observation")

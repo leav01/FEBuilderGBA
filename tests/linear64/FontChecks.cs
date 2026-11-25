@@ -5,10 +5,82 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Reflection;
 using System.Security.Cryptography;
+using System.Windows.Forms;
 using FEBuilderGBA;
 
 internal static partial class RomChecks
 {
+    static void ChineseGlyph(string source, string output)
+    {
+        ROM rom = OpenMenuProject(source);
+        Type program = typeof(ROM).Assembly.GetType("FEBuilderGBA.Program");
+        var config = (Dictionary<string,string>)program.GetProperty("Config").GetValue(null,null);
+        config["func_textencoding"] = ((int)OptionForm.textencoding_enum.ZH_TBL).ToString();
+        OptionForm.ClearCache();
+        SetProgram("SystemTextEncoder",new SystemTextEncoder(OptionForm.textencoding_enum.ZH_TBL,rom));
+        string[] spec = File.ReadAllLines(output+".spec");
+        using (Form menu = DetailedMenu((int)rom.RomInfo.version))
+        {
+            menu.Show();
+            ((Button)menu.Controls.Find("FontButton",true)[0]).PerformClick();
+            Application.DoEvents();
+            using (var form = (FontZHForm)Application.OpenForms["FontZHForm"])
+            {
+                Check(form != null && form.Visible,"Chinese glyph editor opened");
+                form.Controls.Find("SearchChar",true)[0].Text = spec[0];
+                ((ComboBox)form.Controls.Find("FontType",true)[0]).SelectedIndex = int.Parse(spec[1]);
+                ((Button)form.Controls.Find("SearchButton",true)[0]).PerformClick();
+                var address = (NumericUpDown)form.Controls.Find("Address",true)[0];
+                File.WriteAllText(output+".address",((uint)address.Value).ToString("X8"));
+                int advance;
+                using (Bitmap glyph = FontZHForm.DrawFont(spec[0],spec[1]=="0",out advance))
+                using (Bitmap blank = new Bitmap(glyph.Width,glyph.Height,PixelFormat.Format8bppIndexed))
+                {
+                    glyph.Save(output+".preview.png",ImageFormat.Png);
+                    blank.Palette = glyph.Palette;
+                    if (spec[1]=="0")
+                    {
+                        var bits=blank.LockBits(new Rectangle(Point.Empty,blank.Size),ImageLockMode.WriteOnly,blank.PixelFormat);
+                        for (int y=0; y<blank.Height; y++)
+                            for (int x=0; x<blank.Width; x++)
+                                System.Runtime.InteropServices.Marshal.WriteByte(bits.Scan0,y*bits.Stride+x,(byte)((x*2+y*3+1)%4));
+                        blank.UnlockBits(bits);
+                    }
+                    blank.Save(output+".png",ImageFormat.Png);
+                }
+                var import=(Button)form.Controls.Find("ImportButton",true)[0];
+                if (import.Visible)
+                {
+                    var undo=(Undo)program.GetProperty("Undo").GetValue(null,null);
+                    int cursor=undo.Postion;
+                    string before;
+                    using (var hash=SHA256.Create()) before=Convert.ToBase64String(hash.ComputeHash(rom.Data));
+                    File.WriteAllText(output+".action","PNG import");
+                    File.WriteAllText(output+".pid",System.Diagnostics.Process.GetCurrentProcess().Id.ToString());
+                    import.PerformClick();
+                    Check(undo.Postion==cursor+1,"one Chinese glyph transaction");
+                    string after;
+                    using (var hash=SHA256.Create()) after=Convert.ToBase64String(hash.ComputeHash(rom.Data));
+                    undo.RunUndo();
+                    using (var hash=SHA256.Create()) Check(Convert.ToBase64String(hash.ComputeHash(rom.Data))==before,"complete font undo");
+                    undo.Rollback(cursor+1);
+                    using (var hash=SHA256.Create()) Check(Convert.ToBase64String(hash.ComputeHash(rom.Data))==after,"complete font redo");
+                    File.WriteAllText(output+".undo","verified");
+                }
+                else
+                {
+                    File.WriteAllText(output+".action","width + 1, Write (PNG import hidden)");
+                    ((NumericUpDown)form.Controls.Find("FontWidth",true)[0]).Value=advance+1;
+                    ((Button)form.Controls.Find("WriteButton",true)[0]).PerformClick();
+                }
+                Check(rom.Modified,"visible font editor action changed ROM");
+                rom.Save(output,false);
+                form.Close();
+            }
+            RomTests.StopMenuWorker(typeof(ROM).Assembly);
+        }
+    }
+
     static void FontBanks(string path, string save, bool play)
     {
         ROM rom = OpenMenuProject(path);
