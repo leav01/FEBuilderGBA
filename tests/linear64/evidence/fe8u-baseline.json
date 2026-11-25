@@ -1,0 +1,13 @@
+{
+  "game": "FE8U",
+  "header": "BE8E01",
+  "bytes": 16777216,
+  "crc32": "A47246AE",
+  "rom_sha256": "638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f",
+  "exe_sha256": "ff17b530d1d55f72baf7c64615cdc7db11b31e530d73884fe899432998c518fe",
+  "command": "--rom=<isolated copy> --lint",
+  "exit_code": 0,
+  "green_marker": true,
+  "rom_unchanged": true,
+  "passed": true
+}

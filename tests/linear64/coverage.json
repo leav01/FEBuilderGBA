@@ -1,0 +1,4052 @@
+{
+  "schema": 1,
+  "scope": "Static GUI root bindings and ProcCommandLine branches",
+  "candidate_games_by_form": {
+    "MainFE6Form": [
+      "FE6J"
+    ],
+    "MainFE7Form": [
+      "FE7J",
+      "FE7U"
+    ],
+    "MainFE8Form": [
+      "FE8J",
+      "FE8U"
+    ],
+    "MainSimpleMenuForm": [
+      "FE6J",
+      "FE7J",
+      "FE7U",
+      "FE8J",
+      "FE8U"
+    ],
+    "MainSimpleMenuImageSubForm": [
+      "FE6J",
+      "FE7J",
+      "FE7U",
+      "FE8J",
+      "FE8U"
+    ]
+  },
+  "status": "inventory_only",
+  "remaining": [
+    "Conditional routing and applicability per game",
+    "Child windows, dynamic menus, keyboard and drag/drop paths",
+    "Per-operation expected behavior and runtime evidence"
+  ],
+  "rows": [
+    {
+      "id": "MainFE6Form/FontButton/Click/FontButton_Click",
+      "binding_line": 211,
+      "handler_lines": [
+        160
+      ]
+    },
+    {
+      "id": "MainFE6Form/MenuButton/Click/MenuButton_Click",
+      "binding_line": 222,
+      "handler_lines": [
+        231
+      ]
+    },
+    {
+      "id": "MainFE6Form/MapTerrainNameButton/Click/MapTerrainNameButton_Click",
+      "binding_line": 233,
+      "handler_lines": [
+        175
+      ]
+    },
+    {
+      "id": "MainFE6Form/SongTableButton/Click/SongTableButton_Click",
+      "binding_line": 244,
+      "handler_lines": [
+        190
+      ]
+    },
+    {
+      "id": "MainFE6Form/SoundRoomuttoBn/Click/SoundRoomuttoBn_Click",
+      "binding_line": 255,
+      "handler_lines": [
+        180
+      ]
+    },
+    {
+      "id": "MainFE6Form/TextCharCodeButton/Click/TextCharCodeButton_Click",
+      "binding_line": 266,
+      "handler_lines": [
+        155
+      ]
+    },
+    {
+      "id": "MainFE6Form/MapExitPointButton/Click/MapExitPointButton_Click",
+      "binding_line": 277,
+      "handler_lines": [
+        145
+      ]
+    },
+    {
+      "id": "MainFE6Form/EventHaikuButton/Click/EventHaikuButton_Click",
+      "binding_line": 288,
+      "handler_lines": [
+        140
+      ]
+    },
+    {
+      "id": "MainFE6Form/EventBattleTalkButton/Click/EventBattleTalkButton_Click",
+      "binding_line": 299,
+      "handler_lines": [
+        135
+      ]
+    },
+    {
+      "id": "MainFE6Form/ItemCorneredButton/Click/ItemCorneredButton_Click",
+      "binding_line": 310,
+      "handler_lines": [
+        79
+      ]
+    },
+    {
+      "id": "MainFE6Form/ItemShopButton/Click/ItemShopButton_Click",
+      "binding_line": 321,
+      "handler_lines": [
+        74
+      ]
+    },
+    {
+      "id": "MainFE6Form/ItemCriticalButton/Click/ItemCriticalButton_Click",
+      "binding_line": 332,
+      "handler_lines": [
+        69
+      ]
+    },
+    {
+      "id": "MainFE6Form/ITEMSTATBOOSTERButton/Click/ITEMSTATBOOSTERButton_Click",
+      "binding_line": 343,
+      "handler_lines": [
+        64
+      ]
+    },
+    {
+      "id": "MainFE6Form/ItemEffectButton/Click/ItemEffectButton_Click",
+      "binding_line": 354,
+      "handler_lines": [
+        59
+      ]
+    },
+    {
+      "id": "MainFE6Form/ItemButton/Click/ItemButton_Click",
+      "binding_line": 365,
+      "handler_lines": [
+        54
+      ]
+    },
+    {
+      "id": "MainFE6Form/SupportAttributeButton/Click/SupportAttributeButton_Click",
+      "binding_line": 376,
+      "handler_lines": [
+        38
+      ]
+    },
+    {
+      "id": "MainFE6Form/SupportTalkButton/Click/SupportTalkButton_Click",
+      "binding_line": 387,
+      "handler_lines": [
+        33
+      ]
+    },
+    {
+      "id": "MainFE6Form/SupportUnitButton/Click/SupportUnitButton_Click",
+      "binding_line": 398,
+      "handler_lines": [
+        28
+      ]
+    },
+    {
+      "id": "MainFE6Form/EventUnitButton/Click/EventUnitButton_Click",
+      "binding_line": 409,
+      "handler_lines": [
+        130
+      ]
+    },
+    {
+      "id": "MainFE6Form/TextButton/Click/TextButton_Click",
+      "binding_line": 420,
+      "handler_lines": [
+        150
+      ]
+    },
+    {
+      "id": "MainFE6Form/EventScriptButton/Click/EventScriptButton_Click",
+      "binding_line": 431,
+      "handler_lines": [
+        124
+      ]
+    },
+    {
+      "id": "MainFE6Form/ImageBattleAnimeButton/Click/ImageBattleAnimeButton_Click",
+      "binding_line": 442,
+      "handler_lines": [
+        104
+      ]
+    },
+    {
+      "id": "MainFE6Form/MapPointerButton/Click/MapPointerButton_Click",
+      "binding_line": 453,
+      "handler_lines": [
+        114
+      ]
+    },
+    {
+      "id": "MainFE6Form/MapSettingButton/Click/MapSettingButton_Click",
+      "binding_line": 464,
+      "handler_lines": [
+        109
+      ]
+    },
+    {
+      "id": "MainFE6Form/ImageUnitMoveIconButton/Click/ImageUnitMoveIconButton_Click",
+      "binding_line": 475,
+      "handler_lines": [
+        99
+      ]
+    },
+    {
+      "id": "MainFE6Form/ImageUnitWaitIconButton/Click/ImageUnitWaitIconButton_Click",
+      "binding_line": 486,
+      "handler_lines": [
+        94
+      ]
+    },
+    {
+      "id": "MainFE6Form/ImagePortraitButton/Click/ImagePortraitButton_Click",
+      "binding_line": 497,
+      "handler_lines": [
+        84
+      ]
+    },
+    {
+      "id": "MainFE6Form/ImageBGButton/Click/ImageBGButton_Click",
+      "binding_line": 508,
+      "handler_lines": [
+        195
+      ]
+    },
+    {
+      "id": "MainFE6Form/ImageIconButton/Click/ImageIconButton_Click",
+      "binding_line": 519,
+      "handler_lines": [
+        89
+      ]
+    },
+    {
+      "id": "MainFE6Form/ClassButton/Click/ClassButton_Click",
+      "binding_line": 530,
+      "handler_lines": [
+        43
+      ]
+    },
+    {
+      "id": "MainFE6Form/EventCondButton/Click/EventCondButton_Click",
+      "binding_line": 541,
+      "handler_lines": [
+        119
+      ]
+    },
+    {
+      "id": "MainFE6Form/UnitButton/Click/UnitButton_Click",
+      "binding_line": 552,
+      "handler_lines": [
+        23
+      ]
+    },
+    {
+      "id": "MainFE6Form/TestRunStripMenuItem/Click/TestRunStripMenuItem_Click",
+      "binding_line": 576,
+      "handler_lines": [
+        806
+      ]
+    },
+    {
+      "id": "MainFE6Form/OpenToolStripMenuItem/Click/OpenToolStripMenuItem_Click",
+      "binding_line": 600,
+      "handler_lines": [
+        258
+      ]
+    },
+    {
+      "id": "MainFE6Form/SaveToolStripMenuItem/Click/SaveToolStripMenuItem_Click",
+      "binding_line": 612,
+      "handler_lines": [
+        267
+      ]
+    },
+    {
+      "id": "MainFE6Form/SaveAsToolStripMenuItem/Click/SaveAsToolStripMenuItem_Click",
+      "binding_line": 619,
+      "handler_lines": [
+        272
+      ]
+    },
+    {
+      "id": "MainFE6Form/UPSSimpleToolStripMenuItem/Click/UPSSimpleToolStripMenuItem_Click",
+      "binding_line": 631,
+      "handler_lines": [
+        582
+      ]
+    },
+    {
+      "id": "MainFE6Form/ChangeProjectNameToolStripMenuItem/Click/ChangeProjectNameToolStripMenuItem_Click",
+      "binding_line": 638,
+      "handler_lines": [
+        781
+      ]
+    },
+    {
+      "id": "MainFE6Form/ToolProblemReportToolStripMenuItem/Click/ToolProblemReportToolStripMenuItem_Click",
+      "binding_line": 645,
+      "handler_lines": [
+        711
+      ]
+    },
+    {
+      "id": "MainFE6Form/QuitToolStripMenuItem/Click/QuitToolStripMenuItem_Click",
+      "binding_line": 657,
+      "handler_lines": [
+        277
+      ]
+    },
+    {
+      "id": "MainFE6Form/RunAsEmulatorToolStripMenuItem/Click/RunAsEmulatorToolStripMenuItem_Click",
+      "binding_line": 686,
+      "handler_lines": [
+        282
+      ]
+    },
+    {
+      "id": "MainFE6Form/RunAsDebuggerToolStripMenuItem/Click/RunAsDebuggerToolStripMenuItem_Click",
+      "binding_line": 693,
+      "handler_lines": [
+        287
+      ]
+    },
+    {
+      "id": "MainFE6Form/RunAsBinaryEditorToolStripMenuItem/Click/RunAsBinaryEditorToolStripMenuItem_Click",
+      "binding_line": 700,
+      "handler_lines": [
+        292
+      ]
+    },
+    {
+      "id": "MainFE6Form/RunAsSappyToolStripMenuItem/Click/RunAsSappyToolStripMenuItem_Click",
+      "binding_line": 707,
+      "handler_lines": [
+        302
+      ]
+    },
+    {
+      "id": "MainFE6Form/eventAssemblerToolStripMenuItem/Click/eventAssemblerToolStripMenuItem_Click",
+      "binding_line": 719,
+      "handler_lines": [
+        491
+      ]
+    },
+    {
+      "id": "MainFE6Form/ASMInsertToolStripMenuItem/Click/ASMInsertToolStripMenuItem_Click",
+      "binding_line": 726,
+      "handler_lines": [
+        653
+      ]
+    },
+    {
+      "id": "MainFE6Form/OpenLastUsedToolStripMenuItem/Click/OpenLastUsedToolStripMenuItem_Click",
+      "binding_line": 738,
+      "handler_lines": [
+        496
+      ]
+    },
+    {
+      "id": "MainFE6Form/RunAsProgram1ToolStripMenuItem/Click/RunAsProgram1ToolStripMenuItem_Click",
+      "binding_line": 745,
+      "handler_lines": [
+        307
+      ]
+    },
+    {
+      "id": "MainFE6Form/RunAsProgram2ToolStripMenuItem/Click/RunAsProgram2ToolStripMenuItem_Click",
+      "binding_line": 752,
+      "handler_lines": [
+        312
+      ]
+    },
+    {
+      "id": "MainFE6Form/RunAsProgram3ToolStripMenuItem/Click/RunAsProgram3ToolStripMenuItem_Click",
+      "binding_line": 759,
+      "handler_lines": [
+        317
+      ]
+    },
+    {
+      "id": "MainFE6Form/RunAsToolStripMenuItem/Click/RunAsToolStripMenuItem_Click",
+      "binding_line": 766,
+      "handler_lines": [
+        322
+      ]
+    },
+    {
+      "id": "MainFE6Form/WorkSupportToolStripMenuItem/Click/WorkSupportToolStripMenuItem_Click",
+      "binding_line": 778,
+      "handler_lines": [
+        796
+      ]
+    },
+    {
+      "id": "MainFE6Form/UndoToolStripMenuItem/Click/UndoToolStripMenuItem_Click",
+      "binding_line": 812,
+      "handler_lines": [
+        327
+      ]
+    },
+    {
+      "id": "MainFE6Form/PatchToolStripMenuItem/Click/PatchToolStripMenuItem_Click",
+      "binding_line": 819,
+      "handler_lines": [
+        337
+      ]
+    },
+    {
+      "id": "MainFE6Form/GraphicsToolStripMenuItem/Click/GraphicsToolStripMenuItem_Click",
+      "binding_line": 826,
+      "handler_lines": [
+        342
+      ]
+    },
+    {
+      "id": "MainFE6Form/SongImportOtherROMToolStripMenuItem/Click/SongImportOtherROMToolStripMenuItem_Click",
+      "binding_line": 833,
+      "handler_lines": [
+        352
+      ]
+    },
+    {
+      "id": "MainFE6Form/lintToolStripMenuItem/Click/lintToolStripMenuItem_Click",
+      "binding_line": 845,
+      "handler_lines": [
+        648
+      ]
+    },
+    {
+      "id": "MainFE6Form/DIffDebugToolStripMenuItem/Click/DIffDebugToolStripMenuItem_Click",
+      "binding_line": 852,
+      "handler_lines": [
+        643
+      ]
+    },
+    {
+      "id": "MainFE6Form/EmulatorMemoryToolStripMenuItem/Click/EmulatorMemoryToolStripMenuItem_Click",
+      "binding_line": 859,
+      "handler_lines": [
+        671
+      ]
+    },
+    {
+      "id": "MainFE6Form/LogToolStripMenuItem/Click/LogToolStripMenuItem_Click",
+      "binding_line": 866,
+      "handler_lines": [
+        347
+      ]
+    },
+    {
+      "id": "MainFE6Form/ToolUseFlagStripMenuItem6/Click/ToolUseFlagStripMenuItem6_Click",
+      "binding_line": 878,
+      "handler_lines": [
+        766
+      ]
+    },
+    {
+      "id": "MainFE6Form/FlagNameToolStripMenuItem/Click/FlagNameToolStripMenuItem_Click",
+      "binding_line": 885,
+      "handler_lines": [
+        666
+      ]
+    },
+    {
+      "id": "MainFE6Form/ExportEAEventToolStripMenuItem/Click/ExportEAEventToolStripMenuItem_Click",
+      "binding_line": 892,
+      "handler_lines": [
+        676
+      ]
+    },
+    {
+      "id": "MainFE6Form/DecreaseColorToolStripMenuItem/Click/DecreaseColorToolStripMenuItem_Click",
+      "binding_line": 904,
+      "handler_lines": [
+        511
+      ]
+    },
+    {
+      "id": "MainFE6Form/LZ77ToolStripMenuItem/Click/LZ77ToolToolStripMenuItem_Click",
+      "binding_line": 911,
+      "handler_lines": [
+        429
+      ]
+    },
+    {
+      "id": "MainFE6Form/diffToolStripMenuItem/Click/diffToolStripMenuItem_Click",
+      "binding_line": 918,
+      "handler_lines": [
+        471
+      ]
+    },
+    {
+      "id": "MainFE6Form/DisassemblerToolStripMenuItem/Click/DisassemblerToolStripMenuItem_Click",
+      "binding_line": 930,
+      "handler_lines": [
+        396
+      ]
+    },
+    {
+      "id": "MainFE6Form/PointerToolStripMenuItem2/Click/PointerToolStripMenuItem2_Click",
+      "binding_line": 937,
+      "handler_lines": [
+        362
+      ]
+    },
+    {
+      "id": "MainFE6Form/SettingOptionToolStripMenuItem/Click/SettingOptionToolStripMenuItem_Click",
+      "binding_line": 957,
+      "handler_lines": [
+        367
+      ]
+    },
+    {
+      "id": "MainFE6Form/InitWizardToolStripMenuItem/Click/InitWizardToolStripMenuItem_Click",
+      "binding_line": 964,
+      "handler_lines": [
+        776
+      ]
+    },
+    {
+      "id": "MainFE6Form/toolStripMenuItem6/Click/OnlineHelpToolStripMenuItem_Click",
+      "binding_line": 985,
+      "handler_lines": [
+        556
+      ]
+    },
+    {
+      "id": "MainFE6Form/toolStripMenuItem7/Click/DiscordURLToolStripMenuItem_Click",
+      "binding_line": 992,
+      "handler_lines": [
+        736
+      ]
+    },
+    {
+      "id": "MainFE6Form/SettingVersionToolStripMenuItem/Click/SettingVersionToolStripMenuItem_Click",
+      "binding_line": 1004,
+      "handler_lines": [
+        372
+      ]
+    },
+    {
+      "id": "MainFE6Form/EventMapChangeButton/Click/EventMapChangeButton_Click",
+      "binding_line": 1015,
+      "handler_lines": [
+        210
+      ]
+    },
+    {
+      "id": "MainFE6Form/ArenaClassButton/Click/ArenaClassButton_Click",
+      "binding_line": 1026,
+      "handler_lines": [
+        215
+      ]
+    },
+    {
+      "id": "MainFE6Form/ImageUnitPaletteButton/Click/ImageUnitPaletteButton_Click",
+      "binding_line": 1037,
+      "handler_lines": [
+        220
+      ]
+    },
+    {
+      "id": "MainFE6Form/EDButton/Click/EDButton_Click",
+      "binding_line": 1048,
+      "handler_lines": [
+        225
+      ]
+    },
+    {
+      "id": "MainFE6Form/ItemCCButton/Click/ItemCCButton_Click",
+      "binding_line": 1059,
+      "handler_lines": [
+        237
+      ]
+    },
+    {
+      "id": "MainFE6Form/WorldMapEventPointerButton/Click/WorldMapEventPointerButton_Click",
+      "binding_line": 1070,
+      "handler_lines": [
+        377
+      ]
+    },
+    {
+      "id": "MainFE6Form/ImageBattleTerrainButton/Click/ImageBattleTerrainButton_Click_1",
+      "binding_line": 1081,
+      "handler_lines": [
+        391
+      ]
+    },
+    {
+      "id": "MainFE6Form/MapStyleEditorButton/Click/MapStyleEditorButton_Click",
+      "binding_line": 1092,
+      "handler_lines": [
+        413
+      ]
+    },
+    {
+      "id": "MainFE6Form/PatchButton/Click/PatchButton_Click",
+      "binding_line": 1103,
+      "handler_lines": [
+        419
+      ]
+    },
+    {
+      "id": "MainFE6Form/MapEditorButton/Click/MapEditorButton_Click",
+      "binding_line": 1114,
+      "handler_lines": [
+        408
+      ]
+    },
+    {
+      "id": "MainFE6Form/DisassemblerButton/Click/DisassemblerButton_Click",
+      "binding_line": 1125,
+      "handler_lines": [
+        402
+      ]
+    },
+    {
+      "id": "MainFE6Form/SystemIconButton/Click/SystemIconButton_Click",
+      "binding_line": 1136,
+      "handler_lines": [
+        425
+      ]
+    },
+    {
+      "id": "MainFE6Form/MapMiniMapTerrainImageButton/Click/MapMiniMapTerrainImageButton_Click",
+      "binding_line": 1258,
+      "handler_lines": [
+        816
+      ]
+    },
+    {
+      "id": "MainFE6Form/ImageBattleFieldButton/Click/ImageBattleFieldButton_Click",
+      "binding_line": 1269,
+      "handler_lines": [
+        811
+      ]
+    },
+    {
+      "id": "MainFE6Form/AIPerformItemButton/Click/AIPerformItemButton_Click",
+      "binding_line": 1280,
+      "handler_lines": [
+        801
+      ]
+    },
+    {
+      "id": "MainFE6Form/GameOptionOrderButton/Click/GameOptionOrderButton_Click",
+      "binding_line": 1291,
+      "handler_lines": [
+        791
+      ]
+    },
+    {
+      "id": "MainFE6Form/GameOptionButton/Click/GameOptionButton_Click",
+      "binding_line": 1302,
+      "handler_lines": [
+        786
+      ]
+    },
+    {
+      "id": "MainFE6Form/UnitActionPointerButton/Click/UnitActionPointerButton_Click",
+      "binding_line": 1313,
+      "handler_lines": [
+        771
+      ]
+    },
+    {
+      "id": "MainFE6Form/ToolUseFlagButton/Click/ToolUseFlagButton_Click",
+      "binding_line": 1324,
+      "handler_lines": [
+        761
+      ]
+    },
+    {
+      "id": "MainFE6Form/OPClassAlphaNameButton/Click/OPClassAlphaNameButton_Click",
+      "binding_line": 1335,
+      "handler_lines": [
+        756
+      ]
+    },
+    {
+      "id": "MainFE6Form/AIPerformStaffButton/Click/AIPerformStaffButton_Click",
+      "binding_line": 1346,
+      "handler_lines": [
+        751
+      ]
+    },
+    {
+      "id": "MainFE6Form/MapTerrainBGLookupTableButton/Click/MapTerrainBGLookupTableButton_Click",
+      "binding_line": 1357,
+      "handler_lines": [
+        746
+      ]
+    },
+    {
+      "id": "MainFE6Form/MapTerrainFloorLookupTableButton/Click/MapTerrainFloorLookupTableButton_Click",
+      "binding_line": 1368,
+      "handler_lines": [
+        741
+      ]
+    },
+    {
+      "id": "MainFE6Form/ToolProblemReportToolButton/Click/ToolProblemReportToolButton_Click",
+      "binding_line": 1379,
+      "handler_lines": [
+        731
+      ]
+    },
+    {
+      "id": "MainFE6Form/ROMRebuildButton/Click/ROMRebuildButton_Click",
+      "binding_line": 1390,
+      "handler_lines": [
+        721
+      ]
+    },
+    {
+      "id": "MainFE6Form/ImageGenericEnemyPortraitButton/Click/ImageGenericEnemyPortraitButton_Click",
+      "binding_line": 1401,
+      "handler_lines": [
+        716
+      ]
+    },
+    {
+      "id": "MainFE6Form/ROMAnimeButton/Click/ROMAnimeButton_Click",
+      "binding_line": 1412,
+      "handler_lines": [
+        706
+      ]
+    },
+    {
+      "id": "MainFE6Form/AIStealItemButton/Click/AIStealItemButton_Click",
+      "binding_line": 1423,
+      "handler_lines": [
+        696
+      ]
+    },
+    {
+      "id": "MainFE6Form/AIMapSettingButton/Click/AIMapSettingButton_Click",
+      "binding_line": 1434,
+      "handler_lines": [
+        701
+      ]
+    },
+    {
+      "id": "MainFE6Form/FlagNameToolButton/Click/FlagNameToolButton_Click",
+      "binding_line": 1445,
+      "handler_lines": [
+        681
+      ]
+    },
+    {
+      "id": "MainFE6Form/ExportEAEventToolButton/Click/ExportEAEventToolButton_Click",
+      "binding_line": 1456,
+      "handler_lines": [
+        686
+      ]
+    },
+    {
+      "id": "MainFE6Form/EmulatorMemoryToolButton/Click/EmulatorMemoryToolButton_Click",
+      "binding_line": 1467,
+      "handler_lines": [
+        691
+      ]
+    },
+    {
+      "id": "MainFE6Form/DecreaseColorToolButton/Click/DecreaseColorToolStripMenuItem_Click",
+      "binding_line": 1478,
+      "handler_lines": [
+        511
+      ]
+    },
+    {
+      "id": "MainFE6Form/PointerToolButton/Click/PatchToolStripMenuItem_Click",
+      "binding_line": 1490,
+      "handler_lines": [
+        337
+      ]
+    },
+    {
+      "id": "MainFE6Form/ToolRunAsEventAssemblerEAButton/Click/eventAssemblerToolStripMenuItem_Click",
+      "binding_line": 1501,
+      "handler_lines": [
+        491
+      ]
+    },
+    {
+      "id": "MainFE6Form/ToolRunAsASMButton/Click/ASMInsertToolStripMenuItem_Click",
+      "binding_line": 1512,
+      "handler_lines": [
+        653
+      ]
+    },
+    {
+      "id": "MainFE6Form/DiffDebugToolButton/Click/DIffDebugToolStripMenuItem_Click",
+      "binding_line": 1523,
+      "handler_lines": [
+        643
+      ]
+    },
+    {
+      "id": "MainFE6Form/LintButton/Click/lintToolStripMenuItem_Click",
+      "binding_line": 1534,
+      "handler_lines": [
+        648
+      ]
+    },
+    {
+      "id": "MainFE6Form/PatchResult/Click/PatchResult_Click",
+      "binding_line": 1555,
+      "handler_lines": [
+        658
+      ]
+    },
+    {
+      "id": "MainFE6Form/WelcomeDialogButton/Click/WelcomeDialogButton_Click",
+      "binding_line": 1643,
+      "handler_lines": [
+        638
+      ]
+    },
+    {
+      "id": "MainFE6Form/ItemEffectPointerButton/Click/ItemEffectPointerButton_Click",
+      "binding_line": 1654,
+      "handler_lines": [
+        633
+      ]
+    },
+    {
+      "id": "MainFE6Form/Command85PointerButton/Click/Command85PointerButton_Click",
+      "binding_line": 1665,
+      "handler_lines": [
+        628
+      ]
+    },
+    {
+      "id": "MainFE6Form/EventFunctionPointerButton/Click/EventFunctionPointerButton_Click",
+      "binding_line": 1676,
+      "handler_lines": [
+        623
+      ]
+    },
+    {
+      "id": "MainFE6Form/OAMSPButton/Click/OAMSPButton_Click",
+      "binding_line": 1687,
+      "handler_lines": [
+        587
+      ]
+    },
+    {
+      "id": "MainFE6Form/MapTileAnimation2Button/Click/MapTileAnimation2Button_Click",
+      "binding_line": 1698,
+      "handler_lines": [
+        577
+      ]
+    },
+    {
+      "id": "MainFE6Form/MapTileAnimation1Button/Click/MapTileAnimation1Button_Click",
+      "binding_line": 1709,
+      "handler_lines": [
+        572
+      ]
+    },
+    {
+      "id": "MainFE6Form/ProcsScriptButton/Click/ProcsScriptButton_Click",
+      "binding_line": 1720,
+      "handler_lines": [
+        566
+      ]
+    },
+    {
+      "id": "MainFE6Form/ArenaEnemyWeaponButton/Click/ArenaEnemyWeaponButton_Click",
+      "binding_line": 1731,
+      "handler_lines": [
+        561
+      ]
+    },
+    {
+      "id": "MainFE6Form/ItemUsagePointerButton/Click/ItemUsagePointerButton_Click",
+      "binding_line": 1742,
+      "handler_lines": [
+        551
+      ]
+    },
+    {
+      "id": "MainFE6Form/AIFormButton/Click/AIFormButton_Click",
+      "binding_line": 1753,
+      "handler_lines": [
+        541
+      ]
+    },
+    {
+      "id": "MainFE6Form/AI3FormButton/Click/AI3FormButton_Click",
+      "binding_line": 1764,
+      "handler_lines": [
+        546
+      ]
+    },
+    {
+      "id": "MainFE6Form/StatusRMenuButton/Click/StatusRMenuButton_Click",
+      "binding_line": 1775,
+      "handler_lines": [
+        536
+      ]
+    },
+    {
+      "id": "MainFE6Form/StatusParamButton/Click/StatusParamButton_Click",
+      "binding_line": 1786,
+      "handler_lines": [
+        531
+      ]
+    },
+    {
+      "id": "MainFE6Form/MenuDefinitionButton/Click/MenuDefinitionButton_Click",
+      "binding_line": 1797,
+      "handler_lines": [
+        526
+      ]
+    },
+    {
+      "id": "MainFE6Form/BattleScreenButton/Click/BattleScreenButton_Click",
+      "binding_line": 1808,
+      "handler_lines": [
+        516
+      ]
+    },
+    {
+      "id": "MainFE6Form/OtherTextButton/Click/OtherTextButton_Click",
+      "binding_line": 1819,
+      "handler_lines": [
+        506
+      ]
+    },
+    {
+      "id": "MainFE6Form/HexEditorButton/Click/HexEditorButton_Click",
+      "binding_line": 1830,
+      "handler_lines": [
+        501
+      ]
+    },
+    {
+      "id": "MainFE6Form/ImageMagicButton/Click/ImageMagicButton_Click",
+      "binding_line": 1841,
+      "handler_lines": [
+        476
+      ]
+    },
+    {
+      "id": "MainFE6Form/MainSimpleMenuImageSubButton/Click/MainSimpleMenuImageSubButton_Click",
+      "binding_line": 1852,
+      "handler_lines": [
+        466
+      ]
+    },
+    {
+      "id": "MainFE6Form/WorldMapImageButton/Click/WorldMapImageButton_Click",
+      "binding_line": 1863,
+      "handler_lines": [
+        461
+      ]
+    },
+    {
+      "id": "MainFE6Form/ImageChapterTitleButton/Click/ImageChapterTitleButton_Click_1",
+      "binding_line": 1874,
+      "handler_lines": [
+        456
+      ]
+    },
+    {
+      "id": "MainFE6Form/SimpleMenuButton/Click/SimpleMenuButton_Click",
+      "binding_line": 1885,
+      "handler_lines": [
+        451
+      ]
+    },
+    {
+      "id": "MainFE6Form/MoveCostButton/Click/MoveCostButton_Click",
+      "binding_line": 1896,
+      "handler_lines": [
+        49
+      ]
+    },
+    {
+      "id": "MainFE6Form/FilterLabel/Click/FilterLabel_Click",
+      "binding_line": 1918,
+      "handler_lines": [
+        613
+      ]
+    },
+    {
+      "id": "MainFE6Form/Filter/KeyUp/Filter_KeyUp",
+      "binding_line": 1928,
+      "handler_lines": [
+        601
+      ]
+    },
+    {
+      "id": "MainFE6Form/Filter/MouseDoubleClick/Filter_MouseDoubleClick",
+      "binding_line": 1929,
+      "handler_lines": [
+        607
+      ]
+    },
+    {
+      "id": "MainFE6Form/MainFE6Form/FormClosing/MainFE6Form_FormClosing",
+      "binding_line": 1944,
+      "handler_lines": [
+        434
+      ]
+    },
+    {
+      "id": "MainFE6Form/MainFE6Form/Load/MainFE6Form_Load",
+      "binding_line": 1945,
+      "handler_lines": [
+        384
+      ]
+    },
+    {
+      "id": "MainFE6Form/MainFE6Form/Shown/MainFE6Form_Shown",
+      "binding_line": 1946,
+      "handler_lines": [
+        618
+      ]
+    },
+    {
+      "id": "MainFE7Form/ImageBattleFieldButton/Click/ImageBattleFieldButton_Click",
+      "binding_line": 222,
+      "handler_lines": [
+        251
+      ]
+    },
+    {
+      "id": "MainFE7Form/FontButton/Click/FontButton_Click",
+      "binding_line": 233,
+      "handler_lines": [
+        167
+      ]
+    },
+    {
+      "id": "MainFE7Form/MenuButton/Click/MenuButton_Click",
+      "binding_line": 244,
+      "handler_lines": [
+        257
+      ]
+    },
+    {
+      "id": "MainFE7Form/MapTerrainNameButton/Click/MapTerrainNameButton_Click",
+      "binding_line": 255,
+      "handler_lines": [
+        182
+      ]
+    },
+    {
+      "id": "MainFE7Form/SongTableButton/Click/SongTableButton_Click",
+      "binding_line": 266,
+      "handler_lines": [
+        204
+      ]
+    },
+    {
+      "id": "MainFE7Form/SoundBossBGMButton/Click/SoundBossBGMButton_Click",
+      "binding_line": 277,
+      "handler_lines": [
+        199
+      ]
+    },
+    {
+      "id": "MainFE7Form/SoundRoomuttoBn/Click/SoundRoomuttoBn_Click",
+      "binding_line": 288,
+      "handler_lines": [
+        194
+      ]
+    },
+    {
+      "id": "MainFE7Form/TextCharCodeButton/Click/TextCharCodeButton_Click",
+      "binding_line": 299,
+      "handler_lines": [
+        162
+      ]
+    },
+    {
+      "id": "MainFE7Form/ImageChapterTitleButton/Click/ImageChapterTitleButton_Click",
+      "binding_line": 310,
+      "handler_lines": [
+        214
+      ]
+    },
+    {
+      "id": "MainFE7Form/BigCGButton/Click/BigCGButton_Click",
+      "binding_line": 321,
+      "handler_lines": [
+        219
+      ]
+    },
+    {
+      "id": "MainFE7Form/MapExitPointButton/Click/MapExitPointButton_Click",
+      "binding_line": 332,
+      "handler_lines": [
+        152
+      ]
+    },
+    {
+      "id": "MainFE7Form/EventHaikuButton/Click/EventHaikuButton_Click",
+      "binding_line": 343,
+      "handler_lines": [
+        147
+      ]
+    },
+    {
+      "id": "MainFE7Form/EventBattleTalkButton/Click/EventBattleTalkButton_Click",
+      "binding_line": 354,
+      "handler_lines": [
+        142
+      ]
+    },
+    {
+      "id": "MainFE7Form/ItemCorneredButton/Click/ItemCorneredButton_Click",
+      "binding_line": 365,
+      "handler_lines": [
+        79
+      ]
+    },
+    {
+      "id": "MainFE7Form/ItemShopButton/Click/ItemShopButton_Click",
+      "binding_line": 376,
+      "handler_lines": [
+        74
+      ]
+    },
+    {
+      "id": "MainFE7Form/ItemCriticalButton/Click/ItemCriticalButton_Click",
+      "binding_line": 387,
+      "handler_lines": [
+        69
+      ]
+    },
+    {
+      "id": "MainFE7Form/ITEMSTATBOOSTERButton/Click/ITEMSTATBOOSTERButton_Click",
+      "binding_line": 398,
+      "handler_lines": [
+        64
+      ]
+    },
+    {
+      "id": "MainFE7Form/ItemEffectButton/Click/ItemEffectButton_Click",
+      "binding_line": 409,
+      "handler_lines": [
+        59
+      ]
+    },
+    {
+      "id": "MainFE7Form/ItemButton/Click/ItemButton_Click",
+      "binding_line": 420,
+      "handler_lines": [
+        54
+      ]
+    },
+    {
+      "id": "MainFE7Form/MoveCostButton/Click/MoveCostButton_Click",
+      "binding_line": 431,
+      "handler_lines": [
+        49
+      ]
+    },
+    {
+      "id": "MainFE7Form/SupportAttributeButton/Click/SupportAttributeButton_Click",
+      "binding_line": 442,
+      "handler_lines": [
+        38
+      ]
+    },
+    {
+      "id": "MainFE7Form/SupportTalkButton/Click/SupportTalkButton_Click",
+      "binding_line": 453,
+      "handler_lines": [
+        33
+      ]
+    },
+    {
+      "id": "MainFE7Form/SupportUnitButton/Click/SupportUnitButton_Click",
+      "binding_line": 464,
+      "handler_lines": [
+        28
+      ]
+    },
+    {
+      "id": "MainFE7Form/EventUnitButton/Click/EventUnitButton_Click",
+      "binding_line": 475,
+      "handler_lines": [
+        137
+      ]
+    },
+    {
+      "id": "MainFE7Form/TextButton/Click/TextButton_Click",
+      "binding_line": 486,
+      "handler_lines": [
+        157
+      ]
+    },
+    {
+      "id": "MainFE7Form/EventScriptButton/Click/EventScriptButton_Click",
+      "binding_line": 497,
+      "handler_lines": [
+        131
+      ]
+    },
+    {
+      "id": "MainFE7Form/ImageBattleAnimeButton/Click/ImageBattleAnimeButton_Click",
+      "binding_line": 508,
+      "handler_lines": [
+        104
+      ]
+    },
+    {
+      "id": "MainFE7Form/MapPointerButton/Click/MapPointerButton_Click",
+      "binding_line": 519,
+      "handler_lines": [
+        121
+      ]
+    },
+    {
+      "id": "MainFE7Form/MapSettingButton/Click/MapSettingButton_Click",
+      "binding_line": 530,
+      "handler_lines": [
+        109
+      ]
+    },
+    {
+      "id": "MainFE7Form/ImageUnitMoveIconButton/Click/ImageUnitMoveIconButton_Click",
+      "binding_line": 541,
+      "handler_lines": [
+        99
+      ]
+    },
+    {
+      "id": "MainFE7Form/ImageUnitWaitIconButton/Click/ImageUnitWaitIconButton_Click",
+      "binding_line": 552,
+      "handler_lines": [
+        94
+      ]
+    },
+    {
+      "id": "MainFE7Form/ImagePortraitButton/Click/ImagePortraitButton_Click",
+      "binding_line": 563,
+      "handler_lines": [
+        84
+      ]
+    },
+    {
+      "id": "MainFE7Form/ImageBGButton/Click/ImageBGButton_Click",
+      "binding_line": 574,
+      "handler_lines": [
+        209
+      ]
+    },
+    {
+      "id": "MainFE7Form/ImageIconButton/Click/ImageIconButton_Click",
+      "binding_line": 585,
+      "handler_lines": [
+        89
+      ]
+    },
+    {
+      "id": "MainFE7Form/ClassButton/Click/ClassButton_Click",
+      "binding_line": 596,
+      "handler_lines": [
+        43
+      ]
+    },
+    {
+      "id": "MainFE7Form/EventCondButton/Click/EventCondButton_Click",
+      "binding_line": 607,
+      "handler_lines": [
+        126
+      ]
+    },
+    {
+      "id": "MainFE7Form/UnitButton/Click/UnitButton_Click",
+      "binding_line": 618,
+      "handler_lines": [
+        23
+      ]
+    },
+    {
+      "id": "MainFE7Form/TestRunStripMenuItem/Click/TestRunStripMenuItem_Click",
+      "binding_line": 642,
+      "handler_lines": [
+        868
+      ]
+    },
+    {
+      "id": "MainFE7Form/OpenToolStripMenuItem/Click/OpenToolStripMenuItem_Click",
+      "binding_line": 666,
+      "handler_lines": [
+        291
+      ]
+    },
+    {
+      "id": "MainFE7Form/SaveToolStripMenuItem/Click/SaveToolStripMenuItem_Click",
+      "binding_line": 678,
+      "handler_lines": [
+        300
+      ]
+    },
+    {
+      "id": "MainFE7Form/SaveAsToolStripMenuItem/Click/SaveAsToolStripMenuItem_Click",
+      "binding_line": 685,
+      "handler_lines": [
+        305
+      ]
+    },
+    {
+      "id": "MainFE7Form/UPSSimpleToolStripMenuItem/Click/UPSSimpleToolStripMenuItem_Click",
+      "binding_line": 697,
+      "handler_lines": [
+        629
+      ]
+    },
+    {
+      "id": "MainFE7Form/ChangeProjectNameToolStripMenuItem/Click/ChangeProjectNameToolStripMenuItem_Click",
+      "binding_line": 704,
+      "handler_lines": [
+        853
+      ]
+    },
+    {
+      "id": "MainFE7Form/ToolProblemReportToolStripMenuItem/Click/ToolProblemReportToolStripMenuItem_Click",
+      "binding_line": 711,
+      "handler_lines": [
+        758
+      ]
+    },
+    {
+      "id": "MainFE7Form/QuitToolStripMenuItem/Click/QuitToolStripMenuItem_Click",
+      "binding_line": 723,
+      "handler_lines": [
+        310
+      ]
+    },
+    {
+      "id": "MainFE7Form/RunAsEmulatorToolStripMenuItem/Click/RunAsEmulatorToolStripMenuItem_Click",
+      "binding_line": 752,
+      "handler_lines": [
+        315
+      ]
+    },
+    {
+      "id": "MainFE7Form/RunAsDebuggerToolStripMenuItem/Click/RunAsDebuggerToolStripMenuItem_Click",
+      "binding_line": 759,
+      "handler_lines": [
+        320
+      ]
+    },
+    {
+      "id": "MainFE7Form/RunAsBinaryEditorToolStripMenuItem/Click/RunAsBinaryEditorToolStripMenuItem_Click",
+      "binding_line": 766,
+      "handler_lines": [
+        325
+      ]
+    },
+    {
+      "id": "MainFE7Form/RunAsSappyToolStripMenuItem/Click/RunAsSappyToolStripMenuItem_Click",
+      "binding_line": 773,
+      "handler_lines": [
+        335
+      ]
+    },
+    {
+      "id": "MainFE7Form/eventAssembler/Click/eventAssembler_Click",
+      "binding_line": 785,
+      "handler_lines": [
+        528
+      ]
+    },
+    {
+      "id": "MainFE7Form/ASMInsertToolStripMenuItem/Click/ASMInsertToolStripMenuItem_Click",
+      "binding_line": 792,
+      "handler_lines": [
+        700
+      ]
+    },
+    {
+      "id": "MainFE7Form/OpenLastUsedToolStripMenuItem/Click/OpenLastUsedToolStripMenuItem_Click",
+      "binding_line": 804,
+      "handler_lines": [
+        533
+      ]
+    },
+    {
+      "id": "MainFE7Form/RunAsProgram1ToolStripMenuItem/Click/RunAsProgram1ToolStripMenuItem_Click",
+      "binding_line": 811,
+      "handler_lines": [
+        340
+      ]
+    },
+    {
+      "id": "MainFE7Form/RunAsProgram2ToolStripMenuItem/Click/RunAsProgram2ToolStripMenuItem_Click",
+      "binding_line": 818,
+      "handler_lines": [
+        345
+      ]
+    },
+    {
+      "id": "MainFE7Form/RunAsProgram3ToolStripMenuItem/Click/RunAsProgram3ToolStripMenuItem_Click",
+      "binding_line": 825,
+      "handler_lines": [
+        350
+      ]
+    },
+    {
+      "id": "MainFE7Form/RunAsToolStripMenuItem/Click/RunAsToolStripMenuItem_Click",
+      "binding_line": 832,
+      "handler_lines": [
+        355
+      ]
+    },
+    {
+      "id": "MainFE7Form/WorkSupportToolStripMenuItem/Click/WorkSupportToolStripMenuItem_Click",
+      "binding_line": 844,
+      "handler_lines": [
+        858
+      ]
+    },
+    {
+      "id": "MainFE7Form/UndoToolStripMenuItem/Click/UndoToolStripMenuItem_Click",
+      "binding_line": 879,
+      "handler_lines": [
+        360
+      ]
+    },
+    {
+      "id": "MainFE7Form/PatchToolStripMenuItem/Click/PatchToolStripMenuItem_Click",
+      "binding_line": 886,
+      "handler_lines": [
+        370
+      ]
+    },
+    {
+      "id": "MainFE7Form/GraphicsToolStripMenuItem/Click/GraphicsToolStripMenuItem_Click",
+      "binding_line": 893,
+      "handler_lines": [
+        376
+      ]
+    },
+    {
+      "id": "MainFE7Form/SongImportOtherROMToolStripMenuItem/Click/SongImportOtherROMToolStripMenuItem_Click",
+      "binding_line": 900,
+      "handler_lines": [
+        386
+      ]
+    },
+    {
+      "id": "MainFE7Form/lintToolStripMenuItem/Click/lintToolStripMenuItem_Click",
+      "binding_line": 912,
+      "handler_lines": [
+        694
+      ]
+    },
+    {
+      "id": "MainFE7Form/DiffDebugToolStripMenuItem/Click/DiffDebugToolStripMenuItem_Click",
+      "binding_line": 919,
+      "handler_lines": [
+        689
+      ]
+    },
+    {
+      "id": "MainFE7Form/EmulatorMemoryToolStripMenuItem/Click/EmulatorMemoryToolStripMenuItem_Click",
+      "binding_line": 926,
+      "handler_lines": [
+        718
+      ]
+    },
+    {
+      "id": "MainFE7Form/LogToolStripMenuItem/Click/LogToolStripMenuItem_Click",
+      "binding_line": 933,
+      "handler_lines": [
+        381
+      ]
+    },
+    {
+      "id": "MainFE7Form/ToolUseFlagStripMenuItem6/Click/ToolUseFlagStripMenuItem6_Click",
+      "binding_line": 945,
+      "handler_lines": [
+        828
+      ]
+    },
+    {
+      "id": "MainFE7Form/FlagNameToolStripMenuItem/Click/FlagNameToolStripMenuItem_Click",
+      "binding_line": 952,
+      "handler_lines": [
+        713
+      ]
+    },
+    {
+      "id": "MainFE7Form/ExportEAEventToolStripMenuItem/Click/ExportEAEventToolStripMenuItem_Click",
+      "binding_line": 959,
+      "handler_lines": [
+        723
+      ]
+    },
+    {
+      "id": "MainFE7Form/DecreaseColorToolStripMenuItem/Click/DecreaseColorToolStripMenuItem_Click",
+      "binding_line": 971,
+      "handler_lines": [
+        553
+      ]
+    },
+    {
+      "id": "MainFE7Form/LZ77ToolStripMenuItem/Click/LZ77ToolToolStripMenuItem_Click",
+      "binding_line": 978,
+      "handler_lines": [
+        464
+      ]
+    },
+    {
+      "id": "MainFE7Form/diffToolStripMenuItem/Click/diffToolStripMenuItem_Click",
+      "binding_line": 985,
+      "handler_lines": [
+        508
+      ]
+    },
+    {
+      "id": "MainFE7Form/TranslateROMToolStripMenuItem/Click/TranslateROMToolStripMenuItem_Click",
+      "binding_line": 992,
+      "handler_lines": [
+        543
+      ]
+    },
+    {
+      "id": "MainFE7Form/DisassemblerToolStripMenuItem/Click/DisassemblerToolStripMenuItem_Click",
+      "binding_line": 1004,
+      "handler_lines": [
+        426
+      ]
+    },
+    {
+      "id": "MainFE7Form/PointerToolStripMenuItem2/Click/PointerToolStripMenuItem2_Click",
+      "binding_line": 1011,
+      "handler_lines": [
+        396
+      ]
+    },
+    {
+      "id": "MainFE7Form/SettingOptionToolStripMenuItem/Click/SettingOptionToolStripMenuItem_Click",
+      "binding_line": 1031,
+      "handler_lines": [
+        401
+      ]
+    },
+    {
+      "id": "MainFE7Form/InitWizardToolStripMenuItem/Click/InitWizardToolStripMenuItem_Click",
+      "binding_line": 1038,
+      "handler_lines": [
+        848
+      ]
+    },
+    {
+      "id": "MainFE7Form/toolStripMenuItem6/Click/OnlineHelpToolStripMenuItem_Click",
+      "binding_line": 1059,
+      "handler_lines": [
+        608
+      ]
+    },
+    {
+      "id": "MainFE7Form/toolStripMenuItem7/Click/DiscordURLToolStripMenuItem_Click",
+      "binding_line": 1066,
+      "handler_lines": [
+        783
+      ]
+    },
+    {
+      "id": "MainFE7Form/SettingVersionToolStripMenuItem/Click/SettingVersionToolStripMenuItem_Click",
+      "binding_line": 1078,
+      "handler_lines": [
+        406
+      ]
+    },
+    {
+      "id": "MainFE7Form/EventMapChangeButton/Click/EventMapChangeButton_Click",
+      "binding_line": 1089,
+      "handler_lines": [
+        231
+      ]
+    },
+    {
+      "id": "MainFE7Form/ArenaClassButton/Click/ArenaClassButton_Click",
+      "binding_line": 1100,
+      "handler_lines": [
+        236
+      ]
+    },
+    {
+      "id": "MainFE7Form/ImageUnitPaletteButton/Click/ImageUnitPaletteButton_Click",
+      "binding_line": 1111,
+      "handler_lines": [
+        241
+      ]
+    },
+    {
+      "id": "MainFE7Form/EDButton/Click/EDButton_Click",
+      "binding_line": 1122,
+      "handler_lines": [
+        246
+      ]
+    },
+    {
+      "id": "MainFE7Form/ItemCCButton/Click/ItemCCButton_Click",
+      "binding_line": 1133,
+      "handler_lines": [
+        263
+      ]
+    },
+    {
+      "id": "MainFE7Form/ImageBattleTerrainButton/Click/ImageBattleTerrainButton_Click",
+      "binding_line": 1144,
+      "handler_lines": [
+        269
+      ]
+    },
+    {
+      "id": "MainFE7Form/SensekiCommentButton/Click/SensekiCommentButton_Click",
+      "binding_line": 1155,
+      "handler_lines": [
+        274
+      ]
+    },
+    {
+      "id": "MainFE7Form/ClassOPDemoButton/Click/ClassOPDemoButton_Click",
+      "binding_line": 1166,
+      "handler_lines": [
+        279
+      ]
+    },
+    {
+      "id": "MainFE7Form/WorldMapEventPointerButton/Click/WorldMapEventPointerButton_Click",
+      "binding_line": 1177,
+      "handler_lines": [
+        411
+      ]
+    },
+    {
+      "id": "MainFE7Form/MapStyleEditorButton/Click/MapStyleEditorButton_Click",
+      "binding_line": 1188,
+      "handler_lines": [
+        437
+      ]
+    },
+    {
+      "id": "MainFE7Form/PatchButton/Click/PatchButton_Click",
+      "binding_line": 1199,
+      "handler_lines": [
+        442
+      ]
+    },
+    {
+      "id": "MainFE7Form/MapEditorButton/Click/MapEditorButton_Click",
+      "binding_line": 1210,
+      "handler_lines": [
+        432
+      ]
+    },
+    {
+      "id": "MainFE7Form/DisassemblerButton/Click/DisassemblerButton_Click",
+      "binding_line": 1221,
+      "handler_lines": [
+        448
+      ]
+    },
+    {
+      "id": "MainFE7Form/SystemIconButton/Click/SystemIconButton_Click",
+      "binding_line": 1232,
+      "handler_lines": [
+        455
+      ]
+    },
+    {
+      "id": "MainFE7Form/UnitCustomBattleAnime/Click/UnitCustomBattleAnime_Click",
+      "binding_line": 1243,
+      "handler_lines": [
+        460
+      ]
+    },
+    {
+      "id": "MainFE7Form/MapMiniMapTerrainImageButton/Click/MapMiniMapTerrainImageButton_Click",
+      "binding_line": 1375,
+      "handler_lines": [
+        873
+      ]
+    },
+    {
+      "id": "MainFE7Form/AIPerformItemButton/Click/AIPerformItemButton_Click",
+      "binding_line": 1386,
+      "handler_lines": [
+        863
+      ]
+    },
+    {
+      "id": "MainFE7Form/EventFinalSerifButton/Click/EventFinalSerifButton_Click",
+      "binding_line": 1397,
+      "handler_lines": [
+        843
+      ]
+    },
+    {
+      "id": "MainFE7Form/StatusUnitsMenuButton/Click/StatusUnitsMenuButton_Click",
+      "binding_line": 1408,
+      "handler_lines": [
+        838
+      ]
+    },
+    {
+      "id": "MainFE7Form/UnitActionPointerButton/Click/UnitActionPointerButton_Click",
+      "binding_line": 1419,
+      "handler_lines": [
+        833
+      ]
+    },
+    {
+      "id": "MainFE7Form/ToolUseFlagButton/Click/ToolUseFlagButton_Click",
+      "binding_line": 1430,
+      "handler_lines": [
+        823
+      ]
+    },
+    {
+      "id": "MainFE7Form/GameOptionOrderButton/Click/GameOptionOrderButton_Click",
+      "binding_line": 1441,
+      "handler_lines": [
+        818
+      ]
+    },
+    {
+      "id": "MainFE7Form/GameOptionButton/Click/GameOptionButton_Click",
+      "binding_line": 1452,
+      "handler_lines": [
+        813
+      ]
+    },
+    {
+      "id": "MainFE7Form/TacticianAffinity/Click/TacticianAffinity_Click",
+      "binding_line": 1463,
+      "handler_lines": [
+        808
+      ]
+    },
+    {
+      "id": "MainFE7Form/SoundRoomCGButton/Click/SoundRoomCGButton_Click",
+      "binding_line": 1474,
+      "handler_lines": [
+        803
+      ]
+    },
+    {
+      "id": "MainFE7Form/AIPerformStaffButton/Click/AIPerformStaffButton_Click",
+      "binding_line": 1485,
+      "handler_lines": [
+        798
+      ]
+    },
+    {
+      "id": "MainFE7Form/MapTerrainBGLookupTableButton/Click/MapTerrainBGLookupTableButton_Click",
+      "binding_line": 1496,
+      "handler_lines": [
+        793
+      ]
+    },
+    {
+      "id": "MainFE7Form/MapTerrainFloorLookupTableButton/Click/MapTerrainFloorLookupTableButton_Click",
+      "binding_line": 1507,
+      "handler_lines": [
+        788
+      ]
+    },
+    {
+      "id": "MainFE7Form/ToolProblemReportToolButton/Click/ToolProblemReportToolButton_Click",
+      "binding_line": 1518,
+      "handler_lines": [
+        778
+      ]
+    },
+    {
+      "id": "MainFE7Form/ROMRebuildButton/Click/ROMRebuildButton_Click",
+      "binding_line": 1529,
+      "handler_lines": [
+        768
+      ]
+    },
+    {
+      "id": "MainFE7Form/ImageGenericEnemyPortraitButton/Click/ImageGenericEnemyPortraitButton_Click",
+      "binding_line": 1540,
+      "handler_lines": [
+        763
+      ]
+    },
+    {
+      "id": "MainFE7Form/ROMAnimeButton/Click/ROMAnimeButton_Click",
+      "binding_line": 1551,
+      "handler_lines": [
+        753
+      ]
+    },
+    {
+      "id": "MainFE7Form/AIStealItemButton/Click/AIStealItemButton_Click",
+      "binding_line": 1562,
+      "handler_lines": [
+        743
+      ]
+    },
+    {
+      "id": "MainFE7Form/AIMapSettingButton/Click/AIMapSettingButton_Click",
+      "binding_line": 1573,
+      "handler_lines": [
+        748
+      ]
+    },
+    {
+      "id": "MainFE7Form/FlagNameToolButton/Click/FlagNameToolButton_Click",
+      "binding_line": 1584,
+      "handler_lines": [
+        728
+      ]
+    },
+    {
+      "id": "MainFE7Form/ExportEAEventToolButton/Click/ExportEAEventToolButton_Click",
+      "binding_line": 1595,
+      "handler_lines": [
+        733
+      ]
+    },
+    {
+      "id": "MainFE7Form/EmulatorMemoryToolButton/Click/EmulatorMemoryToolButton_Click",
+      "binding_line": 1606,
+      "handler_lines": [
+        738
+      ]
+    },
+    {
+      "id": "MainFE7Form/PatchResult/Click/PatchResult_Click",
+      "binding_line": 1627,
+      "handler_lines": [
+        705
+      ]
+    },
+    {
+      "id": "MainFE7Form/DecreaseColorToolButton/Click/DecreaseColorToolStripMenuItem_Click",
+      "binding_line": 1715,
+      "handler_lines": [
+        553
+      ]
+    },
+    {
+      "id": "MainFE7Form/PointerToolButton/Click/PointerToolStripMenuItem2_Click",
+      "binding_line": 1727,
+      "handler_lines": [
+        396
+      ]
+    },
+    {
+      "id": "MainFE7Form/ToolRunAsEventAssemblerEAButton/Click/eventAssembler_Click",
+      "binding_line": 1738,
+      "handler_lines": [
+        528
+      ]
+    },
+    {
+      "id": "MainFE7Form/ToolRunAsASMButton/Click/ASMInsertToolStripMenuItem_Click",
+      "binding_line": 1749,
+      "handler_lines": [
+        700
+      ]
+    },
+    {
+      "id": "MainFE7Form/DiffDebugToolButton/Click/DiffDebugToolStripMenuItem_Click",
+      "binding_line": 1760,
+      "handler_lines": [
+        689
+      ]
+    },
+    {
+      "id": "MainFE7Form/LintButton/Click/lintToolStripMenuItem_Click",
+      "binding_line": 1771,
+      "handler_lines": [
+        694
+      ]
+    },
+    {
+      "id": "MainFE7Form/ItemEffectPointerButton/Click/ItemEffectPointerButton_Click",
+      "binding_line": 1782,
+      "handler_lines": [
+        679
+      ]
+    },
+    {
+      "id": "MainFE7Form/Command85PointerButton/Click/Command85PointerButton_Click",
+      "binding_line": 1793,
+      "handler_lines": [
+        674
+      ]
+    },
+    {
+      "id": "MainFE7Form/EventFunctionPointerButton/Click/EventFunctionPointerButton_Click",
+      "binding_line": 1804,
+      "handler_lines": [
+        669
+      ]
+    },
+    {
+      "id": "MainFE7Form/WelcomeDialogButton/Click/WelcomeDialogButton_Click",
+      "binding_line": 1815,
+      "handler_lines": [
+        684
+      ]
+    },
+    {
+      "id": "MainFE7Form/OAMSPButton/Click/OAMSPButton_Click",
+      "binding_line": 1826,
+      "handler_lines": [
+        634
+      ]
+    },
+    {
+      "id": "MainFE7Form/MapTileAnimation2Button/Click/MapTileAnimation2Button_Click",
+      "binding_line": 1837,
+      "handler_lines": [
+        624
+      ]
+    },
+    {
+      "id": "MainFE7Form/MapTileAnimation1Button/Click/MapTileAnimation1Button_Click",
+      "binding_line": 1848,
+      "handler_lines": [
+        619
+      ]
+    },
+    {
+      "id": "MainFE7Form/ProcsScriptButton/Click/ProcsScriptButton_Click",
+      "binding_line": 1859,
+      "handler_lines": [
+        613
+      ]
+    },
+    {
+      "id": "MainFE7Form/ArenaEnemyWeaponButton/Click/ArenaEnemyWeaponButton_Click",
+      "binding_line": 1870,
+      "handler_lines": [
+        603
+      ]
+    },
+    {
+      "id": "MainFE7Form/ItemUsagePointerButton/Click/ItemUsagePointerButton_Click",
+      "binding_line": 1881,
+      "handler_lines": [
+        598
+      ]
+    },
+    {
+      "id": "MainFE7Form/AIFormButton/Click/AIFormButton_Click",
+      "binding_line": 1892,
+      "handler_lines": [
+        588
+      ]
+    },
+    {
+      "id": "MainFE7Form/AI3FormButton/Click/AI3FormButton_Click",
+      "binding_line": 1903,
+      "handler_lines": [
+        593
+      ]
+    },
+    {
+      "id": "MainFE7Form/StatusRMenuButton/Click/StatusRMenuButton_Click",
+      "binding_line": 1914,
+      "handler_lines": [
+        583
+      ]
+    },
+    {
+      "id": "MainFE7Form/StatusParamButton/Click/StatusParamButton_Click",
+      "binding_line": 1925,
+      "handler_lines": [
+        578
+      ]
+    },
+    {
+      "id": "MainFE7Form/MenuDefinitionButton/Click/MenuDefinitionButton_Click",
+      "binding_line": 1936,
+      "handler_lines": [
+        573
+      ]
+    },
+    {
+      "id": "MainFE7Form/UnitIncreaseHeightFormButton/Click/UnitIncreaseHeightFormButton_Click",
+      "binding_line": 1947,
+      "handler_lines": [
+        568
+      ]
+    },
+    {
+      "id": "MainFE7Form/BattleScreenButton/Click/BattleScreenButton_Click",
+      "binding_line": 1958,
+      "handler_lines": [
+        558
+      ]
+    },
+    {
+      "id": "MainFE7Form/OtherTextButton/Click/OtherTextButton_Click",
+      "binding_line": 1969,
+      "handler_lines": [
+        548
+      ]
+    },
+    {
+      "id": "MainFE7Form/HexEditorButton/Click/HexEditorButton_Click",
+      "binding_line": 1980,
+      "handler_lines": [
+        538
+      ]
+    },
+    {
+      "id": "MainFE7Form/ImageMagicButton/Click/ImageMagicButton_Click",
+      "binding_line": 1991,
+      "handler_lines": [
+        513
+      ]
+    },
+    {
+      "id": "MainFE7Form/MainSimpleMenuImageSubButton/Click/MainSimpleMenuImageSubButton_Click",
+      "binding_line": 2002,
+      "handler_lines": [
+        502
+      ]
+    },
+    {
+      "id": "MainFE7Form/WorldMapImageButton/Click/WorldMapImageButton_Click",
+      "binding_line": 2013,
+      "handler_lines": [
+        497
+      ]
+    },
+    {
+      "id": "MainFE7Form/EventForceSortieButton/Click/EventForceSortieButton_Click",
+      "binding_line": 2024,
+      "handler_lines": [
+        492
+      ]
+    },
+    {
+      "id": "MainFE7Form/SimpleMenuButton/Click/SimpleMenuButton_Click",
+      "binding_line": 2035,
+      "handler_lines": [
+        487
+      ]
+    },
+    {
+      "id": "MainFE7Form/FilterLabel/Click/Filter_DoubleClick",
+      "binding_line": 2057,
+      "handler_lines": [
+        658
+      ]
+    },
+    {
+      "id": "MainFE7Form/Filter/DoubleClick/Filter_DoubleClick",
+      "binding_line": 2067,
+      "handler_lines": [
+        658
+      ]
+    },
+    {
+      "id": "MainFE7Form/Filter/KeyUp/Filter_KeyUp",
+      "binding_line": 2068,
+      "handler_lines": [
+        652
+      ]
+    },
+    {
+      "id": "MainFE7Form/MainFE7Form/FormClosing/MainFE7Form_FormClosing",
+      "binding_line": 2083,
+      "handler_lines": [
+        469
+      ]
+    },
+    {
+      "id": "MainFE7Form/MainFE7Form/Load/MainFE7Form_Load",
+      "binding_line": 2084,
+      "handler_lines": [
+        418
+      ]
+    },
+    {
+      "id": "MainFE7Form/MainFE7Form/Shown/MainFE7Form_Shown",
+      "binding_line": 2085,
+      "handler_lines": [
+        664
+      ]
+    },
+    {
+      "id": "MainFE8Form/UnitButton/Click/UnitButton_Click",
+      "binding_line": 246,
+      "handler_lines": [
+        26
+      ]
+    },
+    {
+      "id": "MainFE8Form/ClassButton/Click/ClassButton_Click",
+      "binding_line": 257,
+      "handler_lines": [
+        31
+      ]
+    },
+    {
+      "id": "MainFE8Form/ImageBGButton/Click/ImageBGButton_Click",
+      "binding_line": 268,
+      "handler_lines": [
+        36
+      ]
+    },
+    {
+      "id": "MainFE8Form/ImagePortraitButton/Click/ImagePortraitButton_Click",
+      "binding_line": 279,
+      "handler_lines": [
+        41
+      ]
+    },
+    {
+      "id": "MainFE8Form/ImageIconButton/Click/ImageIconButton_Click",
+      "binding_line": 290,
+      "handler_lines": [
+        46
+      ]
+    },
+    {
+      "id": "MainFE8Form/ImageUnitWaitIconButton/Click/ImageUnitWaitIconButton_Click",
+      "binding_line": 301,
+      "handler_lines": [
+        51
+      ]
+    },
+    {
+      "id": "MainFE8Form/ImageUnitMoveIconButton/Click/ImageUnitMoveIconButton_Click",
+      "binding_line": 312,
+      "handler_lines": [
+        56
+      ]
+    },
+    {
+      "id": "MainFE8Form/MapSettingButton/Click/MapSettingButton_Click",
+      "binding_line": 323,
+      "handler_lines": [
+        61
+      ]
+    },
+    {
+      "id": "MainFE8Form/MapPointerButton/Click/MapPointerButton_Click",
+      "binding_line": 334,
+      "handler_lines": [
+        66
+      ]
+    },
+    {
+      "id": "MainFE8Form/ImageBattleAnimeButton/Click/ImageBattleAnimeButton_Click",
+      "binding_line": 345,
+      "handler_lines": [
+        71
+      ]
+    },
+    {
+      "id": "MainFE8Form/TestRunStripMenuItem/Click/TestRunStripMenuItem_Click",
+      "binding_line": 369,
+      "handler_lines": [
+        1103
+      ]
+    },
+    {
+      "id": "MainFE8Form/OpenToolStripMenuItem/Click/OpenToolStripMenuItem_Click",
+      "binding_line": 393,
+      "handler_lines": [
+        110
+      ]
+    },
+    {
+      "id": "MainFE8Form/SaveToolStripMenuItem/Click/SaveToolStripMenuItem_Click",
+      "binding_line": 405,
+      "handler_lines": [
+        120
+      ]
+    },
+    {
+      "id": "MainFE8Form/SaveAsToolStripMenuItem/Click/SaveAsToolStripMenuItem_Click",
+      "binding_line": 412,
+      "handler_lines": [
+        125
+      ]
+    },
+    {
+      "id": "MainFE8Form/UPSSimpleToolStripMenuItem/Click/UPSSimpleToolStripMenuItem_Click",
+      "binding_line": 424,
+      "handler_lines": [
+        823
+      ]
+    },
+    {
+      "id": "MainFE8Form/ChangeProjectNameToolStripMenuItem/Click/ChangeProjectNameToolStripMenuItem_Click",
+      "binding_line": 431,
+      "handler_lines": [
+        1083
+      ]
+    },
+    {
+      "id": "MainFE8Form/ToolProblemReportToolStripMenuItem/Click/ToolProblemReportToolStripMenuItem_Click",
+      "binding_line": 438,
+      "handler_lines": [
+        970
+      ]
+    },
+    {
+      "id": "MainFE8Form/QuitToolStripMenuItem/Click/QuitToolStripMenuItem_Click",
+      "binding_line": 450,
+      "handler_lines": [
+        133
+      ]
+    },
+    {
+      "id": "MainFE8Form/RunAsEmulatorToolStripMenuItem/Click/RunAsEmulatorToolStripMenuItem_Click",
+      "binding_line": 479,
+      "handler_lines": [
+        138
+      ]
+    },
+    {
+      "id": "MainFE8Form/RunAsDebuggerToolStripMenuItem/Click/RunAsEmulator2ToolStripMenuItem_Click",
+      "binding_line": 486,
+      "handler_lines": [
+        143
+      ]
+    },
+    {
+      "id": "MainFE8Form/RunAsBinaryEditorToolStripMenuItem/Click/RunAsBinaryEditorToolStripMenuItem_Click",
+      "binding_line": 493,
+      "handler_lines": [
+        148
+      ]
+    },
+    {
+      "id": "MainFE8Form/RunAsSappyToolStripMenuItem/Click/RunAsSappyToolStripMenuItem_Click",
+      "binding_line": 500,
+      "handler_lines": [
+        158
+      ]
+    },
+    {
+      "id": "MainFE8Form/eventAssembler/Click/eventAssembler_Click",
+      "binding_line": 512,
+      "handler_lines": [
+        619
+      ]
+    },
+    {
+      "id": "MainFE8Form/ASMInsertToolStripMenuItem/Click/ASMInsertToolStripMenuItem_Click",
+      "binding_line": 519,
+      "handler_lines": [
+        898
+      ]
+    },
+    {
+      "id": "MainFE8Form/OpenLastUsedToolStripMenuItem/Click/OpenLastUsedToolStripMenuItem_Click",
+      "binding_line": 531,
+      "handler_lines": [
+        712
+      ]
+    },
+    {
+      "id": "MainFE8Form/RunAsProgram1ToolStripMenuItem/Click/RunAsProgram1ToolStripMenuItem_Click",
+      "binding_line": 538,
+      "handler_lines": [
+        163
+      ]
+    },
+    {
+      "id": "MainFE8Form/RunAsProgram2ToolStripMenuItem/Click/RunAsProgram2ToolStripMenuItem_Click",
+      "binding_line": 545,
+      "handler_lines": [
+        168
+      ]
+    },
+    {
+      "id": "MainFE8Form/RunAsProgram3ToolStripMenuItem/Click/RunAsProgram3ToolStripMenuItem_Click",
+      "binding_line": 552,
+      "handler_lines": [
+        173
+      ]
+    },
+    {
+      "id": "MainFE8Form/RunAsToolStripMenuItem/Click/RunAsToolStripMenuItem_Click",
+      "binding_line": 559,
+      "handler_lines": [
+        178
+      ]
+    },
+    {
+      "id": "MainFE8Form/WorkSupportToolStripMenuItem/Click/WorkSupportToolStripMenuItem_Click",
+      "binding_line": 571,
+      "handler_lines": [
+        1088
+      ]
+    },
+    {
+      "id": "MainFE8Form/UndoToolStripMenuItem/Click/UndoToolStripMenuItem_Click",
+      "binding_line": 606,
+      "handler_lines": [
+        104
+      ]
+    },
+    {
+      "id": "MainFE8Form/PatchToolStripMenuItem/Click/PatchToolStripMenuItem_Click",
+      "binding_line": 613,
+      "handler_lines": [
+        501
+      ]
+    },
+    {
+      "id": "MainFE8Form/GraphicsToolStripMenuItem/Click/GraphicsToolStripMenuItem_Click",
+      "binding_line": 620,
+      "handler_lines": [
+        438
+      ]
+    },
+    {
+      "id": "MainFE8Form/SongImportOtherROMToolStripMenuItem/Click/SongImportOtherROMToolStripMenuItem_Click",
+      "binding_line": 627,
+      "handler_lines": [
+        459
+      ]
+    },
+    {
+      "id": "MainFE8Form/lintToolStripMenuItem/Click/lintToolStripMenuItem_Click",
+      "binding_line": 639,
+      "handler_lines": [
+        893
+      ]
+    },
+    {
+      "id": "MainFE8Form/DiffDebugToolStripMenuItem/Click/DiffDebugToolStripMenuItem_Click",
+      "binding_line": 646,
+      "handler_lines": [
+        888
+      ]
+    },
+    {
+      "id": "MainFE8Form/EmulatorMemoryToolStripMenuItem/Click/EmulatorMemoryToolStripMenuItem_Click",
+      "binding_line": 653,
+      "handler_lines": [
+        920
+      ]
+    },
+    {
+      "id": "MainFE8Form/LogToolStripMenuItem/Click/LogToolStripMenuItem_Click",
+      "binding_line": 660,
+      "handler_lines": [
+        76
+      ]
+    },
+    {
+      "id": "MainFE8Form/ToolUseFlagStripMenuItem6/Click/ToolUseFlagStripMenuItem6_Click",
+      "binding_line": 672,
+      "handler_lines": [
+        1058
+      ]
+    },
+    {
+      "id": "MainFE8Form/FlagNameToolStripMenuItem/Click/FlagNameToolStripMenuItem_Click",
+      "binding_line": 679,
+      "handler_lines": [
+        915
+      ]
+    },
+    {
+      "id": "MainFE8Form/ExportEAEventToolStripMenuItem/Click/ExportEAEventToolStripMenuItem_Click",
+      "binding_line": 686,
+      "handler_lines": [
+        925
+      ]
+    },
+    {
+      "id": "MainFE8Form/DecreaseColorToolStripMenuItem/Click/DecreaseColorToolStripMenuItem_Click",
+      "binding_line": 698,
+      "handler_lines": [
+        732
+      ]
+    },
+    {
+      "id": "MainFE8Form/LZ77ToolToolStripMenuItem/Click/LZ77ToolToolStripMenuItem_Click",
+      "binding_line": 705,
+      "handler_lines": [
+        555
+      ]
+    },
+    {
+      "id": "MainFE8Form/diffToolStripMenuItem/Click/diffToolStripMenuItem_Click",
+      "binding_line": 712,
+      "handler_lines": [
+        614
+      ]
+    },
+    {
+      "id": "MainFE8Form/TranslateROMToolStripMenuItem/Click/TranslateROMToolStripMenuItem_Click",
+      "binding_line": 719,
+      "handler_lines": [
+        722
+      ]
+    },
+    {
+      "id": "MainFE8Form/DisassemblerToolStripMenuItem/Click/DisassemblerToolStripMenuItem_Click",
+      "binding_line": 731,
+      "handler_lines": [
+        527
+      ]
+    },
+    {
+      "id": "MainFE8Form/PointerToolStripMenuItem2/Click/PointerToolStripMenuItem2_Click",
+      "binding_line": 738,
+      "handler_lines": [
+        481
+      ]
+    },
+    {
+      "id": "MainFE8Form/SettingOptionToolStripMenuItem/Click/SettingOptionToolStripMenuItem_Click",
+      "binding_line": 758,
+      "handler_lines": [
+        183
+      ]
+    },
+    {
+      "id": "MainFE8Form/InitWizardToolStripMenuItem/Click/InitWizardToolStripMenuItem_Click",
+      "binding_line": 765,
+      "handler_lines": [
+        1073
+      ]
+    },
+    {
+      "id": "MainFE8Form/toolStripMenuItem6/Click/OnlineHelpToolStripMenuItem_Click",
+      "binding_line": 786,
+      "handler_lines": [
+        797
+      ]
+    },
+    {
+      "id": "MainFE8Form/toolStripMenuItem7/Click/DiscordURLToolStripMenuItem_Click",
+      "binding_line": 793,
+      "handler_lines": [
+        1017
+      ]
+    },
+    {
+      "id": "MainFE8Form/SettingVersionToolStripMenuItem/Click/SettingVersionToolStripMenuItem_Click",
+      "binding_line": 805,
+      "handler_lines": [
+        190
+      ]
+    },
+    {
+      "id": "MainFE8Form/EventCondButton/Click/EventCondButton_Click",
+      "binding_line": 816,
+      "handler_lines": [
+        81
+      ]
+    },
+    {
+      "id": "MainFE8Form/EventScriptButton/Click/EventScriptButton_Click",
+      "binding_line": 827,
+      "handler_lines": [
+        86
+      ]
+    },
+    {
+      "id": "MainFE8Form/TextButton/Click/TextButton_Click",
+      "binding_line": 838,
+      "handler_lines": [
+        93
+      ]
+    },
+    {
+      "id": "MainFE8Form/EventUnitButton/Click/EventUnitButton_Click",
+      "binding_line": 849,
+      "handler_lines": [
+        98
+      ]
+    },
+    {
+      "id": "MainFE8Form/SupportUnitButton/Click/SupportUnitButton_Click",
+      "binding_line": 860,
+      "handler_lines": [
+        200
+      ]
+    },
+    {
+      "id": "MainFE8Form/SupportTalkButton/Click/SupportTalkButton_Click",
+      "binding_line": 871,
+      "handler_lines": [
+        205
+      ]
+    },
+    {
+      "id": "MainFE8Form/UnitPaletteButton/Click/UnitPaletteButton_Click",
+      "binding_line": 882,
+      "handler_lines": [
+        210
+      ]
+    },
+    {
+      "id": "MainFE8Form/SupportAttributeButton/Click/SupportAttributeButton_Click",
+      "binding_line": 893,
+      "handler_lines": [
+        215
+      ]
+    },
+    {
+      "id": "MainFE8Form/MoveCostButton/Click/MoveCostButton_Click",
+      "binding_line": 904,
+      "handler_lines": [
+        220
+      ]
+    },
+    {
+      "id": "MainFE8Form/CCBranchButton/Click/CCBranchButton_Click",
+      "binding_line": 915,
+      "handler_lines": [
+        225
+      ]
+    },
+    {
+      "id": "MainFE8Form/ItemButton/Click/ItemButton_Click",
+      "binding_line": 926,
+      "handler_lines": [
+        230
+      ]
+    },
+    {
+      "id": "MainFE8Form/ItemEffectButton/Click/ItemEffectButton_Click",
+      "binding_line": 937,
+      "handler_lines": [
+        335
+      ]
+    },
+    {
+      "id": "MainFE8Form/ITEMSTATBOOSTERButton/Click/ITEMSTATBOOSTERButton_Click",
+      "binding_line": 948,
+      "handler_lines": [
+        341
+      ]
+    },
+    {
+      "id": "MainFE8Form/ItemCriticalButton/Click/ItemCriticalButton_Click",
+      "binding_line": 959,
+      "handler_lines": [
+        346
+      ]
+    },
+    {
+      "id": "MainFE8Form/ItemShopButton/Click/ItemShopButton_Click",
+      "binding_line": 970,
+      "handler_lines": [
+        358
+      ]
+    },
+    {
+      "id": "MainFE8Form/ItemCCButton/Click/ItemCCButton_Click",
+      "binding_line": 981,
+      "handler_lines": [
+        368
+      ]
+    },
+    {
+      "id": "MainFE8Form/ItemCorneredButton/Click/ItemCorneredButton_Click",
+      "binding_line": 992,
+      "handler_lines": [
+        363
+      ]
+    },
+    {
+      "id": "MainFE8Form/EventBattleTalkButton/Click/EventBattleTalkButton_Click",
+      "binding_line": 1003,
+      "handler_lines": [
+        245
+      ]
+    },
+    {
+      "id": "MainFE8Form/EventHaikuButton/Click/EventHaikuButton_Click",
+      "binding_line": 1014,
+      "handler_lines": [
+        250
+      ]
+    },
+    {
+      "id": "MainFE8Form/EventForceSortieButton/Click/EventForceSortieButton_Click",
+      "binding_line": 1025,
+      "handler_lines": [
+        255
+      ]
+    },
+    {
+      "id": "MainFE8Form/EventMapChangeButton/Click/EventMapChangeButton_Click",
+      "binding_line": 1036,
+      "handler_lines": [
+        260
+      ]
+    },
+    {
+      "id": "MainFE8Form/EDButton/Click/EDButton_Click",
+      "binding_line": 1047,
+      "handler_lines": [
+        285
+      ]
+    },
+    {
+      "id": "MainFE8Form/MapExitPointButton/Click/MapExitPointButton_Click",
+      "binding_line": 1058,
+      "handler_lines": [
+        265
+      ]
+    },
+    {
+      "id": "MainFE8Form/WorldMapEventPointerButton/Click/WorldMapEventPointerButton_Click",
+      "binding_line": 1069,
+      "handler_lines": [
+        270
+      ]
+    },
+    {
+      "id": "MainFE8Form/WorldMapRoadButton/Click/WorldMapRoadButton_Click",
+      "binding_line": 1080,
+      "handler_lines": [
+        275
+      ]
+    },
+    {
+      "id": "MainFE8Form/WorldMapEventPointButton/Click/WorldMapEventPointButton_Click",
+      "binding_line": 1091,
+      "handler_lines": [
+        280
+      ]
+    },
+    {
+      "id": "MainFE8Form/WorldMapImageButton/Click/WorldMapImageButton_Click",
+      "binding_line": 1102,
+      "handler_lines": [
+        426
+      ]
+    },
+    {
+      "id": "MainFE8Form/OPPrologueButton/Click/OPPrologueButton_Click",
+      "binding_line": 1113,
+      "handler_lines": [
+        402
+      ]
+    },
+    {
+      "id": "MainFE8Form/BigCGButton/Click/BigCGButton_Click",
+      "binding_line": 1124,
+      "handler_lines": [
+        420
+      ]
+    },
+    {
+      "id": "MainFE8Form/ImageChapterTitleButton/Click/ImageChapterTitleButton_Click",
+      "binding_line": 1135,
+      "handler_lines": [
+        235
+      ]
+    },
+    {
+      "id": "MainFE8Form/ImageUnitPaletteButton/Click/ImageUnitPaletteButton_Click",
+      "binding_line": 1146,
+      "handler_lines": [
+        240
+      ]
+    },
+    {
+      "id": "MainFE8Form/TextCharCodeButton/Click/TextCharCodeButton_Click",
+      "binding_line": 1157,
+      "handler_lines": [
+        374
+      ]
+    },
+    {
+      "id": "MainFE8Form/ArenaClassButton/Click/ArenaClassButton_Click",
+      "binding_line": 1168,
+      "handler_lines": [
+        408
+      ]
+    },
+    {
+      "id": "MainFE8Form/SoundFootStepsButton/Click/SoundFootStepsButton_Click",
+      "binding_line": 1179,
+      "handler_lines": [
+        291
+      ]
+    },
+    {
+      "id": "MainFE8Form/SoundRoomuttoBn/Click/SoundRoomuttoBn_Click",
+      "binding_line": 1190,
+      "handler_lines": [
+        306
+      ]
+    },
+    {
+      "id": "MainFE8Form/SoundBossBGMButton/Click/SoundBossBGMButton_Click",
+      "binding_line": 1201,
+      "handler_lines": [
+        301
+      ]
+    },
+    {
+      "id": "MainFE8Form/SongTableButton/Click/SongTableButton_Click",
+      "binding_line": 1212,
+      "handler_lines": [
+        296
+      ]
+    },
+    {
+      "id": "MainFE8Form/ClassOPDemoButton/Click/ClassOPDemoButton_Click",
+      "binding_line": 1223,
+      "handler_lines": [
+        311
+      ]
+    },
+    {
+      "id": "MainFE8Form/MapTerrainNameButton/Click/MapTerrainNameButton_Click",
+      "binding_line": 1234,
+      "handler_lines": [
+        323
+      ]
+    },
+    {
+      "id": "MainFE8Form/MenuButton/Click/MenuButton_Click",
+      "binding_line": 1245,
+      "handler_lines": [
+        414
+      ]
+    },
+    {
+      "id": "MainFE8Form/UnitIncreaseHeightFormButton/Click/UnitIncreaseHeightFormButton_Click",
+      "binding_line": 1256,
+      "handler_lines": [
+        379
+      ]
+    },
+    {
+      "id": "MainFE8Form/ClassOPFontButton/Click/ClassOPFontButton_Click",
+      "binding_line": 1267,
+      "handler_lines": [
+        384
+      ]
+    },
+    {
+      "id": "MainFE8Form/EDStaffRollButton/Click/EDStaffRollButton_Click",
+      "binding_line": 1278,
+      "handler_lines": [
+        396
+      ]
+    },
+    {
+      "id": "MainFE8Form/FontButton/Click/FontButton_Click",
+      "binding_line": 1289,
+      "handler_lines": [
+        444
+      ]
+    },
+    {
+      "id": "MainFE8Form/ImageBattleFieldButton/Click/ImageBattleFieldButton_Click",
+      "binding_line": 1300,
+      "handler_lines": [
+        432
+      ]
+    },
+    {
+      "id": "MainFE8Form/MonsterProbabilityButton/Click/MonsterProbabilityButton_Click",
+      "binding_line": 1311,
+      "handler_lines": [
+        471
+      ]
+    },
+    {
+      "id": "MainFE8Form/MonsterDropItemButton/Click/MonsterDropItemButton_Click",
+      "binding_line": 1322,
+      "handler_lines": [
+        476
+      ]
+    },
+    {
+      "id": "MainFE8Form/ImageBattleTerrainButton/Click/ImageBattleTerrainButton_Click",
+      "binding_line": 1333,
+      "handler_lines": [
+        485
+      ]
+    },
+    {
+      "id": "MainFE8Form/MapEditorButton/Click/MapEditorButton_Click",
+      "binding_line": 1344,
+      "handler_lines": [
+        490
+      ]
+    },
+    {
+      "id": "MainFE8Form/DisassemblerButton/Click/DisassemblerButton_Click",
+      "binding_line": 1355,
+      "handler_lines": [
+        495
+      ]
+    },
+    {
+      "id": "MainFE8Form/OPClassAlphaNameButton/Click/OPClassAlphaNameButton_Click",
+      "binding_line": 1366,
+      "handler_lines": [
+        507
+      ]
+    },
+    {
+      "id": "MainFE8Form/PatchButton/Click/PatchButton_Click",
+      "binding_line": 1377,
+      "handler_lines": [
+        521
+      ]
+    },
+    {
+      "id": "MainFE8Form/MapStyleEditorButton/Click/MapStyleEditorButton_Click",
+      "binding_line": 1388,
+      "handler_lines": [
+        533
+      ]
+    },
+    {
+      "id": "MainFE8Form/SystemIconButton/Click/SystemIconButton_Click",
+      "binding_line": 1399,
+      "handler_lines": [
+        538
+      ]
+    },
+    {
+      "id": "MainFE8Form/WorldMapRoadEditorbutton/Click/WorldMapRoadEditorbutton_Click",
+      "binding_line": 1410,
+      "handler_lines": [
+        545
+      ]
+    },
+    {
+      "id": "MainFE8Form/WorldMapRoadMoveEditorbutton/Click/WorldMapRoadMoveEditorbutton_Click",
+      "binding_line": 1421,
+      "handler_lines": [
+        550
+      ]
+    },
+    {
+      "id": "MainFE8Form/ImageMagicButton/Click/ImageMagicButton_Click",
+      "binding_line": 1432,
+      "handler_lines": [
+        560
+      ]
+    },
+    {
+      "id": "MainFE8Form/SongTrackButton/Click/SongTrackButton_Click",
+      "binding_line": 1443,
+      "handler_lines": [
+        592
+      ]
+    },
+    {
+      "id": "MainFE8Form/SimpleMenuButton/Click/SimpleMenuButton_Click",
+      "binding_line": 1454,
+      "handler_lines": [
+        597
+      ]
+    },
+    {
+      "id": "MainFE8Form/MapMiniMapTerrainImageButton/Click/MapMiniMapTerrainImageButton_Click",
+      "binding_line": 1610,
+      "handler_lines": [
+        1113
+      ]
+    },
+    {
+      "id": "MainFE8Form/ImageMapActionButton/Click/ImageMapActionButton_Click",
+      "binding_line": 1621,
+      "handler_lines": [
+        1108
+      ]
+    },
+    {
+      "id": "MainFE8Form/AIPerformItemButton/Click/AIPerformItemButton_Click",
+      "binding_line": 1632,
+      "handler_lines": [
+        1098
+      ]
+    },
+    {
+      "id": "MainFE8Form/ToolCustomBuildButton/Click/ToolCustomBuildButton_Click",
+      "binding_line": 1643,
+      "handler_lines": [
+        1093
+      ]
+    },
+    {
+      "id": "MainFE8Form/FE8SpellMenuExtendsButton/Click/FE8SpellMenuExtendsButton_Click",
+      "binding_line": 1654,
+      "handler_lines": [
+        1078
+      ]
+    },
+    {
+      "id": "MainFE8Form/StatusUnitsMenuButton/Click/StatusUnitsMenuButton_Click",
+      "binding_line": 1665,
+      "handler_lines": [
+        1068
+      ]
+    },
+    {
+      "id": "MainFE8Form/UnitActionPointerButton/Click/UnitActionPointerButton_Click",
+      "binding_line": 1676,
+      "handler_lines": [
+        1063
+      ]
+    },
+    {
+      "id": "MainFE8Form/ToolUseFlagButton/Click/ToolUseFlagButton_Click",
+      "binding_line": 1687,
+      "handler_lines": [
+        1053
+      ]
+    },
+    {
+      "id": "MainFE8Form/GameOptionOrderButton/Click/GameOptionOrderButton_Click",
+      "binding_line": 1698,
+      "handler_lines": [
+        1048
+      ]
+    },
+    {
+      "id": "MainFE8Form/AIPerformStaffButton/Click/AIPerformStaffButton_Click",
+      "binding_line": 1709,
+      "handler_lines": [
+        1042
+      ]
+    },
+    {
+      "id": "MainFE8Form/ImageTSAAnime2Button/Click/ImageTSAAnime2Button_Click",
+      "binding_line": 1720,
+      "handler_lines": [
+        1037
+      ]
+    },
+    {
+      "id": "MainFE8Form/GameOptionButton/Click/GameOptionButton_Click",
+      "binding_line": 1731,
+      "handler_lines": [
+        1032
+      ]
+    },
+    {
+      "id": "MainFE8Form/MapTerrainBGLookupTableButton/Click/MapTerrainBGLookupTableButton_Click",
+      "binding_line": 1742,
+      "handler_lines": [
+        1027
+      ]
+    },
+    {
+      "id": "MainFE8Form/MapTerrainFloorLookupTableButton/Click/MapTerrainFloorLookupTableButton_Click",
+      "binding_line": 1753,
+      "handler_lines": [
+        1022
+      ]
+    },
+    {
+      "id": "MainFE8Form/WorldMapBGMButton/Click/WorldMapBGMButton_Click",
+      "binding_line": 1764,
+      "handler_lines": [
+        1012
+      ]
+    },
+    {
+      "id": "MainFE8Form/LinkArenaDenyUnitButton/Click/LinkArenaDenyUnitButton_Click",
+      "binding_line": 1775,
+      "handler_lines": [
+        1007
+      ]
+    },
+    {
+      "id": "MainFE8Form/ToolProblemReportToolButton/Click/ToolProblemReportToolButton_Click",
+      "binding_line": 1786,
+      "handler_lines": [
+        1002
+      ]
+    },
+    {
+      "id": "MainFE8Form/ImageGenericEnemyPortraitButton/Click/ImageGenericEnemyPortraitButton_Click",
+      "binding_line": 1797,
+      "handler_lines": [
+        992
+      ]
+    },
+    {
+      "id": "MainFE8Form/ExtraUnitButton/Click/ExtraUnitButton_Click",
+      "binding_line": 1808,
+      "handler_lines": [
+        980
+      ]
+    },
+    {
+      "id": "MainFE8Form/ROMRebuildButton/Click/ROMRebuildButton_Click",
+      "binding_line": 1819,
+      "handler_lines": [
+        975
+      ]
+    },
+    {
+      "id": "MainFE8Form/AIStealItemButton/Click/AIStealItemButton_Click",
+      "binding_line": 1830,
+      "handler_lines": [
+        960
+      ]
+    },
+    {
+      "id": "MainFE8Form/AIMapSettingButton/Click/AIMapSettingButton_Click",
+      "binding_line": 1841,
+      "handler_lines": [
+        965
+      ]
+    },
+    {
+      "id": "MainFE8Form/ROMAnimeButton/Click/ROMAnimeButton_Click",
+      "binding_line": 1852,
+      "handler_lines": [
+        955
+      ]
+    },
+    {
+      "id": "MainFE8Form/TextDicButton/Click/TextDicButton_Click",
+      "binding_line": 1863,
+      "handler_lines": [
+        950
+      ]
+    },
+    {
+      "id": "MainFE8Form/ImageTSAAnimeButton/Click/ImageTSAAnimeButton_Click",
+      "binding_line": 1874,
+      "handler_lines": [
+        945
+      ]
+    },
+    {
+      "id": "MainFE8Form/FlagNameToolButton/Click/FlagNameToolButton_Click",
+      "binding_line": 1885,
+      "handler_lines": [
+        930
+      ]
+    },
+    {
+      "id": "MainFE8Form/ExportEAEventToolButton/Click/ExportEAEventToolButton_Click",
+      "binding_line": 1896,
+      "handler_lines": [
+        935
+      ]
+    },
+    {
+      "id": "MainFE8Form/MonsterWMapProbabilityButton/Click/MonsterWMapProbabilityButton_Click",
+      "binding_line": 1907,
+      "handler_lines": [
+        910
+      ]
+    },
+    {
+      "id": "MainFE8Form/PatchResult/Click/PatchResult_Click",
+      "binding_line": 1928,
+      "handler_lines": [
+        903
+      ]
+    },
+    {
+      "id": "MainFE8Form/DecreaseColorToolButton/Click/DecreaseColorToolStripMenuItem_Click",
+      "binding_line": 1950,
+      "handler_lines": [
+        732
+      ]
+    },
+    {
+      "id": "MainFE8Form/PointerToolButton/Click/PointerToolStripMenuItem2_Click",
+      "binding_line": 2006,
+      "handler_lines": [
+        481
+      ]
+    },
+    {
+      "id": "MainFE8Form/ToolRunAsEventAssemblerEAButton/Click/eventAssembler_Click",
+      "binding_line": 2028,
+      "handler_lines": [
+        619
+      ]
+    },
+    {
+      "id": "MainFE8Form/ToolRunAsASMButton/Click/ASMInsertToolStripMenuItem_Click",
+      "binding_line": 2050,
+      "handler_lines": [
+        898
+      ]
+    },
+    {
+      "id": "MainFE8Form/DiffDebugToolButton/Click/DiffDebugToolStripMenuItem_Click",
+      "binding_line": 2061,
+      "handler_lines": [
+        888
+      ]
+    },
+    {
+      "id": "MainFE8Form/LintButton/Click/lintToolStripMenuItem_Click",
+      "binding_line": 2072,
+      "handler_lines": [
+        893
+      ]
+    },
+    {
+      "id": "MainFE8Form/ItemEffectPointerButton/Click/ItemEffectPointerButton_Click",
+      "binding_line": 2083,
+      "handler_lines": [
+        883
+      ]
+    },
+    {
+      "id": "MainFE8Form/Command85PointerButton/Click/Command85PointerButton_Click",
+      "binding_line": 2094,
+      "handler_lines": [
+        878
+      ]
+    },
+    {
+      "id": "MainFE8Form/EventFunctionPointerButton/Click/EventFunctionPointerButton_Click",
+      "binding_line": 2105,
+      "handler_lines": [
+        873
+      ]
+    },
+    {
+      "id": "MainFE8Form/OAMSPButton/Click/OAMSPButton_Click",
+      "binding_line": 2116,
+      "handler_lines": [
+        828
+      ]
+    },
+    {
+      "id": "MainFE8Form/MapTileAnimation2Button/Click/MapTileAnimation2Button_Click",
+      "binding_line": 2127,
+      "handler_lines": [
+        818
+      ]
+    },
+    {
+      "id": "MainFE8Form/MapTileAnimation1Button/Click/MapTileAnimation1Button_Click",
+      "binding_line": 2138,
+      "handler_lines": [
+        813
+      ]
+    },
+    {
+      "id": "MainFE8Form/ProcsScriptButton/Click/ProcsScriptButton_Click",
+      "binding_line": 2149,
+      "handler_lines": [
+        807
+      ]
+    },
+    {
+      "id": "MainFE8Form/SummonsDemonKingButton/Click/SummonsDemonKingButton_Click",
+      "binding_line": 2160,
+      "handler_lines": [
+        802
+      ]
+    },
+    {
+      "id": "MainFE8Form/ArenaEnemyWeaponButton/Click/ArenaEnemyWeaponButton_Click",
+      "binding_line": 2171,
+      "handler_lines": [
+        792
+      ]
+    },
+    {
+      "id": "MainFE8Form/MapLoadFunction/Click/MapLoadFunction_Click",
+      "binding_line": 2182,
+      "handler_lines": [
+        787
+      ]
+    },
+    {
+      "id": "MainFE8Form/ItemUsagePointerButton/Click/ItemUsagePointerButton_Click",
+      "binding_line": 2193,
+      "handler_lines": [
+        782
+      ]
+    },
+    {
+      "id": "MainFE8Form/AIFormButton/Click/AIFormButton_Click",
+      "binding_line": 2204,
+      "handler_lines": [
+        772
+      ]
+    },
+    {
+      "id": "MainFE8Form/AI3FormButton/Click/AI3FormButton_Click",
+      "binding_line": 2215,
+      "handler_lines": [
+        777
+      ]
+    },
+    {
+      "id": "MainFE8Form/StatusRMenuButton/Click/StatusRMenuButton_Click",
+      "binding_line": 2226,
+      "handler_lines": [
+        767
+      ]
+    },
+    {
+      "id": "MainFE8Form/StatusParamButton/Click/StatusParamButton_Click",
+      "binding_line": 2237,
+      "handler_lines": [
+        762
+      ]
+    },
+    {
+      "id": "MainFE8Form/WelcomeDialogButton/Click/WelcomeDialogButton_Click",
+      "binding_line": 2248,
+      "handler_lines": [
+        757
+      ]
+    },
+    {
+      "id": "MainFE8Form/MenuDefinitionButton/Click/MenuDefinitionButton_Click",
+      "binding_line": 2259,
+      "handler_lines": [
+        752
+      ]
+    },
+    {
+      "id": "MainFE8Form/BattleScreenButton/Click/BattleScreenButton_Click",
+      "binding_line": 2270,
+      "handler_lines": [
+        742
+      ]
+    },
+    {
+      "id": "MainFE8Form/SummonButton/Click/SummonButton_Click",
+      "binding_line": 2281,
+      "handler_lines": [
+        737
+      ]
+    },
+    {
+      "id": "MainFE8Form/OtherTextButton/Click/OtherTextButton_Click",
+      "binding_line": 2292,
+      "handler_lines": [
+        727
+      ]
+    },
+    {
+      "id": "MainFE8Form/HexEditorButton/Click/HexEditorButton_Click",
+      "binding_line": 2303,
+      "handler_lines": [
+        717
+      ]
+    },
+    {
+      "id": "MainFE8Form/SkillAssignmentClassButton/Click/SkillAssignmentClassButton_Click",
+      "binding_line": 2314,
+      "handler_lines": [
+        679
+      ]
+    },
+    {
+      "id": "MainFE8Form/SkillAssignmentUnitButton/Click/SkillAssignmentUnitButton_Click",
+      "binding_line": 2325,
+      "handler_lines": [
+        652
+      ]
+    },
+    {
+      "id": "MainFE8Form/SkillConfigButton/Click/SkillConfigButton_Click",
+      "binding_line": 2336,
+      "handler_lines": [
+        624
+      ]
+    },
+    {
+      "id": "MainFE8Form/MainSimpleMenuImageSubButton/Click/MainSimpleMenuImageSubButton_Click",
+      "binding_line": 2347,
+      "handler_lines": [
+        608
+      ]
+    },
+    {
+      "id": "MainFE8Form/FilterLabel/Click/Filter_DoubleClick",
+      "binding_line": 2369,
+      "handler_lines": [
+        855
+      ]
+    },
+    {
+      "id": "MainFE8Form/Filter/DoubleClick/Filter_DoubleClick",
+      "binding_line": 2379,
+      "handler_lines": [
+        855
+      ]
+    },
+    {
+      "id": "MainFE8Form/Filter/KeyUp/Filter_KeyUp",
+      "binding_line": 2380,
+      "handler_lines": [
+        862
+      ]
+    },
+    {
+      "id": "MainFE8Form/MainFE8Form/FormClosing/MainFE8Form_FormClosing",
+      "binding_line": 2395,
+      "handler_lines": [
+        575
+      ]
+    },
+    {
+      "id": "MainFE8Form/MainFE8Form/Load/MainFE8Form_Load",
+      "binding_line": 2396,
+      "handler_lines": [
+        514
+      ]
+    },
+    {
+      "id": "MainFE8Form/MainFE8Form/Shown/MainFE8Form_Shown",
+      "binding_line": 2397,
+      "handler_lines": [
+        868
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/UnitButton/Click/UnitButton_Click",
+      "binding_line": 125,
+      "handler_lines": [
+        44
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/ClassButton/Click/ClassButton_Click",
+      "binding_line": 136,
+      "handler_lines": [
+        60
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/MapSettingButton/Click/MapSettingButton_Click",
+      "binding_line": 147,
+      "handler_lines": [
+        72
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/OpenToolStripMenuItem/Click/OpenToolStripMenuItem_Click",
+      "binding_line": 186,
+      "handler_lines": [
+        126
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/SaveToolStripMenuItem/Click/SaveToolStripMenuItem_Click",
+      "binding_line": 198,
+      "handler_lines": [
+        132
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/SaveAsToolStripMenuItem/Click/SaveAsToolStripMenuItem_Click",
+      "binding_line": 205,
+      "handler_lines": [
+        137
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/UPSSimpleToolStripMenuItem/Click/UPSSimpleToolStripMenuItem_Click",
+      "binding_line": 217,
+      "handler_lines": [
+        1297
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/ChangeProjectNameToolStripMenuItem/Click/ChangeProjectNameToolStripMenuItem_Click",
+      "binding_line": 224,
+      "handler_lines": [
+        1450
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/ToolProblemReportToolStripMenuItem/Click/ToolProblemReportToolStripMenuItem_Click",
+      "binding_line": 231,
+      "handler_lines": [
+        1386
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/QuitToolStripMenuItem/Click/QuitToolStripMenuItem_Click",
+      "binding_line": 243,
+      "handler_lines": [
+        145
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/RunAsEmulatorToolStripMenuItem/Click/RunAsEmulatorToolStripMenuItem_Click",
+      "binding_line": 272,
+      "handler_lines": [
+        150
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/RunAsDebuggerToolStripMenuItem/Click/RunAsEmulator2ToolStripMenuItem_Click",
+      "binding_line": 279,
+      "handler_lines": [
+        155
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/RunAsBinaryEditorToolStripMenuItem/Click/RunAsBinaryEditorToolStripMenuItem_Click",
+      "binding_line": 286,
+      "handler_lines": [
+        160
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/RunAsSappyToolStripMenuItem/Click/RunAsSappyToolStripMenuItem_Click",
+      "binding_line": 293,
+      "handler_lines": [
+        170
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/eventAssembler/Click/eventAssembler_Click",
+      "binding_line": 305,
+      "handler_lines": [
+        1275
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/ASMInsertToolStripMenuItem/Click/ASMInsertToolStripMenuItem_Click",
+      "binding_line": 312,
+      "handler_lines": [
+        1320
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/OpenLastUsedToolStripMenuItem/Click/OpenLastUsedToolStripMenuItem_Click",
+      "binding_line": 324,
+      "handler_lines": [
+        1280
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/RunAsProgram1ToolStripMenuItem/Click/RunAsProgram1ToolStripMenuItem_Click",
+      "binding_line": 331,
+      "handler_lines": [
+        175
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/RunAsProgram2ToolStripMenuItem/Click/RunAsProgram2ToolStripMenuItem_Click",
+      "binding_line": 338,
+      "handler_lines": [
+        180
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/RunAsProgram3ToolStripMenuItem/Click/RunAsProgram3ToolStripMenuItem_Click",
+      "binding_line": 345,
+      "handler_lines": [
+        185
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/RunAsToolStripMenuItem/Click/RunAsToolStripMenuItem_Click",
+      "binding_line": 352,
+      "handler_lines": [
+        190
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/WorkSupportToolStripMenuItem/Click/WorkSupportToolStripMenuItem_Click",
+      "binding_line": 364,
+      "handler_lines": [
+        1464
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/UndoToolStripMenuItem/Click/UndoToolStripMenuItem_Click",
+      "binding_line": 399,
+      "handler_lines": [
+        120
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/PatchToolStripMenuItem/Click/PatchToolStripMenuItem_Click",
+      "binding_line": 406,
+      "handler_lines": [
+        245
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/GraphicsToolStripMenuItem/Click/GraphicsToolStripMenuItem_Click",
+      "binding_line": 413,
+      "handler_lines": [
+        226
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/SongImportOtherROMToolStripMenuItem/Click/SongImportOtherROMToolStripMenuItem_Click",
+      "binding_line": 420,
+      "handler_lines": [
+        232
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/lintToolStripMenuItem/Click/lintToolStripMenuItem_Click",
+      "binding_line": 432,
+      "handler_lines": [
+        1307
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/DiffDebugToolStripMenuItem/Click/DiffDebugToolStripMenuItem_Click",
+      "binding_line": 439,
+      "handler_lines": [
+        1302
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/EmulatorMemoryToolStripMenuItem/Click/EmulatorMemoryToolStripMenuItem_Click",
+      "binding_line": 446,
+      "handler_lines": [
+        1351
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/LogToolStripMenuItem/Click/LogToolStripMenuItem_Click",
+      "binding_line": 453,
+      "handler_lines": [
+        95
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/ToolUseFlagStripMenuItem6/Click/ToolUseFlagStripMenuItem6_Click",
+      "binding_line": 465,
+      "handler_lines": [
+        1411
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/FlagNameToolStripMenuItem/Click/FlagNameToolStripMenuItem_Click",
+      "binding_line": 472,
+      "handler_lines": [
+        1340
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/ExportEAEventToolStripMenuItem/Click/ExportEAEventToolStripMenuItem_Click",
+      "binding_line": 479,
+      "handler_lines": [
+        1345
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/DecreaseColorToolStripMenuItem/Click/DecreaseColorToolStripMenuItem_Click",
+      "binding_line": 491,
+      "handler_lines": [
+        1290
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/LZ77ToolToolStripMenuItem/Click/LZ77ToolToolStripMenuItem_Click",
+      "binding_line": 498,
+      "handler_lines": [
+        258
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/DiffToolStripMenuItem/Click/DiffToolStripMenuItem_Click",
+      "binding_line": 505,
+      "handler_lines": [
+        1270
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/TranslateROMToolStripMenuItem/Click/TranslateROMToolStripMenuItem_Click",
+      "binding_line": 512,
+      "handler_lines": [
+        1285
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/DisassemblerToolStripMenuItem/Click/DisassemblerToolStripMenuItem_Click",
+      "binding_line": 524,
+      "handler_lines": [
+        251
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/PointerToolStripMenuItem2/Click/PointerToolStripMenuItem2_Click",
+      "binding_line": 531,
+      "handler_lines": [
+        304
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/SettingOptionToolStripMenuItem/Click/SettingOptionToolStripMenuItem_Click",
+      "binding_line": 551,
+      "handler_lines": [
+        195
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/InitWizardToolStripMenuItem/Click/InitWizardToolStripMenuItem_Click",
+      "binding_line": 558,
+      "handler_lines": [
+        1445
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/OnlineHelpToolStripMenuItem/Click/OnlineHelpToolStripMenuItem_Click",
+      "binding_line": 579,
+      "handler_lines": [
+        1474
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/DiscordURLToolStripMenuItem/Click/DiscordURLToolStripMenuItem_Click",
+      "binding_line": 586,
+      "handler_lines": [
+        1479
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/SettingVersionToolStripMenuItem/Click/SettingVersionToolStripMenuItem_Click",
+      "binding_line": 598,
+      "handler_lines": [
+        202
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/TestRunStripMenuItem/Click/TestRunStripMenuItem_Click",
+      "binding_line": 607,
+      "handler_lines": [
+        1469
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/EventUnitButton/Click/EventUnitButton_Click",
+      "binding_line": 618,
+      "handler_lines": [
+        101
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/ItemButton/Click/ItemButton_Click",
+      "binding_line": 629,
+      "handler_lines": [
+        207
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/SongTableButton/Click/SongTableButton_Click",
+      "binding_line": 640,
+      "handler_lines": [
+        220
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/MapEditorButton/Click/MapEditorButton_Click",
+      "binding_line": 651,
+      "handler_lines": [
+        239
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/DetailMenuButton/Click/DetailMenuButton_Click",
+      "binding_line": 662,
+      "handler_lines": [
+        286
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/MAP_LISTBOX/SelectedIndexChanged/MAP_LISTBOX_SelectedIndexChanged",
+      "binding_line": 687,
+      "handler_lines": [
+        585
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/EventCond_Label/MouseDown/EventCond_Label_MouseDown",
+      "binding_line": 740,
+      "handler_lines": [
+        1396
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/EventList/KeyDown/EventList_KeyDown",
+      "binding_line": 758,
+      "handler_lines": [
+        1312
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/EventList/MouseDoubleClick/EventList_MouseDoubleClick",
+      "binding_line": 759,
+      "handler_lines": [
+        1247
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/EventList/MouseDown/EventList_MouseDown",
+      "binding_line": 760,
+      "handler_lines": [
+        1325
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/MainSimpleMenuImageSubButton/Click/MainSimpleMenuImageSubButton_Click",
+      "binding_line": 771,
+      "handler_lines": [
+        1252
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/MainSimpleMenuForm/Activated/MainSimpleMenuForm_Activated",
+      "binding_line": 804,
+      "handler_lines": [
+        1106
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/MainSimpleMenuForm/FormClosing/MainFE8Form_FormClosing",
+      "binding_line": 805,
+      "handler_lines": [
+        264
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/MainSimpleMenuForm/FormClosed/MainSimpleMenuForm_FormClosed",
+      "binding_line": 806,
+      "handler_lines": [
+        1439
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/MainSimpleMenuForm/Load/MainSimpleMenuForm_Load",
+      "binding_line": 807,
+      "handler_lines": [
+        22
+      ]
+    },
+    {
+      "id": "MainSimpleMenuForm/MainSimpleMenuForm/Resize/MainSimpleMenuForm_Resize",
+      "binding_line": 808,
+      "handler_lines": [
+        1257
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/ImageBGButton/Click/ImageBGButton_Click",
+      "binding_line": 62,
+      "handler_lines": [
+        139
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/ImageBGButton/Paint/Button_Paint",
+      "binding_line": 63,
+      "handler_lines": [
+        292
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/ImageMagicButton/Click/ImageMagicButton_Click",
+      "binding_line": 78,
+      "handler_lines": [
+        258
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/ImageMagicButton/Paint/Button_Paint",
+      "binding_line": 79,
+      "handler_lines": [
+        292
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/ImagePortraitButton/Click/ImagePortraitButton_Click",
+      "binding_line": 94,
+      "handler_lines": [
+        171
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/ImagePortraitButton/Paint/Button_Paint",
+      "binding_line": 95,
+      "handler_lines": [
+        292
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/ImageIconButton/Click/ImageIconButton_Click",
+      "binding_line": 110,
+      "handler_lines": [
+        198
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/ImageIconButton/Paint/Button_Paint",
+      "binding_line": 111,
+      "handler_lines": [
+        292
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/ImageUnitWaitIconButton/Click/ImageUnitWaitIconButton_Click",
+      "binding_line": 126,
+      "handler_lines": [
+        188
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/ImageUnitWaitIconButton/Paint/Button_Paint",
+      "binding_line": 127,
+      "handler_lines": [
+        292
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/SystemIconButton/Click/SystemIconButton_Click",
+      "binding_line": 142,
+      "handler_lines": [
+        203
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/SystemIconButton/Paint/Button_Paint",
+      "binding_line": 143,
+      "handler_lines": [
+        292
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/ImageUnitMoveIconButton/Click/ImageUnitMoveIconButton_Click",
+      "binding_line": 158,
+      "handler_lines": [
+        193
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/ImageUnitMoveIconButton/Paint/Button_Paint",
+      "binding_line": 159,
+      "handler_lines": [
+        292
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/ImageBattleAnimeButton/Click/ImageBattleAnimeButton_Click",
+      "binding_line": 174,
+      "handler_lines": [
+        183
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/ImageBattleAnimeButton/Paint/Button_Paint",
+      "binding_line": 175,
+      "handler_lines": [
+        292
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/ImageBattleTerrainButton/Click/ImageBattleTerrainButton_Click",
+      "binding_line": 190,
+      "handler_lines": [
+        213
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/ImageBattleTerrainButton/Paint/Button_Paint",
+      "binding_line": 191,
+      "handler_lines": [
+        292
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/ImageBattleFieldButton/Click/ImageBattleFieldButton_Click",
+      "binding_line": 206,
+      "handler_lines": [
+        208
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/ImageBattleFieldButton/Paint/Button_Paint",
+      "binding_line": 207,
+      "handler_lines": [
+        292
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/ImageUnitPaletteButton/Click/ImageUnitPaletteButton_Click",
+      "binding_line": 222,
+      "handler_lines": [
+        218
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/ImageUnitPaletteButton/Paint/Button_Paint",
+      "binding_line": 223,
+      "handler_lines": [
+        292
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/ImageChapterTitleButton/Click/ImageChapterTitleButton_Click",
+      "binding_line": 238,
+      "handler_lines": [
+        239
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/ImageChapterTitleButton/Paint/Button_Paint",
+      "binding_line": 239,
+      "handler_lines": [
+        292
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/BigCGButton/Click/BigCGButton_Click",
+      "binding_line": 254,
+      "handler_lines": [
+        144
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/BigCGButton/Paint/Button_Paint",
+      "binding_line": 255,
+      "handler_lines": [
+        292
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/WorldMapImageButton/Click/WorldMapImageButton_Click",
+      "binding_line": 270,
+      "handler_lines": [
+        223
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/WorldMapImageButton/Paint/Button_Paint",
+      "binding_line": 271,
+      "handler_lines": [
+        292
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/FontButton/Click/FontButton_Click",
+      "binding_line": 286,
+      "handler_lines": [
+        276
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/FontButton/Paint/Button_Paint",
+      "binding_line": 287,
+      "handler_lines": [
+        292
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/BattleScreenButton/Click/BattleScreenButton_Click",
+      "binding_line": 302,
+      "handler_lines": [
+        271
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/BattleScreenButton/Paint/Button_Paint",
+      "binding_line": 303,
+      "handler_lines": [
+        292
+      ]
+    },
+    {
+      "id": "MainSimpleMenuImageSubForm/MainSimpleMenuImageSubForm/Load/MainSimpleMenuImageSubForm_Load",
+      "binding_line": 330,
+      "handler_lines": [
+        90
+      ]
+    }
+  ],
+  "cli": [
+    {
+      "option": "--lint",
+      "line": 112,
+      "conditions": []
+    },
+    {
+      "option": "--rebuild",
+      "line": 118,
+      "conditions": []
+    },
+    {
+      "option": "--pointercalc",
+      "line": 124,
+      "conditions": []
+    },
+    {
+      "option": "--translate",
+      "line": 130,
+      "conditions": []
+    },
+    {
+      "option": "--makeups",
+      "line": 136,
+      "conditions": []
+    },
+    {
+      "option": "--songexchange",
+      "line": 142,
+      "conditions": []
+    },
+    {
+      "option": "--disasm",
+      "line": 148,
+      "conditions": []
+    },
+    {
+      "option": "--translate_batch",
+      "line": 159,
+      "conditions": [
+        "DEBUG"
+      ]
+    },
+    {
+      "option": "--testonly",
+      "line": 163,
+      "conditions": [
+        "DEBUG"
+      ]
+    }
+  ]
+}

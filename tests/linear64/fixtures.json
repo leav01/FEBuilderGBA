@@ -1,0 +1,35 @@
+{
+  "source": "FEBuilderGBA/MainFormUtil.cs:1355",
+  "originals": [
+    {
+      "game": "FE6J",
+      "header": "AFEJ01",
+      "bytes": 8388608,
+      "crc32": "D38763E1"
+    },
+    {
+      "game": "FE7J",
+      "header": "AE7J01",
+      "bytes": 16777216,
+      "crc32": "F0C10E72"
+    },
+    {
+      "game": "FE7U",
+      "header": "AE7E01",
+      "bytes": 16777216,
+      "crc32": "2A524221"
+    },
+    {
+      "game": "FE8J",
+      "header": "BE8J01",
+      "bytes": 16777216,
+      "crc32": "9D76826F"
+    },
+    {
+      "game": "FE8U",
+      "header": "BE8E01",
+      "bytes": 16777216,
+      "crc32": "A47246AE"
+    }
+  ]
+}

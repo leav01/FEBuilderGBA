@@ -1,0 +1,991 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>传统 Windows FEBuilder 五底版 64MiB ROM 完整支持</title>
+<style>
+:root{
+  --bg:#0b0f14;
+  --surface:#121821;
+  --surface-2:#17202b;
+  --surface-3:#1d2835;
+  --text:#e6edf3;
+  --muted:#8b9bad;
+  --faint:#607083;
+  --line:#263241;
+  --line-strong:#35465a;
+  --accent:#69a7ff;
+  --accent-soft:rgba(105,167,255,.12);
+  --todo:#8b9bad;
+  --doing:#f0b75a;
+  --done:#45c486;
+  --danger:#f07983;
+  --shadow:0 20px 60px rgba(0,0,0,.28);
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 10% -10%,rgba(105,167,255,.08),transparent 32rem),
+    var(--bg);
+  color:var(--text);
+  font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Roboto,sans-serif;
+  overflow-x:hidden;
+}
+button,input,textarea{font:inherit}
+button{color:inherit}
+a{color:var(--accent)}
+code{
+  color:#c7dcf5;
+  font:13px/1.55 Consolas,"SFMono-Regular",monospace;
+  overflow-wrap:anywhere;
+}
+.shell{width:min(1040px,calc(100% - 36px));min-width:0;margin-inline:auto}
+.reading{width:min(760px,100%);margin-inline:auto}
+.topbar{
+  position:sticky;
+  top:0;
+  z-index:30;
+  border-bottom:1px solid rgba(53,70,90,.75);
+  background:rgba(11,15,20,.88);
+  backdrop-filter:blur(16px);
+}
+.topbar-inner{
+  min-height:58px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.brand{
+  flex:none;
+  color:var(--accent);
+  font-size:12px;
+  font-weight:750;
+  letter-spacing:.12em;
+}
+.top-title{
+  min-width:0;
+  flex:1;
+  overflow:hidden;
+  color:#cbd6e2;
+  font-size:13px;
+  font-weight:650;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.top-progress{flex:none;color:var(--muted);font-size:12px}
+.button{
+  min-height:38px;
+  border:1px solid var(--line-strong);
+  border-radius:10px;
+  background:var(--surface-2);
+  padding:7px 12px;
+  cursor:pointer;
+  transition:border-color .18s ease,background .18s ease,color .18s ease,transform .18s ease;
+}
+.button:hover{border-color:#55708f;background:var(--surface-3)}
+.button:focus-visible,.status-button:focus-visible,.dep-chip:focus-visible,.phase-link:focus-visible,.ref-chip:focus-visible,summary:focus-visible{
+  outline:3px solid rgba(105,167,255,.34);
+  outline-offset:2px;
+}
+.button.primary{border-color:var(--accent);background:var(--accent);color:#07111d;font-weight:750}
+.button.primary:disabled{border-color:var(--line);background:var(--surface-2);color:var(--faint);cursor:default}
+.button.subtle{background:transparent}
+.hero{padding:54px 0 26px}
+.eyebrow{
+  margin-bottom:12px;
+  color:var(--accent);
+  font-size:12px;
+  font-weight:750;
+  letter-spacing:.1em;
+}
+h1{
+  max-width:880px;
+  margin:0;
+  font-size:clamp(32px,5.2vw,56px);
+  line-height:1.12;
+  letter-spacing:-.035em;
+}
+.meta-line{margin-top:13px;color:var(--muted);font-size:13px}
+.editable{
+  border-radius:6px;
+  outline:none;
+  transition:background .18s ease,box-shadow .18s ease;
+}
+.editable:hover{background:rgba(105,167,255,.07)}
+.editable:focus{background:rgba(105,167,255,.09);box-shadow:0 0 0 2px rgba(105,167,255,.28)}
+.edit-hint{margin-left:8px;color:var(--faint);font-size:11px;font-weight:500}
+.consensus-preview{
+  max-width:780px;
+  margin:22px 0 0;
+  color:#bdc8d5;
+  font-size:16px;
+  display:-webkit-box;
+  overflow:hidden;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+}
+.consensus-details{margin-top:10px;color:var(--muted);font-size:13px}
+.consensus-details summary{width:max-content;cursor:pointer}
+.consensus-full{
+  max-width:760px;
+  margin:12px 0 0;
+  border-left:2px solid var(--line-strong);
+  padding-left:14px;
+  color:#cbd5df;
+}
+.progress-block{margin-top:34px}
+.progress-head{display:flex;justify-content:space-between;gap:16px;margin-bottom:8px;color:var(--muted);font-size:12px}
+.progress-track{height:7px;overflow:hidden;border-radius:999px;background:#1b2531}
+.progress-fill{height:100%;width:0;border-radius:inherit;background:var(--accent);transition:width .28s ease-out}
+.phase-rail{
+  display:grid;
+  grid-template-columns:repeat(var(--phase-count),minmax(0,1fr));
+  gap:7px;
+  margin-top:14px;
+}
+.phase-link{
+  min-width:0;
+  border:0;
+  border-top:2px solid var(--line);
+  background:transparent;
+  padding:9px 4px 0;
+  color:var(--faint);
+  cursor:pointer;
+  text-align:left;
+}
+.phase-link strong,.phase-link span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phase-link strong{color:#aebdcb;font-size:12px}
+.phase-link span{margin-top:2px;font-size:11px}
+.phase-link.current{border-color:var(--accent)}
+.phase-link.current strong{color:var(--accent)}
+.phase-link.complete{border-color:var(--done)}
+.decision-grid{
+  display:grid;
+  grid-template-columns:2fr repeat(3,1fr);
+  gap:12px;
+  margin:24px 0 44px;
+}
+.decision{
+  min-width:0;
+  min-height:124px;
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  background:linear-gradient(145deg,rgba(23,32,43,.94),rgba(18,24,33,.94));
+  padding:17px;
+}
+.decision-label{color:var(--muted);font-size:11px;font-weight:750;letter-spacing:.08em}
+.decision-value{margin-top:12px;font-size:19px;font-weight:750;line-height:1.35}
+.decision-value.small{font-size:17px}
+.decision-copy{margin-top:8px;color:var(--muted);font-size:12px}
+.meta-line,.consensus-preview,.decision-value,.decision-copy,.task-title,.task-desc{
+  overflow-wrap:anywhere;
+  word-break:break-word;
+}
+.decision.next{border-color:#385a7f;background:linear-gradient(145deg,rgba(25,45,67,.85),rgba(18,24,33,.96))}
+.section-head{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:16px;
+  margin:0 0 16px;
+}
+.section-kicker{color:var(--accent);font-size:11px;font-weight:750;letter-spacing:.1em}
+h2{margin:3px 0 0;font-size:25px;line-height:1.25;letter-spacing:-.02em}
+.section-note{max-width:420px;color:var(--muted);font-size:13px;text-align:right}
+.plan-section{padding:16px 0 28px}
+.phase{
+  margin:12px 0;
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  background:rgba(18,24,33,.72);
+  overflow:hidden;
+}
+.phase[open]{border-color:var(--line-strong);background:var(--surface)}
+.phase-summary{
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;
+  gap:13px;
+  min-height:66px;
+  padding:12px 16px;
+  cursor:pointer;
+  list-style:none;
+}
+.phase-summary::-webkit-details-marker{display:none}
+.phase-index{
+  display:grid;
+  width:30px;
+  height:30px;
+  place-items:center;
+  border:1px solid var(--line-strong);
+  border-radius:9px;
+  color:var(--muted);
+  font-size:12px;
+}
+.phase-name{min-width:0;font-weight:720}
+.phase-name span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phase-name small{display:block;margin-top:2px;color:var(--muted);font-size:11px;font-weight:500}
+.phase-count{color:var(--muted);font-size:12px}
+.phase-body{border-top:1px solid var(--line);padding:6px 16px 16px}
+.task-card{
+  position:relative;
+  margin-top:10px;
+  border:1px solid transparent;
+  border-radius:12px;
+  background:var(--surface-2);
+  padding:15px 16px 14px 19px;
+  transition:border-color .18s ease,background .18s ease,opacity .18s ease;
+}
+.task-card::before{
+  position:absolute;
+  top:13px;
+  bottom:13px;
+  left:0;
+  width:3px;
+  border-radius:0 4px 4px 0;
+  background:var(--status);
+  content:"";
+}
+.task-card[data-status="todo"]{--status:var(--todo)}
+.task-card[data-status="doing"]{--status:var(--doing);border-color:rgba(240,183,90,.25)}
+.task-card[data-status="done"]{--status:var(--done)}
+.focus-mode .task-card[data-status="done"]{display:none}
+.task-top{display:flex;align-items:flex-start;gap:9px}
+.task-id{flex:none;margin-top:3px;color:var(--faint);font:11px/1.5 Consolas,monospace}
+.task-title{min-width:0;flex:1;font-size:16px;font-weight:720;line-height:1.45}
+.status-button{
+  flex:none;
+  min-height:31px;
+  border:1px solid color-mix(in srgb,var(--status),transparent 38%);
+  border-radius:999px;
+  background:transparent;
+  padding:4px 9px;
+  color:var(--status);
+  cursor:pointer;
+  font-size:11px;
+}
+.status-button::before{display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:currentColor;content:""}
+.task-desc{margin:8px 0 0 38px;color:#bac6d2}
+.deps{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:11px 0 0 38px;color:var(--muted);font-size:11px}
+.dep-chip,.ref-chip{
+  min-height:28px;
+  border:1px solid var(--line-strong);
+  border-radius:999px;
+  background:#111720;
+  padding:3px 8px;
+  color:#afc2d6;
+  cursor:pointer;
+  font-size:11px;
+}
+.empty-focus{display:none;padding:18px;color:var(--muted);text-align:center}
+.focus-mode .phase[data-complete="true"] .empty-focus{display:block}
+.module{
+  margin:14px 0;
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  background:rgba(18,24,33,.64);
+  overflow:hidden;
+}
+.module>summary{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:16px;
+  min-height:72px;
+  padding:15px 18px;
+  cursor:pointer;
+  list-style:none;
+}
+.module>summary::-webkit-details-marker{display:none}
+.module>summary::after{color:var(--muted);content:"展开"}
+.module[open]>summary::after{content:"收起"}
+.module-title{font-weight:720}
+.module-title small{display:block;margin-top:3px;color:var(--muted);font-size:12px;font-weight:500}
+.module-body{border-top:1px solid var(--line);padding:18px}
+.module-stack{padding:28px 0 70px}
+.module-tools{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px;color:var(--muted);font-size:12px}
+.graph-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#0d131b;padding:10px}
+.graph-scroll svg{display:block;max-width:none}
+.graph-edge{stroke:#42556c;stroke-width:1.6;fill:none;marker-end:url(#arrow);transition:opacity .15s ease,stroke .15s ease}
+.graph-node{cursor:pointer;transition:opacity .15s ease}
+.graph-node:focus{outline:none}
+.graph-node:focus-visible .node-box{stroke:var(--accent);stroke-width:2.5}
+.node-box{stroke-width:1.2}
+.node-box.todo{fill:#17212c;stroke:#56677a}
+.node-box.doing{fill:#2a251a;stroke:var(--doing)}
+.node-box.done{fill:#14281f;stroke:var(--done)}
+.graph-node text{pointer-events:none}
+.graph-node.dim,.graph-edge.dim{opacity:.14}
+.graph-edge.hot{stroke:var(--accent);stroke-width:2.2}
+.dependency-list{margin-top:12px;color:var(--muted);font-size:12px}
+.dependency-list summary{cursor:pointer}
+.dependency-list ul{margin:8px 0 0;padding-left:20px}
+.dependency-list li{margin:5px 0}
+.mockup-list{display:grid;gap:10px}
+.mockup-item{border:1px solid var(--line);border-radius:12px;background:#0f151d;overflow:hidden}
+.mockup-item summary{padding:13px 15px;cursor:pointer}
+.mockup-item summary strong{display:block}
+.mockup-item summary span{display:block;margin-top:3px;color:var(--muted);font-size:12px}
+.mockup-body{overflow-x:auto;border-top:1px solid var(--line);padding:14px}
+.mockup-refs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.mk-frame{display:inline-block;min-width:max-content;overflow:hidden;border:1px solid #566270;border-radius:10px;background:#202734;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.mk-titlebar{display:flex;height:30px;align-items:center;gap:6px;padding:0 10px;background:#303a48;color:#dbe3ec;font-size:11px}
+.mk-titlebar i{display:block;width:8px;height:8px;border-radius:50%;background:#f07983}
+.mk-titlebar i:nth-child(2){background:#f0b75a}.mk-titlebar i:nth-child(3){background:#45c486}
+.mk-titlebar span{margin-left:5px}
+.mk-canvas{padding:12px}
+.mk-panel{font-family:"Segoe UI","Microsoft YaHei",sans-serif}
+.mk-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mk-label{font-size:13px}
+.mk-input{display:flex;min-height:30px;align-items:center;border:1px solid #747f8c;background:#f5f6f7;padding:5px 8px;color:#1c1f26}
+.mk-btn{border:1px solid #687483;border-radius:4px;background:#37414d;padding:4px 9px;color:#f0f3f6}
+.mk-table{border:1px solid currentColor;border-collapse:collapse}
+.mk-dim{border-left:2px solid #8ea4bd;padding-left:6px;color:#8ea4bd;font-size:11px}
+.mk-frame[data-theme="light"]{border-color:#aeb7c1;background:#f0f2f5;color:#1c232b}
+.mk-frame[data-theme="light"] .mk-titlebar{background:#e1e5ea;color:#303944}
+.mk-frame[data-theme="dark"]{background:#202734;color:#e7edf4}
+.subsection{
+  margin:9px 0;
+  border:1px solid var(--line);
+  border-radius:11px;
+  background:#0f151d;
+  overflow:hidden;
+}
+.subsection summary{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 14px;
+  cursor:pointer;
+}
+.subsection summary span:last-child{color:var(--muted);font-size:12px}
+.subsection-content{overflow-x:auto;border-top:1px solid var(--line);padding:12px 14px}
+.data-table{width:100%;border-collapse:collapse;font-size:12px}
+.data-table th,.data-table td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+.data-table th{color:var(--muted);font-weight:650;white-space:nowrap}
+.data-table tr:last-child td{border-bottom:0}
+.action{display:inline-block;border:1px solid currentColor;border-radius:999px;padding:1px 7px;font-size:10px}
+.action.CREATE{color:var(--done)}.action.UPDATE{color:var(--doing)}.action.DELETE{color:var(--danger)}
+.check-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.check-list li{position:relative;padding-left:25px}
+.check-list li::before{position:absolute;left:0;color:var(--muted);content:"□"}
+.validation-list li{font-family:Consolas,monospace;font-size:12px}
+.dialog{
+  width:min(680px,calc(100% - 28px));
+  max-height:min(82vh,820px);
+  border:1px solid var(--line-strong);
+  border-radius:16px;
+  background:var(--surface);
+  padding:0;
+  color:var(--text);
+  box-shadow:var(--shadow);
+  overflow:hidden;
+}
+.dialog::backdrop{background:rgba(3,7,11,.72);backdrop-filter:blur(4px)}
+.dialog-head{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);background:var(--surface);padding:15px 18px}
+.dialog-head h2{margin:0;font-size:19px}
+.icon-button{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:22px}
+.dialog-body{max-height:calc(82vh - 62px);overflow-y:auto;overscroll-behavior:contain;padding:18px}
+.diff-list{margin:8px 0 18px;padding-left:20px;color:#c2ceda}
+.export-text{width:100%;min-height:260px;border:1px solid var(--line);border-radius:10px;background:#0b1017;padding:12px;color:#d7e3ee;font:12px/1.55 Consolas,monospace;resize:vertical}
+.dialog-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:9px;margin-top:12px}
+.live{min-height:20px;margin-top:8px;color:var(--done);font-size:12px}
+.flash{animation:flash 1s ease}
+.visually-hidden{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important}
+@keyframes flash{0%,100%{box-shadow:none}35%{box-shadow:0 0 0 3px rgba(105,167,255,.35)}}
+@media(max-width:900px){
+  .decision-grid{grid-template-columns:repeat(2,1fr)}
+  .decision.next{grid-column:span 2}
+}
+@media(max-width:660px){
+  .shell{width:min(100% - 24px,1040px)}
+  .topbar-inner{min-height:54px;gap:6px}
+  .top-progress,.top-title{display:none}
+  .brand{min-width:0;flex:1;font-size:10px;letter-spacing:.07em}
+  .topbar .button{min-height:40px;padding:6px 9px;font-size:0}
+  #focusButton::after{content:"聚焦";font-size:12px}
+  #focusButton[aria-pressed="false"]::after{content:"全部";font-size:12px}
+  #exportButton::after{content:"导出";font-size:12px}
+  .hero{padding-top:34px}
+  .decision-grid{grid-template-columns:1fr}
+  .decision.next{grid-column:auto}
+  .decision{min-height:auto}
+  .phase-rail{display:flex;overflow-x:auto;padding-bottom:5px}
+  .phase-link{min-width:132px}
+  .section-head{display:block}
+  .section-note{margin-top:8px;text-align:left}
+  .task-top{flex-wrap:wrap}
+  .status-button{margin-left:35px}
+  .task-desc,.deps{margin-left:0}
+  .module>summary{min-height:64px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{scroll-behavior:auto!important;animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
+@media print{
+  body{background:#fff;color:#111}
+  .topbar,.button,.edit-hint,.module>summary::after{display:none!important}
+  .shell{width:100%}
+  .phase,.module,.task-card{break-inside:avoid;border-color:#bbb;background:#fff;color:#111}
+  details{display:block}
+  details>*{display:block!important}
+}
+</style>
+</head>
+<body class="focus-mode">
+<header class="topbar">
+  <div class="shell topbar-inner">
+    <div class="brand">PLAN / 阅读视图</div>
+    <div id="topTitle" class="top-title"></div>
+    <div id="topProgress" class="top-progress"></div>
+    <button id="focusButton" class="button subtle" type="button" aria-pressed="true">聚焦未完成</button>
+    <button id="exportButton" class="button primary" type="button" disabled title="有改动后可导出">导出改动</button>
+  </div>
+</header>
+
+<main class="shell">
+  <section class="hero">
+    <div class="eyebrow">规划总览</div>
+    <h1 id="planTitle" class="editable" contenteditable="true" spellcheck="false"></h1>
+    <div id="metaLine" class="meta-line"></div>
+    <p id="consensusPreview" class="consensus-preview"></p>
+    <details class="consensus-details">
+      <summary>查看或编辑完整共识</summary>
+      <p id="consensusFull" class="consensus-full editable" contenteditable="true"></p>
+    </details>
+    <div class="progress-block" aria-label="总进度">
+      <div class="progress-head"><span id="progressLabel"></span><span id="progressPercent"></span></div>
+      <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+      <nav id="phaseRail" class="phase-rail" aria-label="阶段导航"></nav>
+    </div>
+  </section>
+
+  <section id="decisionGrid" class="decision-grid" aria-label="当前决策摘要"></section>
+
+  <section id="plan" class="reading plan-section">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">READING PATH</div>
+        <h2>执行路径</h2>
+      </div>
+      <div class="section-note">默认只展开当前阶段；点击状态可切换，标题和说明可直接编辑。</div>
+    </div>
+    <div id="phaseList"></div>
+  </section>
+
+  <section class="reading module-stack">
+    <details id="dependencyModule" class="module">
+      <summary>
+        <span class="module-title">依赖关系<small id="dependencySummary">按需查看任务之间的完整连接</small></span>
+      </summary>
+      <div class="module-body">
+        <div class="module-tools">
+          <span id="graphNote"></span>
+          <button id="graphModeButton" class="button subtle" type="button" hidden>显示完整图</button>
+        </div>
+        <div id="dependencyGraph" class="graph-scroll"></div>
+        <details class="dependency-list">
+          <summary>查看文字版依赖</summary>
+          <ul id="dependencyText"></ul>
+        </details>
+      </div>
+    </details>
+
+    <details id="mockupModule" class="module" hidden>
+      <summary>
+        <span class="module-title">界面示意<small id="mockupSummary"></small></span>
+      </summary>
+      <div class="module-body"><div id="mockupList" class="mockup-list"></div></div>
+    </details>
+
+    <details id="engineeringModule" class="module">
+      <summary>
+        <span class="module-title">工程细节<small id="engineeringSummary">模式、文件、风险、验证与验收</small></span>
+      </summary>
+      <div class="module-body"><div id="engineeringList"></div></div>
+    </details>
+  </section>
+</main>
+
+<dialog id="exportDialog" class="dialog" aria-labelledby="exportTitle">
+  <div class="dialog-head">
+    <h2 id="exportTitle">导出本次改动</h2>
+    <button id="closeDialog" class="icon-button" type="button" aria-label="关闭">×</button>
+  </div>
+  <div class="dialog-body">
+    <strong>改动摘要</strong>
+    <ul id="diffList" class="diff-list"></ul>
+    <label for="exportText"><strong>复制给 Codex / Claude Code</strong></label>
+    <textarea id="exportText" class="export-text" readonly></textarea>
+    <div class="dialog-actions">
+      <button id="downloadJson" class="button subtle" type="button">下载 JSON</button>
+      <button id="copyExport" class="button primary" type="button">复制内容</button>
+    </div>
+    <div id="liveStatus" class="live" role="status" aria-live="polite"></div>
+  </div>
+</dialog>
+
+<script>
+(function(){
+"use strict";
+var INITIAL_DATA={"meta":{"title":"传统 Windows FEBuilder 五底版 64MiB ROM 完整支持","stem":"2026-11-22_传统_FEBuilder_五底版_64MiB_ROM_完整支持","createdAt":"2026-11-22T09:32:00+08:00","complexity":"高","consensus":"基于官方提交 8e355791，在独立仓库 FEBuilderGBA64 交付传统 Windows WinForms 版，FE6J、FE7J、FE7U、FE8J、FE8U 分别验收其原有全部适用功能，并保留普通容量工作流。大于 32MiB 且小于 64MiB 的工程打开时自动采用线性映射，显示实际文件长度，扩展工程保存和 F5 临时副本统一输出恰好 64MiB。普通工程首次需要跨过 32MiB 时在写入前确认一次，资源按原址、低区、高区次序放置，并遵守字段寻址约束。第三方补丁兼容性未知时提示后放行且整次安装可撤销，底版不符或已知破坏高区时阻止安装。重建固定未知块和可能被它引用的目标，遇到必须移动且无法证明安全的对象就报告地址并停止。FEB 负责事件、Proc 和 RAM，外部 CPU 调试首选本机 mGBA rom64-netlink9，交付前实测高区断点与单步。"},"phases":["底版与功能清点","地址、会话与写入","编辑器与外部工具","重建与调试","五底版验收与交付"],"patterns":[{"category":"底版识别","source":"FEBuilderGBA/Rom.cs:563","pattern":"LoadLow 按 ROM 头选择五套 ROMInfo。保持原识别与语言分支，容量模式单独保存。"},{"category":"入口与命令行","source":"FEBuilderGBA/Program.cs:112","pattern":"ProcCommandLine 把 --lint、--rebuild、--pointercalc、--makeups 等命令转给已有工具，各命令应复用 GUI 的地址和输出规则。"},{"category":"界面分支","source":"FEBuilderGBA/MainSimpleMenuForm.cs:80","pattern":"地图设置在 FE7 内还按 is_multibyte 路由。覆盖矩阵需记录最终表单和触发条件。"},{"category":"地址转换","source":"FEBuilderGBA/U.cs:2189","pattern":"isPointer 的上界是 0x0A000000；同文件 isOffset、toOffset、toPointer 和安全检查依赖旧范围。按调用点识别值的用途。"},{"category":"容量错误反馈","source":"FEBuilderGBA/Rom.cs:769","pattern":"write_resize_data 通过 R.ShowStopError 报告非法尺寸；沿用当前语言资源、用户可读的需求长度与可取消反馈。"},{"category":"分配与回收","source":"FEBuilderGBA/InputFormRef.cs:10809","pattern":"AppendBinaryData 经对齐、查找空闲区、扩容和回写。RecycleAddress.Write 还有回收块分支，两者需要统一区域限制。"},{"category":"撤销","source":"FEBuilderGBA/Undo.cs:73","pattern":"NewUndoDataLow 建立带原长度的操作记录；扩展模式、分配索引和符号也要随本次操作提交、撤销或恢复。"},{"category":"EA 外部输出","source":"FEBuilderGBA/EventAssemblerForm.cs:169","pattern":"WriteEA 使用外部工具和中间 ROM，再经 SwapNewROMData 接入编辑会话，适合在接入前检查输出容量、字节差异与符号。"},{"category":"重建","source":"FEBuilderGBA/ToolROMRebuildApply.cs:176","pattern":"Apply 现有输出缓冲区固定 32MiB。输入分析、地址映射、候选分配和最终落盘需要同一容量契约。"},{"category":"测试运行","source":"FEBuilderGBA/MainFormUtil.cs:496","pattern":"RunAs 路径为未保存修改生成临时测试 ROM。测试副本要从当前会话按映射模式输出。"},{"category":"实时调试","source":"FEBuilderGBA/EmulatorMemoryForm.cs:274","pattern":"当前事件和执行行从 RAM 取出后经过 isSafetyPointer。ROM 范围按会话验证，读取宿主 RAM 的地址保留独立类型。"},{"category":"宿主互操作","source":"FEBuilderGBA/RAM.cs:32","pattern":"ReadProcessMemory 使用 uint 地址和 int 句柄。验证宿主位宽、目标进程和访问范围，再恢复事件、单位和 Proc 界面。"}],"filesToChange":[{"file":"FEBuilderGBA/FEBuilderGBA.csproj","action":"UPDATE","why":"登记新增地址、容量与验证所需源文件，沿用传统 .NET Framework 4.0 项目。"},{"file":"FEBuilderGBA/U.cs","action":"UPDATE","why":"为文件偏移、总线地址、RAM 和指针字段拆分转换与范围检查。"},{"file":"FEBuilderGBA/Rom.cs","action":"UPDATE","why":"统一加载、重载、写入、扩容及保存边界，保留已编辑内容与原始输入长度。"},{"file":"FEBuilderGBA/InputFormRef.cs","action":"UPDATE","why":"把通用编辑、表扩容、追加和重定位接到有区域约束的分配器。"},{"file":"FEBuilderGBA/MoveToFreeSapceForm.cs","action":"UPDATE","why":"空闲查找和手动搬迁分别校验范围、对齐、引用与低区优先顺序。"},{"file":"FEBuilderGBA/RecycleAddress.cs","action":"UPDATE","why":"统一回收区、追加区的所有权与地址约束。"},{"file":"FEBuilderGBA/Undo.cs","action":"UPDATE","why":"扩容、安装、重定位及失败回滚使用同一用户操作边界。"},{"file":"FEBuilderGBA/EventScriptForm.cs","action":"UPDATE","why":"核对类型化操作数、脚本目标和共享数据回收。"},{"file":"FEBuilderGBA/TextForm.cs","action":"UPDATE","why":"核对文本索引、指针标志、编码以及重新分配后的往返。"},{"file":"FEBuilderGBA/PatchForm.cs","action":"UPDATE","why":"安装前展示底版与高区兼容性，绑定差异、撤销与失败结果。"},{"file":"FEBuilderGBA/EventAssemblerForm.cs","action":"UPDATE","why":"验证 EA 候选 ROM、输出符号和导入地址。"},{"file":"FEBuilderGBA/ToolROMRebuildMake.cs","action":"UPDATE","why":"取消固定的高区扫描终点，建立已知、未知及固定目标区间。"},{"file":"FEBuilderGBA/ToolROMRebuildApply.cs","action":"UPDATE","why":"按会话容量构造候选并验证地址映射，冲突时保留原工程。"},{"file":"FEBuilderGBA/ToolROMRebuildFreeArea.cs","action":"UPDATE","why":"在重建分配中排除保留区、未知区和可能被引用的目标。"},{"file":"FEBuilderGBA/MainFormUtil.cs","action":"UPDATE","why":"原文件、普通另存、F5 临时副本和外部调试输出遵循同一会话版本。"},{"file":"FEBuilderGBA/OptionForm.cs","action":"UPDATE","why":"沿用已有模拟器、调试器路径配置并反馈实际能力。"},{"file":"FEBuilderGBA/EmulatorMemoryForm.cs","action":"UPDATE","why":"让高区事件、执行行及 Proc 代码指针正确显示和跳转。"},{"file":"FEBuilderGBA/RAM.cs","action":"UPDATE","why":"校验实例关联、宿主位宽与 GBA RAM 映射。"},{"file":"FEBuilderGBA/PointerToolForm.cs","action":"UPDATE","why":"在地址换算入口区分文件偏移与总线地址。"},{"file":"FEBuilderGBA/Program.cs","action":"UPDATE","why":"核对已有批处理入口的容量策略、错误返回与产物。"},{"file":"FEBuilderGBA/RomAddressSpace.cs","action":"CREATE","why":"建议集中定义标准与线性模式的范围、转换、访问宽度与溢出验证。命名可随现有工程约定调整。"},{"file":"tests/linear64/coverage.json","action":"CREATE","why":"实施期间维护五底版逐入口、操作、适用性与证据矩阵，记录每个资源族最终涉及的全部文件。"},{"file":"tests/linear64/fixtures.json","action":"CREATE","why":"记录底版、普通容量、扩展样本、局部特征与 SHA-256，按本机来源复现。"},{"file":"tests/linear64/run_checks.py","action":"CREATE","why":"用真实 FEB 入口和隔离副本重放边界、资源、失败和回归场景，关联人工运行与调试证据。"}],"risks":[{"risk":"同一数值可表示 RAM 地址或高区文件偏移，全局放宽判断会破坏普通 ROM 的调试和解析。","likelihood":"高","mitigation":"按字段、调用点与读写宽度转换；用同值不同语义、奇数数据与 Thumb/文本标志做成对回归。"},{"risk":"第三方代码使用计算地址、镜像或内部偏移，单靠字节扫描无法证明其引用集合。","likelihood":"高","mitigation":"固定未知区与所有不能排除的目标。可保留布局就继续，必要移动无法证明安全时停止，在候选中记录冲突根源。"},{"risk":"已扩展的工程会改变 WS1 镜像语义，低区仍可有旧代码经 0x0A 读低区。","likelihood":"高","mitigation":"在五底版和实际 FE8 样本上核对已知镜像使用；用内容不同的两窗口标记与游戏消费路径验证。发现已知不兼容的操作须显示原因。"},{"risk":"现有 ROM 级 Undo 无法自动撤销外部工具的全部副作用。","likelihood":"高","mitigation":"在独立临时目录运行并验证差异，将受 FEB 管理的 ROM、符号、历史和缓存一起提交；若候选异常则丢弃。"},{"risk":"x86 FEB、64MiB 重建以及多份全量拷贝可能触发地址空间耗尽；读取 x64 模拟器的宿主地址也可能被截断。","likelihood":"高","mitigation":"在实际交付组合记录峰值与连续重建，优先使用范围差异和有界缓冲；按宿主位宽验证地址和进程识别，对分配失败做原子回退。"},{"risk":"模拟器能执行高区代码，仍可能在断点写入、符号、状态恢复或多个实例关联时出错。","likelihood":"中","mitigation":"记录 mGBA/GDB 组合与目标实例；用高区 ARM、Thumb 函数和普通容量 ROM 做端到端调试。"},{"risk":"少测某一底版分支、命令行或依赖工具会使覆盖表产生假通过。","likelihood":"高","mitigation":"绑定真实菜单/命令及适用依据，确认依赖版本和样本哈希；缺样本、外部工具不可用、未测、失败分别记录。"},{"risk":"补丁应用、压缩容器或外部构建器可能裁去填充，甚至已截断高区有效数据。","likelihood":"高","mitigation":"对比预期产物、高区内容、引用和长度；仅补齐合法的输出，不以追加 0xFF 掩盖真实数据损失。"}],"validation":["实施时在 VS 开发者环境核对 .NET Framework 4.0 targeting pack，定向构建传统工程：MSBuild.exe FEBuilderGBA/FEBuilderGBA.csproj /t:Build /p:Configuration=Debug /p:Platform=x86。绑定产物的真实路径、源码版本和 SHA-256，再运行对应入口。","分别记录 FE6J、FE7J、FE7U、FE8J、FE8U 普通 ROM 的基线。每列从主窗体、简易窗体、子窗口、快捷键、插件/补丁入口与 Program.ProcCommandLine 查找漏项。为每格保存操作、适用性、结果、证据及版本；项目 FE8 改版附加一行样本身份。","做成对边界检查：0x02001000 分别作为文件偏移和 EWRAM 指针；0x01FFFFFF/0x02000000 的前后字节，0x03FFFFFC 的末字、0x03FFFFFF 的末字节、越过 0x04000000 的区间、负向/溢出长度、Thumb 位、文本 bit31、空指针及 0x0C 镜像。比较普通 ROM 与扩展模式的结果。","用 32MiB、32MiB+1 字节、40/48/60MiB、64MiB−1 字节、恰好64MiB、64MiB+1 字节覆盖容量边界；打开、保存、另存、F5 后分别量文件长度、比较原件与有效内容，验证新增尾部为 FF。对标准工程保留其原有输出尺寸。既有探针报告可复核模拟器，不代替 FEB 工具验证。","为近满普通 ROM 构造多步导入。分别执行取消、确认、再次写入、撤销和失败后重试。比较此前未保存的更改、容量模式、指针、历史记录和 ROM 哈希。构造原址可用、只有低区可用、仅高区可用、不可表示高区、无安全空间五类分配结果。","按覆盖表逐项编辑真实资源。可搬迁项强制一次高区分配和一次二次增长，验证重开后的表、共享引用及运行时显示/执行/播放。只读工具核对高低区搜索、显示、反汇编、跳转及窗口末端。对短字段或固定地址对象核对其受支持布局与明确失败路径。","在补丁 UI、EA 导入、UPS 创建/应用、外部构建回导和适用 CLI 路径分别制造未知补丁取消/确认/撤销、已知不兼容、错误底版、截断高区、无效输出、临时写盘失败；失败后比较活动会话、原件及符号。检查正常 UPS 往返得到的目标哈希。","重建样本包含共享对象、可移动的已知资源、带内部引用的未知块及无法限定目标的计算引用。验证局部重建可完成、保留区原址逐字节一致、必须移动的冲突报告地址且无部分产物；再对重建 ROM 运行游戏和 FELint。","用 F5 启动当前未保存的高区改动，复核 EWRAM/IWRAM 读写、事件起点和执行行、单位及 Proc；换 ROM/重连后核对实例。用 Ctrl+F5 启动 mGBA 调试会话，记录高区 ARM 与 Thumb 断点、单步前后 PC/CPSR、寄存器、符号与返回地址。","发布验收在独立目录打开候选成品，重新跑五底版矩阵和真实 FE8 项目用例，汇总普通容量与 64MiB 的成功/失败/不适用；每个不适用格附现有底版功能或编码约束的证据。"],"acceptance":["用户可用传统 WinForms FEB 分别打开五种底版的普通和 64MiB 工程。每种底版所有原有适用入口都有可追溯结果；尚未执行的入口保持未验收。","打开中间尺寸时显示实际长度和线性模式，原件哈希不变；扩展工程保存、另存和 F5 临时 ROM 均为 67,108,864 字节。已有高区内容按原地址保留，新进程重开后仍能使用。","首次跨界确认只针对一次用户操作，取消不会丢失先前编辑。再次写入依次选择原址、低区和可表示的高区，选址依据可从测试差异核对。","适用资源在低区、高区及二次重定位后通过编辑、保存、重开及游戏消费；格式有限制的条目继续按该格式的地址与长度工作。五种普通底版原有行为通过回归。","未知第三方补丁可在提示后安装并整次撤销；底版不符或已查明破坏高区时，用户可看到具体原因。外部工具失败可以继续使用此前的工程。","保留未知区和潜在目标的样本可完成安全的局部重建，读回字节、地址和游戏引用正确；无安全方案时返回可定位的冲突，原 ROM 与会话可用。","FEB 中可定位运行到高区的事件行、Proc，核对和修改指定 RAM 值；外部 CPU 调试器实际命中高区 ARM/Thumb 断点并单步返回。","交付的 FEB、依赖配置、五底版覆盖表、运行结果、版本及哈希可复核。64MiB 资源示例或模拟器探针成功只计入对应测试行。"],"uiMockups":[{"id":"ui1","title":"ROM 信息与保存状态","desc":"沿用主窗体信息区。打开中间尺寸立即显示源长度和线性模式，保存和测试副本采用相同输出长度。","refs":["n5","n17"],"theme":"light","markup":"\u003cdiv class=\"mk-panel\"\u003e\u003cdiv class=\"mk-row\"\u003e\u003cspan class=\"mk-label\"\u003e当前底版\u003c/span\u003e\u003cspan class=\"mk-dim\"\u003eFE7U\u003c/span\u003e\u003c/div\u003e\u003cdiv class=\"mk-row\"\u003e\u003cspan class=\"mk-label\"\u003e文件实际大小\u003c/span\u003e\u003cspan class=\"mk-dim\"\u003e40 MiB · 41,943,040 字节\u003c/span\u003e\u003c/div\u003e\u003cdiv class=\"mk-row\"\u003e\u003cspan class=\"mk-label\"\u003e映射模式\u003c/span\u003e\u003cspan class=\"mk-dim\"\u003e线性 64MiB\u003c/span\u003e\u003c/div\u003e\u003cdiv class=\"mk-row\"\u003e\u003cspan class=\"mk-label\"\u003e保存 / F5 输出\u003c/span\u003e\u003cspan class=\"mk-dim\"\u003e64 MiB · 67,108,864 字节\u003c/span\u003e\u003c/div\u003e\u003c/div\u003e"},{"id":"ui2","title":"首次跨过 32MiB","desc":"在当前导入提交前出现。显示按本次操作实际计算的字节数，关闭或默认取消可回到原工程。","refs":["n6","n7"],"theme":"light","markup":"\u003cdiv class=\"mk-panel\"\u003e\u003cdiv class=\"mk-row\"\u003e\u003cspan class=\"mk-label\"\u003e导入战斗动画\u003c/span\u003e\u003cspan class=\"mk-dim\"\u003e低区可用块不足\u003c/span\u003e\u003c/div\u003e\u003cdiv class=\"mk-row\"\u003e\u003cspan class=\"mk-label\"\u003e本次所需空间\u003c/span\u003e\u003cspan class=\"mk-dim\"\u003e示例 65,536 字节，需要扩展到 64MiB\u003c/span\u003e\u003c/div\u003e\u003cdiv class=\"mk-row\"\u003e\u003cspan class=\"mk-label\"\u003e运行要求\u003c/span\u003e\u003cspan class=\"mk-dim\"\u003e请选择支持线性 64MiB 的模拟器\u003c/span\u003e\u003c/div\u003e\u003cdiv class=\"mk-row\"\u003e\u003cspan class=\"mk-label\"\u003e操作\u003c/span\u003e\u003cspan class=\"mk-btn\"\u003e取消　　扩展到 64MiB 并继续\u003c/span\u003e\u003c/div\u003e\u003c/div\u003e"},{"id":"ui3","title":"补丁兼容性与安装","desc":"复用补丁安装确认区。未知时允许继续；已知不兼容时显示原因并禁用安装。","refs":["n14"],"theme":"light","markup":"\u003cdiv class=\"mk-panel\"\u003e\u003cdiv class=\"mk-row\"\u003e\u003cspan class=\"mk-label\"\u003e待安装补丁\u003c/span\u003e\u003cspan class=\"mk-dim\"\u003e当前底版匹配\u003c/span\u003e\u003c/div\u003e\u003cdiv class=\"mk-row\"\u003e\u003cspan class=\"mk-label\"\u003e64MiB 兼容性\u003c/span\u003e\u003cspan class=\"mk-dim\"\u003e尚未验证，安装后可撤销\u003c/span\u003e\u003c/div\u003e\u003cdiv class=\"mk-row\"\u003e\u003cspan class=\"mk-label\"\u003e操作\u003c/span\u003e\u003cspan class=\"mk-btn\"\u003e取消　　继续安装\u003c/span\u003e\u003c/div\u003e\u003cdiv class=\"mk-row\"\u003e\u003cspan class=\"mk-label\"\u003e已知冲突示例\u003c/span\u003e\u003cspan class=\"mk-dim\"\u003e该工具会把输出截到 32MiB，安装不可用\u003c/span\u003e\u003c/div\u003e\u003c/div\u003e"},{"id":"ui4","title":"重建结果与冲突定位","desc":"成功时列出固定区及已移动资源数量；停止时提供原址、拟移动目标与冲突来源。","refs":["n15","n16"],"theme":"light","markup":"\u003cdiv class=\"mk-panel\"\u003e\u003cdiv class=\"mk-row\"\u003e\u003cspan class=\"mk-label\"\u003e重建预览\u003c/span\u003e\u003cspan class=\"mk-dim\"\u003e保留未知块 0x0A200000\u003c/span\u003e\u003c/div\u003e\u003cdiv class=\"mk-row\"\u003e\u003cspan class=\"mk-label\"\u003e目标资源\u003c/span\u003e\u003cspan class=\"mk-dim\"\u003e示例 0x0A210000 · 可能被未知代码引用\u003c/span\u003e\u003c/div\u003e\u003cdiv class=\"mk-row\"\u003e\u003cspan class=\"mk-label\"\u003e重建已停止\u003c/span\u003e\u003cspan class=\"mk-dim\"\u003e该资源必须移动，原引用无法验证\u003c/span\u003e\u003c/div\u003e\u003cdiv class=\"mk-row\"\u003e\u003cspan class=\"mk-label\"\u003e操作\u003c/span\u003e\u003cspan class=\"mk-btn\"\u003e查看地址　　返回工程\u003c/span\u003e\u003c/div\u003e\u003c/div\u003e"},{"id":"ui5","title":"F5 与外部调试","desc":"沿用既有运行和调试设置。显示关联实例及连接反馈；事件窗内可跳到高区脚本，CPU 断点和寄存器由外部调试器展示。","refs":["n17","n18"],"theme":"light","markup":"\u003cdiv class=\"mk-panel\"\u003e\u003cdiv class=\"mk-row\"\u003e\u003cspan class=\"mk-label\"\u003eF5 模拟器\u003c/span\u003e\u003cspan class=\"mk-input\"\u003emGBA rom64-netlink9\u003c/span\u003e\u003c/div\u003e\u003cdiv class=\"mk-row\"\u003e\u003cspan class=\"mk-label\"\u003eCtrl+F5 调试器\u003c/span\u003e\u003cspan class=\"mk-input\"\u003emGBA / GDB 配置\u003c/span\u003e\u003c/div\u003e\u003cdiv class=\"mk-row\"\u003e\u003cspan class=\"mk-label\"\u003e当前事件 / 执行行\u003c/span\u003e\u003cspan class=\"mk-dim\"\u003e0x0A120000 / 0x0A120018\u003c/span\u003e\u003c/div\u003e\u003cdiv class=\"mk-row\"\u003e\u003cspan class=\"mk-label\"\u003e连接状态\u003c/span\u003e\u003cspan class=\"mk-dim\"\u003e示例：已连接当前 ROM；失败时显示原因和重连操作\u003c/span\u003e\u003c/div\u003e\u003c/div\u003e"}],"nodes":[{"id":"n1","title":"锁定传统 WinForms 对照版本","desc":"固定 FEBuilder_tmp 检出提交 8e3557912ddab708d11bf85ad311b41bb6630fd1、实际工作区差异、EXE 哈希、语言和配置。确认传统 csproj 的 v4.0、默认 Debug|x86 及所用资源目录。用现有 FEB 打开五种普通底版，记录正常入口和输出，作为回归对照。 2026-11-25 已在新分支从官方同一提交构建 Debug/x86，FE8U 原版的隔离副本通过 FEB --lint，输入哈希保持一致。构建方式见 README.linear64.md，实测见 tests/linear64/evidence/fe8u-baseline.json。其余四底版及 GUI 对照待验证。","phase":"底版与功能清点","status":"doing","deps":[],"order":1},{"id":"n2","title":"建立五底版逐入口清单","desc":"按 FE6J、FE7J、FE7U、FE8J、FE8U 分五列。遍历 MainFE6/7/8Form、简易菜单及图像子菜单、可达共用工具，从 Designer 的 Click/快捷键跟到业务方法，再追子窗体、右键、拖入、配置生成的入口和 Program 批处理。直接 JumpForm\u003cT\u003e 唯一目标预扫描分别为主窗体 114/124/154、两个简易窗体 52/23，存在交叉和条件分支。每行记入口、实际处理器、读/写/导出/运行、资源类型、适用条件与证据。矩阵应涵盖仅查看功能。 首轮静态索引已提取 566 个根窗体事件绑定及 9 个 CLI 选项（其中 2 个仅 Debug）；tests/linear64/inventory.py --check 可核对当前源码，后续须追踪每个底版的实际路径。","phase":"底版与功能清点","status":"todo","deps":["n1"],"order":2},{"id":"n3","title":"准备五底版及项目验证材料","desc":"原版头标依次为 AFEJ01、AE7J01、AE7E01、BE8J01、BE8E01；核对结构、来源及哈希，单靠头标不足以识别改版。为每底版准备普通、低区近满、含真实高区引用的 64MiB 样本，增加用户 FE8 项目副本。40/48/60MiB 和纯填充配对复用既有自制探针；原 FE8Patch 工作区的 tools/gba64_resources/build.py 的 FE8 素材仅作起点。缺样本的格标待验证。 五个原版指纹已登记在 tests/linear64/fixtures.json，FE8U 已获得实测哈希。","phase":"底版与功能清点","status":"todo","deps":["n1"],"order":3},{"id":"n4","title":"按语义重构地址与边界","desc":"规范 ROM 总线地址为 0x08000000 + 文件偏移；64MiB 最大单字节偏移 0x03FFFFFF，末个32位字起址 0x0BFFFFFC。0x0C/0x0D 只镜像前32MiB；EEPROM 设备分派与 0x0E 存档区域单列。查找旧掩码、地址高字节检查、isPointerASM/isSafetyLength 等调用。显式区分文件偏移、总线、宿主地址，保留 Thumb 位、文本 bit31、奇数数据地址和字段哨兵。按宽度及剩余长度验证，涵盖末端等号和加法溢出。","phase":"地址、会话与写入","status":"todo","deps":["n1","n2"],"order":1},{"id":"n5","title":"统一会话容量与文件输出","desc":"分别记录输入实际长度、可访问内容与输出容量。≤32MiB 走原模式；(32,64)MiB 自动线性解析，界面标示实际长度，未使用尾部按 0xFF；恰好64MiB直接线性处理。保护原有小 ROM 镜像语义；超出64MiB报告本模式容量边界，保留来源。保存、另存、测试副本、压缩容器解包后的 ROM、补丁候选共用输出逻辑，检查 67,108,864 字节与内容摘要；失败可恢复。","phase":"地址、会话与写入","status":"todo","deps":["n4"],"order":2},{"id":"n6","title":"整次操作支持首次跨界确认与撤销","desc":"先在隔离候选中计算空间和可行性，再显示所需字节、32→64MiB 和运行要求。确认后提交整次原操作及模式变化；取消恢复调用前 ROM、长度、索引、标记与撤销栈，同时保留更早修改。一次复合导入只显示一次。成功后在同一会话继续编辑，撤销跨界操作时按记录恢复模式与原长度。批处理无法交互时返回可诊断结果，由显式确认的入口重试。","phase":"地址、会话与写入","status":"todo","deps":["n5"],"order":3},{"id":"n7","title":"统一可用空间、引用与分配顺序","desc":"原址容量和共享语义允许时先复用；否则按低区再高区查找已证明可分配且满足对齐、长度和字段可达性的区间。区分已有未知字节和本次新增填充，禁止仅凭 00/FF、伪指针或无扫描命中回收。索引覆盖主表、别名、内部偏移、函数指针与保留区，回收前验证全部已知读者；候选失败回滚。受短字段或跳转距离约束的资源只选可表示的位置。","phase":"地址、会话与写入","status":"todo","deps":["n4","n5","n6"],"order":4},{"id":"n8","title":"迁移通用编辑与结构表","desc":"按入口表核对人物、职业、道具武器、成长/支援、商店、AI、技能和机种专用表及列表扩容。测试低表→高数据、高表→低数据、高表→高数据及共享条目，再次增大使其搬迁；核对全部引用、索引和 UI 跳转。保留各种底版的字段宽度、ID 和终止符。","phase":"编辑器与外部工具","status":"todo","deps":["n2","n3","n7"],"order":1},{"id":"n9","title":"迁移文本、字典、字库与翻译","desc":"覆盖 TextForm、TextDic、字体/多字节分支、压缩与未压缩文本、批量翻译导入导出。复核带 bit31 字段、共享尾段及编码、字形指针；测试跨界搬迁后重新解码、编辑和游戏对话显示。按适用底版分别验证单字节和多字节路径。","phase":"编辑器与外部工具","status":"todo","deps":["n2","n3","n7"],"order":2},{"id":"n10","title":"迁移图像、动画与地图资源","desc":"覆盖人像、行走图、UI/图标、调色板、地图块/TSA、地图编辑、战斗背景/战斗动画和应用底版特有资源。区分图像完整指针、帧命令内嵌指针、24位命令载荷和相对偏移。做高区指针重写、压缩解压、导入导出往返及第二次搬迁；逐项核对编辑器预览和游戏中的图像、地图或战斗表现。","phase":"编辑器与外部工具","status":"todo","deps":["n2","n3","n7"],"order":3},{"id":"n11","title":"迁移章节、事件、单位部署及脚本","desc":"核对地图设置、章节指针、部署表、事件命令、条件/跳转、移动脚本、世界地图和机种专属格式。测试嵌套调用、共享子脚本、低→高和高→低指针；反汇编、编辑、编译、再次搬迁后以游戏事件实际触发作证。不可表示的短偏移保留可达布局或明确报告冲突。","phase":"编辑器与外部工具","status":"todo","deps":["n2","n3","n7"],"order":4},{"id":"n12","title":"迁移音乐、音色与声音工具","desc":"从 SongTrack、SongExchange 和适用音源/乐器入口追到歌曲表、轨道、采样和重复段。对可寻址字段分别验证导入、交换、导出、重开和游戏播放，检查共享采样与字节命令。外部工具回写先进入候选，验证容量及目标范围。","phase":"编辑器与外部工具","status":"todo","deps":["n2","n3","n7"],"order":5},{"id":"n13","title":"覆盖综合工具、代码与批处理","desc":"逐行处理余下入口，包括十六进制/指针工具、图形工具、LZ77、汇编插入、反汇编、符号、差分、FELint、报告、翻译和命令行模式。人工输入显式区分地址用途，显示十六进制规范地址与偏移；函数按 ARM/Thumb 区分。为现有可自动化入口核对返回值、错误定位及文件内容，视图工具验证搜索、跳转和边界显示。","phase":"编辑器与外部工具","status":"todo","deps":["n2","n4","n7"],"order":6},{"id":"n14","title":"处理补丁、EA、UPS 与工程交换","desc":"复用现有底版、依赖和签名检查。兼容性未知的第三方补丁显示风险，可取消、安装及整次撤销；已知截断文件、错误寻址或底版冲突时阻止安装。对外部 EA、UPS、适用的构建/导出和回导，绑定源身份、检查补丁格式与长度契约，验证预期差异、尾部与符号，候选经复检才提交。普通底版的 UPS 依源文件哈希应用，检查得到的目标 ROM；覆盖损坏输出、失败与卸载路径。","phase":"编辑器与外部工具","status":"todo","deps":["n5","n6","n7","n13"],"order":7},{"id":"n15","title":"重建前分析已知与未知引用","desc":"从 RebuildMake 的地址图和 UnkMIX 走到各类型读者，记录已知边界、引用类型、依赖和无法证明的区间。默认固定未知数据；对其可能指向的已知对象也固定。若潜在目标无法限定，扩大保留范围直至整个受影响布局；没有可证明的移动方案时报告冲突。保留原字节和别名，不能将扫描未命中当作可移动证据。","phase":"重建与调试","status":"todo","deps":["n7","n8","n9","n10","n11","n12","n14"],"order":1},{"id":"n16","title":"在隔离副本中完成重建与回读","desc":"替换重建应用层固定 32MiB 缓冲区、扫描边界及单阈值假设。用区间分配与地址映射表生成候选，允许安全的已知块移动，逐字节比较固定区并验证其目标约束、已知引用和完整输出长度。冲突报告来源区间、目标地址、拟执行操作和停止原因，丢弃候选，原件、此前编辑及符号可继续使用。测试有解的局部重建及必须停止的冲突。","phase":"重建与调试","status":"todo","deps":["n15"],"order":2},{"id":"n17","title":"接通 F5 与实时 RAM、事件、Proc","desc":"从当前未保存的会话生成独立、精确长度的临时 ROM，启动并只关联此次 mGBA 实例。核实库位宽、进程句柄、EWRAM/IWRAM 识别与读写，必要时选用已有可验证的跨位宽途径。恢复游戏、切换 ROM、退出或端口占用时提示实际状态。完成单位显示、受控 RAM 写回、事件起点/运行行和高区 Proc 的定位，核对游戏内位置与磁盘原件哈希。","phase":"重建与调试","status":"todo","deps":["n3","n4","n5","n11"],"order":3},{"id":"n18","title":"接通 Ctrl+F5 与外部 CPU 调试","desc":"首选 D:/Program Files/mGBA/rom64-netlink9/mGBA.exe，记录二进制哈希。核实 --gdb 的会话启动、目标实例、端口及 ARMv4T 兼容客户端，复用既有快捷键/配置入口传递正确临时 ROM 和符号。布置低区跳板与真正高区 ARM/Thumb 函数，验证地址、寄存器、反汇编、断点命中、单步与返回。记录 Thumb 状态位和字节地址，复测断点撤除后原指令。","phase":"重建与调试","status":"todo","deps":["n13","n17"],"order":4},{"id":"n19","title":"五底版逐项闭合与普通容量回归","desc":"在同一版候选 FEB 上执行五列矩阵。可高区搬迁的编辑器按导入→修改→再次增长搬迁→保存→新进程重开→实际使用执行；查看、导出和有格式约束的入口按各自行为验收并给出依据。每个格绑定程序、ROM、日志/差异或截图；适用格的跳过和失败都阻止完成。额外运行真实 FE8 项目副本及五个普通容量底版原有工作流。","phase":"五底版验收与交付","status":"todo","deps":["n8","n9","n10","n11","n12","n13","n14","n16","n17","n18"],"order":1},{"id":"n20","title":"交付可复现的传统 FEB 成品","desc":"记录候选版本、WinForms 程序、配置/资源依赖、mGBA/GDB 配置和验证清单，做干净目录启动、编辑、保存、重开与 F5/Ctrl+F5 冒烟。将逐项结果、已知外部工具约束、失败恢复说明和发行物摘要一起交付。该节点在实施和验收完成后更新状态。","phase":"五底版验收与交付","status":"todo","deps":["n19"],"order":2}]};
+var currentData=JSON.parse(JSON.stringify(INITIAL_DATA));
+var focusMode=true;
+var showFullGraph=false;
+var statusInfo={
+  todo:{label:"待开始"},
+  doing:{label:"进行中"},
+  done:{label:"已完成"}
+};
+
+function esc(value){
+  return String(value==null?"":value)
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;")
+    .replace(/'/g,"&#39;");
+}
+function byId(id){return document.getElementById(id)}
+function orderedNodes(){
+  var phaseIndex={};
+  currentData.phases.forEach(function(phase,index){phaseIndex[phase]=index});
+  return currentData.nodes.slice().sort(function(a,b){
+    return phaseIndex[a.phase]-phaseIndex[b.phase]||a.order-b.order||a.id.localeCompare(b.id);
+  });
+}
+function nodeMap(){
+  var map={};
+  currentData.nodes.forEach(function(node){map[node.id]=node});
+  return map;
+}
+function phaseStats(phase){
+  var nodes=currentData.nodes.filter(function(node){return node.phase===phase});
+  var done=nodes.filter(function(node){return node.status==="done"}).length;
+  var doing=nodes.filter(function(node){return node.status==="doing"}).length;
+  return {nodes:nodes,done:done,doing:doing,total:nodes.length,complete:nodes.length>0&&done===nodes.length};
+}
+function currentPhase(){
+  for(var i=0;i<currentData.phases.length;i++){
+    if(!phaseStats(currentData.phases[i]).complete)return currentData.phases[i];
+  }
+  return currentData.phases[currentData.phases.length-1]||"—";
+}
+function nextExecutable(){
+  var done={};
+  currentData.nodes.forEach(function(node){if(node.status==="done")done[node.id]=true});
+  var ordered=orderedNodes();
+  var doing=ordered.find(function(node){
+    return node.status==="doing"&&node.deps.every(function(dep){return done[dep]});
+  });
+  if(doing)return doing;
+  return ordered.find(function(node){
+    return node.status!=="done"&&node.deps.every(function(dep){return done[dep]});
+  })||null;
+}
+function progress(){
+  var total=currentData.nodes.length;
+  var done=currentData.nodes.filter(function(node){return node.status==="done"}).length;
+  return {total:total,done:done,percent:total?Math.round(done/total*100):0};
+}
+function hasChanges(){return JSON.stringify(currentData)!==JSON.stringify(INITIAL_DATA)}
+function updateDirty(){
+  var dirty=hasChanges();
+  byId("exportButton").disabled=!dirty;
+  byId("exportButton").title=dirty?"导出文字与状态改动":"尚无改动";
+}
+function renderOverview(){
+  var meta=currentData.meta;
+  var prog=progress();
+  var phase=currentPhase();
+  var phaseStat=phaseStats(phase);
+  var next=nextExecutable();
+  byId("topTitle").textContent=meta.title;
+  byId("topProgress").textContent=prog.done+"/"+prog.total+" · "+prog.percent+"%";
+  if(document.activeElement!==byId("planTitle"))byId("planTitle").textContent=meta.title;
+  byId("metaLine").textContent=meta.stem+" · "+meta.createdAt+" · 复杂度 "+meta.complexity;
+  byId("consensusPreview").textContent=meta.consensus;
+  if(document.activeElement!==byId("consensusFull"))byId("consensusFull").textContent=meta.consensus;
+  byId("progressLabel").textContent="已完成 "+prog.done+" / "+prog.total;
+  byId("progressPercent").textContent=prog.percent+"%";
+  byId("progressFill").style.width=prog.percent+"%";
+  byId("phaseRail").style.setProperty("--phase-count",Math.max(currentData.phases.length,1));
+  byId("phaseRail").innerHTML=currentData.phases.map(function(item,index){
+    var stat=phaseStats(item);
+    var classes=["phase-link"];
+    if(item===phase)classes.push("current");
+    if(stat.complete)classes.push("complete");
+    return '<button type="button" class="'+classes.join(" ")+'" data-phase="'+esc(item)+'"><strong>'+(index+1)+'. '+esc(item)+'</strong><span>'+stat.done+'/'+stat.total+'</span></button>';
+  }).join("");
+  var riskCount=currentData.risks.length;
+  var blocked=currentData.nodes.filter(function(node){
+    return node.status!=="done"&&node.deps.some(function(dep){
+      var match=currentData.nodes.find(function(item){return item.id===dep});
+      return !match||match.status!=="done";
+    });
+  }).length;
+  byId("decisionGrid").innerHTML=
+    '<article class="decision next"><div class="decision-label">下一步</div><div class="decision-value">'+
+      (next?esc(next.id+" · "+next.title):"暂无可执行节点")+
+      '</div><div class="decision-copy">'+(next?esc(next.desc):"请检查阻塞依赖，或确认规划已完成。")+'</div></article>'+
+    '<article class="decision"><div class="decision-label">当前阶段</div><div class="decision-value small">'+esc(phase)+'</div><div class="decision-copy">'+phaseStat.done+'/'+phaseStat.total+' 已完成</div></article>'+
+    '<article class="decision"><div class="decision-label">风险 / 阻塞</div><div class="decision-value">'+riskCount+' / '+blocked+'</div><div class="decision-copy">风险条目 / 等待前置的任务</div></article>'+
+    '<article class="decision"><div class="decision-label">改动范围</div><div class="decision-value">'+currentData.filesToChange.length+'</div><div class="decision-copy">计划涉及的文件</div></article>';
+  updateDirty();
+}
+function renderPlan(){
+  var openPhases={};
+  Array.prototype.forEach.call(document.querySelectorAll(".phase[open]"),function(item){
+    openPhases[item.dataset.phase]=true;
+  });
+  var firstRender=!byId("phaseList").children.length;
+  var active=currentPhase();
+  var map=nodeMap();
+  byId("phaseList").innerHTML=currentData.phases.map(function(phase,index){
+    var stat=phaseStats(phase);
+    var shouldOpen=openPhases[phase]||firstRender&&(phase===active||stat.doing>0);
+    var tasks=stat.nodes.slice().sort(function(a,b){return a.order-b.order||a.id.localeCompare(b.id)}).map(function(node){
+      var deps=node.deps.length?'<div class="deps"><span>前置</span>'+node.deps.map(function(dep){
+        var item=map[dep];
+        return '<button type="button" class="dep-chip" data-ref="'+esc(dep)+'">'+esc(dep+(item?" · "+item.title:""))+'</button>';
+      }).join("")+'</div>':"";
+      return '<article id="task-'+esc(node.id)+'" class="task-card" data-status="'+esc(node.status)+'">'+
+        '<div class="task-top"><span class="task-id">'+esc(node.id)+'</span>'+
+        '<span class="task-title editable" contenteditable="true" spellcheck="false" data-node="'+esc(node.id)+'" data-field="title">'+esc(node.title)+'</span>'+
+        '<button type="button" class="status-button" data-status-id="'+esc(node.id)+'" title="点击切换状态">'+esc(statusInfo[node.status].label)+'</button></div>'+
+        '<div class="task-desc editable" contenteditable="true" data-node="'+esc(node.id)+'" data-field="desc">'+esc(node.desc)+'</div>'+deps+
+        '</article>';
+    }).join("");
+    return '<details id="phase-'+index+'" class="phase" data-phase="'+esc(phase)+'" data-complete="'+stat.complete+'" '+(shouldOpen?"open":"")+'>'+
+      '<summary class="phase-summary"><span class="phase-index">'+(index+1)+'</span><span class="phase-name"><span>'+esc(phase)+'</span><small>'+stat.doing+' 个进行中</small></span><span class="phase-count">'+stat.done+' / '+stat.total+'</span></summary>'+
+      '<div class="phase-body">'+tasks+'<div class="empty-focus">本阶段任务已完成；关闭“聚焦未完成”可查看。</div></div></details>';
+  }).join("");
+  applyFocus();
+}
+function applyFocus(){
+  document.body.classList.toggle("focus-mode",focusMode);
+  byId("focusButton").textContent=focusMode?"聚焦未完成":"显示全部任务";
+  byId("focusButton").setAttribute("aria-pressed",focusMode?"true":"false");
+}
+function scrollTask(id){
+  var task=byId("task-"+id);
+  if(!task)return;
+  if(task.dataset.status==="done"&&focusMode){
+    focusMode=false;
+    applyFocus();
+  }
+  var phase=task.closest("details");
+  if(phase)phase.open=true;
+  task.scrollIntoView({behavior:"smooth",block:"center"});
+  task.classList.add("flash");
+  window.setTimeout(function(){task.classList.remove("flash")},1050);
+}
+function graphSelection(){
+  var all=orderedNodes();
+  if(showFullGraph||all.length<=16)return all;
+  var map=nodeMap();
+  var reverse={};
+  all.forEach(function(node){node.deps.forEach(function(dep){(reverse[dep]||(reverse[dep]=[])).push(node.id)})});
+  var seed=nextExecutable();
+  var queue=seed?[seed.id]:phaseStats(currentPhase()).nodes.map(function(node){return node.id});
+  var chosen={};
+  while(queue.length&&Object.keys(chosen).length<16){
+    var id=queue.shift();
+    if(chosen[id]||!map[id])continue;
+    chosen[id]=true;
+    map[id].deps.forEach(function(dep){queue.push(dep)});
+    (reverse[id]||[]).forEach(function(next){queue.push(next)});
+  }
+  phaseStats(currentPhase()).nodes.forEach(function(node){
+    if(Object.keys(chosen).length<16)chosen[node.id]=true;
+  });
+  return all.filter(function(node){return chosen[node.id]});
+}
+function renderDependency(){
+  var selected=graphSelection();
+  var selectedIds={};
+  selected.forEach(function(node){selectedIds[node.id]=true});
+  var phaseNames=currentData.phases.filter(function(phase){
+    return selected.some(function(node){return node.phase===phase});
+  });
+  var positions={};
+  var maxRows=1;
+  phaseNames.forEach(function(phase,phaseIndex){
+    var list=selected.filter(function(node){return node.phase===phase}).sort(function(a,b){return a.order-b.order});
+    maxRows=Math.max(maxRows,list.length);
+    list.forEach(function(node,rowIndex){
+      positions[node.id]={x:28+phaseIndex*238,y:48+rowIndex*78};
+    });
+  });
+  var width=Math.max(680,phaseNames.length*238+30);
+  var height=Math.max(220,maxRows*78+68);
+  var edges=[];
+  selected.forEach(function(node){
+    node.deps.forEach(function(dep){
+      if(!selectedIds[dep])return;
+      var from=positions[dep];
+      var to=positions[node.id];
+      var path;
+      if(from.x===to.x){
+        var bend=from.x+210;
+        path="M "+(from.x+184)+" "+(from.y+25)+" C "+bend+" "+(from.y+25)+", "+bend+" "+(to.y+25)+", "+(to.x+184)+" "+(to.y+25);
+      }else{
+        var mid=(from.x+184+to.x)/2;
+        path="M "+(from.x+184)+" "+(from.y+25)+" C "+mid+" "+(from.y+25)+", "+mid+" "+(to.y+25)+", "+to.x+" "+(to.y+25);
+      }
+      edges.push('<path class="graph-edge" data-from="'+esc(dep)+'" data-to="'+esc(node.id)+'" d="'+path+'"/>');
+    });
+  });
+  var phaseLabels=phaseNames.map(function(phase,index){
+    return '<text x="'+(28+index*238)+'" y="22" fill="#73859a" font-size="11" font-weight="650">'+esc(phase)+'</text>';
+  }).join("");
+  var nodes=selected.map(function(node){
+    var pos=positions[node.id];
+    var title=node.title.length>15?node.title.slice(0,15)+"…":node.title;
+    return '<g class="graph-node" data-node="'+esc(node.id)+'" tabindex="0" role="link" aria-label="'+esc("跳转到任务 "+node.id+" "+node.title)+'" transform="translate('+pos.x+' '+pos.y+')">'+
+      '<rect class="node-box '+esc(node.status)+'" width="184" height="50" rx="9"/>'+
+      '<text x="12" y="19" fill="#8091a4" font-size="10" font-family="Consolas,monospace">'+esc(node.id)+'</text>'+
+      '<text x="12" y="37" fill="#d7e1ea" font-size="12" font-weight="650">'+esc(title)+'</text></g>';
+  }).join("");
+  var svg='<svg width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="任务依赖图">'+
+    '<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#42556c"/></marker></defs>'+
+    phaseLabels+edges.join("")+nodes+'</svg>';
+  byId("dependencyGraph").innerHTML=svg;
+  byId("graphNote").textContent=selected.length===currentData.nodes.length?"显示全部 "+selected.length+" 个节点":"聚焦当前上下文，显示 "+selected.length+" / "+currentData.nodes.length+" 个节点";
+  byId("graphModeButton").hidden=currentData.nodes.length<=16;
+  byId("graphModeButton").textContent=showFullGraph?"聚焦当前上下文":"显示完整图";
+  byId("dependencySummary").textContent=currentData.nodes.length+" 个任务 · "+edges.length+" 条依赖；默认收起";
+  var map=nodeMap();
+  byId("dependencyText").innerHTML=orderedNodes().map(function(node){
+    return '<li><strong>'+esc(node.id+" "+node.title)+'</strong>：'+(node.deps.length?node.deps.map(function(dep){return esc(dep+" "+map[dep].title)}).join("；"):"无前置依赖")+'</li>';
+  }).join("");
+  bindGraphHover(selected);
+}
+function bindGraphHover(selected){
+  var forward={};
+  var backward={};
+  selected.forEach(function(node){
+    backward[node.id]=node.deps.slice();
+    node.deps.forEach(function(dep){(forward[dep]||(forward[dep]=[])).push(node.id)});
+  });
+  function closure(start){
+    var seen={};
+    var queue=[start];
+    while(queue.length){
+      var id=queue.shift();
+      if(seen[id])continue;
+      seen[id]=true;
+      (forward[id]||[]).concat(backward[id]||[]).forEach(function(item){queue.push(item)});
+    }
+    return seen;
+  }
+  Array.prototype.forEach.call(byId("dependencyGraph").querySelectorAll(".graph-node"),function(element){
+    element.addEventListener("mouseenter",function(){
+      var hot=closure(element.dataset.node);
+      Array.prototype.forEach.call(byId("dependencyGraph").querySelectorAll(".graph-node"),function(node){
+        node.classList.toggle("dim",!hot[node.dataset.node]);
+      });
+      Array.prototype.forEach.call(byId("dependencyGraph").querySelectorAll(".graph-edge"),function(edge){
+        var active=hot[edge.dataset.from]&&hot[edge.dataset.to];
+        edge.classList.toggle("dim",!active);
+        edge.classList.toggle("hot",active);
+      });
+    });
+    element.addEventListener("mouseleave",clearGraphHover);
+    element.addEventListener("click",function(){scrollTask(element.dataset.node)});
+    element.addEventListener("keydown",function(event){
+      if(event.key==="Enter"||event.key===" "){
+        event.preventDefault();
+        scrollTask(element.dataset.node);
+      }
+    });
+  });
+}
+function clearGraphHover(){
+  Array.prototype.forEach.call(byId("dependencyGraph").querySelectorAll(".dim,.hot"),function(item){
+    item.classList.remove("dim","hot");
+  });
+}
+function renderMockups(){
+  var items=currentData.uiMockups;
+  byId("mockupModule").hidden=!items.length;
+  if(!items.length)return;
+  byId("mockupSummary").textContent=items.length+" 张示意图；逐张展开核对";
+  byId("mockupList").innerHTML=items.map(function(item){
+    var refs=item.refs.map(function(ref){return '<button type="button" class="ref-chip" data-ref="'+esc(ref)+'">'+esc(ref)+'</button>'}).join("");
+    var alreadyFramed=/class=["'][^"']*\bmk-frame\b/.test(item.markup);
+    var content=alreadyFramed?item.markup:
+      '<div class="mk-frame" data-theme="'+esc(item.theme)+'"><div class="mk-titlebar"><i></i><i></i><i></i><span>'+esc(item.title)+'</span></div><div class="mk-canvas">'+item.markup+'</div></div>';
+    return '<details class="mockup-item"><summary><strong>'+esc(item.title)+'</strong><span>'+esc(item.desc)+'</span></summary><div class="mockup-body">'+
+      (refs?'<div class="mockup-refs"><span class="visually-hidden">对应任务</span>'+refs+'</div>':"")+content+'</div></details>';
+  }).join("");
+}
+function table(headers,rows){
+  return '<table class="data-table"><thead><tr>'+headers.map(function(header){return '<th>'+esc(header)+'</th>'}).join("")+
+    '</tr></thead><tbody>'+rows.join("")+'</tbody></table>';
+}
+function subsection(title,count,content){
+  if(!count)return"";
+  return '<details class="subsection"><summary><span>'+esc(title)+'</span><span>'+count+' 项</span></summary><div class="subsection-content">'+content+'</div></details>';
+}
+function renderEngineering(){
+  var patterns=subsection("模式对齐",currentData.patterns.length,table(["类别","来源","模式"],currentData.patterns.map(function(item){
+    return '<tr><td>'+esc(item.category)+'</td><td><code>'+esc(item.source)+'</code></td><td>'+esc(item.pattern)+'</td></tr>';
+  })));
+  var files=subsection("文件改动",currentData.filesToChange.length,table(["文件","动作","原因"],currentData.filesToChange.map(function(item){
+    return '<tr><td><code>'+esc(item.file)+'</code></td><td><span class="action '+esc(item.action)+'">'+esc(item.action)+'</span></td><td>'+esc(item.why)+'</td></tr>';
+  })));
+  var risks=subsection("风险",currentData.risks.length,table(["风险","可能性","缓解"],currentData.risks.map(function(item){
+    return '<tr><td>'+esc(item.risk)+'</td><td>'+esc(item.likelihood)+'</td><td>'+esc(item.mitigation)+'</td></tr>';
+  })));
+  var validation=subsection("验证",currentData.validation.length,'<ul class="check-list validation-list">'+currentData.validation.map(function(item){
+    return '<li>'+esc(item)+'</li>';
+  }).join("")+'</ul>');
+  var acceptance=subsection("验收",currentData.acceptance.length,'<ul class="check-list">'+currentData.acceptance.map(function(item){
+    return '<li>'+esc(item)+'</li>';
+  }).join("")+'</ul>');
+  byId("engineeringList").innerHTML=patterns+files+risks+validation+acceptance;
+  var total=currentData.patterns.length+currentData.filesToChange.length+currentData.risks.length+currentData.validation.length+currentData.acceptance.length;
+  byId("engineeringSummary").textContent=total+" 项只读信息；分组按需展开";
+  byId("engineeringModule").hidden=total===0;
+}
+function diffSummary(){
+  var items=[];
+  var initialMap={};
+  INITIAL_DATA.nodes.forEach(function(node){initialMap[node.id]=node});
+  if(currentData.meta.title!==INITIAL_DATA.meta.title)items.push("文字修改：规划标题已修改");
+  if(currentData.meta.consensus!==INITIAL_DATA.meta.consensus)items.push("文字修改：规划共识摘要已修改");
+  currentData.nodes.forEach(function(node){
+    var old=initialMap[node.id];
+    if(!old)return;
+    if(node.status!==old.status)items.push("状态变更："+node.id+"「"+node.title+"」 "+old.status+" → "+node.status);
+    if(node.title!==old.title)items.push("文字修改："+node.id+" 标题已修改");
+    if(node.desc!==old.desc)items.push("文字修改："+node.id+" 描述已修改");
+  });
+  return items.length?items:["无改动"];
+}
+function exportPayload(){
+  return "以下是用户在规划 HTML 中所做的修改，请据此更新 Plan/"+currentData.meta.stem+".json，\n"+
+    "并使用 lyAskPlan 的 scripts/render_plan.py 据新 JSON 重新渲染同名 MD 与 HTML。\n"+
+    "JSON 是唯一真相来源，MD（执行简报）与 HTML（阅读视图）都由它渲染。\n\n"+
+    JSON.stringify(currentData,null,2);
+}
+function openExport(){
+  byId("diffList").innerHTML=diffSummary().map(function(item){return '<li>'+esc(item)+'</li>'}).join("");
+  byId("exportText").value=exportPayload();
+  byId("liveStatus").textContent="";
+  if(typeof byId("exportDialog").showModal==="function")byId("exportDialog").showModal();
+  else byId("exportDialog").setAttribute("open","");
+}
+function copyExport(){
+  var text=byId("exportText").value;
+  var fallback=function(){
+    byId("exportText").focus();
+    byId("exportText").select();
+    var ok=false;
+    try{ok=document.execCommand("copy")}catch(error){ok=false}
+    byId("liveStatus").textContent=ok?"已复制":"无法自动复制，请按 Ctrl+C";
+  };
+  if(navigator.clipboard&&window.isSecureContext){
+    navigator.clipboard.writeText(text).then(function(){byId("liveStatus").textContent="已复制"},fallback);
+  }else fallback();
+}
+function downloadJson(){
+  var blob=new Blob([JSON.stringify(currentData,null,2)],{type:"application/json;charset=utf-8"});
+  var url=URL.createObjectURL(blob);
+  var link=document.createElement("a");
+  link.href=url;
+  link.download=currentData.meta.stem+".json";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+  byId("liveStatus").textContent="JSON 已下载";
+}
+function refreshDerived(){
+  renderOverview();
+  if(byId("dependencyModule").open)renderDependency();
+}
+function bindEvents(){
+  byId("planTitle").addEventListener("blur",function(event){
+    var value=event.target.textContent.trim();
+    if(value)currentData.meta.title=value;
+    renderOverview();
+  });
+  byId("consensusFull").addEventListener("blur",function(event){
+    currentData.meta.consensus=event.target.textContent.trim();
+    renderOverview();
+  });
+  byId("phaseRail").addEventListener("click",function(event){
+    var button=event.target.closest("[data-phase]");
+    if(!button)return;
+    var phase=currentData.phases.indexOf(button.dataset.phase);
+    var element=byId("phase-"+phase);
+    if(element){element.open=true;element.scrollIntoView({behavior:"smooth",block:"start"})}
+  });
+  byId("phaseList").addEventListener("click",function(event){
+    var statusButton=event.target.closest("[data-status-id]");
+    if(statusButton){
+      var node=currentData.nodes.find(function(item){return item.id===statusButton.dataset.statusId});
+      if(node)node.status=node.status==="todo"?"doing":node.status==="doing"?"done":"todo";
+      renderOverview();
+      renderPlan();
+      if(byId("dependencyModule").open)renderDependency();
+      return;
+    }
+    var ref=event.target.closest("[data-ref]");
+    if(ref)scrollTask(ref.dataset.ref);
+  });
+  byId("phaseList").addEventListener("focusout",function(event){
+    var editable=event.target.closest("[data-node][data-field]");
+    if(!editable)return;
+    var node=currentData.nodes.find(function(item){return item.id===editable.dataset.node});
+    if(!node)return;
+    var value=editable.textContent.trim();
+    if(value)node[editable.dataset.field]=value;
+    else editable.textContent=node[editable.dataset.field];
+    refreshDerived();
+  });
+  byId("focusButton").addEventListener("click",function(){focusMode=!focusMode;applyFocus()});
+  byId("dependencyModule").addEventListener("toggle",function(){if(byId("dependencyModule").open)renderDependency()});
+  byId("graphModeButton").addEventListener("click",function(){showFullGraph=!showFullGraph;renderDependency()});
+  byId("mockupList").addEventListener("click",function(event){
+    var ref=event.target.closest("[data-ref]");
+    if(ref)scrollTask(ref.dataset.ref);
+  });
+  byId("exportButton").addEventListener("click",openExport);
+  byId("closeDialog").addEventListener("click",function(){byId("exportDialog").close()});
+  byId("copyExport").addEventListener("click",copyExport);
+  byId("downloadJson").addEventListener("click",downloadJson);
+  byId("exportDialog").addEventListener("click",function(event){
+    if(event.target===byId("exportDialog"))byId("exportDialog").close();
+  });
+  document.addEventListener("keydown",function(event){
+    if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="s"&&hasChanges()){
+      event.preventDefault();
+      openExport();
+    }
+  });
+  window.addEventListener("beforeunload",function(event){
+    if(!hasChanges())return;
+    event.preventDefault();
+    event.returnValue="";
+  });
+}
+function init(){
+  renderOverview();
+  renderPlan();
+  renderMockups();
+  renderEngineering();
+  bindEvents();
+}
+init();
+})();
+</script>
+</body>
+</html>
