@@ -4,5 +4,5 @@
   "passed": true,
   "game": "FE8J",
   "base_sha256": "44fd343625ab9e6b90f63a80758c15066d526e6873fae91474006314a5ead464",
-  "observed": "Proc=0A010000 event=00000000 line=00000000 RAM=\r\nEWRAM/IWRAM verified"
+  "observed": "\u30d7\u30ed\u30bb\u30b9\u3092\u8d77\u52d5\u4e2d:emulator\r\nProc=0A010000 event=0A012000 line=0A012008 RAM=\r\nEWRAM/IWRAM verified\r\n\u30d7\u30ed\u30bb\u30b9\u3092\u8d77\u52d5\u4e2d:emulator\r\nSecond GAMECTRL 0A019000\r\nUnit pane verified: 0A01B000 portrait E36BD771E6D431D53A332C4676F65FD2417DE2359056F457D67FB3868BE12A22"
 }

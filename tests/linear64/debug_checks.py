@@ -24,6 +24,12 @@ GAMECTRL = {
     "FE8J": (0x085b946c, 1064, (0x9e76, 0x9ea2, 0x9eee, 0x9f12)),
     "FE8U": (0x085916d4, 976, (0x9f16, 0x9f42, 0x9f8e, 0x9fb2)),
 }
+# Native PROC_CALL callback at GAMECTRL + 24, followed by the game's event dispatcher.
+EVENT_ENTRY = {
+    "FE6J": (0x080133fd, 0x0800d999), "FE7J": (0x08012c81, 0x0800aea5),
+    "FE7U": (0x080125ed, 0x0800af69), "FE8J": (0x080098f1, 0x0800d341),
+    "FE8U": (0x08009a01, 0x0800d07d),
+}
 
 
 def verify(args, work, report):
@@ -49,9 +55,9 @@ def verify(args, work, report):
             proc_script = bytearray(f.read(size))
             if proc_script[-8:] != bytes(8):
                 raise ValueError("Expected a terminating GAMECTRL command")
-            if game == "FE8U":
-                assert proc_script[24:32] == struct.pack("<II", 2, 0x08009a01)
-                struct.pack_into("<I", proc_script, 28, 0x0a011001)
+            callback, dispatch = EVENT_ENTRY[game]
+            assert proc_script[24:32] == struct.pack("<II", 2, callback)
+            struct.pack_into("<I", proc_script, 28, 0x0a011001)
             f.seek(0x2010000)
             f.write(proc_script)
             for reader in readers:
@@ -63,18 +69,34 @@ def verify(args, work, report):
                 assert f.read(4) == struct.pack("<I", script)
                 f.seek(slot)
                 f.write(struct.pack("<I", 0x0a010000))
-            # A Thumb tail call to FE8U CallEvent(high_event, EV_EXEC_QUIET).
-            if game == "FE8U":
-                f.seek(0x2011000)
-                f.write(struct.pack("<4H2I", 0x4801, 0x2103, 0x4b01, 0x4718, 0x0a012000, 0x0800d07d))
-                f.seek(0x2012000)
+            # Each original engine executes its native wait opcodes on the high event.
+            f.seek(0x2011000)
+            f.write(struct.pack("<4H2I", 0x4801, 0x2103, 0x4b01, 0x4718, 0x0a012000, dispatch))
+            f.seek(0x2012000)
+            if game.startswith("FE8"):
                 f.write(struct.pack("<4I", 0x00020540, 0x36424546, 0x2ee00e20, 0x120))
+            elif game.startswith("FE7"):
+                f.write(struct.pack("<4I", 0x00010002, 0x2ee00002, 10, 0))
+            else:
+                f.write(struct.pack("<6I", 2, 1, 2, 12000, 6, 0))
         else:
             f.write(struct.pack("<I", 0xea00002e))
             for name, offset in ((".boot", 0xc0), (".higharm", 0x2001000), (".highthumb", 0x2001040)):
                 arm("objcopy", "-j", name, "-O", "binary", "probe.elf", "section.bin")
                 f.seek(offset)
                 f.write((work / "section.bin").read_bytes())
+    second = work/"second.gba"
+    if args.ram:
+        shutil.copyfile(rom, second)
+        with second.open("r+b") as f:
+            f.seek(0x2019000)
+            f.write(proc_script)
+            for reader in readers:
+                f.seek(reader)
+                instruction, = struct.unpack("<H", f.read(2))
+                f.seek(((reader+4)&~3)+(instruction & 255)*4)
+                f.write(struct.pack("<I", 0x0a019000))
+        other_hash = sha(second)
     before = sha(rom)
     runner = args.runner.resolve() if args.runner else work / "RomChecks.dll"
     if not args.runner:
@@ -88,7 +110,7 @@ def verify(args, work, report):
     launchlog = (work / "launch.log").open("wb")
     while True:
         try:
-            host = subprocess.Popen(runner_command(runner, "ram" if args.ram else "debugger", rom, pidfile, args.exe, args.mgba),
+            host = subprocess.Popen(runner_command(runner, "ram" if args.ram else "debugger", rom, pidfile, args.exe, args.mgba, second),
                                     cwd=args.exe.parent, stdout=launchlog, stderr=subprocess.STDOUT)
             break
         except PermissionError as e:
@@ -100,7 +122,9 @@ def verify(args, work, report):
             host.wait(timeout=90)
             output = (work / "launch.log").read_bytes().decode(errors="replace")
             report["observed"] = output.strip()
-            report["passed"] = host.returncode == 0 and "EWRAM/IWRAM verified" in output and sha(rom) == before
+            report["passed"] = (host.returncode == 0 and "EWRAM/IWRAM verified" in output
+                                and "Second GAMECTRL 0A019000" in output and "Unit pane verified" in output
+                                and sha(rom) == before and sha(second) == other_hash)
             return
         while not pidfile.exists():
             if host.poll() is not None:
