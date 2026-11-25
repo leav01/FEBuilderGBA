@@ -3516,9 +3516,10 @@ namespace FEBuilderGBA
                     uint org_sp = U.NOT_FOUND;
                     uint org_data = U.NOT_FOUND;
                     uint freearea = DefEAFreearea(patch, out org_sp, out org_data, undodata);
-                    if (!CheckMustHightAddress(patch, freearea))
+                    if (freearea == U.NOT_FOUND || !CheckMustHightAddress(patch, freearea))
                     {
-                        return ;
+                        Program.Undo.Rollback(undodata);
+                        return;
                     }
 
                     SymbolUtil.DebugSymbol storeSymbol = SymbolUtil.DebugSymbol.SaveComment;

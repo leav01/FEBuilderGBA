@@ -80,6 +80,7 @@ if __name__ == "__main__":
     for opt in ("exe", "rom", "report"):
         parser.add_argument("--" + opt, type=Path, required=True)
     parser.add_argument("--extended", action="store_true")
+    parser.add_argument("--sevenzip", type=Path, help="7z.exe for testing the compressed-project entry point")
     args = parser.parse_args()
     exe, rom = args.exe.resolve(), args.rom.resolve()
     report = {"exe_sha256": sha(exe), "original_sha256": sha(rom), "cases": []}
@@ -92,6 +93,14 @@ if __name__ == "__main__":
                 while fp.tell() < 40 * MIB:
                     fp.write(b"\xff" * min(MIB, 40 * MIB - fp.tell()))
             report["cases"].append(inspect(exe, file, True))
+            if args.sevenzip:
+                archive = file.with_suffix(".gba.7z")
+                subprocess.run([args.sevenzip, "a", "-y", "-mx=1", archive, file.name],
+                               cwd=file.parent, check=True, capture_output=True, timeout=120)
+                case = inspect(exe, archive, True)
+                case["entry"] = "7z virtual project"
+                case["unpacked_sha256"] = sha(file)
+                report["cases"].append(case)
     report["passed"] = all(case["passed"] for case in report["cases"]) and sha(rom) == report["original_sha256"]
     args.report.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print("passed:", report["passed"], "cases:", len(report["cases"]))

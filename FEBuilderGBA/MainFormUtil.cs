@@ -36,6 +36,38 @@ namespace FEBuilderGBA
             {
                 return false;
             }
+            if (U.GetFilenameExt(romfilename) == ".REBUILD" && File.Exists(romfilename) && LinearRomRebuild.IsRecord(romfilename))
+            {
+                try
+                {
+                    string original;
+                    if (!Program.ArgsDic.TryGetValue("--original", out original))
+                    {
+                        if (Program.IsCommandLine) { U.echo("Specify --original=<matching original ROM>."); return false; }
+                        using (OpenFileDialog dialog = new OpenFileDialog())
+                        {
+                            dialog.Title = R._("無改造ROMを選択してください");
+                            dialog.Filter = "GBA ROM|*.gba;*.bin";
+                            dialog.InitialDirectory = Path.GetDirectoryName(Path.GetFullPath(romfilename));
+                            if (dialog.ShowDialog(self) != DialogResult.OK) return false;
+                            original = dialog.FileName;
+                        }
+                    }
+                    ROM rebuilt = new ROM();
+                    string version;
+                    if (!rebuilt.Load(original, out version)) throw new InvalidDataException("Cannot open rebuild base.");
+                    uint used;
+                    rebuilt.SwapNewROMDataDirect(LinearRomRebuild.Replay(romfilename, rebuilt.Data, out used));
+                    rebuilt.UsedEnd = used;
+                    if (useReOpen) ReOpenMainForm();
+                    return Program.LoadVirtualROM(rebuilt, romfilename);
+                }
+                catch (Exception ex)
+                {
+                    if (Program.IsCommandLine) U.echo(ex.Message); else R.ShowStopError(ex.Message);
+                    return false;
+                }
+            }
             MainFormUtil.ClearModifiedFlag();
 
             bool isOpen = false;
@@ -1104,6 +1136,8 @@ namespace FEBuilderGBA
             if (isColorzCore)
             {
                 args += U.escape_shell_args("--nocash-sym:" + output_symFile);
+                if (Program.ROM.IsLinear64 || Program.ArgsDic.ContainsKey("--allow-linear64"))
+                    args += " --maximum-size:04000000";
             }
             else
             {
@@ -1171,6 +1205,8 @@ namespace FEBuilderGBA
             out_symbol = "";
 
             string compiler_exe = Program.Config.at("event_assembler", "");
+            if (compiler_exe == "" && Program.ROM.IsLinear64)
+                compiler_exe = Path.Combine(Program.BaseDirectory, "tools", "EventAssembler64", "ColorzCore.exe");
             if (compiler_exe == "" || !File.Exists(compiler_exe))
             {
                 output = R._("{0}の設定がありません。 設定->オプションから、{0}を設定してください。", "event_assembler core.exe");

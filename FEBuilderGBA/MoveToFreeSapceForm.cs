@@ -437,7 +437,7 @@ namespace FEBuilderGBA
             
             //末尾
             addr = U.Padding4((uint)Program.ROM.Data.Length);
-            if (addr + newSize < 0x02000000)
+            if (RomAddressSpace.Contains(RomAddressSpace.StandardSize, addr, newSize))
             {//32MBを超えられないためチェック.
                 addrList.Add(addr);
             }
@@ -552,6 +552,29 @@ namespace FEBuilderGBA
                 return addr;
             }
             return U.NOT_FOUND;
+        }
+
+        // For data whose caller writes a full cartridge pointer. Reserve and obtain
+        // consent before touching the old resource, its references or undo history.
+        internal static uint ReservePointerData(uint size, string operation)
+        {
+            ROM rom = Program.ROM;
+            uint start = SearchFreeSpaceOne(size, false);
+            if (start == U.NOT_FOUND && !rom.IsLinear64)
+            {
+                uint tail = U.Padding4((uint)rom.Data.Length);
+                if (!RomAddressSpace.Contains(RomAddressSpace.StandardSize, tail, size))
+                    start = tail;
+            }
+            if (!RomAddressSpace.Contains(RomAddressSpace.LinearSize, start, size)
+                || (OptionForm.rom_extends() == OptionForm.rom_extends_enum.NO && start >= 0x01000000))
+            {
+                R.ShowStopError("空き領域がもうありません。");
+                return U.NOT_FOUND;
+            }
+            uint end = start + size;
+            if (end > rom.Data.Length && !rom.ResizeForStagedEdit(end, operation)) return U.NOT_FOUND;
+            return start;
         }
 
         //空き領域の探索

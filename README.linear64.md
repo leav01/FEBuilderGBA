@@ -76,12 +76,33 @@ python tests/linear64/debug_checks.py --exe $feb --rom $rom --mgba 'D:/Program F
 python tests/linear64/debug_checks.py --ram --exe $feb --rom $rom --mgba 'D:/Program Files/mGBA/rom64-netlink9/mGBA.exe' --arm-bin 'C:/devkitPro/devkitARM/bin' --report ram.json
 ```
 
-高区重建目前会在重定位前报告冲突并退出。已知块的安全局部重建、未知目标的引用分析、复合导入的统一跨界事务、EA 和第三方补丁的完整撤销，以及全部编辑器的游戏内验证仍在规划中。`--lint --lint-details` 可输出具体错误类型和地址。
+## 重建高区
+
+在「ROM 重建」中选取与工程地区相符的干净底版。线性重建器用完整文件的 SHA-256 确认底版，从原版文本表和头像表建立资源与引用的对应关系。它支持标准 16 色调色板、Huffman 文本，以及能与原版逐字节匹配的小头像。FE6 的小头像使用原始图块，FE7 和 FE8 使用 LZ77。相同内容可以共用一份数据，经过修改的调色板或文本也可迁入先前已经证明属于同类资源的位置。引用一个对象的多个表项会一起更新。
+
+现有空白区域保持原样。重建只回收已识别且全部引用都可追踪的旧位置。低区出现其他改动、高区出现未归类数据、两个对象部分重叠或来源类型冲突时，FEB 会报告冲突地址并保留输入和已有输出。这项约束会挡住许多装有自定义 ASM、事件或字库的实际改版。常规保存、原位编辑和运行各自使用原有入口。
+
+命令行可显式选择原版。成功后生成同目录的 `project.R.gba` 和 `project.R.rebuild`。清单包含相对干净底版的差异、分配边界及校验值，重放只需清单和匹配的底版。可以从 FEB 的打开对话框直接打开清单，也可指定输出文件重放。
+
+```powershell
+& $feb '--rom=D:/ROMs/project.gba' --rebuild '--original=D:/ROMs/FE8U.gba'
+& $feb '--rom=D:/ROMs/FE8U.gba' --rebuild '--apply-rebuild=D:/ROMs/project.R.rebuild' '--output=D:/ROMs/replayed.gba'
+```
+
+五底版用例从原版构造带真实资源的 64 MiB 工程，比较全部 67,108,864 个输出字节，并用独立进程重放清单、运行 FELint 和 mGBA。模拟器从更新后的表项取出 32 个调色板字节，并比较重建前后同一启动帧的像素。测试还会注入未知高区引用、低区代码变化、重叠资源、截断清单以及输出发布失败。这些用例覆盖启动和指定资源，逐章游戏过程另行验收。[逐底版报告](tests/linear64/evidence)
+
+近满 32 MiB 工程通过完整指针字段分配数据时，FEB 先确认扩容，再更新原数据与指针。批处理可传 `--allow-linear64`。五底版另有地图、小头像、歌曲头及章节结束事件的两次搬迁对照，分别逐字节比较解压地图、像素、MIDI 导出和反汇编后的事件指令。`--lint --lint-details` 可查看具体错误类型和地址。
 
 BIN 和 EA 代码补丁的安装入口会在扩展工程上先确认兼容性未知的风险。批处理可用 `--allow-unknown-linear64-patch` 明确同意这项操作。丢弃一项尚未提交的补丁编辑会恢复该项记录的字节、长度与保存状态，并保留之前的重做历史。含多个依赖及外部符号的整套安装仍需单独验收。
+
+线性工程写入高区需要支持 `--maximum-size` 的 ColorzCore。FEB 调用它时传入 `--maximum-size:04000000`。本机原有的旧核心会在 `ORG 0x02012004` 处报错。仓库中的准备脚本可以从 ColorzCore 源码和已有的 Event Assembler 资源包生成独立工具目录。默认输出在 FEB 程序旁的 `tools/EventAssembler64`。EA 选项留空时，扩展工程自动使用该目录。如果已有自定义 EA 路径，需要选取适配版本。测试所用引擎源码为提交 `7a3d18b341bc606af93bae936b29d5100df9a4ac`。[准备脚本](tools/prepare-linear64-ea.ps1) · [引擎源码](https://github.com/laqieer/ColorzCore/tree/7a3d18b341bc606af93bae936b29d5100df9a4ac)
+
+```powershell
+.\tools\prepare-linear64-ea.ps1 -EngineSource D:/src/ColorzCore -EventAssemblerPackage D:/tools/EventAssembler
+```
 
 五底版套件可用 `tests/linear64/verify.py` 一次运行。将五个已核对的原版按 `FE6J.gba`、`FE7J.gba`、`FE7U.gba`、`FE8J.gba`、`FE8U.gba` 命名，放在同一目录。指定真实 FE8 项目、已有高区头像的 FE8U 样本及模拟器路径。
 
 ```powershell
-python tests/linear64/verify.py --exe $feb --fixtures D:/ROMs --project D:/ROMs/project.gba --portrait-rom D:/ROMs/FE8_FEB64_final.gba --mgba 'D:/Program Files/mGBA/rom64-netlink9/mGBA.exe' --arm-bin C:/devkitPro/devkitARM/bin --reports tests/linear64/evidence
+python tests/linear64/verify.py --exe $feb --fixtures D:/ROMs --project D:/ROMs/project.gba --portrait-rom D:/ROMs/FE8_FEB64_final.gba --mgba 'D:/Program Files/mGBA/rom64-netlink9/mGBA.exe' --arm-bin C:/devkitPro/devkitARM/bin --sevenzip 'D:/Program Files/7-Zip/7z.exe' --ea FEBuilderGBA/bin/Debug/tools/EventAssembler64/ColorzCore.exe --reports tests/linear64/evidence
 ```

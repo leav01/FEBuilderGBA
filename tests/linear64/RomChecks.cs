@@ -41,6 +41,10 @@ internal static class RomChecks
         }
         ROM rom = Open(path);
         bool linear = size > 0x2000000;
+        Type lz = typeof(ROM).Assembly.GetType("FEBuilderGBA.LZ77");
+        byte[] truncated = {0x10,0x20,0};
+        foreach (string method in new[]{"getCompressedSize","getUncompressSize"})
+            Check((uint)lz.GetMethod(method).Invoke(null, new object[]{truncated,0u}) == 0,"truncated LZ header");
         Check(rom.SourceLength == size && rom.IsLinear64 == linear, "input identity");
         Check(U.isPointer(0x0a000000) == linear && !U.isPointer(0x0c000000), "mapped windows");
         Check(!U.isPointer(0x0e000000) && !U.isPointer(0x02001000), "non-ROM buses");
@@ -82,7 +86,11 @@ internal static class RomChecks
         using (Bitmap bitmap = ImagePortraitForm.DrawPortraitUnit(rom.u32(slot), rom.u32(slot+8),
             rom.p32(slot+12), (byte)rom.u8(slot+20), (byte)rom.u8(slot+21), (byte)rom.u8(slot+22),
             (byte)rom.u8(slot+23), (byte)rom.u8(slot+26), rom.u32(slot+16), (byte)rom.u8(slot+24), 0))
-        {
+            return PixelHash(bitmap);
+    }
+
+    static string PixelHash(Bitmap bitmap)
+    {
             using (MemoryStream data = new MemoryStream())
             using (BinaryWriter writer = new BinaryWriter(data))
             using (SHA256 hash = SHA256.Create())
@@ -99,7 +107,6 @@ internal static class RomChecks
                 Check(hasDetail, "blank portrait");
                 return BitConverter.ToString(hash.ComputeHash(data.ToArray())).Replace("-", "");
             }
-        }
     }
 
     static void Portrait(string path, string save)
@@ -227,6 +234,116 @@ internal static class RomChecks
             .Invoke(undo, new object[] { "round trip" });
     }
 
+    static void NearFull(string path, string save)
+    {
+        ROM rom = Open(path);
+        Type program = typeof(ROM).Assembly.GetType("FEBuilderGBA.Program");
+        var config = Activator.CreateInstance(program.GetProperty("Config").PropertyType);
+        ((Dictionary<string,string>)config)["func_rom_extends_option"] = "0";
+        SetProgram("Config", config);
+        SetProgram("IsCommandLine", true);
+        var options = new Dictionary<string,string>();
+        SetProgram("ArgsDic", options);
+        Undo undo = new Undo();
+        uint slot = rom.p32(rom.RomInfo.text_pointer) + 4*0x200;
+        rom.write_u32(slot, 0);
+        byte[] payload = {19,42,83,64,75,27,68,17};
+        byte[] before = (byte[])rom.Data.Clone();
+        Undo.UndoData edit = Begin(undo);
+        Check(InputFormRef.WriteBinaryDataPointer(null, slot, payload, null, edit) == U.NOT_FOUND, "declined allocation");
+        Check(edit.list.Count == 0 && !rom.IsLinear64 && rom.CompareByte(0,before), "cancel preserves session");
+        options["--allow-linear64"] = "1";
+        uint offset = InputFormRef.WriteBinaryDataPointer(null, slot, payload, null, edit);
+        Check(offset == 0x2000000 && rom.u32(slot) == 0x0a000000 && rom.CompareByte(offset,payload), "crossing allocation");
+        rom.Save(save, true);
+        ROM readback = new ROM();
+        string version;
+        Check(readback.Load(save,out version) && readback.p32(slot) == offset && readback.CompareByte(offset,payload), "saved allocation");
+        undo.Rollback(edit);
+        Check(rom.Modified && !rom.IsLinear64 && rom.CompareByte(0,before), "rollback kept previous edit");
+        Console.WriteLine("32 MiB occupied: cancel, retry, save/reopen and rollback");
+    }
+
+    static void Assets(string path, string save)
+    {
+        ROM rom = Open(path);
+        Type program = typeof(ROM).Assembly.GetType("FEBuilderGBA.Program");
+        SetProgram("BaseDirectory", Environment.CurrentDirectory);
+        foreach (string name in new[]{"Config","UpdateWatcher"})
+            SetProgram(name, Activator.CreateInstance(program.GetProperty(name).PropertyType));
+        SetProgram("ArgsDic", new Dictionary<string,string>());
+        SetProgram("IsCommandLine", true);
+        program.GetMethod("InitSystem", BindingFlags.Static|BindingFlags.NonPublic).Invoke(null,new object[]{""});
+        uint portrait = rom.p32(rom.RomInfo.portrait_pointer) + rom.RomInfo.portrait_datasize;
+        uint song = SongTableForm.GetSongAddr(1);
+        uint header = rom.p32(song);
+        uint mapID = MapSettingForm.GetMapPListsWhereMapID(1).mappointer_plist;
+        uint mapSlot;
+        uint map = MapPointerForm.PlistToOffsetAddrFast(MapPointerForm.PLIST_TYPE.MAP, mapID, out mapSlot);
+        uint eventSlot = MapSettingForm.GetEventAddrWhereMapID(1) + 4u*(rom.RomInfo.version == 6 ? 6u : rom.RomInfo.version == 7 ? 15u : 19u);
+        uint eventSize = EventScript.SearchEveneLength(rom.Data,rom.p32(eventSlot));
+        var decoder = (EventScript)program.GetProperty("EventScript").GetValue(null,null);
+        List<string> originalCommands = null;
+        MethodInfo mar = typeof(ROM).Assembly.GetType("FEBuilderGBA.ImageUtilMap").GetMethod("UnLZ77MapData");
+        MethodInfo lz = typeof(ROM).Assembly.GetType("FEBuilderGBA.LZ77").GetMethod("getCompressedSize");
+        byte[] expectedMap = (byte[])mar.Invoke(null,new object[]{mapID});
+        Check(expectedMap.Length > 32 && expectedMap[0] > 1 && expectedMap[1] > 1, "real map");
+        uint[] slots = {portrait+4, portrait+8, mapSlot, song, eventSlot};
+        uint[] sizes = {rom.RomInfo.version == 6 ? 512u : (uint)lz.Invoke(null,new object[]{rom.Data,rom.p32(portrait+4)}),
+            32u, (uint)lz.Invoke(null,new object[]{rom.Data,map}), 8+rom.u8(header)*4, eventSize};
+        string face;
+        using (Bitmap b = ImagePortraitForm.DrawPortraitMap(1)) face = PixelHash(b);
+        string midi = save+".mid";
+        byte[] expectedMidi = null;
+        for (int pass = 0; pass <= 2; pass++)
+        {
+            if (pass > 0)
+            {
+                uint[] old = new uint[slots.Length];
+                byte[][] payload = new byte[slots.Length][];
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    Check(sizes[i] > 0 && sizes[i] < 0x20000, "resource size");
+                    old[i] = rom.p32(slots[i]);
+                    payload[i] = rom.getBinaryData(old[i], sizes[i]);
+                }
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    uint target = (pass==1 ? 0x02010000u : 0x02610000u)+(uint)i*0x20000;
+                    rom.write_range(target,payload[i]);
+                    rom.write_p32(slots[i],target);
+                    rom.write_u32(old[i],0xdeadbeef);
+                }
+                rom.Save(save,false);
+                rom = Open(save);
+            }
+            using (Bitmap b = ImagePortraitForm.DrawPortraitMap(1)) Check(PixelHash(b)==face,"minimug pixels");
+            byte[] actualMap = (byte[])mar.Invoke(null,new object[]{mapID});
+            Check(Convert.ToBase64String(actualMap)==Convert.ToBase64String(expectedMap),"all decompressed map bytes");
+            uint script = U.toOffset(EventCondForm.GetEndEvent(1));
+            Check(script == rom.p32(eventSlot), "chapter end-event root");
+            List<string> commands = new List<string>();
+            for (uint n = 0; n < eventSize;)
+            {
+                EventScript.OneCode op = decoder.DisAseemble(rom.Data, script+n);
+                Check(op.Script.Size > 0 && n+op.Script.Size <= eventSize,"event command width");
+                commands.Add(op.Script.LowCode + " " + Convert.ToBase64String(op.ByteData));
+                n += (uint)op.Script.Size;
+            }
+            if (pass == 0) originalCommands = commands;
+            Check(commands.Count > 0 && String.Join("\n",commands) == String.Join("\n",originalCommands),"decoded chapter commands");
+            header = rom.p32(SongTableForm.GetSongAddr(1));
+            List<SongUtil.Track> tracks = SongUtil.ParseTrack(header,rom.u8(header));
+            Check(tracks.Count > 0 && tracks[0].codes.Count > 0,"song decoded");
+            SongUtil.ExportMidiFile(midi,"Track",tracks,(int)rom.u8(header+1),(int)rom.u8(header+2),(int)rom.u8(header+3),rom.p32(header+4));
+            byte[] content = File.ReadAllBytes(midi);
+            if (pass==0) expectedMidi = content;
+            Check(content.Length>32 && Convert.ToBase64String(content)==Convert.ToBase64String(expectedMidi),"MIDI bytes");
+        }
+        Console.WriteLine("Two relocations: minimug ARGB {0}, map {1}x{2}, MIDI {3} bytes, chapter event {4} instructions",
+            face,expectedMap[0],expectedMap[1],expectedMidi.Length,originalCommands.Count);
+    }
+
     static void Changes(string path, string save)
     {
         ROM rom = Open(path);
@@ -281,6 +398,39 @@ internal static class RomChecks
         using (SHA256 hash = SHA256.Create())
             Check(BitConverter.ToString(hash.ComputeHash(dest)) == BitConverter.ToString(hash.ComputeHash(rom.Data)),
                   "full UPS expected bytes");
+    }
+
+    static void ExternalAssembler(string path, string save, string assembler)
+    {
+        ROM rom = Open(path);
+        Type program = typeof(ROM).Assembly.GetType("FEBuilderGBA.Program");
+        SetProgram("BaseDirectory", Environment.CurrentDirectory);
+        var config = Activator.CreateInstance(program.GetProperty("Config").PropertyType);
+        ((Dictionary<string,string>)config)["event_assembler"] = assembler;
+        SetProgram("Config", config);
+        SetProgram("ArgsDic", new Dictionary<string,string>());
+        SetProgram("IsCommandLine", true);
+        string script = Path.ChangeExtension(save, ".event");
+        File.WriteAllText(script, "ORG 0x02012004\nBYTE 0x46 0x45 0x42 0x36\n");
+        Undo undo = new Undo();
+        rom.write_u8(0x101,0x71);
+        Undo.UndoData edit = Begin(undo);
+        byte[] before = (byte[])rom.Data.Clone();
+        EventAssemblerForm.WriteEA(script,U.NOT_FOUND,U.NOT_FOUND,U.NOT_FOUND,edit,SymbolUtil.DebugSymbol.None);
+        Check(rom.u32(0x02012004)==0x36424546 && rom.u8(0x101)==0x71,"external assembler high write");
+        rom.Save(save,true);
+        undo.Rollback(edit);
+        Check(rom.Data.Length==before.Length && rom.CompareByte(0,before) && rom.Modified,"external assembler rollback");
+        Check(!File.Exists(U.MakeFilename("event_assembler")),"candidate cleanup after install");
+        File.WriteAllText(script,"THIS_COMMAND_DOES_NOT_EXIST\n");
+        try
+        {
+            EventAssemblerForm.WriteEA(script,U.NOT_FOUND,U.NOT_FOUND,U.NOT_FOUND,Begin(undo),SymbolUtil.DebugSymbol.None);
+            throw new InvalidDataException("Expected assembler syntax failure");
+        }
+        catch (PatchForm.PatchException) { }
+        Check(rom.CompareByte(0,before) && !File.Exists(U.MakeFilename("event_assembler")),"failed assembler cleanup");
+        Console.WriteLine("External EA wrote at 0x0A012004; full undo, earlier changes and syntax-failure cleanup verified");
     }
 
     static void DiscardPatch(string path)
@@ -370,6 +520,9 @@ internal static class RomChecks
             else if (args[0] == "ups") Ups(args[1], args[2]);
             else if (args[0] == "tables") Tables(args[1], args[2]);
             else if (args[0] == "text") TextBank(args[1], args[2]);
+            else if (args[0] == "nearfull") NearFull(args[1], args[2]);
+            else if (args[0] == "assets") Assets(args[1], args[2]);
+            else if (args[0] == "ea") ExternalAssembler(args[1], args[2], args[4]);
             else if (args[0] == "discard") DiscardPatch(args[1]);
             else Boundary(args[1], args[2]);
             return 0;

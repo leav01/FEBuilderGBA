@@ -18,6 +18,8 @@ def main():
     for name in ("exe", "fixtures", "project", "portrait-rom", "mgba", "arm-bin", "reports"):
         ap.add_argument("--" + name, required=True, type=lambda x: Path(x).resolve())
     ap.add_argument("--baseline-exe", type=lambda x: Path(x).resolve())
+    ap.add_argument("--sevenzip", type=lambda x: Path(x).resolve())
+    ap.add_argument("--ea", type=lambda x: Path(x).resolve())
     args = ap.parse_args()
     fixture_list = json.loads((HERE / "fixtures.json").read_text(encoding="utf-8"))["originals"]
     roms = {item["game"]: args.fixtures / (item["game"] + ".gba") for item in fixture_list}
@@ -25,6 +27,9 @@ def main():
         if sha(roms[item["game"]]) != item["sha256"]:
             raise ValueError("Incorrect original: " + item["game"])
     args.reports.mkdir(parents=True, exist_ok=True)
+    digests = {args.exe: sha(args.exe)}
+    if args.baseline_exe:
+        digests[args.baseline_exe] = sha(args.baseline_exe)
 
     def check(tool, name, exe, *options):
         target = args.reports / (name + ".json")
@@ -34,7 +39,7 @@ def main():
             diagnostic = (result.stdout + result.stderr).decode(errors="replace")[-700:]
             raise RuntimeError(f"{name} failed, see {target}\n{diagnostic}")
         data = json.loads(target.read_text(encoding="utf-8"))
-        if not data["passed"] or data.get("exe_sha256", data.get("feb_sha256")) != sha(exe):
+        if not data["passed"] or data.get("exe_sha256", data.get("feb_sha256")) != digests[exe]:
             raise ValueError("Evidence does not match the executable: " + name)
         print(name, "passed", flush=True)
 
@@ -42,8 +47,11 @@ def main():
         for game, rom in roms.items():
             code = game.lower()
             check("baseline", code + "-candidate-lint", args.exe, "--rom", rom)
-            check("gui_checks", "gui-" + code, args.exe, "--rom", rom, "--extended")
+            archive = ["--sevenzip", args.sevenzip] if args.sevenzip else []
+            check("gui_checks", "gui-" + code, args.exe, "--rom", rom, "--extended", *archive)
             check("cli_checks", code + "-extended-cli", args.exe, "--project", rom)
+            real_project = ["--project", args.portrait_rom] if game == "FE8U" else []
+            check("rebuild_checks", "rebuild-" + code, args.exe, "--rom", rom, "--mgba", args.mgba, *real_project)
         check("cli_checks", "project-cli", args.exe, "--project", args.project)
 
     def inspect_baseline():
@@ -57,12 +65,15 @@ def main():
 
         def inspect_io(game):
             extra = ["--portrait-rom", args.portrait_rom] if game == "FE8U" else []
+            if args.ea:
+                extra += ["--ea",args.ea]
             check("run_checks", "io-" + game.lower(), args.exe, "--runner", library, "--rom", roms[game], *extra)
 
         def inspect_mgba():
-            opts = ["--runner", library, "--rom", roms["FE8U"], "--mgba", args.mgba, "--arm-bin", args.arm_bin]
-            check("debug_checks", "debug-fe8u", args.exe, *opts)
-            check("debug_checks", "ram-fe8u", args.exe, "--ram", *opts)
+            opts = ["--runner", library, "--mgba", args.mgba, "--arm-bin", args.arm_bin]
+            for game, rom in roms.items():
+                check("debug_checks", "debug-" + game.lower(), args.exe, "--rom", rom, *opts)
+            check("debug_checks", "ram-fe8u", args.exe, "--ram", "--rom", roms["FE8U"], *opts)
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
             jobs = [pool.submit(inspect_feb), pool.submit(inspect_mgba)]
@@ -77,6 +88,8 @@ def main():
                     errors.append(str(exc))
             if errors:
                 raise RuntimeError("\n".join(errors))
+    if any(sha(exe) != digest for exe, digest in digests.items()):
+        raise RuntimeError("Executable changed during verification")
 
 
 if __name__ == "__main__":

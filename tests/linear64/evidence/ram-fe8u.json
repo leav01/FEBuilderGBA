@@ -1,6 +1,8 @@
 {
-  "feb_sha256": "8e9e4d1d731759fa3a5cc893abc721da54b17f83f822d612c1d1a8cfe3d13238",
+  "feb_sha256": "4f2fc684fc56b56688a57b630251b33e08bd4e9421bbf8f7a67a9647d1ef6bf3",
   "mgba_sha256": "148743efa1f9f0cab1185159a19e4efb3b0904ee256b57aad7b11f25808ee3b2",
   "passed": true,
+  "game": "FE8U",
+  "base_sha256": "638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f",
   "observed": "Proc=0A010000 event=0A012000 line=0A012008 RAM=\r\nEWRAM/IWRAM verified"
 }

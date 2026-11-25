@@ -15,3 +15,4 @@ FEBuilderGBA/bin/x64
 FEBuilderGBA/obj
 .vs/
 /tests/linear64/__pycache__/
+/FEBuilderGBA/bin/Debug/tools/EventAssembler64/

@@ -1,6 +1,6 @@
 {
   "game": "FE6J",
-  "exe_sha256": "8e9e4d1d731759fa3a5cc893abc721da54b17f83f822d612c1d1a8cfe3d13238",
+  "exe_sha256": "4f2fc684fc56b56688a57b630251b33e08bd4e9421bbf8f7a67a9647d1ef6bf3",
   "base_sha256": "e62288883544705b18f1a0753896fdd865a628fb4589135813b16a972a4c1557",
   "cases": [
     {
@@ -62,6 +62,16 @@
       "passed": true
     },
     {
+      "operation": "nearfull",
+      "passed": true,
+      "output": "64 MiB expansion requires --allow-linear64: Pointer data (33554440 bytes)\r\n32 MiB occupied: cancel, retry, save/reopen and rollback"
+    },
+    {
+      "operation": "assets",
+      "passed": true,
+      "output": "Two relocations: minimug ARGB 092C7DF3023EE6F254D4F731BAB894436D26748C91706A27B3D890A449364630, map 15x21, MIDI 6162 bytes, chapter event 12 instructions"
+    },
+    {
       "operation": "changes",
       "passed": true,
       "output": "64 MiB expansion requires --allow-linear64: candidate (33554433 bytes)"
@@ -85,7 +95,13 @@
       "operation": "discard",
       "passed": true,
       "output": "Unverified linear 64 MiB patch requires --allow-unknown-linear64-patch: test BIN\r\nunknown-code consent and failed-patch rollback preserved redo and saved state"
+    },
+    {
+      "operation": "ea",
+      "passed": true,
+      "output": "External EA wrote at 0x0A012004; full undo, earlier changes and syntax-failure cleanup verified"
     }
   ],
+  "ea_sha256": "40559bb1a9671c46ddf070398806dab9edefd41c56a35934568bbbfdbe3f16d2",
   "passed": true
 }

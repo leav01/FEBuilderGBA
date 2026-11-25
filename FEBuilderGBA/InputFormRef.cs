@@ -10195,6 +10195,8 @@ namespace FEBuilderGBA
 
         static uint SearchTextEmptyArea(uint addr, uint length)
         {
+            if (!RomAddressSpace.Contains((uint)Program.ROM.Data.Length, addr, length)) return 0;
+            if (Program.ROM.IsLinear64) return length;
             uint start_addr = addr;
             addr += length;
             if (MoveToFreeSapceForm.IsConflictCheck(addr))
@@ -10203,7 +10205,7 @@ namespace FEBuilderGBA
             }
 
             //まず4バイトずつ検索できるように端数を揃えます
-            uint endAddr = U.Padding4(addr);
+            uint endAddr = Math.Min(U.Padding4(addr), (uint)Program.ROM.Data.Length);
             for (; addr < endAddr; addr++)
             {
                 uint c = Program.ROM.u8(addr);
@@ -10217,7 +10219,7 @@ namespace FEBuilderGBA
 
             //終端を越えないように
             endAddr = Math.Min((uint)Program.ROM.Data.Length, addr + 2000);
-            for (; addr < endAddr; addr += 4)
+            for (; addr + 4 <= endAddr; addr += 4)
             {
                 uint c = Program.ROM.u32(addr);
                 if (c != 0x0)
@@ -10371,19 +10373,8 @@ namespace FEBuilderGBA
             //さらに、4バイトの余白がないと、ダメなケースがあるらしい???
             uint searchFreespaceSize = U.Padding4((uint)dataByte.Length) + 4;
 
-            //拡張領域に移動.
-            uint freespace = MoveToFreeSapceForm.SearchFreeSpaceOne(searchFreespaceSize, isProgramArea: false);
-            if (freespace == U.NOT_FOUND)
-            {
-                //空き領域が本当何もない!
-                R.ShowStopError("空き領域がもうありません。");
-                return U.NOT_FOUND;
-            }
-            if (OptionForm.rom_extends() == OptionForm.rom_extends_enum.NO && freespace >= 0x01000000)
-            {//0x09000000以降のROM拡張を設定で拒否
-                R.ShowStopError("空き領域がもうありません。");
-                return U.NOT_FOUND;
-            }
+            uint freespace = MoveToFreeSapceForm.ReservePointerData(searchFreespaceSize, "Text");
+            if (freespace == U.NOT_FOUND) return U.NOT_FOUND;
 
             //元データの保存
             undodata.list.Add(new Undo.UndoPostion(write_pointer, 4));
@@ -10406,17 +10397,8 @@ namespace FEBuilderGBA
                 Program.ROM.write_p32(write_pointer, newFreeSapceAddr);
             }
 
-            if (newFreeSapceAddr + searchFreespaceSize > Program.ROM.Data.Length)
-            {//必要サイズがROMサイズを超えていたら増設する.
-                bool isResizeSuccess = Program.ROM.write_resize_data((uint)(newFreeSapceAddr + searchFreespaceSize));
-                if (isResizeSuccess == false)
-                {
-                    return U.NOT_FOUND;
-                }
-            }
-
             //文字列の書き込み
-            Program.ROM.write_range(newFreeSapceAddr, dataByte);
+            Program.ROM.write_range(newFreeSapceAddr, dataByte, undodata);
 
             return newFreeSapceAddr;
         }
@@ -10438,7 +10420,7 @@ namespace FEBuilderGBA
             uint dataaddr = Program.ROM.p32(addr);
 
             //書き込み
-            uint newaddr = WriteBinaryData(self, dataaddr, dataByte, get_data_pos_callback, undodata);
+            uint newaddr = WriteBinaryData(self, dataaddr, dataByte, get_data_pos_callback, undodata, true);
             if (newaddr == U.NOT_FOUND)
             {
                 return U.NOT_FOUND;
@@ -10458,6 +10440,12 @@ namespace FEBuilderGBA
             , Undo.UndoData undodata
         )
         {
+            return WriteBinaryData(self, addr, dataByte, get_data_pos_callback, undodata, false);
+        }
+
+        static uint WriteBinaryData(Form self, uint addr, byte[] dataByte,
+            Func<uint,InputFormRef.ADDR_AND_LENGTH> get_data_pos_callback, Undo.UndoData undodata, bool fullRomPointer)
+        {
             uint write_addr = U.toOffset(addr);
 
             uint original_size = 0;
@@ -10465,7 +10453,15 @@ namespace FEBuilderGBA
             {//無効なアドレスが指定された
                 if (write_addr == 0)
                 {//0ならば新設するか.
-                    return AppendBinaryData(dataByte, undodata);
+                    if (!fullRomPointer) return AppendBinaryData(dataByte, undodata);
+                    if (OptionForm.rom_extends() == OptionForm.rom_extends_enum.NO)
+                    {
+                        R.ShowStopError("空き領域がもうありません。");
+                        return U.NOT_FOUND;
+                    }
+                    uint start = MoveToFreeSapceForm.ReservePointerData(U.Padding4((uint)dataByte.Length), "Pointer data");
+                    if (start != U.NOT_FOUND) Program.ROM.write_range(start, dataByte, undodata);
+                    return start;
                 }
                 Debug.Assert(false);
                 R.ShowStopError("危険なアドレス({0})が指定されました。\r\n",U.To0xHexString(write_addr));
@@ -10506,7 +10502,10 @@ namespace FEBuilderGBA
             if ( U.Padding4(addr + original_size)  == Program.ROM.Data.Length)
             {
                 //ROMサイズを増設.
-                bool isResizeSuccess = Program.ROM.write_resize_data(U.Padding4(addr + (uint)dataByte.Length));
+                if (!RomAddressSpace.Contains(RomAddressSpace.LinearSize, addr, (uint)dataByte.Length)) return U.NOT_FOUND;
+                uint end = U.Padding4(addr + (uint)dataByte.Length);
+                bool isResizeSuccess = fullRomPointer ? Program.ROM.ResizeForStagedEdit(end, "Pointer data")
+                    : Program.ROM.write_resize_data(end);
                 if (isResizeSuccess == false)
                 {
                     return U.NOT_FOUND;
@@ -10522,9 +10521,11 @@ namespace FEBuilderGBA
             uint searchFreespaceSize = U.Padding4((uint)dataByte.Length) ;
 
             //拡張領域に移動.
-            uint freespace = MoveToFreeSapceForm.SearchFreeSpaceOne(searchFreespaceSize, isProgramArea: false);
+            uint freespace = fullRomPointer ? MoveToFreeSapceForm.ReservePointerData(searchFreespaceSize, "Pointer data")
+                : MoveToFreeSapceForm.SearchFreeSpaceOne(searchFreespaceSize, isProgramArea: false);
             if (freespace == U.NOT_FOUND)
             {
+                if (fullRomPointer) return U.NOT_FOUND;
                 //空き領域が本当何もない!
                 R.ShowStopError("空き領域がもうありません。");
                 return U.NOT_FOUND;

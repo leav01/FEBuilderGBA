@@ -1,5 +1,5 @@
 {
-  "exe_sha256": "8e9e4d1d731759fa3a5cc893abc721da54b17f83f822d612c1d1a8cfe3d13238",
+  "exe_sha256": "4f2fc684fc56b56688a57b630251b33e08bd4e9421bbf8f7a67a9647d1ef6bf3",
   "project_sha256": "e62288883544705b18f1a0753896fdd865a628fb4589135813b16a972a4c1557",
   "project_bytes": 8388608,
   "original": {
@@ -22,7 +22,7 @@
   },
   "rebuild": {
     "exit": 4294967295,
-    "diagnostic": "Cannot relocate from 0x08800000: references into 0x0A000000-0x0BFFFFFF are not fully resolved.\r\nCannot relocate from 0x08800000: references into 0x0A000000-0x0BFFFFFF are not fully resolved.",
+    "diagnostic": "Cannot relocate: a matching original ROM is required (--original=<path>).\r\nCannot relocate: a matching original ROM is required (--original=<path>).",
     "unchanged": true,
     "created": []
   },

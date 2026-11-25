@@ -24,8 +24,12 @@ def verify(args, work, report):
     arm("as", "-mcpu=arm7tdmi", "-g", HERE / "debug_probe.s", "-o", "probe.o")
     arm("ld", "-T", HERE / "debug_probe.ld", "probe.o", "-o", "probe.elf")
     rom = work / "probe.gba"
-    if sha(args.rom) != "638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f":
-        raise ValueError("Expected pristine FE8U")
+    digest = sha(args.rom)
+    originals = json.loads((HERE/"fixtures.json").read_text(encoding="utf-8"))["originals"]
+    game = next((r["game"] for r in originals if r["sha256"] == digest), None)
+    if game is None or (args.ram and game != "FE8U"):
+        raise ValueError("Expected a verified original (FE8U for the live Proc fixture)")
+    report.update(game=game, base_sha256=digest)
     shutil.copyfile(args.rom, rom)
     with rom.open("r+b") as f:
         f.truncate(40 << 20)

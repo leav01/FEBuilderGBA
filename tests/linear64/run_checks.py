@@ -29,11 +29,11 @@ def runner_command(runner, *arguments):
     return [runner, *arguments]
 
 
-def run_case(runner, mode, source, saved, exe):
+def run_case(runner, mode, source, saved, exe, *extra):
     deadline = time.monotonic() + 60
     while True:
         try:
-            return subprocess.run(runner_command(runner, mode, source, saved, exe.resolve()), cwd=exe.resolve().parent,
+            return subprocess.run(runner_command(runner, mode, source, saved, exe.resolve(), *extra), cwd=exe.resolve().parent,
                                   capture_output=True, timeout=90)
         except PermissionError as exc:
             if exc.winerror != 32 or time.monotonic() >= deadline:
@@ -47,6 +47,7 @@ def main():
     parser.add_argument("--rom", type=Path, required=True, help="One pristine ROM listed in fixtures.json")
     parser.add_argument("--runner", type=Path, help="Use a previously built x86 RomChecks.dll or .exe")
     parser.add_argument("--portrait-rom", type=Path, help="FE8_FEB64_final.gba high-portrait fixture")
+    parser.add_argument("--ea", type=Path, help="Windows Event Assembler core")
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
     base = args.rom.read_bytes()
@@ -97,11 +98,20 @@ def main():
             finally:
                 for path in (source, saved, f5):
                     path.unlink(missing_ok=True)
-        for mode in ("changes", "ups", "tables", "text", "discard"):
+        modes = ["nearfull", "assets", "changes", "ups", "tables", "text", "discard"]
+        if args.ea:
+            modes.append("ea")
+            results["ea_sha256"] = sha(args.ea)
+        for mode in modes:
             with source.open("wb") as fp:
                 fp.write(base)
-                fp.truncate((32 if mode in ("changes", "ups") else 40)*MIB)
-            proc = run_case(runner, mode, source, saved, args.exe)
+                if mode == "nearfull":
+                    while fp.tell() < 32*MIB:
+                        fp.write(b"\xa5"*min(MIB,32*MIB-fp.tell()))
+                else:
+                    fp.truncate((32 if mode in ("changes", "ups") else 40)*MIB)
+            options = [args.ea.resolve()] if mode == "ea" else []
+            proc = run_case(runner, mode, source, saved, args.exe, *options)
             results["cases"].append({"operation": mode, "passed": proc.returncode == 0,
                                      "output": (proc.stdout + proc.stderr).decode(errors="replace").strip()})
         if args.portrait_rom:

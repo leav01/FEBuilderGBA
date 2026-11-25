@@ -76,6 +76,8 @@ namespace FEBuilderGBA
             ValidateSize(data.Length);
             path = Path.GetFullPath(path);
             string temp = Path.Combine(Path.GetDirectoryName(path), Guid.NewGuid().ToString("N") + ".tmp");
+            string newMarker = null, newDirectory = null;
+            bool published = false;
             try
             {
                 using (FileStream output = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
@@ -102,19 +104,38 @@ namespace FEBuilderGBA
                     using (SHA256 hash = SHA256.Create())
                         digest = BitConverter.ToString(hash.ComputeHash(input)).Replace("-", "");
                     string directory = path + ".feb64";
-                    Directory.CreateDirectory(directory);
+                    if (!Directory.Exists(directory))
+                    {
+                        Directory.CreateDirectory(directory);
+                        newDirectory = directory;
+                    }
                     string marker = Path.Combine(directory, digest + "-" + used.ToString("X8") + ".space");
-                    using (File.Open(marker, FileMode.OpenOrCreate, FileAccess.Write, FileShare.ReadWrite)) { }
+                    if (!File.Exists(marker))
+                    {
+                        try
+                        {
+                            using (File.Open(marker, FileMode.CreateNew, FileAccess.Write, FileShare.ReadWrite)) { }
+                            newMarker = marker;
+                        }
+                        catch (IOException) { if (!File.Exists(marker)) throw; }
+                    }
                 }
                 if (File.Exists(path))
                     File.Replace(temp, path, null);
                 else
                     File.Move(temp, path);
+                published = true;
             }
             finally
             {
                 if (File.Exists(temp))
                     File.Delete(temp);
+                if (!published && newMarker != null) File.Delete(newMarker);
+                if (!published && newDirectory != null && Directory.Exists(newDirectory))
+                {
+                    try { Directory.Delete(newDirectory, false); }
+                    catch (IOException) { /* Another writer may already own a record here. */ }
+                }
             }
         }
     }

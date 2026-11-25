@@ -186,16 +186,14 @@ namespace FEBuilderGBA
                 throw new PatchForm.PatchException(output);
             }
 
-            r = Program.ROM.SwapNewROMData( File.ReadAllBytes(output)
-                , "event_assembler", undodata);
-            if (!r)
+            try
             {
-                throw new PatchForm.PatchException(R.Notify("変更をユーザーが取り消しました"));
+                byte[] candidate = File.ReadAllBytes(output);
+                if (!Program.ROM.SwapNewROMData(candidate, "event_assembler", undodata))
+                    throw new PatchForm.PatchException(R.Notify("変更をユーザーが取り消しました"));
+                SymbolUtil.ProcessSymbolByComment(EA, symbol, storeSymbol, 0);
             }
-            SymbolUtil.ProcessSymbolByComment(EA, symbol, storeSymbol , 0);
-
-            //EAの結果作成したROMを消します. 残すとROMがPATCHディレクトリに残るのでいろいろよろしくない.
-            File.Delete(output);
+            finally { File.Delete(output); }
         }
 
 
