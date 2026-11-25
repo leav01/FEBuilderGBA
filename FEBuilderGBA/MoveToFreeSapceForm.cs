@@ -282,7 +282,8 @@ namespace FEBuilderGBA
             }
 
             InputFormRef.DoEvents(null, "U.GrepPointerAllOnLDR");
-            ret = U.GrepPointerAllOnLDR(Program.ROM.Data, moveAddress);
+            uint targetPointer = U.toROMPointer(moveAddress);
+            ret = U.GrepPointerAllOnLDR(Program.ROM.Data, targetPointer);
 
             InputFormRef.DoEvents(null, "U.GrepPointerAllOnEvent");
             ret.AddRange(GrepPointerAllOnEvent(moveAddress));
@@ -290,7 +291,7 @@ namespace FEBuilderGBA
             if (ret.Count <= 0)
             {
                 InputFormRef.DoEvents(null,"U.GrepPointerAll");
-                ret = U.GrepPointerAll(Program.ROM.Data, U.toPointer(moveAddress));
+                ret = U.GrepPointerAll(Program.ROM.Data, targetPointer);
                 if(ret.Count >= 2)
                 {
                     if (!isSilent)

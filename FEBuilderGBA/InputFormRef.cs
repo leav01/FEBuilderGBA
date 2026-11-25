@@ -6187,6 +6187,7 @@ namespace FEBuilderGBA
 
         public EventHandler PreWriteHandler;
         public EventHandler PostWriteHandler;
+        public Func<uint, bool> ValidateRecordBeforeWrite;
 
         void WriteHandler(object sender, EventArgs e)
         {
@@ -6220,6 +6221,10 @@ namespace FEBuilderGBA
             }
             if (!CheckPaddingALIGN4(addr))
             {//ALIGN4ではないアドレスに書き込みをした
+                return;
+            }
+            if (ValidateRecordBeforeWrite != null && !ValidateRecordBeforeWrite(addr))
+            {
                 return;
             }
 

@@ -15,7 +15,23 @@ namespace FEBuilderGBA
         {
             InitializeComponent();
             this.InputFormRef = Init(this);
+            this.InputFormRef.ValidateRecordBeforeWrite = ValidateCharacterNode;
             this.InputFormRef.PostWriteHandler += PostWriteHandler;
+        }
+
+        bool ValidateCharacterNode(uint address)
+        {
+            try
+            {
+                uint proposed = (uint)W0.Value | ((uint)W2.Value << 16);
+                FETextEncode.BuildHuffmanMap(address, proposed);
+                return true;
+            }
+            catch (FETextDecode.FETextException error)
+            {
+                R.ShowStopError(error.Message);
+                return false;
+            }
         }
 
         public InputFormRef InputFormRef;

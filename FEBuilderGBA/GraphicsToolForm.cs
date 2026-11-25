@@ -72,20 +72,12 @@ namespace FEBuilderGBA
             SoundFootStepsForm.MakeIgnoreDictionary(ignoreDic);
 
             List<FoundImage> list = new List<FoundImage>();
-            uint length = (uint)Program.ROM.Data.Length - 4;
-            for (uint addr = 0x100; addr < length; addr += 4)
+            uint length = (uint)Program.ROM.Data.Length;
+            for (uint addr = 0x100; addr + 4 <= length; addr += 4)
             {
-                uint a = (uint)Program.ROM.Data[addr + 3];
-                if (a != 0x08 && a != 0x09)
-                {//ポインタ以外無視する.
-                    continue;
-                }
-
-                a = Program.ROM.p32(addr);
-                if (!U.isSafetyOffset(a))
-                {//危険なポインタは無視
-                    continue;
-                }
+                uint pointer = Program.ROM.u32(addr);
+                if (!U.isSafetyPointer(pointer, Program.ROM)) continue;
+                uint a = pointer - RomAddressSpace.Base;
 
                 if (a < Program.ROM.RomInfo.compress_image_borderline_address)
                 {
@@ -809,23 +801,15 @@ namespace FEBuilderGBA
             TSA_Recomend.Items.Add("0(NONE)");
             PALETTE_Recomend.Items.Add("0(NONE)");
 
-            for (; p < end; p += 4)
+            for (; p + 4 <= end; p += 4)
             {
                 if (p == image_pointer)
                 {//自分自身
                     continue;
                 }
-                uint a = Program.ROM.Data[p+3];
-                if (a != 0x08 && a != 0x09)
-                {//探索を早くするため +3 がポインタマークでなければ切り捨て
-                    continue;
-                }
-
-                a = U.p32(Program.ROM.Data,p);
-                if (! U.isSafetyOffset(a))
-                {//危険なポインタなので無視
-                    continue;
-                }
+                uint pointer = Program.ROM.u32(p);
+                if (!U.isSafetyPointer(pointer, Program.ROM)) continue;
+                uint a = pointer - RomAddressSpace.Base;
                 if (a < Program.ROM.RomInfo.compress_image_borderline_address)
                 {
                     continue;
@@ -1122,7 +1106,7 @@ namespace FEBuilderGBA
             for (int checkRange = 4; checkRange <= 0xC; checkRange += 4)
             {
                 uint a = (uint)(addr + checkRange);
-                if (a + 4 >= length)
+                if (a + 4 > length)
                 {
                     break;
                 }
@@ -1153,19 +1137,12 @@ namespace FEBuilderGBA
             MakeIgnoreDictionnaryFromList(ignoreDic, list);
 
             string name = R._("圧縮データ");
-            uint length = (uint)Program.ROM.Data.Length - 4;
-            for (uint addr = 0x100; addr < length; addr += 4)
+            uint length = (uint)Program.ROM.Data.Length;
+            for (uint addr = 0x100; addr + 4 <= length; addr += 4)
             {
-                uint a = (uint)Program.ROM.Data[addr + 3];
-                if (a != 0x08 && a != 0x09)
-                {//ポインタ以外無視する.
-                    continue;
-                }
-                a = Program.ROM.p32(addr);
-                if (!U.isSafetyOffset(a))
-                {//危険なポインタは無視
-                    continue;
-                }
+                uint pointer = Program.ROM.u32(addr);
+                if (!U.isSafetyPointer(pointer, Program.ROM)) continue;
+                uint a = pointer - RomAddressSpace.Base;
                 if (a < Program.ROM.RomInfo.compress_image_borderline_address)
                 {
                     continue;
@@ -1250,7 +1227,7 @@ namespace FEBuilderGBA
                 return;
             }
 
-            if (ImageOption.SelectedIndex == 0 || ImageOption.SelectedIndex == 3)
+            if (ImageOption.SelectedIndex == 0 || ImageOption.SelectedIndex == 3 || ImageOption.SelectedIndex == 4)
             {//圧縮画像
                 byte[] image = LZ77.GetCompressDataLow(Program.ROM.Data
                     , U.toOffset(Image.Value));
@@ -1270,7 +1247,7 @@ namespace FEBuilderGBA
 
                 byte[] image2 = LZ77.GetCompressDataLow(Program.ROM.Data
                     , U.toOffset(Image2.Value));
-                if (image.Length > 0)
+                if (image2.Length > 0)
                 {
                     U.WriteAllBytes(savefilename + ".img2.dmp", image2);
                 }

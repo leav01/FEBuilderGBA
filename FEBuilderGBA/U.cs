@@ -2372,11 +2372,13 @@ namespace FEBuilderGBA
             }
             end -= (uint)4;
 
-            needaddr = U.toPointer(needaddr);
+            needaddr = RomAddressSpace.EncodePointer(needaddr, data.Length);
+            if (!RomAddressSpace.IsPointer(needaddr, data.Length)) return U.NOT_FOUND;
+            byte bank = (byte)(needaddr >> 24);
 
             for (uint i = start; i <= end; i+= 4)
             {
-                if ( data[i+3] == 0x08 || data[i+3] == 0x09 )
+                if (data[i+3] == bank)
                 {
                     if (U.u32(data, i) == needaddr)
                     {

@@ -18,50 +18,79 @@ namespace FEBuilderGBA
             }
         };
         Dictionary<uint,huffman_value_st> huffman_map;
-        uint tree_base;
-
         public FETextEncode()
         {
             MakeRepalceSPCode();
-            RebuildHuffmanMap();
+            huffman_map = BuildHuffmanMap(U.NOT_FOUND, 0);
         }
-        public void RebuildHuffmanMap()
+
+        internal static Dictionary<uint,huffman_value_st> BuildHuffmanMap(uint editedAddress, uint editedValue)
         {
-            if (Program.ROM.RomInfo.version == 0)
+            ROM rom = Program.ROM;
+            var codes = new Dictionary<uint,huffman_value_st>();
+            if (rom.RomInfo.version == 0)
             {
-                huffman_map = new Dictionary<uint, huffman_value_st>();
-                huffman_map[0] = new huffman_value_st();
-                return;
+                codes[0] = new huffman_value_st();
+                return codes;
             }
 
-            this.huffman_map = new Dictionary<uint, huffman_value_st>();
-            uint tree_data_base = Program.ROM.p32p(Program.ROM.RomInfo.mask_point_base_pointer);
-            this.tree_base = Program.ROM.p32(Program.ROM.RomInfo.mask_pointer);
-            make_huffman_map(tree_data_base, 1);
-
-            if (! this.huffman_map.ContainsKey(0))
-            {//終端文字列が辞書に存在しない.
-                throw new FETextDecode.FETextException(R._("text decoder table broken 0x{0}.this is broken rom.", U.ToHexString(tree_base)));
-            }
-
-            //EOF
-            huffman_value_st huffman_value = this.huffman_map[0];
-            if (Program.ROM.RomInfo.is_multibyte)
+            uint treeBase = rom.p32(rom.RomInfo.mask_pointer);
+            uint root = rom.p32p(rom.RomInfo.mask_point_base_pointer);
+            if (!U.isSafetyOffset(treeBase, rom))
             {
-                if (huffman_value.bitcount < 8)
+                throw InvalidTree(treeBase);
+            }
+            Func<uint,uint> readNode = delegate(uint addr)
+            {
+                if (!U.isSafetyOffset(addr, rom) || !RomAddressSpace.Contains((uint)rom.Data.Length, addr, 4))
                 {
-                    huffman_value.bitcount = 8;
-                    this.huffman_map[0] = huffman_value;
+                    throw InvalidTree(addr);
                 }
-            }
-            else
+                return addr == editedAddress ? editedValue : rom.u32(addr);
+            };
+            var active = new HashSet<uint>();
+            var finished = new HashSet<uint>();
+            AddHuffmanCodes(treeBase, root, readNode(root), 0, 0, readNode, codes, active, finished);
+
+            huffman_value_st terminator;
+            if (!codes.TryGetValue(0, out terminator))
             {
-                if (huffman_value.bitcount < 7)
-                {
-                    huffman_value.bitcount = 7;
-                    this.huffman_map[0] = huffman_value;
-                }
+                throw InvalidTree(root);
             }
+            terminator.bitcount = Math.Max(terminator.bitcount, (byte)(rom.RomInfo.is_multibyte ? 8 : 7));
+            codes[0] = terminator;
+            return codes;
+        }
+
+        static FETextDecode.FETextException InvalidTree(uint addr)
+        {
+            return new FETextDecode.FETextException(R._("text decoder table broken 0x{0}.this is broken rom.", U.ToHexString(addr)));
+        }
+
+        static void AddHuffmanCodes(uint treeBase, uint addr, uint node, uint bits, byte depth,
+            Func<uint,uint> readNode, Dictionary<uint,huffman_value_st> codes, HashSet<uint> active, HashSet<uint> finished)
+        {
+            if (finished.Contains(addr)) return;
+            if (depth >= 32 || !active.Add(addr)) throw InvalidTree(addr);
+            // The original left-to-right walk kept the last path to a repeated
+            // character. Visiting the right branch first preserves that choice
+            // and lets a shared subtree be processed only once.
+            for (int branch = 1; branch >= 0; branch--)
+            {
+                uint child = treeBase + ((node >> (16 * branch)) & 0xffff) * 4;
+                uint value = readNode(child);
+                uint path = bits | ((uint)branch << depth);
+                byte length = (byte)(depth + 1);
+                if ((value & 0x80000000) == 0)
+                {
+                    AddHuffmanCodes(treeBase, child, value, path, length, readNode, codes, active, finished);
+                    continue;
+                }
+                uint code = value & 0xffff;
+                if (!codes.ContainsKey(code)) codes.Add(code, new huffman_value_st(path, length));
+            }
+            active.Remove(addr);
+            finished.Add(addr);
         }
 
 		public String Encode(String str,out byte[] outByte) 
@@ -144,19 +173,6 @@ namespace FEBuilderGBA
 		{
             return Program.SystemTextEncoder.Decode(sjisstr, nowi, nexti - nowi);
 		}
-		byte countBitMinus1(uint bit)
-		{
-			byte n = 31;
-			for( ; n >= 0 ; n --)
-			{
-				if ( (bit & (1 << n)) > 0)
-				{
-					return n ;
-				}
-			}
-			return 0;
-		}
-
         int string_to_code_next(byte[] sjisstr,int nowi,out uint out_code)
 		{
 			if (sjisstr[nowi] == '@')
@@ -447,62 +463,6 @@ namespace FEBuilderGBA
             return 0;
         }
 
-
-		void make_huffman_map(uint tree_data,uint bit_deps)
-		{
-            if (!U.isSafetyOffset(this.tree_base))
-            {
-                this.huffman_map[0] = new huffman_value_st();
-                R.Error("make_huffman_map: Can not Load tree_base:{0}", U.ToHexString(this.tree_base));
-                Debug.Assert(false);
-                return;
-            }
-            if (!U.isSafetyOffset(tree_data))
-            {
-                this.huffman_map[0] = new huffman_value_st();
-                R.Error("make_huffman_map: Can not Load tree_data:{0}", U.ToHexString(tree_data));
-                Debug.Assert(false);
-                return;
-            }
-
-            for (uint i = 0; i < 2; i++)
-			{
-		        uint tree_ = (uint) Program.ROM.u16(tree_data + (i*2) );
-		        uint tree_next_data = this.tree_base	+	(tree_ * 4);
-                uint bit = (bit_deps << 1) + i;
-
-	            uint src_data = Program.ROM.u32(tree_next_data);
-			    if( (src_data & 0x80000000) > 0)
-	            {
-	                uint code = src_data & 0xFFFF;
-					byte  bitcount = (byte) countBitMinus1(bit);
-
-					huffman_value_st huffman_value = new huffman_value_st();
-
-                    huffman_value.bit = revBit(bit,(int)bitcount);
-					huffman_value.bitcount = bitcount;
-					this.huffman_map[code] = huffman_value;
-			    }
-			    else
-			    {
-					make_huffman_map(tree_next_data,bit);
-			    }
-			}
-		}
-        static uint revBit(uint bit, int n)
-        {
-            uint ret = 0;
-            int i = 0;
-            for (n = n - 1; n >= 0; n--, i++)
-            {
-                ret = ret << 1;
-                if ( (bit & (1 << i)) > 0)
-                {
-                    ret += 1;
-                }
-            }
-            return ret;
-        }
 
         //iw-ramにデータをおいている人がいるらしい.
         public static bool IsUnHuffmanPatch_IW_RAMPointer(uint pointer)
