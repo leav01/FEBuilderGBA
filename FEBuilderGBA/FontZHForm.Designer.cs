@@ -341,7 +341,6 @@
             this.ImportButton.TabIndex = 92;
             this.ImportButton.Text = "画像読込";
             this.ImportButton.UseVisualStyleBackColor = true;
-            this.ImportButton.Visible = false;
             this.ImportButton.Click += new System.EventHandler(this.ImportButton_Click);
             // 
             // ExportButton

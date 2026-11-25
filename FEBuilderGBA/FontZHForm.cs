@@ -31,6 +31,7 @@ namespace FEBuilderGBA
         public FontZHForm()
         {
             InitializeComponent();
+            this.FontWidth.Maximum = 255;
             this.ZoomComboBox.SelectedIndex = 2;
             this.FontType.SelectedIndex = 0;
             U.SetIcon(ExportButton, Properties.Resources.icon_arrow);
@@ -47,72 +48,48 @@ namespace FEBuilderGBA
             this.SearchChar.Text = "剑";          ///No Translate
         }
 
-        //フォントを探す.
-        static uint FindFontDataZH(uint topaddress
-            , uint sjis,out uint prevaddr
-            )
+        const uint PairSize = 84;
+        const uint DialogueSize = 44;
+        const uint ItemSize = PairSize - DialogueSize;
+        int bitmapWidth;
+        int bitmapHeight;
+        static readonly byte[] FontSelector = {
+            0x03,0x49,0x00,0x28,0x00,0xd1,0x2c,0x31,0x02,0x48,0x00,0x68,0x41,0x60,0x70,0x47
+        };
+
+        static uint GlyphOffset(uint code)
         {
-            return FindFontDataZH(topaddress, sjis, Program.ROM,out prevaddr);
+            uint lead = code & 255, trail = code >> 8;
+            uint last = Program.ROM.RomInfo.version == 6 ? 0x94u : 0x98u;
+            if (lead < 0x81 || lead > last || trail < 0x80 || trail > 0xff)
+                return U.NOT_FOUND;
+            return ((lead - 0x81) * 128 + trail - 0x80) * PairSize;
         }
 
-        static uint FindFontDataZH(uint topaddress
-            , uint sjis, ROM rom, out uint prevaddr
-            )
+        static uint GlyphAddress(bool item, uint code)
         {
-            prevaddr = U.NOT_FOUND;
-            if (!isZH())
-            {
-                Debug.Assert(false);
+            uint root = GetFontPointer(item);
+            uint offset = GlyphOffset(code);
+            uint length = item ? ItemSize : DialogueSize;
+            if (root == U.NOT_FOUND || offset == U.NOT_FOUND ||
+                (ulong)root + offset + length > (uint)Program.ROM.Data.Length)
                 return U.NOT_FOUND;
-            }
-            if (!U.isSafetyOffset(topaddress))
-            {
-                return U.NOT_FOUND;
-            }
-
-            uint sjis1 = ((sjis >> 8) & 0xff);
-            uint sjis2 = (sjis & 0xff);
-
-            uint list;
-            if (sjis1 == 0)
-            {//拡張 半角アルファベットフォント
-                sjis1 = 0x40;
-            }
-            else if (sjis1 < 0x1f)
-            {
-                //SJIS1バイト目が 0x1F より小さい コントロールコードにはフォントは存在しません
-                return U.NOT_FOUND;
-            }
-            uint codeA = sjis2;
-            uint codeB = sjis1;
-
-            if(codeA<0x81&&codeA>0x98&&codeB<0x80)
-            {//範囲外の場合
-                //探していたフォントは存在しない!
-                return U.NOT_FOUND;
-            }
-            codeA		-=	0x81;
-            codeA		*=	0x80;
-            codeB		-=	0x80;
-            codeB		+=	codeA;		//偏移字数 オフセット語
-            codeB		*=	0x54;		//字体大小 文字サイズ
-
-            //リストの元になるポインタへ移動.
-            list = topaddress + codeB;
-            prevaddr = list;
-            return list;
+            return root + offset;
         }
 
-        //フォントデータを読む.
-        static byte[] ReadFontDataZH(uint addr,out int width)
+        static bool Fits(bool item, int width, int height)
         {
-            width = (int)Program.ROM.u8(addr+2);
-            byte[] d = Program.ROM.getBinaryData(addr + 4, 40);
-            return d;
+            return width > 0 && width <= 16 && height > 0 && height <= 16
+                && (width * height + 3) / 4 <= (item ? ItemSize : DialogueSize) - 4;
         }
-        static uint ReadFontDataWidthOnlyZH(uint addr)
+
+        static Bitmap ReadBitmap(uint addr, bool item)
         {
-            return Program.ROM.u8(addr + 2);
+            int width = (int)Program.ROM.u8(addr);
+            int height = (int)Program.ROM.u8(addr + 1);
+            if (!Fits(item, width, height)) return null;
+            byte[] data = Program.ROM.getBinaryData(addr + 4, (uint)((width * height + 3) / 4));
+            return ImageUtil.ByteToImage4ZH(width, height, data, 0, GetFontColor(item));
         }
 
         public static Color ItemFontColor = Color.FromArgb(0x68, 0x88, 0xa8);
@@ -130,7 +107,6 @@ namespace FEBuilderGBA
 
             bool IsItemFont = this.FontType.SelectedIndex == 0;
 
-            uint fontlist_pointer = GetFontPointer(IsItemFont);
             PatchUtil.PRIORITY_CODE priorityCode = PatchUtil.SearchPriorityCode();
 
             Color bgcolor = GetFontColor(IsItemFont);
@@ -149,43 +125,29 @@ namespace FEBuilderGBA
                     search_char = U.ConvertMojiCharToUnitFast(this.FontSample.Text.Substring(i, 1), priorityCode);
                 }
 
-                uint prevaddr;
-                uint fontaddr = FindFontDataZH(fontlist_pointer, search_char, out prevaddr);
-                if (fontaddr == U.NOT_FOUND)
+                uint addr = GlyphAddress(IsItemFont, search_char);
+                if (addr == U.NOT_FOUND) continue;
+                int advance = (int)Program.ROM.u8(addr + 2);
+                Bitmap glyph;
+                if (this.FontSample.Text[i] == '@' && this.Address.Value == RomAddressSpace.Base + addr
+                    && this.SelectFontBitmapByte != null)
                 {
-                    continue;
+                    advance = (int)this.FontWidth.Value;
+                    glyph = ImageUtil.ByteToImage4ZH(bitmapWidth, bitmapHeight, SelectFontBitmapByte, 0, bgcolor);
                 }
-                int width;
-                byte[] fontbyte;
-                if (this.FontSample.Text[i] == '@')
+                else glyph = ReadBitmap(addr, IsItemFont);
+                if (glyph == null) continue;
+                using (glyph)
                 {
-                    width = (int)this.FontWidth.Value;
-                    fontbyte = this.SelectFontBitmapByte;
+                    fontSampleBitmap.Palette = glyph.Palette;
+                    ImageUtil.BitBlt(fontSampleBitmap, drawwidth, 0, glyph.Width, glyph.Height, glyph, 0, 0);
                 }
-                else
-                {
-                    fontbyte = ReadFontDataZH(fontaddr, out width);
-                }
-
-                if (width <= 0 || fontbyte == null)
-                {
-                    continue;
-                }
-                Bitmap bitmap;
-                if (IsItemFont)
-                {
-                    bitmap = ImageUtil.ByteToImage4ZH(width+1, 0xD, fontbyte, 0, bgcolor);
-                }
-                else
-                {
-                    bitmap = ImageUtil.ByteToImage4ZH(width, 0xD, fontbyte, 0, bgcolor);
-                }
-                
-                fontSampleBitmap.Palette = bitmap.Palette;
-                ImageUtil.BitBlt(fontSampleBitmap, drawwidth, 0, width, 16, bitmap, 0, 0);
-                drawwidth += width;
+                drawwidth += advance;
             }
+            Image previous = FontPictureBox.Image;
             FontPictureBox.Image = U.Zoom(fontSampleBitmap, ZoomComboBox.SelectedIndex);
+            if (previous != null) previous.Dispose();
+            if (FontPictureBox.Image != fontSampleBitmap) fontSampleBitmap.Dispose();
         }
 
         //検索して表示
@@ -194,31 +156,22 @@ namespace FEBuilderGBA
             PatchUtil.PRIORITY_CODE priorityCode = PatchUtil.SearchPriorityCode();
             uint search_char = U.ConvertMojiCharToUnitFast(this.SearchChar.Text, priorityCode);
 
-            uint fontlist_pointer = GetFontPointer(this.FontType.SelectedIndex == 0);
-
-            uint prevaddr;
-            uint fontaddr = FindFontDataZH(fontlist_pointer, search_char, out prevaddr);
-            if (fontaddr == U.NOT_FOUND)
+            bool item = this.FontType.SelectedIndex == 0;
+            uint addr = GlyphAddress(item, search_char);
+            this.SelectFontBitmapByte = null;
+            this.Address.Value = 0;
+            if (addr != U.NOT_FOUND)
             {
-                U.ForceUpdate(this.FontWidth, 0);
-                this.SelectFontBitmapByte = null;
-                this.Address.Value = 0;
-
-                R.ShowWarning(R._("フォント:{0} が見つかりませんでした。"), this.SearchChar.Text);
+                bitmapWidth = (int)Program.ROM.u8(addr);
+                bitmapHeight = (int)Program.ROM.u8(addr + 1);
+                if (Fits(item, bitmapWidth, bitmapHeight))
+                    this.SelectFontBitmapByte = Program.ROM.getBinaryData(addr + 4, (uint)((bitmapWidth * bitmapHeight + 3) / 4));
+                this.Address.Value = RomAddressSpace.Base + addr;
             }
-            else
-            {
-                int width;
-                this.SelectFontBitmapByte = ReadFontDataZH(fontaddr, out width);
-
-                if (width >= 30)
-                {//たまにでかい値が来る時があるらしい.
-                    width = 30;
-                }
-                U.ForceUpdate(this.FontWidth, width);
-                this.Address.Value = U.toPointer(fontaddr);
-            }
-
+            ImportButton.Enabled = addr != U.NOT_FOUND;
+            WriteButton.Enabled = SelectFontBitmapByte != null;
+            ExportButton.Enabled = WriteButton.Enabled;
+            U.ForceUpdate(this.FontWidth, addr == U.NOT_FOUND ? 0 : Program.ROM.u8(addr + 2));
             DrawFonts();
         }
 
@@ -226,73 +179,25 @@ namespace FEBuilderGBA
         {
             DrawFonts();
         }
-        static byte[] MakeNewFontDataZH(uint moji, uint width, byte[] SelectFontBitmapByte)
-        {
-            byte[] newFontData = new byte[4 + 40];
-
-            U.write_u8(newFontData, 0, 0xD); //moji2バイト目
-            U.write_u8(newFontData, 1, width);
-            U.write_u8(newFontData, 2, 0xD); //高さ?
-            U.write_u8(newFontData, 3, 0); //??
-            U.write_range(newFontData, 4, SelectFontBitmapByte); //40バイト書き込み
-
-            return newFontData;
-        }
-
         private void WriteButton_Click(object sender, EventArgs e)
         {
-            if (this.SelectFontBitmapByte == null || this.SelectFontBitmapByte.Length != 40)
-            {
+            bool item = this.FontType.SelectedIndex == 0;
+            uint code = U.ConvertMojiCharToUnitFast(this.SearchChar.Text, PatchUtil.SearchPriorityCode());
+            uint addr = GlyphAddress(item, code);
+            if (addr == U.NOT_FOUND || this.Address.Value != RomAddressSpace.Base + addr
+                || !Fits(item, bitmapWidth, bitmapHeight) || SelectFontBitmapByte == null
+                || SelectFontBitmapByte.Length != (bitmapWidth * bitmapHeight + 3) / 4)
                 return;
-            }
-
-            string undo_name = "FONT " + this.SearchChar.Text;
-            PatchUtil.PRIORITY_CODE priorityCode = PatchUtil.SearchPriorityCode();
-            uint search_char = U.ConvertMojiCharToUnitFast(this.SearchChar.Text, priorityCode);
-
-            uint fontlist_pointer = GetFontPointer(this.FontType.SelectedIndex == 0);
-
-            uint width = (uint)this.FontWidth.Value;
-            bool isItemFont = this.FontType.SelectedIndex == 0;
-            if (isItemFont)
-            {//なぜか中国語フォントでは、アイテムフォントは幅+1しないといけない
-                width = width - 1;
-            }
-
-            uint prevaddr;
-            uint fontaddr = FindFontDataZH(fontlist_pointer, search_char, out prevaddr);
-            if (fontaddr == U.NOT_FOUND)
-            {//末尾に追加.
-                if (prevaddr == U.NOT_FOUND)
-                {//このフォントはルールにより登録できない..
-                    return;
-                }
-
-                byte[] newFontData = MakeNewFontDataZH(search_char
-                    , width
-                    , this.SelectFontBitmapByte
-                    );
-
-                Undo.UndoData undodata = Program.Undo.NewUndoData(undo_name);
-
-                uint newaddr = InputFormRef.AppendBinaryData(newFontData, undodata);
-                if (newaddr == U.NOT_FOUND)
-                {//エラー
-                    return;
-                }
-
-                //ひとつ前のフォントリストのポインタを、現在追加した最後尾にすげかえる.
-                Program.ROM.write_u32(prevaddr, U.toPointer(newaddr), undodata);
-                fontaddr = newaddr;
-            }
-            else
-            {//更新
-                Program.Undo.Push(undo_name, fontaddr, 4 + 40);
-                Program.ROM.write_u8(fontaddr + 1, width);
-                Program.ROM.write_range(fontaddr + 8, this.SelectFontBitmapByte); //40バイト書き込み
-            }
-            this.Address.Value = U.toPointer(fontaddr);
-            InputFormRef.ShowWriteNotifyAnimation(this, fontaddr);
+            byte[] bytes = Program.ROM.getBinaryData(addr, (uint)SelectFontBitmapByte.Length + 4);
+            bytes[0] = (byte)bitmapWidth;
+            bytes[1] = (byte)bitmapHeight;
+            bytes[2] = (byte)this.FontWidth.Value;
+            Array.Copy(SelectFontBitmapByte, 0, bytes, 4, SelectFontBitmapByte.Length);
+            if (Program.ROM.CompareByte(addr,bytes)) return;
+            var undo = Program.Undo.NewUndoData("FONT " + this.SearchChar.Text);
+            Program.ROM.write_range(addr,bytes,undo);
+            Program.Undo.Push(undo);
+            InputFormRef.ShowWriteNotifyAnimation(this, addr);
         }
 
         private void FontForm_Load(object sender, EventArgs e)
@@ -307,30 +212,9 @@ namespace FEBuilderGBA
         }
         public static Bitmap DrawFont(uint search_char, bool IsItemFont, out int out_width)
         {
-            uint fontlist_pointer = GetFontPointer(IsItemFont);
-            Color bgcolor = GetFontColor(IsItemFont);
-
-            uint prevaddr;
-            uint fontaddr = FindFontDataZH(fontlist_pointer, search_char, out prevaddr);
-            if (fontaddr == U.NOT_FOUND)
-            {
-                out_width = 0;
-                return null;
-            }
-
-            byte[] fontbyte = ReadFontDataZH(fontaddr, out out_width);
-
-            Bitmap bitmap;
-            if (IsItemFont)
-            {
-                bitmap = ImageUtil.ByteToImage4ZH(out_width + 1, 0xD, fontbyte, 0, bgcolor);
-            }
-            else
-            {
-                bitmap = ImageUtil.ByteToImage4ZH(out_width, 0xD, fontbyte, 0, bgcolor);
-            }
-           
-            return bitmap;
+            uint addr = GlyphAddress(IsItemFont, search_char);
+            out_width = addr == U.NOT_FOUND ? 0 : (int)Program.ROM.u8(addr + 2);
+            return addr == U.NOT_FOUND ? null : ReadBitmap(addr, IsItemFont);
         }
 
         private void ExportButton_Click(object sender, EventArgs e)
@@ -363,44 +247,26 @@ namespace FEBuilderGBA
             }
 
             bool IsItemFont = (this.FontType.SelectedIndex == 0);
-            int w = (int)FontWidth.Value;
-
-            Color bgcolor = GetFontColor(IsItemFont);
-            Bitmap paletteHint;
-            if (IsItemFont)
+            uint code = U.ConvertMojiCharToUnitFast(this.SearchChar.Text, PatchUtil.SearchPriorityCode());
+            uint addr = GlyphAddress(IsItemFont, code);
+            if (addr == U.NOT_FOUND || this.Address.Value != RomAddressSpace.Base + addr) return;
+            using (Bitmap hint = ImageUtil.ByteToImage4ZH(1, 1, new byte[1], 0, GetFontColor(IsItemFont)))
+            using (Bitmap image = ImageUtil.LoadAndCheckPaletteUI(this, hint, 0, 0))
             {
-                paletteHint = ImageUtil.ByteToImage4ZH(w + 1, 0xD, new byte[64], 0, bgcolor);
+                if (image == null) return;
+                if (!Fits(IsItemFont, image.Width, image.Height))
+                {
+                    R.ShowStopError("The image does not fit in this Chinese font record.");
+                    return;
+                }
+                bitmapWidth = image.Width;
+                bitmapHeight = image.Height;
+                SelectFontBitmapByte = ImageUtil.Image4ToByteZH(image, bitmapWidth);
+                if (FontWidth.Value == 0) U.ForceUpdate(FontWidth,(uint)bitmapWidth);
+                WriteButton.Enabled = true;
+                WriteButton.PerformClick();
+                SearchButton.PerformClick();
             }
-            else
-            {
-                paletteHint = ImageUtil.ByteToImage4ZH(w, 0xD, new byte[64], 0, bgcolor);
-            }
-
-            Bitmap bitmap = ImageUtil.LoadAndCheckPaletteUI(this
-                , paletteHint
-                , 0, 0);
-            if (bitmap == null)
-            {
-                return;
-            }
-
-            uint width = (uint)bitmap.Width;
-
-            //画像
-            if (IsItemFont)
-            {
-                this.SelectFontBitmapByte = ImageUtil.Image4ToByteZH(bitmap, (int)width + 1);
-            }
-            else
-            {
-                this.SelectFontBitmapByte = ImageUtil.Image4ToByteZH(bitmap, (int)width);
-            }
-            U.ForceUpdate(this.FontWidth, width);
-
-            //画像等データの書き込み
-            WriteButton.PerformClick();
-            //即検索
-            SearchButton.PerformClick();
         }
 
         private void SearchChar_KeyDown(object sender, KeyEventArgs e)
@@ -426,47 +292,22 @@ namespace FEBuilderGBA
         }
         public static uint GetFontPointer(bool IsItemFont,ROM rom)
         {
-            Debug.Assert(isZH());
-            if (rom.RomInfo.version == 6)
+            uint literal;
+            switch (rom.RomInfo.version)
             {
-                if (IsItemFont)
-                {
-                    //セリフ
-                    return 0x58ef54;
-                }
-                else
-                {
-                    //アイテム
-                    return 0x58ef28;
-                }
+                case 6: literal = 0x5714; break;
+                case 7: literal = 0x52f0; break;
+                case 8: literal = 0x3c34; break;
+                default: return U.NOT_FOUND;
             }
-            if (rom.RomInfo.version == 7)
-            {
-                if (IsItemFont)
-                {
-                    //セリフ
-                    return 0xbc06c4;
-                }
-                else
-                {
-                    //アイテム
-                    return 0xbc0698;
-                }
-            }
-            if (rom.RomInfo.version == 8)
-            {
-                if (IsItemFont)
-                {
-                    //セリフ
-                    return 0x578020;
-                }
-                else
-                {
-                    //アイテム
-                    return 0x577ff4;
-                }
-            }
-            return 0;
+            if (!rom.RomInfo.is_multibyte || literal + 4 > rom.Data.Length
+                || !rom.CompareByte(literal - 16, FontSelector))
+                return U.NOT_FOUND;
+            uint pointer = rom.u32(literal);
+            if (!U.isSafetyPointer(pointer,rom)) return U.NOT_FOUND;
+            uint offset = pointer - RomAddressSpace.Base;
+            if ((offset & 3) != 0 || (ulong)offset + PairSize > (uint)rom.Data.Length) return U.NOT_FOUND;
+            return offset + (IsItemFont ? DialogueSize : 0);
         }
         public static uint GetFontPointer(bool IsItemFont)
         {
@@ -476,7 +317,6 @@ namespace FEBuilderGBA
         //フォントで描画した場合の幅を求める.
         public static int[] MeasureTextWidthOneLineInts(string str, bool IsItemFont)
         {
-            uint fontlist_pointer = GetFontPointer(IsItemFont);
             PatchUtil.PRIORITY_CODE priorityCode = PatchUtil.SearchPriorityCode();
 
             int[] widths = new int[str.Length];
@@ -485,14 +325,8 @@ namespace FEBuilderGBA
                 string one = str.Substring(i, 1);
                 uint search_char = U.ConvertMojiCharToUnitFast(one, priorityCode);
 
-                uint prevaddr;
-                uint fontaddr = FindFontDataZH(fontlist_pointer, search_char, out prevaddr);
-                if (fontaddr == U.NOT_FOUND)
-                {//フォントがない.
-                    continue;
-                }
-
-                ReadFontDataZH(fontaddr, out widths[i]);
+                uint addr = GlyphAddress(IsItemFont, search_char);
+                if (addr != U.NOT_FOUND) widths[i] = (int)Program.ROM.u8(addr + 2);
             }
             return widths;
         }
@@ -553,10 +387,8 @@ namespace FEBuilderGBA
                     }
                 }
                 
-                uint codeA = p.Value & 0xff;
-                uint codeB = (p.Value>>8) & 0xff;
-                uint codeBB = CalcCodeB(codeA,codeB);
-                codeBMap[codeBB] = p.Key;
+                uint offset = GlyphOffset(p.Value);
+                if (offset != U.NOT_FOUND) codeBMap[offset] = p.Key;
             }
             return codeBMap;
         }
@@ -567,19 +399,12 @@ namespace FEBuilderGBA
             string name = isItemFont ? "FontItem" : "FontText";
             uint topaddress = GetFontPointer(isItemFont);
 
-            //中国語は、直参照形式.
-            //struct{
-            //	byte	unk1;		0D nazo
-            //	byte	width;		0C <- たぶん幅 しかし+1 しないといけない
-            //	byte	unk2;		0D <- 高さ?
-            //	byte	unk3;		00
-            //} //sizeof()==8
-            //+40byte bitmap(4pp)
-            const uint fontSize = (4 + 40);
-
+            if (topaddress == U.NOT_FOUND) return;
+            uint fontSize = isItemFont ? ItemSize : DialogueSize;
             foreach (var p in codeBMap)
             {
                 uint addr = topaddress + p.Key;
+                if ((ulong)addr + fontSize > (uint)Program.ROM.Data.Length) continue;
                 FEBuilderGBA.Address.AddAddress(list, addr
                     , fontSize
                     , U.NOT_FOUND
@@ -631,7 +456,10 @@ namespace FEBuilderGBA
             if (dr == System.Windows.Forms.DialogResult.Yes)
             {
                 //画像
-                this.SelectFontBitmapByte = ImageUtil.Image4ToByteZH(autogen, font_width);
+                if (!Fits(isItemFont, font_width, autogen.Height)) return;
+                bitmapWidth = font_width;
+                bitmapHeight = autogen.Height;
+                this.SelectFontBitmapByte = ImageUtil.Image4ToByteZH(autogen, bitmapWidth);
                 U.ForceUpdate(this.FontWidth, font_width);
 
                 //画像等データの書き込み
@@ -718,7 +546,6 @@ namespace FEBuilderGBA
             List<Address> list = new List<Address>();
             MakeAllDataLengthInner(isItemFont, ref list, codeBMap);
             PatchUtil.PRIORITY_CODE priorityCode = PatchUtil.SearchPriorityCode();
-            Color bgcolor = GetFontColor(isItemFont);
             StringBuilder sb = new StringBuilder();
 
             foreach (Address a in list)
@@ -734,30 +561,16 @@ namespace FEBuilderGBA
                     continue;
                 }
 
-                int width;
-                byte[] fontbyte = ReadFontDataZH(a.Addr, out width);
-                if (width == 0)
-                {
-                    continue;
-                }
+                int width = (int)Program.ROM.u8(a.Addr + 2);
                 string ch = GetFontCharFromExportName(a.Info);
-                if (ch == "")
-                {
-                    continue;
-                }
+                if (ch == "" || width == 0) continue;
                 uint hex = U.ConvertMojiCharToUnitFast(ch, priorityCode);
-                string type = (isItemFont ? "item" : "text");
-
+                string type = isItemFont ? "item" : "text";
                 Bitmap bitmap;
-                if (isItemFont)
+                using (Bitmap glyph = ReadBitmap(a.Addr, isItemFont))
                 {
-                    bitmap = ImageUtil.ByteToImage4ZH(width + 1, 0xD, fontbyte, 0, bgcolor);
-                    bitmap = ConvertVanillaFontSizeBitmap(bitmap, 2);
-                }
-                else
-                {
-                    bitmap = ImageUtil.ByteToImage4ZH(width, 0xD, fontbyte, 0, bgcolor);
-                    bitmap = ConvertVanillaFontSizeBitmap(bitmap, 1);
+                    if (glyph == null) continue;
+                    bitmap = ConvertVanillaFontSizeBitmap(glyph, isItemFont ? 2 : 1);
                 }
 
                 ImageUtil.BlackOutUnnecessaryColors(bitmap, 1);
@@ -800,15 +613,6 @@ namespace FEBuilderGBA
             ImageUtil.BitBlt(bitmap, 0, shiftHeight, 16, 16, zhFont, 0, 0);
 
             return bitmap;
-        }
-        static uint CalcCodeB(uint codeA, uint codeB)
-        {
-            codeA -= 0x81;
-            codeA *= 0x80;
-            codeB -= 0x80;
-            codeB += codeA;		//偏移字数 オフセット語
-            codeB *= 0x54;		//字体大小 文字サイズ
-            return codeB;
         }
 
     }

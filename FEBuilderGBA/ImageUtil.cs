@@ -156,54 +156,11 @@ namespace FEBuilderGBA
             BitmapData bmpData = pic.LockBits(rect, ImageLockMode.ReadWrite, pic.PixelFormat);
             IntPtr adr = bmpData.Scan0;
 
-            int length = image_pos + ((width * height) / 4);
-            length = Math.Min(length, image.Length);
-
-            int x = 0;
-            int y = 0;
-            for (int i = image_pos; i < length; i++)
+            int pixels = Math.Min(width * height, (image.Length - image_pos) * 4);
+            for (int n = 0; n < pixels; n++)
             {
-                byte a = image[i];
-                byte a0 = (byte)(a & 0x03);
-                byte a1 = (byte)((a >> 2) & 0x03);
-                byte a2 = (byte)((a >> 4) & 0x03);
-                byte a3 = (byte)((a >> 6) & 0x03);
-
-                if (a0 > 0)
-                    Marshal.WriteByte(adr, (x) + bmpData.Stride * y, a0);
-                x++; //中国語版の場合、バイト列は4バイト単位とは限らない
-                if (x >= width)
-                {
-                    x = 0;
-                    y++;
-                }
-                
-                if (a1 > 0)
-                    Marshal.WriteByte(adr, (x) + bmpData.Stride * y, a1);
-                x++; //中国語版の場合、バイト列は4バイト単位とは限らない
-                if (x >= width)
-                {
-                    x = 0;
-                    y++;
-                }
-
-                if (a2 > 0)
-                    Marshal.WriteByte(adr, (x) + bmpData.Stride * y, a2);
-                x++; //中国語版の場合、バイト列は4バイト単位とは限らない
-                if (x >= width)
-                {
-                    x = 0;
-                    y++;
-                }
-
-                if (a3 > 0)
-                    Marshal.WriteByte(adr, (x) + bmpData.Stride * y, a3);
-                x++; //中国語版の場合、バイト列は4バイト単位とは限らない
-                if (x >= width)
-                {
-                    x = 0;
-                    y++;
-                }
+                int index = (image[image_pos + n / 4] >> (2 * (n % 4))) & 3;
+                Marshal.WriteByte(adr, n % width + bmpData.Stride * (n / width), (byte)index);
             }
             pic.UnlockBits(bmpData);
             return pic;
@@ -211,45 +168,21 @@ namespace FEBuilderGBA
         //中国語 FONT用 4色のインポート 16x16
         public static byte[] Image4ToByteZH(Bitmap bitmap, int font_width_hint)
         {
-            byte[] data = new byte[40];
-
-            Rectangle rect = new Rectangle(new Point(), bitmap.Size);
-            BitmapData bmpData = bitmap.LockBits(rect, ImageLockMode.ReadWrite, bitmap.PixelFormat);
-            IntPtr adr = bmpData.Scan0;
-
-            int height = bitmap.Height;
-            int width = Math.Min(bitmap.Width , font_width_hint);
-
-            int nn = 0;
-            for (int y = 0; y < height; y++)
+            int width = Math.Min(bitmap.Width, font_width_hint);
+            byte[] data = new byte[(width * bitmap.Height + 3) / 4];
+            var bounds = new Rectangle(Point.Empty, bitmap.Size);
+            BitmapData bits = bitmap.LockBits(bounds, ImageLockMode.ReadOnly, PixelFormat.Format8bppIndexed);
+            try
             {
-                int n = 0;
-                byte one = 0;
-                for (int x = 0; x < width; x++)
-                {
-                    byte a = Marshal.ReadByte(adr, x + bmpData.Stride * y);
-                    a = (byte)(a & 0x03);
-                    a = (byte)(a << (n * 2));
-                    one = (byte)(one | a);
-                    n++;
-                    if (n >= 4)
+                for (int y = 0; y < bitmap.Height; y++)
+                    for (int x = 0; x < width; x++)
                     {
-                        data[nn++] = one;
-                        n = 0;
-                        one = 0;
-
-                        if (nn >= 40)
-                        {
-                            break;
-                        }
+                        int n = y * width + x;
+                        int index = Marshal.ReadByte(bits.Scan0, y * bits.Stride + x) & 3;
+                        data[n / 4] |= (byte)(index << (2 * (n % 4)));
                     }
-                }
-                if (nn >= 40)
-                {
-                    break;
-                }
             }
-            bitmap.UnlockBits(bmpData);
+            finally { bitmap.UnlockBits(bits); }
             return data;
         }
 
