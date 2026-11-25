@@ -51,7 +51,7 @@ namespace FEBuilderGBA
             }
 
             ToolTranslateROM trans = new ToolTranslateROM();
-            trans.CheckTextImportPatch(true,true);
+            if (!trans.CheckTextImportPatch(true,true)) return;
 
 
             Undo.UndoData undodata = Program.Undo.NewUndoData("Import Translate file");
@@ -271,9 +271,14 @@ namespace FEBuilderGBA
 
         private void SimpleFireButton_Click(object sender, EventArgs e)
         {
+            RunSimpleTranslation();
+        }
+
+        private bool RunSimpleTranslation()
+        {
             if (InputFormRef.IsPleaseWaitDialog(this))
             {//2重割り込み禁止
-                return;
+                return false;
             }
 
             //翻訳言語
@@ -284,11 +289,11 @@ namespace FEBuilderGBA
             string extrafontrom = ExtraFontToROMFilename.Text;
             if (from == to)
             {
-                return;
+                return false;
             }
 
             ToolTranslateROM trans = new ToolTranslateROM();
-            trans.ApplyTranslatePatch(to);
+            if (!trans.ApplyTranslatePatch(to)) return false;
 
             Undo.UndoData undodata = Program.Undo.NewUndoData("Import TransFile Simple");
 
@@ -323,6 +328,7 @@ namespace FEBuilderGBA
 
             R.ShowOK("完了");
             this.Close();
+            return true;
         }
 
         private void SimpleTranslateToTranslateDataFilenameButton_Click(object sender, EventArgs e)
@@ -384,7 +390,7 @@ namespace FEBuilderGBA
             {
                 string to = U.InnerSplit(f.Translate_to.Text, "=", 0);
                 ToolTranslateROM trans = new ToolTranslateROM();
-                trans.ApplyTranslatePatch(to);
+                if (!trans.ApplyTranslatePatch(to)) return 1;
 
                 f.tabControl1.SelectedIndex = 1;
                 f.ImportFontButton_Click(f, new EventArgs());
@@ -396,11 +402,12 @@ namespace FEBuilderGBA
                 {
                     f.SimpleTranslateToTranslateDataFilename.Text = text;
                 }
-                f.SimpleFireButton_Click(f, new EventArgs());
+                if (!f.RunSimpleTranslation()) return 1;
             }
             if (Program.ROM.Modified)
             {
                 MainFormUtil.SaveForce(f);
+                if (Program.ROM.Modified) return 1;
             }
 
             return 0;

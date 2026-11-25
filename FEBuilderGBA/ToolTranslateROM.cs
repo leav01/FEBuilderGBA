@@ -166,10 +166,6 @@ namespace FEBuilderGBA
             }
             Program.ROM.write_p32( U.toOffset(pointer), newaddr, undodata);
         }
-        void ApplyAntiHuffmanPatch()
-        {
-            HowDoYouLikePatchForm.CheckAndShowPopupDialog(HowDoYouLikePatchForm.TYPE.Anti_Huffman_By_Translate);
-        }
         void ApplyDrawFontPatch()
         {
             HowDoYouLikePatch2Form.CheckAndShowPopupDialog(HowDoYouLikePatch2Form.TYPE.DrawFont_By_Translate);
@@ -179,9 +175,12 @@ namespace FEBuilderGBA
             HowDoYouLikePatchForm.CheckAndShowPopupDialog(HowDoYouLikePatchForm.TYPE.StatusToLocalization);
         }
 
-        public void CheckTextImportPatch(bool checkDrawFontPatch, bool checkLocalizationPatch)
+        public bool CheckTextImportPatch(bool checkDrawFontPatch, bool checkLocalizationPatch)
         {
-            ApplyAntiHuffmanPatch();
+            if (!HowDoYouLikePatchForm.CheckAndShowPopupDialog(HowDoYouLikePatchForm.TYPE.Anti_Huffman_By_Translate))
+            {
+                return false;
+            }
             if (checkDrawFontPatch)
             {
                 ApplyDrawFontPatch();
@@ -190,16 +189,18 @@ namespace FEBuilderGBA
             {
                 ApplyStatusToLocalizationPatch();
             }
+            return true;
         }
 
 
         //パッチの適用
-        public void ApplyTranslatePatch(string to)
+        public bool ApplyTranslatePatch(string to)
         {
-            this.CheckTextImportPatch(true, true);
+            if (!this.CheckTextImportPatch(true, true)) return false;
             //メニューのサイズを調整する
             this.ChangeMainMenuWidth(to);
             this.ChangeStatusScreenSkill(to);
+            return true;
         }
 
         public bool ImportAllText(Form self, Undo.UndoData undodata)

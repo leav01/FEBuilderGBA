@@ -2772,7 +2772,7 @@ namespace FEBuilderGBA
         private void Import_Click(object sender, EventArgs e)
         {
             ToolTranslateROM trans = new ToolTranslateROM();
-            trans.CheckTextImportPatch(false, false);
+            if (!trans.CheckTextImportPatch(false, false)) return;
 
             Undo.UndoData undodata = Program.Undo.NewUndoData("Import Textfile");
             bool r = trans.ImportAllText(this, undodata);
