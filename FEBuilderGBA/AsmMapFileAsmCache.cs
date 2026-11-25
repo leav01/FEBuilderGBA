@@ -617,31 +617,18 @@ namespace FEBuilderGBA
                 return;
             }
 
-            if (Application.OpenForms.Count <= 0)
-            {//通知するべきフォームがない.
-                return;
-            }
-            Form f = Application.OpenForms[0];
-            if (f == null || f.IsDisposed)
+            // The cache worker may finish while the UI is opening or closing.
+            // Notify a live window without constructing a form on this thread.
+            var self = Application.OpenForms["MainSimpleMenuForm"] as MainSimpleMenuForm;
+            if (self == null || self.IsDisposed || !self.IsHandleCreated)
             {
                 return;
             }
 
             this.IsFELintInvoke = true;
-            f = Program.MainForm();
-            if (f is MainSimpleMenuForm && f.IsDisposed == false)
-            {//メインフォームへ通知
-                try
-                {
-                    MainSimpleMenuForm self = (MainSimpleMenuForm)f;
-                    self.Invoke(new FELintUpdateDelegate(self.FELintUpdateCallback));
-                }
-                catch (Exception e)
-                {
-                    Log.Error(e.ToString());
-                }
-            }
-            this.IsFELintInvoke = false;
+            try { self.Invoke(new FELintUpdateDelegate(self.FELintUpdateCallback)); }
+            catch (Exception e) { Log.Error(e.ToString()); }
+            finally { this.IsFELintInvoke = false; }
         }
         //FELintの結果をInvokeしたときに、Joinで終了待ちすると、デッドロックするので、回避するプロセスを入れる.
         bool IsFELintInvoke = false;

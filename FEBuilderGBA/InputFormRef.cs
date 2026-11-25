@@ -8767,9 +8767,9 @@ namespace FEBuilderGBA
 
         public static void UpdateAllTextID(uint textid)
         {
-            foreach (var pair in Forms)
+            foreach (var entry in new List<FormSt>(Forms.Values))
             {
-                Form f = pair.Value.Form;
+                Form f = entry.Form;
                 if (f.IsDisposed)
                 {
                     continue;
@@ -8832,9 +8832,9 @@ namespace FEBuilderGBA
                 return;
             }
 
-            foreach (var pair in Forms)
+            foreach (var entry in new List<FormSt>(Forms.Values))
             {
-                Form f = pair.Value.Form;
+                Form f = entry.Form;
                 if (f.IsDisposed)
                 {
                     continue;
@@ -9288,9 +9288,10 @@ namespace FEBuilderGBA
         //すべてのフォームを再描画する.
         public static void InvalidateALLForms()
         {
-            foreach(var pair in Forms)
+            foreach (var entry in new List<FormSt>(Forms.Values))
             {
-                Form f = pair.Value.Form;
+                Form f = entry.Form;
+                if (f.IsDisposed || f.Disposing) continue;
                 ReColor(f);
                 f.Refresh();
             }
