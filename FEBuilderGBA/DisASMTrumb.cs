@@ -228,6 +228,7 @@ namespace FEBuilderGBA
 
                 case (0x1D << 11): //Format19
                 case (0x1E << 11): //Format19
+                    if (!RomAddressSpace.Contains(length, pos, 4)) break;
                     return Format19(bin, pos, a, vm );
             }
 

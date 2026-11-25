@@ -204,10 +204,11 @@ namespace FEBuilderGBA
             Debug.Assert(r == 10);
         }
 
-        static Dictionary<uint, int> MakeAllStructMapping(List<Address> structlist)
+        static int[] MakeAllStructMapping(List<Address> structlist)
         {
-            //Dictionary<uint, Address> としたいが容量不足になるので、ポインタのように場所だけ記録します
-            Dictionary<uint, int> dic = new Dictionary<uint, int>(Program.ROM.Data.Length);
+            uint limit = (uint)Program.ROM.Data.Length;
+            // All keys are halfword offsets. Zero is empty, and the earliest range wins.
+            int[] entries = new int[(limit + 1) / 2];
             
             for (int i = 0; i < structlist.Count; i++)
             {
@@ -218,13 +219,11 @@ namespace FEBuilderGBA
                 }
 
                 uint addr = U.Padding2Before(a.Addr);
-                uint length = addr + a.Length;
-                for (; addr < length; addr += 2)
+                if (addr >= limit) continue;
+                uint end = addr + Math.Min(limit - addr, a.Length);
+                for (; addr < end; addr += 2)
                 {
-                    if (!dic.ContainsKey(addr))
-                    {
-                        dic.Add(addr, i);
-                    }
+                    if (entries[addr / 2] == 0) entries[addr / 2] = i + 1;
                 }
             }
             for (int i = 0; i < structlist.Count; i++)
@@ -235,16 +234,11 @@ namespace FEBuilderGBA
                     continue;
                 }
                 uint addr = U.Padding2Before(a.Pointer);
-                if (!dic.ContainsKey(addr))
-                {
-                    dic.Add(addr, i);
-                }
-                if (!dic.ContainsKey(addr + 2))
-                {
-                    dic.Add(addr + 2, i);
-                }
+                if (addr >= limit) continue;
+                if (entries[addr / 2] == 0) entries[addr / 2] = i + 1;
+                if (limit - addr > 2 && entries[addr / 2 + 1] == 0) entries[addr / 2 + 1] = i + 1;
             }
-            return dic;
+            return entries;
         }
         static void UnpackBINByCode(List<Address> structlist)
         {
@@ -346,11 +340,10 @@ namespace FEBuilderGBA
                 U.ReleaseMemory(wait);
                 wait.DoEvents(R._("データを準備中..."));
                 //探索を早くするために、データをアドレスへマッピングする. メモリを大量に使うが早い.
-                Dictionary<uint, int> lookupStructMap = MakeAllStructMapping(structlist);
+                int[] lookupStructMap = MakeAllStructMapping(structlist);
 
                 uint nextDoEvents = 0;
                 bool prevPointer = false; //ひとつ前がポインタだった
-                int matchAddressPoint;
                 DisassemblerTrumb.VM vm = new DisassemblerTrumb.VM();
                 while (addr < limit)
                 {
@@ -360,20 +353,28 @@ namespace FEBuilderGBA
                         nextDoEvents = addr + 0xfff;
                     }
 
-                    if (lookupStructMap.TryGetValue(addr, out matchAddressPoint))
+                    uint remaining = limit - addr;
+                    if (remaining == 1)
                     {
-                        Address matchAddress = structlist[matchAddressPoint];
-                        if (matchAddress.Pointer <= addr && addr < matchAddress.Pointer + 4)
+                        writer.WriteLine("{0:X8} {1:X2}   .byte 0x{1:X2}", RomAddressSpace.Base + addr, Program.ROM.u8(addr));
+                        break;
+                    }
+                    int match = lookupStructMap[addr / 2];
+                    if (match != 0)
+                    {
+                        Address matchAddress = structlist[match - 1];
+                        uint pointerStart = U.Padding2Before(matchAddress.Pointer);
+                        if (matchAddress.Pointer != U.NOT_FOUND && addr >= pointerStart && addr - pointerStart < 4)
                         {//ポインタ?
-                            writer.WriteLine(U.toROMPointer(addr).ToString("X08") + " " + U.MakeOPData(addr, 4) + "   //POINTER " + matchAddress.Info);
-                            addr += 4;
+                            uint width = remaining >= 4 ? 4u : 2u;
+                            writer.WriteLine(U.toROMPointer(addr).ToString("X08") + " " + U.MakeOPData(addr, width) + (width == 4 ? "   //POINTER " : "   //partial pointer ") + matchAddress.Info);
+                            addr += width;
                         }
                         else
                         {//データ
-                            uint newaddr = U.Padding2(matchAddress.Addr + matchAddress.Length);
+                            uint newaddr = (uint)Math.Min((ulong)limit, ((ulong)matchAddress.Addr + matchAddress.Length + 1) & ~1UL);
                             uint length = (newaddr - addr);
-                            Debug.Assert(length < 10000000);
-                            writer.WriteLine("{0} - {1} //{2} ({3}bytes)", U.toROMPointer(addr).ToString("X08"), U.toROMPointer(newaddr).ToString("X08"), matchAddress.Info, length);
+                            writer.WriteLine("{0:X8} - {1:X8} //{2} ({3}bytes)", RomAddressSpace.Base + addr, RomAddressSpace.Base + newaddr, matchAddress.Info, length);
                             addr = U.Padding4(newaddr);
                         }
                         prevPointer = true;
@@ -381,7 +382,7 @@ namespace FEBuilderGBA
                     }
 
                     //LDR参照とスイッチ参照
-                    if (ldrtable.ContainsKey(addr))
+                    if (remaining >= 4 && ldrtable.ContainsKey(addr))
                     {//LDR参照のポインタデータが入っている
                         uint ldr = ldrtable[addr];
                         if (ldr == U.NOT_FOUND)
@@ -397,14 +398,15 @@ namespace FEBuilderGBA
                         continue;
                     }
 
-                    if (prevPointer)
+                    if (prevPointer && remaining >= 4)
                     {//ひとつ前がポインタの場合、野生のポインタをチェック
                         uint data = Program.ROM.u32(addr);
                         if (U.isPointer(data))
                         {
-                            if (lookupStructMap.TryGetValue(U.toOffset(data), out matchAddressPoint))
+                            uint target = U.toOffset(data);
+                            if (target < limit && (target & 1) == 0 && lookupStructMap[target / 2] != 0)
                             {
-                                Address matchAddress = structlist[matchAddressPoint];
+                                Address matchAddress = structlist[lookupStructMap[target / 2] - 1];
                                 writer.WriteLine(U.toROMPointer(addr).ToString("X08") + " " + U.MakeOPData(addr, 4) + "   //Wild POINTER " + U.ToHexString8(data) + " " + matchAddress.Info);
                                 addr += 4;
                                 continue;
