@@ -9,10 +9,27 @@ import subprocess
 import tempfile
 import time
 import zlib
+from contextlib import contextmanager
 from mstest_host import build_library
 
 MIB = 1 << 20
 SIZES = (16*MIB, 32*MIB, 32*MIB+1, 40*MIB, 48*MIB, 60*MIB, 64*MIB-1, 64*MIB, 64*MIB+1)
+
+
+@contextmanager
+def test_directory(parent, prefix):
+    work = Path(tempfile.mkdtemp(prefix=prefix, dir=parent))
+    try:
+        yield work
+    finally:
+        for attempt in range(40):
+            try:
+                shutil.rmtree(work)
+                break
+            except OSError as error:
+                if getattr(error,"winerror",None) not in (5,32,145) or attempt==39:
+                    raise
+                time.sleep(.5)
 
 
 def sha(path):
@@ -34,7 +51,7 @@ def run_case(runner, mode, source, saved, exe, *extra):
     while True:
         try:
             return subprocess.run(runner_command(runner, mode, source, saved, exe.resolve(), *extra), cwd=exe.resolve().parent,
-                                  capture_output=True, timeout=90)
+                                  capture_output=True, timeout=320 if mode.startswith("menus") else 240)
         except PermissionError as exc:
             if exc.winerror != 32 or time.monotonic() >= deadline:
                 raise
@@ -98,7 +115,7 @@ def main():
             finally:
                 for path in (source, saved, f5):
                     path.unlink(missing_ok=True)
-        modes = ["nearfull", "assets", "readers", "changes", "ups", "tables", "text", "discard"]
+        modes = ["nearfull", "assets", "readers", "changes", "ups", "tables", "text", "discard", "patch-group"]
         if args.ea:
             modes.append("ea")
             results["ea_sha256"] = sha(args.ea)

@@ -2,22 +2,24 @@
   "passed": true,
   "game": "FE8U",
   "base_sha256": "638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f",
-  "exe_sha256": "817eab5659b3537e564f842de6f097f3b5cf122aabcf2445f312f7d763692c69",
-  "input_sha256": "a500fff8b72a51e173f3444c9da2173019c9a3e6e45b0404682f5c412fe5fdc9",
-  "output_sha256": "b60fe330439493e8d0a9353bfa6e78b6a252bccd37c8d423c907d050a64c35ed",
+  "exe_sha256": "6c1be541b336115410ad0df9d6735a0b0b33d51ccd73262a6fd4b7ea6396da5b",
+  "input_sha256": "d0f655db3fe4bb7735a4b4aafdc62f424d7860f0bc2c14e48bc93bf12fa0aee8",
+  "output_sha256": "2ea108dde8ae583dc972f0ee3a372cf88027a78ed14f03b912c4968073584aa5",
   "output_bytes": 67108864,
   "text_bytes": 5,
   "edited_shared_text_bytes": 8,
   "miniportrait_bytes": 152,
   "edited_miniportrait_bytes": 67,
+  "portrait_bytes": 4100,
+  "edited_portrait_bytes": 4100,
   "map_bytes": 290,
   "edited_map_bytes": 44,
   "battle_terrain_bytes": 1985,
   "edited_battle_terrain_bytes": 490,
-  "move_log": "ComandLineRebuild\r\nComandLineRebuild\r\nMoved 11 of 12 high objects. Unclaimed ranges preserved.\n0x0A001200 -> 0x088AB524 (Palette, 32 bytes, 1 references)\n0x0A883000 -> 0x088ABB44 (Miniportrait, 152 bytes, 1 references)\n0x0A910000 -> 0x081B75D0 (Map, 290 bytes, 1 references)\n0x0AB40000 -> 0x08EE1464 (BattleTerrain, 1985 bytes, 1 references)\n0x0AEB0000 -> 0x0AEA0000 (Text, 8 bytes, 1 references)\n0x0B008000 -> 0x0A001200 (Palette, 32 bytes, 3 references)\n0x0B220000 -> 0x0A883000 (Miniportrait, 67 bytes, 1 references)\n0x0B310000 -> 0x0A910000 (Map, 44 bytes, 1 references)\n0x0B640000 -> 0x0AB40000 (BattleTerrain, 490 bytes, 1 references)\n0x0BC00000 -> 0x0A001200 (Palette, 32 bytes, 1 references)\n0x0BFF0000 -> 0x080E9296 (Text, 5 bytes, 1 references)\n\r\nMoved 11 of 12 high objects. Unclaimed ranges preserved.\n0x0A001200 -> 0x088AB524 (Palette, 32 bytes, 1 references)\n0x0A883000 -> 0x088ABB44 (Miniportrait, 152 bytes, 1 references)\n0x0A910000 -> 0x081B75D0 (Map, 290 bytes, 1 references)\n0x0AB40000 -> 0x08EE1464 (BattleTerrain, 1985 bytes, 1 references)\n0x0AEB0000 -> 0x0AEA0000 (Text, 8 bytes, 1 references)\n0x0B008000 -> 0x0A001200 (Palette, 32 bytes, 3 references)\n0x0B220000 -> 0x0A883000 (Miniportrait, 67 bytes, 1 references)\n0x0B310000 -> 0x0A910000 (Map, 44 bytes, 1 references)\n0x0B640000 -> 0x0AB40000 (BattleTerrain, 490 bytes, 1 references)\n0x0BC00000 -> 0x0A001200 (Palette, 32 bytes, 1 references)\n0x0BFF0000 -> 0x080E9296 (Text, 5 bytes, 1 references)\n\r\n<fixture>\\project.R.gba\r\n<fixture>\\project.R.gba",
-  "record_bytes": 1122,
+  "move_log": "ComandLineRebuild\r\nComandLineRebuild\r\nMoved 13 of 14 high objects. Unclaimed ranges preserved.\n0x0A001200 -> 0x088AB524 (Palette, 32 bytes, 1 references)\n0x0A883000 -> 0x088ABB44 (Miniportrait, 152 bytes, 1 references)\n0x0A910000 -> 0x081B75D0 (Map, 290 bytes, 1 references)\n0x0A9C0000 -> 0x088ABBDC (Portrait, 4100 bytes, 1 references)\n0x0AB40000 -> 0x08EE1464 (BattleTerrain, 1985 bytes, 1 references)\n0x0AEB0000 -> 0x0AEA0000 (Text, 8 bytes, 1 references)\n0x0B008000 -> 0x0A001200 (Palette, 32 bytes, 3 references)\n0x0B220000 -> 0x0A883000 (Miniportrait, 67 bytes, 1 references)\n0x0B310000 -> 0x0A910000 (Map, 44 bytes, 1 references)\n0x0B4C0000 -> 0x0A9C0000 (Portrait, 4100 bytes, 1 references)\n0x0B640000 -> 0x0AB40000 (BattleTerrain, 490 bytes, 1 references)\n0x0BC00000 -> 0x0A001200 (Palette, 32 bytes, 1 references)\n0x0BFF0000 -> 0x080E9296 (Text, 5 bytes, 1 references)\n\r\nMoved 13 of 14 high objects. Unclaimed ranges preserved.\n0x0A001200 -> 0x088AB524 (Palette, 32 bytes, 1 references)\n0x0A883000 -> 0x088ABB44 (Miniportrait, 152 bytes, 1 references)\n0x0A910000 -> 0x081B75D0 (Map, 290 bytes, 1 references)\n0x0A9C0000 -> 0x088ABBDC (Portrait, 4100 bytes, 1 references)\n0x0AB40000 -> 0x08EE1464 (BattleTerrain, 1985 bytes, 1 references)\n0x0AEB0000 -> 0x0AEA0000 (Text, 8 bytes, 1 references)\n0x0B008000 -> 0x0A001200 (Palette, 32 bytes, 3 references)\n0x0B220000 -> 0x0A883000 (Miniportrait, 67 bytes, 1 references)\n0x0B310000 -> 0x0A910000 (Map, 44 bytes, 1 references)\n0x0B4C0000 -> 0x0A9C0000 (Portrait, 4100 bytes, 1 references)\n0x0B640000 -> 0x0AB40000 (BattleTerrain, 490 bytes, 1 references)\n0x0BC00000 -> 0x0A001200 (Palette, 32 bytes, 1 references)\n0x0BFF0000 -> 0x080E9296 (Text, 5 bytes, 1 references)\n\r\n<fixture>\\project.R.gba\r\n<fixture>\\project.R.gba",
+  "record_bytes": 5234,
   "lint": "System ALL GREEN!",
-  "replayed_sha256": "b60fe330439493e8d0a9353bfa6e78b6a252bccd37c8d423c907d050a64c35ed",
+  "replayed_sha256": "2ea108dde8ae583dc972f0ee3a372cf88027a78ed14f03b912c4968073584aa5",
   "open_record_lint": "System ALL GREEN!",
   "mgba_sha256": "148743efa1f9f0cab1185159a19e4efb3b0904ee256b57aad7b11f25808ee3b2",
   "game_before": {
@@ -66,6 +68,11 @@
     {
       "case": "wrong-battle-terrain-length",
       "diagnostic": "ComandLineRebuild\r\nComandLineRebuild\r\nCannot relocate: conflict at 0x0B640000. Invalid decompressed image length.\r\nCannot relocate: conflict at 0x0B640000. Invalid decompressed image length.",
+      "input_and_prior_outputs_unchanged": true
+    },
+    {
+      "case": "wrong-portrait-layout",
+      "diagnostic": "ComandLineRebuild\r\nComandLineRebuild\r\nCannot relocate: conflict at 0x0B4C0000. Unsupported full portrait header or tile layout.\r\nCannot relocate: conflict at 0x0B4C0000. Unsupported full portrait header or tile layout.",
       "input_and_prior_outputs_unchanged": true
     }
   ],

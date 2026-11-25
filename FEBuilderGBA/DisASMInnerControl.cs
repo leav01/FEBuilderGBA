@@ -55,7 +55,11 @@ namespace FEBuilderGBA
                 {
                     this.Data = code.Data;
                 }
-                if (code.Data2 >= 0x100 && code.Data2 < 0x02000000 )
+                if (code.IsRomLiteral)
+                {
+                    this.Data2 = RomAddressSpace.Base + code.Data2;
+                }
+                else if (code.Data2 >= 0x100 && code.Data2 < 0x02000000)
                 {
                     this.Data2 = U.toPointer(code.Data2);
                 }
@@ -124,7 +128,7 @@ namespace FEBuilderGBA
             DisassemblerTrumb.VM vm = new DisassemblerTrumb.VM();
             while (addr < limit)
             {
-                uint pointer = U.toPointer(addr);
+                uint pointer = U.toROMPointer(addr);
                 if (ldrtable.ContainsKey(addr))
                 {//LDR参照のポインタデータが入っている
 

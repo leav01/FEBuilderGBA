@@ -4,11 +4,11 @@ import concurrent.futures
 import json
 import subprocess
 import sys
-import tempfile
+import threading
 from pathlib import Path
 
 from mstest_host import build_library
-from run_checks import sha
+from run_checks import sha, test_directory
 
 HERE = Path(__file__).resolve().parent
 
@@ -30,6 +30,7 @@ def main():
     digests = {args.exe: sha(args.exe)}
     if args.baseline_exe:
         digests[args.baseline_exe] = sha(args.baseline_exe)
+    emulator_session = threading.Lock()
 
     def check(tool, name, exe, *options):
         target = args.reports / (name + ".json")
@@ -49,12 +50,13 @@ def main():
             check("baseline", code + "-candidate-lint", args.exe, "--rom", rom)
             archive = ["--sevenzip", args.sevenzip] if args.sevenzip else []
             check("gui_checks", "gui-" + code, args.exe, "--rom", rom, "--extended", *archive)
-            check("menu_checks", "menus-" + code, args.exe, "--rom", rom)
+            check("menu_checks", "menus-" + code, args.exe, "--rom", rom, "--runner", library)
             if args.sevenzip:
                 check("archive_checks", "archive-" + code, args.exe, "--rom", rom, *archive)
             check("cli_checks", code + "-extended-cli", args.exe, "--project", rom)
             real_project = ["--project", args.portrait_rom] if game == "FE8U" else []
-            check("rebuild_checks", "rebuild-" + code, args.exe, "--rom", rom, "--mgba", args.mgba, *real_project)
+            with emulator_session:
+                check("rebuild_checks", "rebuild-" + code, args.exe, "--rom", rom, "--mgba", args.mgba, *real_project)
         check("cli_checks", "project-cli", args.exe, "--project", args.project)
 
     def inspect_baseline():
@@ -62,7 +64,7 @@ def main():
             check("baseline", game.lower() + "-baseline", args.baseline_exe, "--rom", rom)
             check("gui_checks", "gui-" + game.lower() + "-baseline", args.baseline_exe, "--rom", rom)
 
-    with tempfile.TemporaryDirectory(prefix="feb-suite-") as temp:
+    with test_directory(None, "feb-suite-") as temp:
         library = Path(temp) / "FEB64Tests.dll"
         build_library(library, args.exe)
 
@@ -75,8 +77,15 @@ def main():
         def inspect_mgba():
             opts = ["--runner", library, "--mgba", args.mgba, "--arm-bin", args.arm_bin]
             for game, rom in roms.items():
-                check("debug_checks", "debug-" + game.lower(), args.exe, "--rom", rom, *opts)
-                check("debug_checks", "ram-" + game.lower(), args.exe, "--ram", "--rom", rom, *opts)
+                with emulator_session:
+                    check("debug_checks", "debug-" + game.lower(), args.exe, "--rom", rom, *opts)
+                    check("debug_checks", "ram-" + game.lower(), args.exe, "--ram", "--rom", rom, *opts)
+                    check("dialogue_checks", "dialogue-" + game.lower(), args.exe, "--rom", rom,
+                          "--runner", library, "--mgba", args.mgba)
+                    check("music_checks", "music-" + game.lower(), args.exe, "--rom", rom,
+                          "--runner", library, "--mgba", args.mgba)
+                    check("portrait_play_checks", "portrait-play-" + game.lower(), args.exe, "--rom", rom,
+                          "--runner", library, "--mgba", args.mgba)
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
             jobs = [pool.submit(inspect_feb), pool.submit(inspect_mgba)]

@@ -45,7 +45,7 @@ namespace FEBuilderGBA
 
         public static bool CheckWarningUI(uint addr)
         {
-            Debug.Assert(U.isOffset(addr));
+            Debug.Assert(addr < RomAddressSpace.Capacity(Program.ROM.Data.Length));
             if (IsSilent)
             {
                 return false;

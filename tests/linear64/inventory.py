@@ -127,11 +127,53 @@ def inventory(root):
             "rows": rows, "cli": cli}
 
 
+def runtime_matrix(report, directory):
+    by_game = {}
+    digests = set()
+    for game in GAMES:
+        proof = json.loads((directory / ("menus-"+game.lower()+".json")).read_text(encoding="utf-8"))
+        if not proof["passed"] or proof["game"] != game or len(proof["cases"]) != 2:
+            raise ValueError("Missing normal and expanded menu runs for "+game)
+        digests.add(proof["exe_sha256"])
+        observations = []
+        for case in proof["cases"]:
+            states = {(form,name):state for form,groups in case["root_controls"].items()
+                      for state,names in groups.items() for name in names}
+            writes = {route["control"]:route for route in case["routes"] if "reopened_value" in route}
+            if len(writes) != 5 or not case["saved_sha256"]:
+                raise ValueError("Missing saved and reopened editor observations for "+game)
+            observations.append((states,writes))
+        by_game[game] = observations
+    if len(digests) != 1:
+        raise ValueError("Menu reports were generated with different FEB executables")
+    buffer = io.StringIO(newline="")
+    writer = csv.writer(buffer, lineterminator="\n")
+    writer.writerow(["form","control","event","handler",*GAMES])
+    for row in report["rows"]:
+        form,control,event,handler = row["id"].split("/")
+        cells = []
+        for game in GAMES:
+            if game not in report["candidate_games_by_form"][form]:
+                cells.append("other main window")
+                continue
+            values = []
+            for states,writes in by_game[game]:
+                state = states[form,control]
+                if form == "MainSimpleMenuForm" and event == "Click" and control in writes:
+                    route = writes[control]
+                    state += " write/reopen "+route["form"]+"."+route["edited_field"]
+                values.append(state)
+            cells.append(values[0] if values[0]==values[1] else "normal "+values[0]+" | linear "+values[1])
+        writer.writerow([form,control,event,handler,*cells])
+    return buffer.getvalue()
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--root", type=Path, default=ROOT)
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--routes", action="store_true", help="Validate direct menu routes using the .NET SDK")
+    ap.add_argument("--runtime", action="store_true", help="Join root event bindings to the five normal/expanded Windows menu reports")
     args = ap.parse_args()
     report = inventory(args.root)
     tables, counts = designer_inventory(args.root)
@@ -143,6 +185,8 @@ if __name__ == "__main__":
             raise SystemExit("FEB entry points have changed; regenerate the coverage inventory")
     else:
         output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if args.runtime:
+        tables["runtime-menus.csv"] = runtime_matrix(report, output.parent/"evidence")
     for name, content in tables.items():
         target = output.with_name(name)
         if args.check:

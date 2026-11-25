@@ -294,7 +294,7 @@ namespace FEBuilderGBA
             return CachedFullMAP;
         }
 
-        bool IsStopFlag = false;
+        volatile bool IsStopFlag = false;
 
         //時間のかかるフルマップはスレッドで生成する.
         delegate AsmMapFile AsyncMethodCaller();

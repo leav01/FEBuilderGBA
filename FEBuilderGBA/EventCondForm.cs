@@ -1911,6 +1911,15 @@ namespace FEBuilderGBA
         }
 
         //FE7のチュートリアルイベントの一覧の取得
+        // A condition field can contain a flag, RAM address or item as well as a ROM
+        // pointer. Validate the stored word before converting it to a file offset.
+        static uint ReadEventRomOffset(uint field)
+        {
+            if (!RomAddressSpace.Contains((uint)Program.ROM.Data.Length, field, 4)) return 0;
+            uint word = Program.ROM.u32(field);
+            return U.isSafetyPointer(word) ? word - RomAddressSpace.Base : 0;
+        }
+
         public static List<U.AddrResult> MakeEventScriptForFE7Tutorial(uint mapid)
         {
             List<U.AddrResult> list = new List<U.AddrResult>();
@@ -1922,14 +1931,15 @@ namespace FEBuilderGBA
             }
 
             uint tutorial_pointer = Program.ROM.RomInfo.event_tutorial_pointer;
-            uint tutorial_addr = Program.ROM.p32(tutorial_pointer);
+            uint tutorial_addr = ReadEventRomOffset(tutorial_pointer);
+            if (tutorial_addr == 0) return list;
 
             tutorial_addr = tutorial_addr + (mapid * 4);
             if (!U.isSafetyOffset(tutorial_addr))
             {
                 return list;
             }
-            uint addr = Program.ROM.p32(tutorial_addr);
+            uint addr = ReadEventRomOffset(tutorial_addr);
             if (!U.isSafetyOffset(addr))
             {
                 return list;
@@ -1947,7 +1957,7 @@ namespace FEBuilderGBA
                         break;
                     }
 
-                    uint event_addr = Program.ROM.p32(addr + 4);
+                    uint event_addr = ReadEventRomOffset(addr + 4);
                     if (!U.isSafetyOffset(event_addr))
                     {
                         continue;
@@ -1979,7 +1989,7 @@ namespace FEBuilderGBA
             for (int i = 0; i < MapCond.Count; i++)
             {
                 CONDTYPE condtype = MapCond[i].Type;
-                uint addr = Program.ROM.p32((uint)(mapcond_addr + (4 * i)));
+                uint addr = ReadEventRomOffset((uint)(mapcond_addr + (4 * i)));
                 if (!U.isSafetyOffset(addr))
                 {
                     continue;
@@ -2004,7 +2014,7 @@ namespace FEBuilderGBA
                             break;
                         }
 
-                        uint event_addr = Program.ROM.p32(addr + 4);
+                        uint event_addr = ReadEventRomOffset(addr + 4);
                         if (U.isSafetyOffset(event_addr))
                         {
                             list.Add(new U.AddrResult(
@@ -2038,7 +2048,7 @@ namespace FEBuilderGBA
                             break;
                         }
 
-                        uint event_addr = Program.ROM.p32(addr + 4);
+                        uint event_addr = ReadEventRomOffset(addr + 4);
                         if (!U.isSafetyOffset(event_addr))
                         {
                             continue;
@@ -2063,7 +2073,7 @@ namespace FEBuilderGBA
                             break;
                         }
 
-                        uint event_addr = Program.ROM.p32(addr + 4);
+                        uint event_addr = ReadEventRomOffset(addr + 4);
                         if (!U.isSafetyOffset(event_addr))
                         {
                             continue;
@@ -2096,7 +2106,7 @@ namespace FEBuilderGBA
                             break;
                         }
 
-                        uint event_addr = Program.ROM.p32(addr + 4);
+                        uint event_addr = ReadEventRomOffset(addr + 4);
                         if (!U.isSafetyOffset(event_addr))
                         {
                             continue;
@@ -2122,7 +2132,7 @@ namespace FEBuilderGBA
                             break;
                         }
 
-                        uint event_addr = Program.ROM.p32(addr + 0);
+                        uint event_addr = ReadEventRomOffset(addr + 0);
                         if (!U.isSafetyOffset(event_addr))
                         {
                             continue;
@@ -2775,10 +2785,14 @@ namespace FEBuilderGBA
             uint lastBranchAddr = 0;
             int unknown_count = 0;
             uint addr = event_addr;
-            while (true)
+            uint instructions = 0;
+            while (addr < Program.ROM.Data.Length)
             {
+                if ((instructions++ & 255) == 0 && System.Threading.Thread.CurrentThread.IsBackground
+                    && InputFormRef.DoEvents()) return;
                 //バイト列をイベント命令としてDisassembler.
                 EventScript.OneCode code = Program.EventScript.DisAseemble(Program.ROM.Data, addr);
+                if (code.Script.Size == 0 || code.Script.Size > Program.ROM.Data.Length - addr) return;
                 if (EventScript.IsExitCode(code, addr, lastBranchAddr))
                 {//終端命令
                     break;

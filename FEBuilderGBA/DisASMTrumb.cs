@@ -120,6 +120,7 @@ namespace FEBuilderGBA
             public CodeType Type; //種類
             public uint Data;     //付属するデータ
             public uint Data2;     //付属するデータ
+            public bool IsRomLiteral { get; internal set; }
 
             public Code(string asm, CodeType type, uint data, uint data2, string comment)
             {
@@ -137,6 +138,7 @@ namespace FEBuilderGBA
             public Code Clone()
             {
                 Code c = new Code(this.ASM,this.Type,this.Data,this.Data2,this.Comment);
+                c.IsRomLiteral = this.IsRomLiteral;
                 return c;
             }
         };
@@ -494,7 +496,7 @@ namespace FEBuilderGBA
         static uint ParseLDRPointer(uint pos, uint a)
         {
             uint imm = (a & 0xff) << 2;
-            uint pointer = U.toPointer(pos) + 2 + (imm);
+            uint pointer = (RomAddressSpace.Base + pos) + 2 + (imm);
             return pointer;
         }
 
@@ -506,10 +508,12 @@ namespace FEBuilderGBA
             string d = "r" + Rd;
             uint pointer = ParseLDRPointer(pos, a);
             pointer = U.Padding4(pointer);
-            
-            if (isSafetyPointer(bin, pointer))
+
+            bool literal = isSafetyPointer(bin, pointer) &&
+                RomAddressSpace.Contains((uint)bin.Length, pointer - RomAddressSpace.Base, 4);
+            if (literal)
             {
-                pointer = U.toOffset(pointer);
+                pointer -= RomAddressSpace.Base;
                 data = U.u32(bin, pointer);
             }
 
@@ -523,7 +527,8 @@ namespace FEBuilderGBA
 
             vm.r[Rd] = data;
             vm.type[Rd] = type;
-            return new Code("LDR " + d + ", [PC, #0x" + imm.ToString("X") + "]", CodeType.LDR, data, pointer, comment);
+            return new Code("LDR " + d + ", [PC, #0x" + imm.ToString("X") + "]", CodeType.LDR, data, pointer, comment)
+                { IsRomLiteral = literal };
         }
 
         Code Format7(byte[] bin, uint pos, uint a, VM vm)
@@ -1053,7 +1058,7 @@ namespace FEBuilderGBA
         Code Format16(byte[] bin, uint pos, uint a)
         {
             short imm = ((sbyte)(a & 0xff));
-            uint addr = (uint)( U.toPointer(pos) + 4 + (imm<<1));
+            uint addr = (uint)( (RomAddressSpace.Base + pos) + 4 + (imm<<1));
 
             switch (((a >> 8) & 0xF))
             {
@@ -1158,7 +1163,7 @@ namespace FEBuilderGBA
         static uint ParseJumpIMM(uint pos, uint a)
         {
             int im = ParseJumpIM(a);
-            uint imm = (uint)(U.toPointer(pos) + 4 + (im << 1));
+            uint imm = (uint)((RomAddressSpace.Base + pos) + 4 + (im << 1));
             return imm;
         }
 
@@ -1183,7 +1188,7 @@ namespace FEBuilderGBA
 
             uint b = U.u16(bin, pos + 2);
             int im2 = (int)(b & 0x7FF);
-            uint imm = (uint)(U.toPointer(pos) + 4 + (im << 12) + (im2 << 1));
+            uint imm = (uint)((RomAddressSpace.Base + pos) + 4 + (im << 12) + (im2 << 1));
             return imm;
         }
         Code Format19(byte[] bin, uint pos, uint a, VM vm)
@@ -1430,7 +1435,7 @@ namespace FEBuilderGBA
                         return CodeType.OTHER;
                     }
                     short imm = ((sbyte)(a & 0xff));
-                    out_data = (uint)(U.toPointer(pos) + 4 + (imm << 1));
+                    out_data = (uint)((RomAddressSpace.Base + pos) + 4 + (imm << 1));
                     return CodeType.CONDJMP;
                 case (0x1C << 11): //Format18
 

@@ -1,0 +1,567 @@
+form,control,event,handler,FE6J,FE7J,FE7U,FE8J,FE8U
+MainFE6Form,FontButton,Click,FontButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,MenuButton,Click,MenuButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,MapTerrainNameButton,Click,MapTerrainNameButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,SongTableButton,Click,SongTableButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,SoundRoomuttoBn,Click,SoundRoomuttoBn_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,TextCharCodeButton,Click,TextCharCodeButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,MapExitPointButton,Click,MapExitPointButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,EventHaikuButton,Click,EventHaikuButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,EventBattleTalkButton,Click,EventBattleTalkButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ItemCorneredButton,Click,ItemCorneredButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ItemShopButton,Click,ItemShopButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ItemCriticalButton,Click,ItemCriticalButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ITEMSTATBOOSTERButton,Click,ITEMSTATBOOSTERButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ItemEffectButton,Click,ItemEffectButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ItemButton,Click,ItemButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,SupportAttributeButton,Click,SupportAttributeButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,SupportTalkButton,Click,SupportTalkButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,SupportUnitButton,Click,SupportUnitButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,EventUnitButton,Click,EventUnitButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,TextButton,Click,TextButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,EventScriptButton,Click,EventScriptButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ImageBattleAnimeButton,Click,ImageBattleAnimeButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,MapPointerButton,Click,MapPointerButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,MapSettingButton,Click,MapSettingButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ImageUnitMoveIconButton,Click,ImageUnitMoveIconButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ImageUnitWaitIconButton,Click,ImageUnitWaitIconButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ImagePortraitButton,Click,ImagePortraitButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ImageBGButton,Click,ImageBGButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ImageIconButton,Click,ImageIconButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ClassButton,Click,ClassButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,EventCondButton,Click,EventCondButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,UnitButton,Click,UnitButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,TestRunStripMenuItem,Click,TestRunStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,OpenToolStripMenuItem,Click,OpenToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,SaveToolStripMenuItem,Click,SaveToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,SaveAsToolStripMenuItem,Click,SaveAsToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,UPSSimpleToolStripMenuItem,Click,UPSSimpleToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ChangeProjectNameToolStripMenuItem,Click,ChangeProjectNameToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ToolProblemReportToolStripMenuItem,Click,ToolProblemReportToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,QuitToolStripMenuItem,Click,QuitToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,RunAsEmulatorToolStripMenuItem,Click,RunAsEmulatorToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,RunAsDebuggerToolStripMenuItem,Click,RunAsDebuggerToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,RunAsBinaryEditorToolStripMenuItem,Click,RunAsBinaryEditorToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,RunAsSappyToolStripMenuItem,Click,RunAsSappyToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,eventAssemblerToolStripMenuItem,Click,eventAssemblerToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ASMInsertToolStripMenuItem,Click,ASMInsertToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,OpenLastUsedToolStripMenuItem,Click,OpenLastUsedToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,RunAsProgram1ToolStripMenuItem,Click,RunAsProgram1ToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,RunAsProgram2ToolStripMenuItem,Click,RunAsProgram2ToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,RunAsProgram3ToolStripMenuItem,Click,RunAsProgram3ToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,RunAsToolStripMenuItem,Click,RunAsToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,WorkSupportToolStripMenuItem,Click,WorkSupportToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,UndoToolStripMenuItem,Click,UndoToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,PatchToolStripMenuItem,Click,PatchToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,GraphicsToolStripMenuItem,Click,GraphicsToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,SongImportOtherROMToolStripMenuItem,Click,SongImportOtherROMToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,lintToolStripMenuItem,Click,lintToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,DIffDebugToolStripMenuItem,Click,DIffDebugToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,EmulatorMemoryToolStripMenuItem,Click,EmulatorMemoryToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,LogToolStripMenuItem,Click,LogToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ToolUseFlagStripMenuItem6,Click,ToolUseFlagStripMenuItem6_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,FlagNameToolStripMenuItem,Click,FlagNameToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ExportEAEventToolStripMenuItem,Click,ExportEAEventToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,DecreaseColorToolStripMenuItem,Click,DecreaseColorToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,LZ77ToolStripMenuItem,Click,LZ77ToolToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,diffToolStripMenuItem,Click,diffToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,DisassemblerToolStripMenuItem,Click,DisassemblerToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,PointerToolStripMenuItem2,Click,PointerToolStripMenuItem2_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,SettingOptionToolStripMenuItem,Click,SettingOptionToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,InitWizardToolStripMenuItem,Click,InitWizardToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,toolStripMenuItem6,Click,OnlineHelpToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,toolStripMenuItem7,Click,DiscordURLToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,SettingVersionToolStripMenuItem,Click,SettingVersionToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,EventMapChangeButton,Click,EventMapChangeButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ArenaClassButton,Click,ArenaClassButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ImageUnitPaletteButton,Click,ImageUnitPaletteButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,EDButton,Click,EDButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ItemCCButton,Click,ItemCCButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,WorldMapEventPointerButton,Click,WorldMapEventPointerButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ImageBattleTerrainButton,Click,ImageBattleTerrainButton_Click_1,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,MapStyleEditorButton,Click,MapStyleEditorButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,PatchButton,Click,PatchButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,MapEditorButton,Click,MapEditorButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,DisassemblerButton,Click,DisassemblerButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,SystemIconButton,Click,SystemIconButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,MapMiniMapTerrainImageButton,Click,MapMiniMapTerrainImageButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ImageBattleFieldButton,Click,ImageBattleFieldButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,AIPerformItemButton,Click,AIPerformItemButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,GameOptionOrderButton,Click,GameOptionOrderButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,GameOptionButton,Click,GameOptionButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,UnitActionPointerButton,Click,UnitActionPointerButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ToolUseFlagButton,Click,ToolUseFlagButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,OPClassAlphaNameButton,Click,OPClassAlphaNameButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,AIPerformStaffButton,Click,AIPerformStaffButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,MapTerrainBGLookupTableButton,Click,MapTerrainBGLookupTableButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,MapTerrainFloorLookupTableButton,Click,MapTerrainFloorLookupTableButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ToolProblemReportToolButton,Click,ToolProblemReportToolButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ROMRebuildButton,Click,ROMRebuildButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ImageGenericEnemyPortraitButton,Click,ImageGenericEnemyPortraitButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ROMAnimeButton,Click,ROMAnimeButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,AIStealItemButton,Click,AIStealItemButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,AIMapSettingButton,Click,AIMapSettingButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,FlagNameToolButton,Click,FlagNameToolButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ExportEAEventToolButton,Click,ExportEAEventToolButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,EmulatorMemoryToolButton,Click,EmulatorMemoryToolButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,DecreaseColorToolButton,Click,DecreaseColorToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,PointerToolButton,Click,PatchToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ToolRunAsEventAssemblerEAButton,Click,eventAssemblerToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ToolRunAsASMButton,Click,ASMInsertToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,DiffDebugToolButton,Click,DIffDebugToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,LintButton,Click,lintToolStripMenuItem_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,PatchResult,Click,PatchResult_Click,enabled/hidden,other main window,other main window,other main window,other main window
+MainFE6Form,WelcomeDialogButton,Click,WelcomeDialogButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ItemEffectPointerButton,Click,ItemEffectPointerButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,Command85PointerButton,Click,Command85PointerButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,EventFunctionPointerButton,Click,EventFunctionPointerButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,OAMSPButton,Click,OAMSPButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,MapTileAnimation2Button,Click,MapTileAnimation2Button_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,MapTileAnimation1Button,Click,MapTileAnimation1Button_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ProcsScriptButton,Click,ProcsScriptButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ArenaEnemyWeaponButton,Click,ArenaEnemyWeaponButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ItemUsagePointerButton,Click,ItemUsagePointerButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,AIFormButton,Click,AIFormButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,AI3FormButton,Click,AI3FormButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,StatusRMenuButton,Click,StatusRMenuButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,StatusParamButton,Click,StatusParamButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,MenuDefinitionButton,Click,MenuDefinitionButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,BattleScreenButton,Click,BattleScreenButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,OtherTextButton,Click,OtherTextButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,HexEditorButton,Click,HexEditorButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ImageMagicButton,Click,ImageMagicButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,MainSimpleMenuImageSubButton,Click,MainSimpleMenuImageSubButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,WorldMapImageButton,Click,WorldMapImageButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,ImageChapterTitleButton,Click,ImageChapterTitleButton_Click_1,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,SimpleMenuButton,Click,SimpleMenuButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,MoveCostButton,Click,MoveCostButton_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,FilterLabel,Click,FilterLabel_Click,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,Filter,KeyUp,Filter_KeyUp,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,Filter,MouseDoubleClick,Filter_MouseDoubleClick,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,MainFE6Form,FormClosing,MainFE6Form_FormClosing,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,MainFE6Form,Load,MainFE6Form_Load,enabled/shown,other main window,other main window,other main window,other main window
+MainFE6Form,MainFE6Form,Shown,MainFE6Form_Shown,enabled/shown,other main window,other main window,other main window,other main window
+MainFE7Form,ImageBattleFieldButton,Click,ImageBattleFieldButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,FontButton,Click,FontButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,MenuButton,Click,MenuButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,MapTerrainNameButton,Click,MapTerrainNameButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,SongTableButton,Click,SongTableButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,SoundBossBGMButton,Click,SoundBossBGMButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,SoundRoomuttoBn,Click,SoundRoomuttoBn_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,TextCharCodeButton,Click,TextCharCodeButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ImageChapterTitleButton,Click,ImageChapterTitleButton_Click,other main window,enabled/shown,enabled/hidden,other main window,other main window
+MainFE7Form,BigCGButton,Click,BigCGButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,MapExitPointButton,Click,MapExitPointButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,EventHaikuButton,Click,EventHaikuButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,EventBattleTalkButton,Click,EventBattleTalkButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ItemCorneredButton,Click,ItemCorneredButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ItemShopButton,Click,ItemShopButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ItemCriticalButton,Click,ItemCriticalButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ITEMSTATBOOSTERButton,Click,ITEMSTATBOOSTERButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ItemEffectButton,Click,ItemEffectButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ItemButton,Click,ItemButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,MoveCostButton,Click,MoveCostButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,SupportAttributeButton,Click,SupportAttributeButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,SupportTalkButton,Click,SupportTalkButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,SupportUnitButton,Click,SupportUnitButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,EventUnitButton,Click,EventUnitButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,TextButton,Click,TextButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,EventScriptButton,Click,EventScriptButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ImageBattleAnimeButton,Click,ImageBattleAnimeButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,MapPointerButton,Click,MapPointerButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,MapSettingButton,Click,MapSettingButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ImageUnitMoveIconButton,Click,ImageUnitMoveIconButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ImageUnitWaitIconButton,Click,ImageUnitWaitIconButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ImagePortraitButton,Click,ImagePortraitButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ImageBGButton,Click,ImageBGButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ImageIconButton,Click,ImageIconButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ClassButton,Click,ClassButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,EventCondButton,Click,EventCondButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,UnitButton,Click,UnitButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,TestRunStripMenuItem,Click,TestRunStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,OpenToolStripMenuItem,Click,OpenToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,SaveToolStripMenuItem,Click,SaveToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,SaveAsToolStripMenuItem,Click,SaveAsToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,UPSSimpleToolStripMenuItem,Click,UPSSimpleToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ChangeProjectNameToolStripMenuItem,Click,ChangeProjectNameToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ToolProblemReportToolStripMenuItem,Click,ToolProblemReportToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,QuitToolStripMenuItem,Click,QuitToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,RunAsEmulatorToolStripMenuItem,Click,RunAsEmulatorToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,RunAsDebuggerToolStripMenuItem,Click,RunAsDebuggerToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,RunAsBinaryEditorToolStripMenuItem,Click,RunAsBinaryEditorToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,RunAsSappyToolStripMenuItem,Click,RunAsSappyToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,eventAssembler,Click,eventAssembler_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ASMInsertToolStripMenuItem,Click,ASMInsertToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,OpenLastUsedToolStripMenuItem,Click,OpenLastUsedToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,RunAsProgram1ToolStripMenuItem,Click,RunAsProgram1ToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,RunAsProgram2ToolStripMenuItem,Click,RunAsProgram2ToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,RunAsProgram3ToolStripMenuItem,Click,RunAsProgram3ToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,RunAsToolStripMenuItem,Click,RunAsToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,WorkSupportToolStripMenuItem,Click,WorkSupportToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,UndoToolStripMenuItem,Click,UndoToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,PatchToolStripMenuItem,Click,PatchToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,GraphicsToolStripMenuItem,Click,GraphicsToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,SongImportOtherROMToolStripMenuItem,Click,SongImportOtherROMToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,lintToolStripMenuItem,Click,lintToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,DiffDebugToolStripMenuItem,Click,DiffDebugToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,EmulatorMemoryToolStripMenuItem,Click,EmulatorMemoryToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,LogToolStripMenuItem,Click,LogToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ToolUseFlagStripMenuItem6,Click,ToolUseFlagStripMenuItem6_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,FlagNameToolStripMenuItem,Click,FlagNameToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ExportEAEventToolStripMenuItem,Click,ExportEAEventToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,DecreaseColorToolStripMenuItem,Click,DecreaseColorToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,LZ77ToolStripMenuItem,Click,LZ77ToolToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,diffToolStripMenuItem,Click,diffToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,TranslateROMToolStripMenuItem,Click,TranslateROMToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,DisassemblerToolStripMenuItem,Click,DisassemblerToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,PointerToolStripMenuItem2,Click,PointerToolStripMenuItem2_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,SettingOptionToolStripMenuItem,Click,SettingOptionToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,InitWizardToolStripMenuItem,Click,InitWizardToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,toolStripMenuItem6,Click,OnlineHelpToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,toolStripMenuItem7,Click,DiscordURLToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,SettingVersionToolStripMenuItem,Click,SettingVersionToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,EventMapChangeButton,Click,EventMapChangeButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ArenaClassButton,Click,ArenaClassButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ImageUnitPaletteButton,Click,ImageUnitPaletteButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,EDButton,Click,EDButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ItemCCButton,Click,ItemCCButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ImageBattleTerrainButton,Click,ImageBattleTerrainButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,SensekiCommentButton,Click,SensekiCommentButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ClassOPDemoButton,Click,ClassOPDemoButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,WorldMapEventPointerButton,Click,WorldMapEventPointerButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,MapStyleEditorButton,Click,MapStyleEditorButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,PatchButton,Click,PatchButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,MapEditorButton,Click,MapEditorButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,DisassemblerButton,Click,DisassemblerButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,SystemIconButton,Click,SystemIconButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,UnitCustomBattleAnime,Click,UnitCustomBattleAnime_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,MapMiniMapTerrainImageButton,Click,MapMiniMapTerrainImageButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,AIPerformItemButton,Click,AIPerformItemButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,EventFinalSerifButton,Click,EventFinalSerifButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,StatusUnitsMenuButton,Click,StatusUnitsMenuButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,UnitActionPointerButton,Click,UnitActionPointerButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ToolUseFlagButton,Click,ToolUseFlagButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,GameOptionOrderButton,Click,GameOptionOrderButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,GameOptionButton,Click,GameOptionButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,TacticianAffinity,Click,TacticianAffinity_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,SoundRoomCGButton,Click,SoundRoomCGButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,AIPerformStaffButton,Click,AIPerformStaffButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,MapTerrainBGLookupTableButton,Click,MapTerrainBGLookupTableButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,MapTerrainFloorLookupTableButton,Click,MapTerrainFloorLookupTableButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ToolProblemReportToolButton,Click,ToolProblemReportToolButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ROMRebuildButton,Click,ROMRebuildButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ImageGenericEnemyPortraitButton,Click,ImageGenericEnemyPortraitButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ROMAnimeButton,Click,ROMAnimeButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,AIStealItemButton,Click,AIStealItemButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,AIMapSettingButton,Click,AIMapSettingButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,FlagNameToolButton,Click,FlagNameToolButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ExportEAEventToolButton,Click,ExportEAEventToolButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,EmulatorMemoryToolButton,Click,EmulatorMemoryToolButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,PatchResult,Click,PatchResult_Click,other main window,enabled/hidden,enabled/hidden,other main window,other main window
+MainFE7Form,DecreaseColorToolButton,Click,DecreaseColorToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,PointerToolButton,Click,PointerToolStripMenuItem2_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ToolRunAsEventAssemblerEAButton,Click,eventAssembler_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ToolRunAsASMButton,Click,ASMInsertToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,DiffDebugToolButton,Click,DiffDebugToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,LintButton,Click,lintToolStripMenuItem_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ItemEffectPointerButton,Click,ItemEffectPointerButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,Command85PointerButton,Click,Command85PointerButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,EventFunctionPointerButton,Click,EventFunctionPointerButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,WelcomeDialogButton,Click,WelcomeDialogButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,OAMSPButton,Click,OAMSPButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,MapTileAnimation2Button,Click,MapTileAnimation2Button_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,MapTileAnimation1Button,Click,MapTileAnimation1Button_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ProcsScriptButton,Click,ProcsScriptButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ArenaEnemyWeaponButton,Click,ArenaEnemyWeaponButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ItemUsagePointerButton,Click,ItemUsagePointerButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,AIFormButton,Click,AIFormButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,AI3FormButton,Click,AI3FormButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,StatusRMenuButton,Click,StatusRMenuButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,StatusParamButton,Click,StatusParamButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,MenuDefinitionButton,Click,MenuDefinitionButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,UnitIncreaseHeightFormButton,Click,UnitIncreaseHeightFormButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,BattleScreenButton,Click,BattleScreenButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,OtherTextButton,Click,OtherTextButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,HexEditorButton,Click,HexEditorButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,ImageMagicButton,Click,ImageMagicButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,MainSimpleMenuImageSubButton,Click,MainSimpleMenuImageSubButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,WorldMapImageButton,Click,WorldMapImageButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,EventForceSortieButton,Click,EventForceSortieButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,SimpleMenuButton,Click,SimpleMenuButton_Click,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,FilterLabel,Click,Filter_DoubleClick,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,Filter,DoubleClick,Filter_DoubleClick,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,Filter,KeyUp,Filter_KeyUp,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,MainFE7Form,FormClosing,MainFE7Form_FormClosing,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,MainFE7Form,Load,MainFE7Form_Load,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE7Form,MainFE7Form,Shown,MainFE7Form_Shown,other main window,enabled/shown,enabled/shown,other main window,other main window
+MainFE8Form,UnitButton,Click,UnitButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ClassButton,Click,ClassButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ImageBGButton,Click,ImageBGButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ImagePortraitButton,Click,ImagePortraitButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ImageIconButton,Click,ImageIconButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ImageUnitWaitIconButton,Click,ImageUnitWaitIconButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ImageUnitMoveIconButton,Click,ImageUnitMoveIconButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,MapSettingButton,Click,MapSettingButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,MapPointerButton,Click,MapPointerButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ImageBattleAnimeButton,Click,ImageBattleAnimeButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,TestRunStripMenuItem,Click,TestRunStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,OpenToolStripMenuItem,Click,OpenToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,SaveToolStripMenuItem,Click,SaveToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,SaveAsToolStripMenuItem,Click,SaveAsToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,UPSSimpleToolStripMenuItem,Click,UPSSimpleToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ChangeProjectNameToolStripMenuItem,Click,ChangeProjectNameToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ToolProblemReportToolStripMenuItem,Click,ToolProblemReportToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,QuitToolStripMenuItem,Click,QuitToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,RunAsEmulatorToolStripMenuItem,Click,RunAsEmulatorToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,RunAsDebuggerToolStripMenuItem,Click,RunAsEmulator2ToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,RunAsBinaryEditorToolStripMenuItem,Click,RunAsBinaryEditorToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,RunAsSappyToolStripMenuItem,Click,RunAsSappyToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,eventAssembler,Click,eventAssembler_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ASMInsertToolStripMenuItem,Click,ASMInsertToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,OpenLastUsedToolStripMenuItem,Click,OpenLastUsedToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,RunAsProgram1ToolStripMenuItem,Click,RunAsProgram1ToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,RunAsProgram2ToolStripMenuItem,Click,RunAsProgram2ToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,RunAsProgram3ToolStripMenuItem,Click,RunAsProgram3ToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,RunAsToolStripMenuItem,Click,RunAsToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,WorkSupportToolStripMenuItem,Click,WorkSupportToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,UndoToolStripMenuItem,Click,UndoToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,PatchToolStripMenuItem,Click,PatchToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,GraphicsToolStripMenuItem,Click,GraphicsToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,SongImportOtherROMToolStripMenuItem,Click,SongImportOtherROMToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,lintToolStripMenuItem,Click,lintToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,DiffDebugToolStripMenuItem,Click,DiffDebugToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,EmulatorMemoryToolStripMenuItem,Click,EmulatorMemoryToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,LogToolStripMenuItem,Click,LogToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ToolUseFlagStripMenuItem6,Click,ToolUseFlagStripMenuItem6_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,FlagNameToolStripMenuItem,Click,FlagNameToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ExportEAEventToolStripMenuItem,Click,ExportEAEventToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,DecreaseColorToolStripMenuItem,Click,DecreaseColorToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,LZ77ToolToolStripMenuItem,Click,LZ77ToolToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,diffToolStripMenuItem,Click,diffToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,TranslateROMToolStripMenuItem,Click,TranslateROMToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,DisassemblerToolStripMenuItem,Click,DisassemblerToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,PointerToolStripMenuItem2,Click,PointerToolStripMenuItem2_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,SettingOptionToolStripMenuItem,Click,SettingOptionToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,InitWizardToolStripMenuItem,Click,InitWizardToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,toolStripMenuItem6,Click,OnlineHelpToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,toolStripMenuItem7,Click,DiscordURLToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,SettingVersionToolStripMenuItem,Click,SettingVersionToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,EventCondButton,Click,EventCondButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,EventScriptButton,Click,EventScriptButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,TextButton,Click,TextButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,EventUnitButton,Click,EventUnitButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,SupportUnitButton,Click,SupportUnitButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,SupportTalkButton,Click,SupportTalkButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,UnitPaletteButton,Click,UnitPaletteButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,SupportAttributeButton,Click,SupportAttributeButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,MoveCostButton,Click,MoveCostButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,CCBranchButton,Click,CCBranchButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ItemButton,Click,ItemButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ItemEffectButton,Click,ItemEffectButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ITEMSTATBOOSTERButton,Click,ITEMSTATBOOSTERButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ItemCriticalButton,Click,ItemCriticalButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ItemShopButton,Click,ItemShopButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ItemCCButton,Click,ItemCCButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ItemCorneredButton,Click,ItemCorneredButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,EventBattleTalkButton,Click,EventBattleTalkButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,EventHaikuButton,Click,EventHaikuButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,EventForceSortieButton,Click,EventForceSortieButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,EventMapChangeButton,Click,EventMapChangeButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,EDButton,Click,EDButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,MapExitPointButton,Click,MapExitPointButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,WorldMapEventPointerButton,Click,WorldMapEventPointerButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,WorldMapRoadButton,Click,WorldMapRoadButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,WorldMapEventPointButton,Click,WorldMapEventPointButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,WorldMapImageButton,Click,WorldMapImageButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,OPPrologueButton,Click,OPPrologueButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,BigCGButton,Click,BigCGButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ImageChapterTitleButton,Click,ImageChapterTitleButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ImageUnitPaletteButton,Click,ImageUnitPaletteButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,TextCharCodeButton,Click,TextCharCodeButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ArenaClassButton,Click,ArenaClassButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,SoundFootStepsButton,Click,SoundFootStepsButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,SoundRoomuttoBn,Click,SoundRoomuttoBn_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,SoundBossBGMButton,Click,SoundBossBGMButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,SongTableButton,Click,SongTableButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ClassOPDemoButton,Click,ClassOPDemoButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,MapTerrainNameButton,Click,MapTerrainNameButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,MenuButton,Click,MenuButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,UnitIncreaseHeightFormButton,Click,UnitIncreaseHeightFormButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ClassOPFontButton,Click,ClassOPFontButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,EDStaffRollButton,Click,EDStaffRollButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,FontButton,Click,FontButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ImageBattleFieldButton,Click,ImageBattleFieldButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,MonsterProbabilityButton,Click,MonsterProbabilityButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,MonsterDropItemButton,Click,MonsterDropItemButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ImageBattleTerrainButton,Click,ImageBattleTerrainButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,MapEditorButton,Click,MapEditorButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,DisassemblerButton,Click,DisassemblerButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,OPClassAlphaNameButton,Click,OPClassAlphaNameButton_Click,other main window,other main window,other main window,enabled/shown,enabled/hidden
+MainFE8Form,PatchButton,Click,PatchButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,MapStyleEditorButton,Click,MapStyleEditorButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,SystemIconButton,Click,SystemIconButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,WorldMapRoadEditorbutton,Click,WorldMapRoadEditorbutton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,WorldMapRoadMoveEditorbutton,Click,WorldMapRoadMoveEditorbutton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ImageMagicButton,Click,ImageMagicButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,SongTrackButton,Click,SongTrackButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,SimpleMenuButton,Click,SimpleMenuButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,MapMiniMapTerrainImageButton,Click,MapMiniMapTerrainImageButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ImageMapActionButton,Click,ImageMapActionButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,AIPerformItemButton,Click,AIPerformItemButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ToolCustomBuildButton,Click,ToolCustomBuildButton_Click,other main window,other main window,other main window,enabled/hidden,enabled/shown
+MainFE8Form,FE8SpellMenuExtendsButton,Click,FE8SpellMenuExtendsButton_Click,other main window,other main window,other main window,enabled/hidden,enabled/shown
+MainFE8Form,StatusUnitsMenuButton,Click,StatusUnitsMenuButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,UnitActionPointerButton,Click,UnitActionPointerButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ToolUseFlagButton,Click,ToolUseFlagButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,GameOptionOrderButton,Click,GameOptionOrderButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,AIPerformStaffButton,Click,AIPerformStaffButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ImageTSAAnime2Button,Click,ImageTSAAnime2Button_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,GameOptionButton,Click,GameOptionButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,MapTerrainBGLookupTableButton,Click,MapTerrainBGLookupTableButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,MapTerrainFloorLookupTableButton,Click,MapTerrainFloorLookupTableButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,WorldMapBGMButton,Click,WorldMapBGMButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,LinkArenaDenyUnitButton,Click,LinkArenaDenyUnitButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ToolProblemReportToolButton,Click,ToolProblemReportToolButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ImageGenericEnemyPortraitButton,Click,ImageGenericEnemyPortraitButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ExtraUnitButton,Click,ExtraUnitButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ROMRebuildButton,Click,ROMRebuildButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,AIStealItemButton,Click,AIStealItemButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,AIMapSettingButton,Click,AIMapSettingButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ROMAnimeButton,Click,ROMAnimeButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,TextDicButton,Click,TextDicButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ImageTSAAnimeButton,Click,ImageTSAAnimeButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,FlagNameToolButton,Click,FlagNameToolButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ExportEAEventToolButton,Click,ExportEAEventToolButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,MonsterWMapProbabilityButton,Click,MonsterWMapProbabilityButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,PatchResult,Click,PatchResult_Click,other main window,other main window,other main window,enabled/hidden,enabled/hidden
+MainFE8Form,DecreaseColorToolButton,Click,DecreaseColorToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,PointerToolButton,Click,PointerToolStripMenuItem2_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ToolRunAsEventAssemblerEAButton,Click,eventAssembler_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ToolRunAsASMButton,Click,ASMInsertToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,DiffDebugToolButton,Click,DiffDebugToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,LintButton,Click,lintToolStripMenuItem_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ItemEffectPointerButton,Click,ItemEffectPointerButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,Command85PointerButton,Click,Command85PointerButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,EventFunctionPointerButton,Click,EventFunctionPointerButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,OAMSPButton,Click,OAMSPButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,MapTileAnimation2Button,Click,MapTileAnimation2Button_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,MapTileAnimation1Button,Click,MapTileAnimation1Button_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ProcsScriptButton,Click,ProcsScriptButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,SummonsDemonKingButton,Click,SummonsDemonKingButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ArenaEnemyWeaponButton,Click,ArenaEnemyWeaponButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,MapLoadFunction,Click,MapLoadFunction_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,ItemUsagePointerButton,Click,ItemUsagePointerButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,AIFormButton,Click,AIFormButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,AI3FormButton,Click,AI3FormButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,StatusRMenuButton,Click,StatusRMenuButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,StatusParamButton,Click,StatusParamButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,WelcomeDialogButton,Click,WelcomeDialogButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,MenuDefinitionButton,Click,MenuDefinitionButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,BattleScreenButton,Click,BattleScreenButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,SummonButton,Click,SummonButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,OtherTextButton,Click,OtherTextButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,HexEditorButton,Click,HexEditorButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,SkillAssignmentClassButton,Click,SkillAssignmentClassButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,SkillAssignmentUnitButton,Click,SkillAssignmentUnitButton_Click,other main window,other main window,other main window,enabled/hidden,enabled/shown
+MainFE8Form,SkillConfigButton,Click,SkillConfigButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,MainSimpleMenuImageSubButton,Click,MainSimpleMenuImageSubButton_Click,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,FilterLabel,Click,Filter_DoubleClick,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,Filter,DoubleClick,Filter_DoubleClick,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,Filter,KeyUp,Filter_KeyUp,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,MainFE8Form,FormClosing,MainFE8Form_FormClosing,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,MainFE8Form,Load,MainFE8Form_Load,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainFE8Form,MainFE8Form,Shown,MainFE8Form_Shown,other main window,other main window,other main window,enabled/shown,enabled/shown
+MainSimpleMenuForm,UnitButton,Click,UnitButton_Click,enabled/shown write/reopen UnitFE6Form.B20,enabled/shown write/reopen UnitFE7Form.B20,enabled/shown write/reopen UnitFE7Form.B20,enabled/shown write/reopen UnitForm.B20,enabled/shown write/reopen UnitForm.B20
+MainSimpleMenuForm,ClassButton,Click,ClassButton_Click,enabled/shown write/reopen ClassFE6Form.B12,enabled/shown write/reopen ClassForm.B12,enabled/shown write/reopen ClassForm.B12,enabled/shown write/reopen ClassForm.B12,enabled/shown write/reopen ClassForm.B12
+MainSimpleMenuForm,MapSettingButton,Click,MapSettingButton_Click,enabled/shown write/reopen MapSettingFE6Form.B6,enabled/shown write/reopen MapSettingFE7Form.B6,enabled/shown write/reopen MapSettingFE7UForm.B6,enabled/shown write/reopen MapSettingForm.B6,enabled/shown write/reopen MapSettingForm.B6
+MainSimpleMenuForm,OpenToolStripMenuItem,Click,OpenToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,SaveToolStripMenuItem,Click,SaveToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,SaveAsToolStripMenuItem,Click,SaveAsToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,UPSSimpleToolStripMenuItem,Click,UPSSimpleToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,ChangeProjectNameToolStripMenuItem,Click,ChangeProjectNameToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,ToolProblemReportToolStripMenuItem,Click,ToolProblemReportToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,QuitToolStripMenuItem,Click,QuitToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,RunAsEmulatorToolStripMenuItem,Click,RunAsEmulatorToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,RunAsDebuggerToolStripMenuItem,Click,RunAsEmulator2ToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,RunAsBinaryEditorToolStripMenuItem,Click,RunAsBinaryEditorToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,RunAsSappyToolStripMenuItem,Click,RunAsSappyToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,eventAssembler,Click,eventAssembler_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,ASMInsertToolStripMenuItem,Click,ASMInsertToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,OpenLastUsedToolStripMenuItem,Click,OpenLastUsedToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,RunAsProgram1ToolStripMenuItem,Click,RunAsProgram1ToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,RunAsProgram2ToolStripMenuItem,Click,RunAsProgram2ToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,RunAsProgram3ToolStripMenuItem,Click,RunAsProgram3ToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,RunAsToolStripMenuItem,Click,RunAsToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,WorkSupportToolStripMenuItem,Click,WorkSupportToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,UndoToolStripMenuItem,Click,UndoToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,PatchToolStripMenuItem,Click,PatchToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,GraphicsToolStripMenuItem,Click,GraphicsToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,SongImportOtherROMToolStripMenuItem,Click,SongImportOtherROMToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,lintToolStripMenuItem,Click,lintToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,DiffDebugToolStripMenuItem,Click,DiffDebugToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,EmulatorMemoryToolStripMenuItem,Click,EmulatorMemoryToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,LogToolStripMenuItem,Click,LogToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,ToolUseFlagStripMenuItem6,Click,ToolUseFlagStripMenuItem6_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,FlagNameToolStripMenuItem,Click,FlagNameToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,ExportEAEventToolStripMenuItem,Click,ExportEAEventToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,DecreaseColorToolStripMenuItem,Click,DecreaseColorToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,LZ77ToolToolStripMenuItem,Click,LZ77ToolToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,DiffToolStripMenuItem,Click,DiffToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,TranslateROMToolStripMenuItem,Click,TranslateROMToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,DisassemblerToolStripMenuItem,Click,DisassemblerToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,PointerToolStripMenuItem2,Click,PointerToolStripMenuItem2_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,SettingOptionToolStripMenuItem,Click,SettingOptionToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,InitWizardToolStripMenuItem,Click,InitWizardToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,OnlineHelpToolStripMenuItem,Click,OnlineHelpToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,DiscordURLToolStripMenuItem,Click,DiscordURLToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,SettingVersionToolStripMenuItem,Click,SettingVersionToolStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,TestRunStripMenuItem,Click,TestRunStripMenuItem_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,EventUnitButton,Click,EventUnitButton_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,ItemButton,Click,ItemButton_Click,enabled/shown write/reopen ItemFE6Form.B20,enabled/shown write/reopen ItemForm.B20,enabled/shown write/reopen ItemForm.B20,enabled/shown write/reopen ItemForm.B20,enabled/shown write/reopen ItemForm.B20
+MainSimpleMenuForm,SongTableButton,Click,SongTableButton_Click,enabled/shown write/reopen SongTableForm.D4,enabled/shown write/reopen SongTableForm.D4,enabled/shown write/reopen SongTableForm.D4,enabled/shown write/reopen SongTableForm.D4,enabled/shown write/reopen SongTableForm.D4
+MainSimpleMenuForm,MapEditorButton,Click,MapEditorButton_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,DetailMenuButton,Click,DetailMenuButton_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,MAP_LISTBOX,SelectedIndexChanged,MAP_LISTBOX_SelectedIndexChanged,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,EventCond_Label,MouseDown,EventCond_Label_MouseDown,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,EventList,KeyDown,EventList_KeyDown,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,EventList,MouseDoubleClick,EventList_MouseDoubleClick,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,EventList,MouseDown,EventList_MouseDown,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,MainSimpleMenuImageSubButton,Click,MainSimpleMenuImageSubButton_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,MainSimpleMenuForm,Activated,MainSimpleMenuForm_Activated,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,MainSimpleMenuForm,FormClosing,MainFE8Form_FormClosing,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,MainSimpleMenuForm,FormClosed,MainSimpleMenuForm_FormClosed,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,MainSimpleMenuForm,Load,MainSimpleMenuForm_Load,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuForm,MainSimpleMenuForm,Resize,MainSimpleMenuForm_Resize,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuImageSubForm,ImageBGButton,Click,ImageBGButton_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuImageSubForm,ImageBGButton,Paint,Button_Paint,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuImageSubForm,ImageMagicButton,Click,ImageMagicButton_Click,enabled/hidden,enabled/hidden,enabled/hidden,enabled/hidden,enabled/hidden
+MainSimpleMenuImageSubForm,ImageMagicButton,Paint,Button_Paint,enabled/hidden,enabled/hidden,enabled/hidden,enabled/hidden,enabled/hidden
+MainSimpleMenuImageSubForm,ImagePortraitButton,Click,ImagePortraitButton_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuImageSubForm,ImagePortraitButton,Paint,Button_Paint,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuImageSubForm,ImageIconButton,Click,ImageIconButton_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuImageSubForm,ImageIconButton,Paint,Button_Paint,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuImageSubForm,ImageUnitWaitIconButton,Click,ImageUnitWaitIconButton_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuImageSubForm,ImageUnitWaitIconButton,Paint,Button_Paint,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuImageSubForm,SystemIconButton,Click,SystemIconButton_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuImageSubForm,SystemIconButton,Paint,Button_Paint,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuImageSubForm,ImageUnitMoveIconButton,Click,ImageUnitMoveIconButton_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuImageSubForm,ImageUnitMoveIconButton,Paint,Button_Paint,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuImageSubForm,ImageBattleAnimeButton,Click,ImageBattleAnimeButton_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuImageSubForm,ImageBattleAnimeButton,Paint,Button_Paint,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuImageSubForm,ImageBattleTerrainButton,Click,ImageBattleTerrainButton_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuImageSubForm,ImageBattleTerrainButton,Paint,Button_Paint,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuImageSubForm,ImageBattleFieldButton,Click,ImageBattleFieldButton_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuImageSubForm,ImageBattleFieldButton,Paint,Button_Paint,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuImageSubForm,ImageUnitPaletteButton,Click,ImageUnitPaletteButton_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuImageSubForm,ImageUnitPaletteButton,Paint,Button_Paint,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuImageSubForm,ImageChapterTitleButton,Click,ImageChapterTitleButton_Click,enabled/shown,enabled/shown,enabled/hidden,enabled/shown,enabled/shown
+MainSimpleMenuImageSubForm,ImageChapterTitleButton,Paint,Button_Paint,enabled/shown,enabled/shown,enabled/hidden,enabled/shown,enabled/shown
+MainSimpleMenuImageSubForm,BigCGButton,Click,BigCGButton_Click,enabled/hidden,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuImageSubForm,BigCGButton,Paint,Button_Paint,enabled/hidden,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuImageSubForm,WorldMapImageButton,Click,WorldMapImageButton_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuImageSubForm,WorldMapImageButton,Paint,Button_Paint,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuImageSubForm,FontButton,Click,FontButton_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuImageSubForm,FontButton,Paint,Button_Paint,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuImageSubForm,BattleScreenButton,Click,BattleScreenButton_Click,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuImageSubForm,BattleScreenButton,Paint,Button_Paint,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown
+MainSimpleMenuImageSubForm,MainSimpleMenuImageSubForm,Load,MainSimpleMenuImageSubForm_Load,enabled/shown,enabled/shown,enabled/shown,enabled/shown,enabled/shown

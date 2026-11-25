@@ -1014,6 +1014,16 @@ namespace FEBuilderGBA
             this.Modified = false;
         }
 
+        internal void RestoreEditSnapshot(byte[] data, uint usedEnd, bool modified)
+        {
+            if (Data.Length == data.Length)
+                Buffer.BlockCopy(data, 0, Data, 0, data.Length);
+            else
+                Data = data;
+            UsedEnd = usedEnd;
+            Modified = modified;
+        }
+
         public ROM Clone()
         {
             ROM newROM = new ROM();

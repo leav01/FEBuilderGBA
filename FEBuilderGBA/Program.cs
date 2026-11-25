@@ -606,12 +606,16 @@ namespace FEBuilderGBA
 
         static void ReLoadEventScript()
         {
-            FlagCache = new EtcCacheFLag();
-            UseTextIDCache = new EtcCacheTextID();
-            LintCache = new EtcCache("lint_");
-            CommentCache = new EtcCache("comment_");
-            WorkSupportCache = new EtcCache("worksupport_");
-            ExportFunction = new ExportFunction();
+            // Installing code reloads script definitions in the same editing session.
+            if (Undo == null || !Undo.InPatchGroup || CommentCache == null)
+            {
+                FlagCache = new EtcCacheFLag();
+                UseTextIDCache = new EtcCacheTextID();
+                LintCache = new EtcCache("lint_");
+                CommentCache = new EtcCache("comment_");
+                WorkSupportCache = new EtcCache("worksupport_");
+                ExportFunction = new ExportFunction();
+            }
             TextEscape = new FEBuilderGBA.TextEscape();
 
             EventScript = new EventScript();

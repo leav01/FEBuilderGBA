@@ -46,6 +46,7 @@ namespace FEBuilderGBA
             public uint filesize { get; internal set; }
             internal uint usedEnd;
             internal bool wasModified;
+            internal Dictionary<uint, string> notesBefore, notesAfter;
             public bool is_f5test { get; internal set; }
 
         };
@@ -54,6 +55,91 @@ namespace FEBuilderGBA
         public int PostionWhenFileSaving { get; private set; } //ファイルを保存したときの終端
         byte[] RollBackCancelBackup; //ロールバックをキャンセルするためのバックアップ
         uint rollbackUsedEnd;
+        internal bool InPatchGroup { get; private set; }
+
+        internal bool RunPatchGroup(string name, Func<bool> install)
+        {
+            var notes = Program.CommentCache == null ? null : Program.CommentCache.Snapshot();
+            bool success = false;
+            if (InPatchGroup)
+            {
+                try { return success = install(); }
+                finally { if (!success && notes != null) Program.CommentCache.Restore(notes); }
+            }
+
+            ROM rom = Program.ROM;
+            UndoData group = NewUndoDataLow(name);
+            byte[] original = (byte[])rom.Data.Clone();
+            var history = new List<UndoData>(UndoBuffer);
+            int cursor = Postion;
+            byte[] redo = RollBackCancelBackup;
+            uint redoEnd = rollbackUsedEnd;
+            InPatchGroup = true;
+            try
+            {
+                if (!install()) return false;
+                // Some imports use direct array writes. Compare the whole image, keeping
+                // only changed pages in long-lived history, including any truncated tail.
+                for (int start = 0; start < original.Length; start += 4096)
+                {
+                    int end = Math.Min(start + 4096, original.Length);
+                    int i = start;
+                    while (i < end && i < rom.Data.Length && original[i] == rom.Data[i]) i++;
+                    if (i == end) continue;
+                    byte[] bytes = new byte[end - i];
+                    Buffer.BlockCopy(original, i, bytes, 0, bytes.Length);
+                    group.list.Add(new UndoPostion((uint)i, bytes));
+                }
+                if (notes != null)
+                {
+                    var after = Program.CommentCache.Snapshot();
+                    var keys = new HashSet<uint>(notes.Keys);
+                    keys.UnionWith(after.Keys);
+                    group.notesBefore = new Dictionary<uint, string>();
+                    group.notesAfter = new Dictionary<uint, string>();
+                    foreach (uint key in keys)
+                    {
+                        string oldValue, newValue;
+                        notes.TryGetValue(key, out oldValue);
+                        after.TryGetValue(key, out newValue);
+                        if (oldValue == newValue) continue;
+                        group.notesBefore.Add(key, oldValue);
+                        group.notesAfter.Add(key, newValue);
+                    }
+                }
+                success = true;
+                return true;
+            }
+            finally
+            {
+                try
+                {
+                    bool hadCommit = Postion > 0 && (cursor != Postion || cursor == 0 ||
+                        UndoBuffer[Postion - 1] != history[cursor - 1]);
+                    UndoBuffer.Clear();
+                    UndoBuffer.AddRange(history);
+                    Postion = cursor;
+                    RollBackCancelBackup = redo;
+                    rollbackUsedEnd = redoEnd;
+                    if (success)
+                    {
+                        if (hadCommit || group.list.Count != 0 || original.Length != rom.Data.Length ||
+                            group.usedEnd != rom.UsedEnd || (group.notesAfter != null && group.notesAfter.Count != 0))
+                            Push(group);
+                    }
+                    else
+                    {
+                        rom.RestoreEditSnapshot(original, group.usedEnd, group.wasModified);
+                        if (notes != null) Program.CommentCache.Restore(notes);
+                        PatchForm.ClearCheckIF();
+                        if (hadCommit) Program.ReLoadSetting();
+                        InputFormRef.ClearCacheDataCount();
+                        InputFormRef.InvalidateALLForms();
+                    }
+                }
+                finally { InPatchGroup = false; }
+            }
+        }
 
         public Undo()
         {
@@ -167,7 +253,13 @@ namespace FEBuilderGBA
             }
             Log.Notify("Undo.Rollback:"+ pos);
 
-            RollbackROM(pos, Program.ROM);
+            int old = Postion;
+            if (!RollbackROM(pos, Program.ROM)) return;
+            for (int i = old - 1; i >= pos; i--)
+                RestoreNotes(UndoBuffer[i].notesBefore);
+            for (int i = old; i < pos; i++)
+                RestoreNotes(UndoBuffer[i].notesAfter);
+            PatchForm.ClearCheckIF();
             //書き込んだのでデータの長さキャッシュをクリアする.
             InputFormRef.ClearCacheDataCount();
             //EVENTとASMのキャッシュをクリア
@@ -175,6 +267,13 @@ namespace FEBuilderGBA
             //すべてのフォームを再描画
             InputFormRef.InvalidateALLForms();
         }
+        static void RestoreNotes(Dictionary<uint, string> changes)
+        {
+            if (changes == null || Program.CommentCache == null) return;
+            foreach (var pair in changes)
+                Program.CommentCache.Update(pair.Key, pair.Value ?? "");
+        }
+
         public void TestPlayThisVersion(int pos)
         {
             if (pos < 0)

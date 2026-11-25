@@ -98,6 +98,15 @@ namespace FEBuilderGBA
         List<PatchSt> Patchs;
         //表示しているデータ
         List<PatchSt> FiltedPatchs;
+        readonly HashSet<string> installing = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        void InstallCodePatch(PatchSt patch, Func<bool> install)
+        {
+            string path = Path.GetFullPath(patch.PatchFileName);
+            if (!installing.Add(path)) return;
+            try { Program.Undo.RunPatchGroup(patch.Name, install); }
+            finally { installing.Remove(path); }
+        }
 
         public static PatchSt[] ScanPatch()
         {
@@ -3494,21 +3503,21 @@ namespace FEBuilderGBA
                 writebutton.Enabled = false;
             }
             
-            writebutton.Click += (sender, e) =>
+            Func<bool> install = () =>
             {
                 Undo.UndoData undodata = Program.Undo.NewUndoData(this, patch.Name);
 
                 if (!CheckDeprecatedUI(patch))
                 {
-                    return;
+                    return false;
                 }
                 if (!CheckWarningUI(patch))
                 {
-                    return;
+                    return false;
                 }
                 if (!CheckSkillSystemsOverraideUI(patch))
                 {
-                    return;
+                    return false;
                 }
 
                 try
@@ -3519,7 +3528,7 @@ namespace FEBuilderGBA
                     if (freearea == U.NOT_FOUND || !CheckMustHightAddress(patch, freearea))
                     {
                         Program.Undo.Rollback(undodata);
-                        return;
+                        return false;
                     }
 
                     SymbolUtil.DebugSymbol storeSymbol = SymbolUtil.DebugSymbol.SaveComment;
@@ -3531,7 +3540,7 @@ namespace FEBuilderGBA
                     Program.Undo.Rollback(undodata);  //操作の取り消し
 
                     R.ShowStopError(exception.Message);
-                    return;
+                    return false;
                 }
                 catch (Exception)
                 {
@@ -3547,7 +3556,9 @@ namespace FEBuilderGBA
                 Program.ReLoadSetting();
 
                 AfterTryExecut(patch);
+                return true;
             };
+            writebutton.Click += (sender, e) => InstallCodePatch(patch, install);
         }
 
         int LoadPatchBinSub(PatchSt patch, string[] keywords,Panel panel)
@@ -3679,24 +3690,24 @@ namespace FEBuilderGBA
                 writebutton.Enabled = false;
             }
 
-            writebutton.Click += (sender, e) =>
+            Func<bool> install = () =>
             {
                 if (InputFormRef.IsPleaseWaitDialog(this))
                 {//2重割り込み禁止
-                    return;
+                    return false;
                 }
 
                 if (!CheckDeprecatedUI(patch))
                 {
-                    return;
+                    return false;
                 }
                 if (!CheckWarningUI(patch))
                 {
-                    return;
+                    return false;
                 }
                 if (!CheckSkillSystemsOverraideUI(patch))
                 {
-                    return;
+                    return false;
                 }
 
                 //少し時間がかかるので、しばらくお待ちください表示.
@@ -3714,14 +3725,14 @@ namespace FEBuilderGBA
                         Program.Undo.Rollback(undodata); //操作の取り消し
 
                         R.ShowStopError(exception.Message);
-                        return;
+                        return false;
                     }
                     catch (SyntaxErrorException exception)
                     {
                         Program.Undo.Rollback(undodata); //操作の取り消し
 
                         R.ShowStopError(exception.Message);
-                        return;
+                        return false;
                     }
                     catch (Exception)
                     {
@@ -3740,7 +3751,9 @@ namespace FEBuilderGBA
                 }
 
                 AfterTryExecut(patch);
+                return true;
             };
+            writebutton.Click += (sender, e) => InstallCodePatch(patch, install);
         }
 
         void writeBIN(PatchSt patch, string[] keywords, Undo.UndoData undodata)
@@ -5932,6 +5945,12 @@ namespace FEBuilderGBA
 
         public bool ApplyPatch(string PatchName, string PatchName2 = "", string patchCombo = "", bool isSlient = false, bool isAutoClose = true)
         {
+            return ApplyPatchCore(PatchName, PatchName2, patchCombo, isSlient, isAutoClose, null);
+        }
+
+        bool ApplyPatchCore(string PatchName, string PatchName2, string patchCombo, bool isSlient,
+                            bool isAutoClose, string filename)
+        {
             //フィルターをしていたらやめさせる.
             Filter.Text = "";
             SortFilter = SortEnum.SortNone;
@@ -5944,7 +5963,8 @@ namespace FEBuilderGBA
             int i = 0;
             for (; i < this.Patchs.Count; i++)
             {
-                r = checkPatchName(this.Patchs[i].PatchFileName, PatchName, PatchName2);
+                r = filename == null ? checkPatchName(this.Patchs[i].PatchFileName, PatchName, PatchName2) :
+                    String.Equals(Path.GetFullPath(this.Patchs[i].PatchFileName), filename, StringComparison.OrdinalIgnoreCase);
                 if (r)
                 {
                     break;
@@ -8107,6 +8127,9 @@ namespace FEBuilderGBA
         }
         static void StripROM(List<BinMapping> binmap, Undo.UndoData undodata)
         {
+            // A linear input can own a zero-filled tail, including unmapped resources.
+            // Uninstall only the mapped bytes and preserve its allocation boundary.
+            if (Program.ROM.IsLinear64) return;
             uint extendsAddr = U.toOffset(Program.ROM.RomInfo.extends_address);
             int length = Program.ROM.Data.Length;
 
@@ -8640,8 +8663,9 @@ namespace FEBuilderGBA
             out_error = "";
             return new_patchSt;
         }
-        void MakeDependsPatchList(List<PatchSt> dependsList, PatchSt patch, string UPDATE_DEPENDS = "UPDATE_DEPENDS")
+        void MakeDependsPatchList(List<PatchSt> dependsList, PatchSt patch, HashSet<string> visited, string UPDATE_DEPENDS)
         {
+            if (!visited.Add(Path.GetFullPath(patch.PatchFileName))) return;
             dependsList.Add(patch);
 
             string basedir = Path.GetDirectoryName(patch.PatchFileName);
@@ -8674,7 +8698,7 @@ namespace FEBuilderGBA
 
                 //このパッチもアップデート
                 Log.Debug(UPDATE_DEPENDS, depends_patchSt.PatchFileName);
-                MakeDependsPatchList(dependsList, depends_patchSt);
+                MakeDependsPatchList(dependsList, depends_patchSt, visited, "UPDATE_DEPENDS");
             }
         }
         void ExportPatchSetting(string tempdir
@@ -8854,6 +8878,16 @@ namespace FEBuilderGBA
         }
         public string UpdatePatch(PatchSt patch)
         {
+            string error = "";
+            Program.Undo.RunPatchGroup(patch.Name, delegate {
+                error = UpdatePatchCore(patch);
+                return error.Length == 0;
+            });
+            return error;
+        }
+
+        string UpdatePatchCore(PatchSt patch)
+        {
             //依存するパッチのリストをすべて作成する.
             List<PatchSt> dependsList = new List<PatchSt>();
             //新しくインストールしたパッチのリスト
@@ -8861,8 +8895,17 @@ namespace FEBuilderGBA
             //アンインストールだけをするパッチのリストを作成する.
             List<PatchSt> uninstallOnlyList = new List<PatchSt>();
 
-            MakeDependsPatchList(dependsList, patch, "UPDATE_DEPENDS");
-            MakeDependsPatchList(uninstallOnlyList, patch, "UPDATE_UNINSTALL");
+            var reinstall = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            MakeDependsPatchList(dependsList, patch, reinstall, "UPDATE_DEPENDS");
+            MakeDependsPatchList(uninstallOnlyList, patch, new HashSet<string>(StringComparer.OrdinalIgnoreCase), "UPDATE_UNINSTALL");
+            uninstallOnlyList.RemoveAll(p => reinstall.Contains(Path.GetFullPath(p.PatchFileName)));
+            foreach (var p in dependsList)
+            {
+                string error;
+                PatchSt replacement = GetUpdatePatch(p, out error);
+                if (replacement == null) return error;
+                newInstallPatchList.Add(replacement);
+            }
             using (U.MakeTempDirectory tempdir = new U.MakeTempDirectory())
             {
                 List<MappingConvert> mappingSRCEmbedFunction = new List<MappingConvert>();
@@ -8891,20 +8934,9 @@ namespace FEBuilderGBA
                         return R.Error("アンインストールに失敗しました.\r\n\r\n{0}", p.PatchFileName);
                     }
                 }
-                foreach (var p in dependsList)
+                foreach (var new_patchSt in newInstallPatchList)
                 {
-                    string errorMessage;
-                    PatchSt new_patchSt = GetUpdatePatch(p, out errorMessage);
-                    if (new_patchSt == null)
-                    {//アップデートするパッチがない場合、自分をもう一回入れる.
-                        new_patchSt = patch;
-                    }
-                    else
-                    {//新しくインストールするパッチのリスト
-                        newInstallPatchList.Add(new_patchSt);
-                    }
-
-                    bool r = ApplyPatch(new_patchSt.Name, "", "", isSlient: true, isAutoClose: false);
+                    bool r = ApplyPatchCore(new_patchSt.Name, "", "", true, false, Path.GetFullPath(new_patchSt.PatchFileName));
                     if (!r)
                     {
                         return R.Error("新しいパッチをインストールできませんでした。") + new_patchSt.PatchFileName;
@@ -9462,7 +9494,7 @@ namespace FEBuilderGBA
                 Debug.Assert(false);
                 return;
             }
-            ApplyPatch(editpatchSt.Name, "", "", isSlient: true, isAutoClose: false);
+            ApplyPatchCore(editpatchSt.Name, "", "", true, false, Path.GetFullPath(editpatchSt.PatchFileName));
         }
 
         bool CheckDeprecatedUI(PatchSt patch)

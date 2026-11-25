@@ -32,6 +32,32 @@ EVENT_ENTRY = {
 }
 
 
+def write_native_event(f, game, event):
+    script, size, readers = GAMECTRL[game]
+    f.seek(script-0x08000000)
+    commands = bytearray(f.read(size))
+    callback, dispatch = EVENT_ENTRY[game]
+    if commands[-8:] != bytes(8) or commands[24:32] != struct.pack("<II",2,callback):
+        raise ValueError("Unexpected GAMECTRL layout")
+    struct.pack_into("<I",commands,28,0x0a011001)
+    f.seek(0x2010000)
+    f.write(commands)
+    for reader in readers:
+        f.seek(reader)
+        instruction, = struct.unpack("<H",f.read(2))
+        slot = ((reader + 4) & ~3) + (instruction & 255)*4
+        f.seek(slot)
+        if instruction & 0xf800 != 0x4800 or f.read(4) != struct.pack("<I",script):
+            raise ValueError("GAMECTRL literal reader differs at "+hex(reader))
+        f.seek(slot)
+        f.write(struct.pack("<I",0x0a010000))
+    f.seek(0x2011000)
+    f.write(struct.pack("<4H2I",0x4801,0x2103,0x4b01,0x4718,0x0a012000,dispatch))
+    f.seek(0x2012000)
+    f.write(event)
+    return commands
+
+
 def verify(args, work, report):
     def arm(tool, *options):
         return subprocess.run([args.arm_bin / ("arm-none-eabi-" + tool + ".exe"), *options],
@@ -50,35 +76,13 @@ def verify(args, work, report):
     with rom.open("r+b") as f:
         f.truncate(40 << 20)
         if args.ram:
-            script, size, readers = GAMECTRL[game]
-            f.seek(script - 0x08000000)
-            proc_script = bytearray(f.read(size))
-            if proc_script[-8:] != bytes(8):
-                raise ValueError("Expected a terminating GAMECTRL command")
-            callback, dispatch = EVENT_ENTRY[game]
-            assert proc_script[24:32] == struct.pack("<II", 2, callback)
-            struct.pack_into("<I", proc_script, 28, 0x0a011001)
-            f.seek(0x2010000)
-            f.write(proc_script)
-            for reader in readers:
-                f.seek(reader)
-                instruction, = struct.unpack("<H", f.read(2))
-                assert instruction & 0xf800 == 0x4800
-                slot = ((reader + 4) & ~3) + (instruction & 255) * 4
-                f.seek(slot)
-                assert f.read(4) == struct.pack("<I", script)
-                f.seek(slot)
-                f.write(struct.pack("<I", 0x0a010000))
-            # Each original engine executes its native wait opcodes on the high event.
-            f.seek(0x2011000)
-            f.write(struct.pack("<4H2I", 0x4801, 0x2103, 0x4b01, 0x4718, 0x0a012000, dispatch))
-            f.seek(0x2012000)
             if game.startswith("FE8"):
-                f.write(struct.pack("<4I", 0x00020540, 0x36424546, 0x2ee00e20, 0x120))
+                event = struct.pack("<4I", 0x00020540, 0x36424546, 0x2ee00e20, 0x120)
             elif game.startswith("FE7"):
-                f.write(struct.pack("<4I", 0x00010002, 0x2ee00002, 10, 0))
+                event = struct.pack("<4I", 0x00010002, 0x2ee00002, 10, 0)
             else:
-                f.write(struct.pack("<6I", 2, 1, 2, 12000, 6, 0))
+                event = struct.pack("<6I", 2, 1, 2, 12000, 6, 0)
+            proc_script = write_native_event(f,game,event)
         else:
             f.write(struct.pack("<I", 0xea00002e))
             for name, offset in ((".boot", 0xc0), (".higharm", 0x2001000), (".highthumb", 0x2001040)):
@@ -91,7 +95,7 @@ def verify(args, work, report):
         with second.open("r+b") as f:
             f.seek(0x2019000)
             f.write(proc_script)
-            for reader in readers:
+            for reader in GAMECTRL[game][2]:
                 f.seek(reader)
                 instruction, = struct.unpack("<H", f.read(2))
                 f.seek(((reader+4)&~3)+(instruction & 255)*4)

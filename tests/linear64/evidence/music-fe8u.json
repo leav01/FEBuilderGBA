@@ -1,0 +1,151 @@
+{
+  "passed": true,
+  "exe_sha256": "6c1be541b336115410ad0df9d6735a0b0b33d51ccd73262a6fd4b7ea6396da5b",
+  "mgba_sha256": "148743efa1f9f0cab1185159a19e4efb3b0904ee256b57aad7b11f25808ee3b2",
+  "game": "FE8U",
+  "original_sha256": "638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f",
+  "song_slot": "0x8224478",
+  "cases": {
+    "original": {
+      "header": "0x8546288",
+      "tracks": 8,
+      "rom_sha256": "ddfc4e8bfeede5e5ee11a7029943bf3e99b3af99d0ff2beb9b7e88155fa6a61a",
+      "samples": [
+        {
+          "frame": 750,
+          "sound_info": "0x3005410",
+          "player": "0x3006440",
+          "samples_per_vblank": 224,
+          "distinct_pcm_values": 55,
+          "pcm_sha256": "8a0649accca25c275697386cab30a0e58c6855f0319ab758e8b74d9edcf62376"
+        },
+        {
+          "frame": 780,
+          "sound_info": "0x3005410",
+          "player": "0x3006440",
+          "samples_per_vblank": 224,
+          "distinct_pcm_values": 26,
+          "pcm_sha256": "7d63c7c65a5d5e2e2415ec2ca67f6dec0286a9548d050bfa6cb4303eba6e95ec"
+        },
+        {
+          "frame": 810,
+          "sound_info": "0x3005410",
+          "player": "0x3006440",
+          "samples_per_vblank": 224,
+          "distinct_pcm_values": 31,
+          "pcm_sha256": "9c34a41fcbe09d6b33c8620d19f7005cc140a721b0e1de7839a8f8c5cf974ea4"
+        },
+        {
+          "frame": 840,
+          "sound_info": "0x3005410",
+          "player": "0x3006440",
+          "samples_per_vblank": 224,
+          "distinct_pcm_values": 34,
+          "pcm_sha256": "1ab95bb807e31af406218320b451f5ff11d1ee0ee8a6248be4ddc5e867d89f3e"
+        },
+        {
+          "frame": 870,
+          "sound_info": "0x3005410",
+          "player": "0x3006440",
+          "samples_per_vblank": 224,
+          "distinct_pcm_values": 44,
+          "pcm_sha256": "f028ae4dfa4d15ed878344d21cc7c36d8e805543dcd40bf2bfaf29fcf4f156b6"
+        }
+      ]
+    },
+    "relocated": {
+      "header": "0xa107000",
+      "tracks": 8,
+      "rom_sha256": "96405e35cf0ee29ca935723d7187020d229b3feba738f2965565e2180d317803",
+      "samples": [
+        {
+          "frame": 750,
+          "sound_info": "0x3005410",
+          "player": "0x3006440",
+          "samples_per_vblank": 224,
+          "distinct_pcm_values": 55,
+          "pcm_sha256": "8a0649accca25c275697386cab30a0e58c6855f0319ab758e8b74d9edcf62376"
+        },
+        {
+          "frame": 780,
+          "sound_info": "0x3005410",
+          "player": "0x3006440",
+          "samples_per_vblank": 224,
+          "distinct_pcm_values": 26,
+          "pcm_sha256": "7d63c7c65a5d5e2e2415ec2ca67f6dec0286a9548d050bfa6cb4303eba6e95ec"
+        },
+        {
+          "frame": 810,
+          "sound_info": "0x3005410",
+          "player": "0x3006440",
+          "samples_per_vblank": 224,
+          "distinct_pcm_values": 31,
+          "pcm_sha256": "9c34a41fcbe09d6b33c8620d19f7005cc140a721b0e1de7839a8f8c5cf974ea4"
+        },
+        {
+          "frame": 840,
+          "sound_info": "0x3005410",
+          "player": "0x3006440",
+          "samples_per_vblank": 224,
+          "distinct_pcm_values": 34,
+          "pcm_sha256": "1ab95bb807e31af406218320b451f5ff11d1ee0ee8a6248be4ddc5e867d89f3e"
+        },
+        {
+          "frame": 870,
+          "sound_info": "0x3005410",
+          "player": "0x3006440",
+          "samples_per_vblank": 224,
+          "distinct_pcm_values": 44,
+          "pcm_sha256": "f028ae4dfa4d15ed878344d21cc7c36d8e805543dcd40bf2bfaf29fcf4f156b6"
+        }
+      ]
+    },
+    "alternate": {
+      "header": "0xa107000",
+      "tracks": 8,
+      "rom_sha256": "630859e62a43f755fdc14df375cc455745c07dfe673e8b7725aaa3122a1dda15",
+      "samples": [
+        {
+          "frame": 750,
+          "sound_info": "0x3005410",
+          "player": "0x3006440",
+          "samples_per_vblank": 224,
+          "distinct_pcm_values": 87,
+          "pcm_sha256": "3fb0b050a63c0a3f3267e74366bea6c2a2886820452ee9b3235786a65fe55c7c"
+        },
+        {
+          "frame": 780,
+          "sound_info": "0x3005410",
+          "player": "0x3006440",
+          "samples_per_vblank": 224,
+          "distinct_pcm_values": 90,
+          "pcm_sha256": "d6b24a198cfc3b33df685e7e361a5b1b22f5788aa61830b060d79f00339c5016"
+        },
+        {
+          "frame": 810,
+          "sound_info": "0x3005410",
+          "player": "0x3006440",
+          "samples_per_vblank": 224,
+          "distinct_pcm_values": 101,
+          "pcm_sha256": "13accbf35439e910f5eac4a94a885912bbc6a020ffd78f863611d1da0c68394e"
+        },
+        {
+          "frame": 840,
+          "sound_info": "0x3005410",
+          "player": "0x3006440",
+          "samples_per_vblank": 224,
+          "distinct_pcm_values": 77,
+          "pcm_sha256": "2f4a302c7006053ba57800e7264ce998fd764dda56c7d0ce1eaadb75070837de"
+        },
+        {
+          "frame": 870,
+          "sound_info": "0x3005410",
+          "player": "0x3006440",
+          "samples_per_vblank": 224,
+          "distinct_pcm_values": 93,
+          "pcm_sha256": "32a13c1d3671ebf3e3845bf637d2121039d2ffac6ec9f2c8b4c7280312bf12a9"
+        }
+      ]
+    }
+  }
+}

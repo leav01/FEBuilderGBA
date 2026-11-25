@@ -38,7 +38,17 @@ def main():
         for attempt in range(2):
             marker.unlink(missing_ok=True)
             log.unlink(missing_ok=True)
-            proc = subprocess.run(command, cwd=Path(args[3]).resolve().parent, env=env, capture_output=True)
+            with subprocess.Popen(command,cwd=Path(args[3]).resolve().parent,env=env,
+                                  stdout=subprocess.PIPE,stderr=subprocess.PIPE) as host:
+                try:
+                    output,errors = host.communicate(timeout=130 if args[0].startswith("menus") else 100)
+                except subprocess.TimeoutExpired:
+                    subprocess.run(["taskkill","/F","/T","/PID",str(host.pid)],capture_output=True)
+                    host.communicate(timeout=10)
+                    if log.exists(): sys.stderr.buffer.write(log.read_bytes()[-2000:])
+                    print("Timed out waiting for the isolated FEB test: "+args[0],file=sys.stderr)
+                    return 1
+                proc = subprocess.CompletedProcess(command,host.returncode,output,errors)
             # Some Windows hosts close their result socket after the STA test has finished.
             # Repeat an isolated ROM check only if its assertions completed before that failure.
             transport = b"TestPlatform.CommunicationUtilities.LengthPrefixCommunicationChannel"

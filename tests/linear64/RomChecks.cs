@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Collections;
 using System.Threading;
 using System.Security.Cryptography;
+using System.Windows.Forms;
 using FEBuilderGBA;
 
 internal static class RomChecks
@@ -373,6 +374,55 @@ internal static class RomChecks
         }
         Console.WriteLine("Two relocations: minimug ARGB {0}, map {1}x{2}, MIDI {3} bytes, chapter event {4} instructions",
             face,expectedMap[0],expectedMap[1],expectedMidi.Length,originalCommands.Count);
+        ChapterDeployment(rom, save);
+    }
+
+    static void ChapterDeployment(ROM rom, string save)
+    {
+        Type editor = rom.RomInfo.version == 6 ? typeof(EventUnitFE6Form) :
+                      rom.RomInfo.version == 7 ? typeof(EventUnitFE7Form) : typeof(EventUnitForm);
+        var init = editor.GetMethod("Init", BindingFlags.Static | BindingFlags.NonPublic);
+        uint stride = rom.RomInfo.eventunit_data_size;
+        uint chapter = 0, slot = 0, count = 0;
+        for (; chapter < MapSettingForm.GetDataCount() && count == 0; chapter++)
+        {
+            uint events = MapSettingForm.GetEventAddrWhereMapID(chapter);
+            if (!U.isSafetyOffset(events)) continue;
+            for (int n = 0; n < EventCondForm.MapCond.Count; n++)
+            {
+                var kind = EventCondForm.MapCond[n].Type;
+                if (kind != EventCondForm.CONDTYPE.PLAYER_UNIT && kind != EventCondForm.CONDTYPE.ENEMY_UNIT) continue;
+                slot = events + (uint)n * 4;
+                uint source = rom.p32(slot);
+                if (!U.isSafetyOffset(source)) continue;
+                InputFormRef records = (InputFormRef)init.Invoke(null, new object[]{null});
+                records.ReInit(source);
+                if (records.DataCount < 2 || records.DataCount > 128) continue;
+                count = records.DataCount;
+                break;
+            }
+        }
+        Check(count > 0, "chapter has a populated deployment root");
+        chapter--;
+        byte[] expected = rom.getBinaryData(rom.p32(slot), count * stride);
+        for (int pass = 1; pass <= 2; pass++)
+        {
+            uint target = pass == 1 ? 0x020f0000u : 0x02700000u;
+            uint previous = rom.p32(slot);
+            Array.Resize(ref expected, expected.Length + (int)stride);
+            Buffer.BlockCopy(expected, 0, expected, expected.Length - (int)stride, (int)stride);
+            rom.write_range(target, expected);
+            rom.write_range(target + (uint)expected.Length, new byte[stride]);
+            rom.write_p32(slot, target);
+            rom.Save(save, false);
+            rom = Open(save);
+            var referenced = EventCondForm.MakeUnitPointer(chapter);
+            Check(referenced.Exists(p => p.addr == target) && rom.p32(slot) != previous, "chapter resolves relocated deployment");
+            var actual = (InputFormRef)init.Invoke(null, new object[]{null});
+            actual.ReInit(target);
+            Check(actual.DataCount == count + pass && rom.CompareByte(target, expected), "unit editor reads every grown record and terminator");
+        }
+        Console.WriteLine("Chapter {0:X2} unit editor {1}: {2} -> {3} -> {4} records at two high locations.",chapter,editor.Name,count,count+1,count+2);
     }
 
     static void AdditionalReaders(string path, string save)
@@ -606,6 +656,114 @@ internal static class RomChecks
         }
     }
 
+    static void PatchGroup(string path)
+    {
+        ROM rom = Open(path);
+        string folder = Path.GetDirectoryName(path);
+        string configDir = Path.Combine(folder, "config");
+        foreach (string kind in new string[] { "data", "translate" })
+        {
+            string source = Path.Combine(Environment.CurrentDirectory, "config", kind);
+            foreach (string file in Directory.GetFiles(source, "*", SearchOption.AllDirectories))
+            {
+                string copy = Path.Combine(configDir, kind, file.Substring(source.Length + 1));
+                Directory.CreateDirectory(Path.GetDirectoryName(copy));
+                File.Copy(file, copy, true);
+            }
+        }
+        Directory.CreateDirectory(Path.Combine(configDir, "etc"));
+        SetProgram("BaseDirectory", folder);
+        string patches = PatchForm.GetPatchDirectory();
+        Directory.CreateDirectory(patches);
+        Type program = typeof(ROM).Assembly.GetType("FEBuilderGBA.Program");
+        foreach (string key in new string[] { "Config", "UpdateWatcher" })
+            SetProgram(key, Activator.CreateInstance(program.GetProperty(key).PropertyType));
+        SetProgram("ArgsDic", new Dictionary<string,string> {{"--allow-unknown-linear64-patch", "1"}});
+        SetProgram("IsCommandLine", true);
+        program.GetMethod("InitSystem", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { "" });
+        Undo undo = (Undo)program.GetProperty("Undo").GetValue(null, null);
+        object notes = program.GetProperty("CommentCache").GetValue(null, null);
+        Action<uint,string> note = (address, value) => notes.GetType().GetMethod("Update").Invoke(notes, new object[]{ address, value });
+        Func<uint,string> read = address => (string)notes.GetType().GetMethod("At").Invoke(notes, new object[]{ address, "" });
+        var run = typeof(Undo).GetMethod("RunPatchGroup", BindingFlags.NonPublic | BindingFlags.Instance);
+        string parent = Path.Combine(patches, "PATCH_parent.txt"), child = Path.Combine(patches, "PATCH_child.txt");
+        File.WriteAllText(parent, "NAME=FixtureParent\nTYPE=BIN\nBIN:0x0A000110=p.bin\nPATCHED_IF:0x0A000110=0x25 0x37\nAFTER_TRY_EXECUTE:1=PATCH_child.txt\nUPDATE_DEPENDS:1=PATCH_child.txt\n");
+        File.WriteAllText(child, "NAME=FixtureChild\nTYPE=BIN\nBIN:0x0A000120=c.bin\nPATCHED_IF:0x0A000120=0x47 0x59\nUPDATE_DEPENDS:1=PATCH_parent.txt\n");
+        File.WriteAllBytes(Path.Combine(patches,"p.bin"),new byte[]{0x25,0x37});
+        File.WriteAllBytes(Path.Combine(patches,"c.bin"),new byte[]{0x47,0x59});
+        const uint root = 0x02000110, dep = 0x02000120;
+        note(root, "unsaved note");
+        Undo.UndoData earlier = Begin(undo);
+        rom.write_u8(root - 1, 0x91, earlier);
+        undo.Push(earlier);
+        using (var form = (PatchForm)InputFormRef.JumpFormLow<PatchForm>())
+        using (var timer = new System.Windows.Forms.Timer())
+        {
+            form.Show();
+            Application.DoEvents();
+            Check(form.ApplyPatch("FixtureParent", "", "", true, false), "public patch installation");
+            Check(rom.u16(root) == 0x3725 && rom.u16(dep) == 0x5947 && undo.Postion == 2, "parent and child share one undo");
+            Check(Object.ReferenceEquals(notes, program.GetProperty("CommentCache").GetValue(null,null)) && read(root) == "unsaved note", "session notes survive reload");
+            undo.RunUndo();
+            Check(rom.u16(root) == 0 && rom.u16(dep) == 0 && rom.u8(root - 1) == 0x91, "undo both installations");
+            undo.Rollback(2);
+            Check(rom.u16(root) == 0x3725 && rom.u16(dep) == 0x5947, "redo both installations");
+            Undo.UndoData pending = Begin(undo);
+            rom.write_u8(dep + 8, 0x87, pending);
+            undo.Push(pending);
+            undo.RunUndo();
+            rom.ClearModifiedFlag();
+            byte[] digest;
+            using (var sha = SHA256.Create()) digest = sha.ComputeHash(rom.Data);
+            File.AppendAllText(child, "UPDATE_PATCH=PATCH_blocked.txt\n");
+            string replacement = Path.Combine(patches, "PATCH_blocked.txt");
+            File.WriteAllText(replacement, "NAME=BlockedReplacement\nTYPE=BIN\nBIN:0x0A000120=c.bin\nIF:0x0A00012C=0x44 0x66\n");
+            timer.Interval = 70;
+            timer.Tick += delegate {
+                foreach (Form dialog in new List<Form>(GetOpenForms()))
+                {
+                    if (!(dialog is PatchFormUninstallDialogForm) || !dialog.Visible) continue;
+                    var ready = dialog.GetType().GetField("FindBackup", BindingFlags.NonPublic | BindingFlags.Instance);
+                    if (ready.GetValue(dialog) == null) continue;
+                    dialog.Controls.Find("OrignalFilename",true)[0].Text = path;
+                    ((Button)dialog.Controls.Find("UninstallPatchButton",true)[0]).PerformClick();
+                    return;
+                }
+            };
+            var spec = Array.Find(PatchForm.ScanPatch(), p => p.PatchFileName == parent);
+            Check(spec != null, "parent descriptor");
+            timer.Start();
+            string error = form.UpdatePatch(spec);
+            Check(error.Contains(replacement), "mandatory replacement rejected after uninstall and reinstall: " + error);
+            using (var sha = SHA256.Create()) Check(Convert.ToBase64String(sha.ComputeHash(rom.Data)) == Convert.ToBase64String(digest), "full image restored");
+            Check(!rom.Modified && read(root) == "unsaved note" && undo.Postion == 2 && undo.UndoBuffer[2] == pending, "failed update restores notes, redo and dirty state");
+            undo.Rollback(3);
+            Check(rom.u8(dep+8) == 0x87, "prior redo remains usable");
+            File.WriteAllText(replacement, "NAME=ReadyReplacement\nTYPE=BIN\nBIN:0x0A00012C=c.bin\nPATCHED_IF:0x0A00012C=0x47 0x59\n");
+            error = form.UpdatePatch(spec);
+            timer.Stop();
+            Check(error == "" && undo.Postion == 4 && rom.u16(dep) == 0x5947 && rom.u16(root) == 0x3725 &&
+                  rom.u16(dep+12) == 0x5947 && rom.Data.Length == (40<<20), "cyclic dependencies updated; zero-filled owned tail preserved");
+            undo.RunUndo();
+            Check(rom.u16(dep+12) == 0 && rom.u8(dep+8) == 0x87 && read(root) == "unsaved note", "single undo restores version and note before update");
+            undo.Rollback(4);
+            Check(rom.u16(dep+12) == 0x5947, "single redo installs whole update");
+            note(root, "uncommitted annotation");
+            Func<bool> symbols = delegate { note(dep, "new_symbol"); note(root, "renamed_symbol"); return true; };
+            Check((bool)run.Invoke(undo, new object[]{"symbols",symbols}), "commit symbol edits");
+            undo.RunUndo();
+            Check(read(dep) == "" && read(root) == "uncommitted annotation", "undo symbol add and rename");
+            undo.Rollback(5);
+            Check(read(dep) == "new_symbol" && read(root) == "renamed_symbol", "redo symbol edits");
+        }
+        Console.WriteLine("Patch form parent + child, mandatory replacement refusal after reinstall, cyclic update, full-image rollback, pre-existing redo and unsaved symbols verified.");
+    }
+
+    static IEnumerable<Form> GetOpenForms()
+    {
+        foreach (Form form in Application.OpenForms) yield return form;
+    }
+
     static void DiscardPatch(string path)
     {
         ROM rom = Open(path);
@@ -675,6 +833,29 @@ internal static class RomChecks
             }
             Check(rom.u32(0x02000010) == 0, "partially installed BIN discarded");
             ThumbBranches();
+            uint pc = 0x02001000;
+            var disasm = new DisassemblerTrumb();
+            var vm = new DisassemblerTrumb.VM();
+            rom.write_u16(pc, 0xd001);
+            Check(disasm.Disassembler(rom.Data, pc, (uint)rom.Data.Length, vm).Data == 0x0a001006, "high conditional branch uses cartridge PC");
+            rom.write_u16(pc, 0xe7fe);
+            Check(disasm.Disassembler(rom.Data, pc, (uint)rom.Data.Length, vm).Data == 0x0a001000, "high B to self");
+            rom.write_range(pc, DisassemblerTrumb.MakeBLJump(pc,pc+0x1234));
+            Check(disasm.Disassembler(rom.Data, pc, (uint)rom.Data.Length, vm).Data == 0x0a002234, "high BL target");
+            rom.write_u16(pc, 0x4801);
+            rom.write_u32(pc+8, 0x02004000);
+            var literal = disasm.Disassembler(rom.Data, pc, (uint)rom.Data.Length, vm);
+            Check(literal.IsRomLiteral && literal.Data2 == pc+8 && literal.Data == 0x02004000, "high literal location and unchanged RAM operand");
+            var displayed = new DisASMInnerControl.Hexes(0x0a001000,literal,0,pc);
+            Check(displayed.Data2 == 0x0a001008 && displayed.Data == 0,
+                  "disassembly selection jumps to the ROM pool and does not offer a ROM link for EWRAM");
+            string labels = Path.Combine(folder, "labels.sym");
+            File.WriteAllText(labels,"0A000400   high_label\n08004400\tlow_label\n0E000100 sram\n0D000100 eeprom\n02000300 ewram\n0BFFFF00 outside_input\n");
+            object cache = program.GetProperty("CommentCache").GetValue(null,null);
+            cache.GetType().GetMethod("LoadSymbolNoDollGBASym",BindingFlags.NonPublic | BindingFlags.Instance).Invoke(cache,new object[]{labels});
+            Func<uint,string> symbol = address => (string)cache.GetType().GetMethod("At").Invoke(cache,new object[]{address,""});
+            Check(symbol(0x02000400)=="high_label" && symbol(0x4400)=="low_label" && symbol(0x0e000100)=="" &&
+                  symbol(0x0d000100)=="" && symbol(0x02000300)=="" && symbol(0x03ffff00)=="", "bus-qualified symbols restricted to loaded cartridge bytes");
             descriptor.Param.Clear();
             descriptor.Param.Add("JUMP:0x0A000040:$r3", "0x0A001000");
             descriptor.Param.Add("JUMP:0x0A000050:$B", "0x0A000054");
@@ -700,6 +881,7 @@ internal static class RomChecks
                   && rom.u32(0x02000050) == 0 && rom.u32(0x02000060) == 0, "branch group rollback");
         }
         Console.WriteLine("Thumb B/BL forward and backward limits, high register jump and out-of-range patch rollback verified.");
+        Console.WriteLine("FEB disassembled high B, conditional B, BL and PC-relative LDR, retained a RAM literal and filtered non-cartridge symbols.");
         Console.WriteLine("unknown-code consent and failed-patch rollback preserved redo and saved state");
     }
 
@@ -714,7 +896,7 @@ internal static class RomChecks
         {
             if (args[0] == "debugger" || args[0] == "ram") LaunchEmulator(args);
             else if (args[0] == "archive-save") ArchiveSave(args[1], args[2]);
-            else if (args[0] == "menus") MenuEditors(args[1], args[2]);
+            else if (args[0] == "menus" || args[0] == "menus-reopen") MenuEditors(args[1], args[2], args[0] == "menus-reopen");
             else if (args[0] == "portrait") Portrait(args[1], args[2]);
             else if (args[0] == "changes") Changes(args[1], args[2]);
             else if (args[0] == "ups") Ups(args[1], args[2]);
@@ -725,13 +907,20 @@ internal static class RomChecks
             else if (args[0] == "readers") AdditionalReaders(args[1],args[2]);
             else if (args[0] == "ea") ExternalAssembler(args[1], args[2], args[4]);
             else if (args[0] == "discard") DiscardPatch(args[1]);
+            else if (args[0] == "patch-group") PatchGroup(args[1]);
+            else if (args[0] == "save-fixture") SaveFixture(args[1],args[2]);
             else Boundary(args[1], args[2]);
             return 0;
         }
         catch (Exception e) { Console.Error.WriteLine(e); return 1; }
     }
 
-    static void MenuEditors(string path, string output)
+    static void SaveFixture(string source, string destination)
+    {
+        Open(source).Save(destination,false);
+    }
+
+    static void MenuEditors(string path, string output, bool reopen)
     {
         Type program = typeof(ROM).Assembly.GetType("FEBuilderGBA.Program");
         SetProgram("BaseDirectory", Environment.CurrentDirectory);
@@ -751,7 +940,7 @@ internal static class RomChecks
             region == "U" ? "MapSettingFE7UForm" : "MapSettingFE7Form"};
         uint[] roots = {rom.RomInfo.unit_pointer, rom.RomInfo.class_pointer, rom.RomInfo.item_pointer,
                         SongTableForm.GetSoundTablePointer(), rom.RomInfo.map_setting_pointer};
-        if (rom.IsLinear64)
+        if (rom.IsLinear64 && !reopen)
         {
             for (int i=0; i<roots.Length; i++)
             {
@@ -762,10 +951,12 @@ internal static class RomChecks
             InputFormRef.ClearCacheDataCount();
         }
         var rows = new List<string>();
-        using (var menu = new MainSimpleMenuForm())
+        var states = new List<string>();
+        using (var menu = (MainSimpleMenuForm)InputFormRef.JumpFormLow<MainSimpleMenuForm>())
         {
             menu.Show();
             System.Windows.Forms.Application.DoEvents();
+            CollectControlStates(menu, states);
             for (int i=0; i<controls.Length; i++)
             {
                 var button = (System.Windows.Forms.Button)menu.Controls.Find(controls[i], true)[0];
@@ -782,12 +973,64 @@ internal static class RomChecks
                 uint expected=rom.p32(roots[i]);
                 if (forms[i]=="UnitFE6Form") expected+=rom.RomInfo.unit_datasize; // FE6 hides character zero
                 Check(table.BaseAddress==expected && list.SelectedIndex==2,forms[i]+" displayed table root and selection");
+                string field = new string[]{"B20","B12","B20","D4","B6"}[i];
+                var editor = (NumericUpDown)child.Controls.Find(field,true)[0];
+                uint record = table.IDToAddr(2);
+                uint address = record + UInt32.Parse(field.Substring(1));
+                uint value = field[0] == 'D' ? rom.u32(address) : rom.u8(address);
+                Check(editor.Value == value, forms[i]+" displays the persisted field");
+                if (!reopen)
+                {
+                    value ^= 1;
+                    editor.Value = value;
+                    var undo = (Undo)program.GetProperty("Undo").GetValue(null,null);
+                    int previous = undo.Postion;
+                    ((Button)child.Controls.Find("WriteButton",true)[0]).PerformClick();
+                    Application.DoEvents();
+                    Check(undo.Postion == previous + 1 && (field[0]=='D'?rom.u32(address):rom.u8(address))==value,
+                        forms[i]+" WriteButton changed the selected ROM record");
+                }
                 rows.Add(String.Join("\t", new[]{controls[i],forms[i],table.BaseAddress.ToString("X8"),
-                    table.IDToAddr(2).ToString("X8"),list.Items.Count.ToString()}));
+                    record.ToString("X8"),list.Items.Count.ToString(),field,address.ToString("X8"),value.ToString()}));
                 child.Close();
             }
+            RomTests.StopMenuWorker(typeof(ROM).Assembly);
         }
         File.WriteAllLines(output, rows.ToArray());
+        if (reopen) return;
+        rom.Save(output+".gba",false);
+        using (Form detail = version == 6 ? InputFormRef.JumpFormLow<MainFE6Form>() :
+                             version == 7 ? InputFormRef.JumpFormLow<MainFE7Form>() : InputFormRef.JumpFormLow<MainFE8Form>())
+        using (Form images = InputFormRef.JumpFormLow<MainSimpleMenuImageSubForm>())
+        {
+            foreach (var window in new Form[] { detail, images })
+            {
+                window.Show();
+                Application.DoEvents();
+                CollectControlStates(window, states);
+            }
+        }
+        File.WriteAllLines(output + ".controls", states.ToArray());
+    }
+
+    static void CollectControlStates(Form form, List<string> output)
+    {
+        output.Add(form.Name + "\t" + form.Name + "\t" + form.Enabled + "\t" + form.Visible);
+        foreach (FieldInfo field in form.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+        {
+            object value = field.GetValue(form);
+            Control control = value as Control;
+            ToolStripItem item = value as ToolStripItem;
+            if (control != null)
+                output.Add(form.Name + "\t" + field.Name + "\t" + control.Enabled + "\t" + control.Visible);
+            else if (item != null)
+            {
+                bool available = item.Available && item.Owner != null;
+                for (ToolStripItem parent = item.OwnerItem; parent != null; parent = parent.OwnerItem)
+                    available &= parent.Available;
+                output.Add(form.Name + "\t" + field.Name + "\t" + item.Enabled + "\t" + available);
+            }
+        }
     }
 
     static void ArchiveSave(string archive, string output)

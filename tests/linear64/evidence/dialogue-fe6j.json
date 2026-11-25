@@ -1,0 +1,55 @@
+{
+  "passed": true,
+  "exe_sha256": "6c1be541b336115410ad0df9d6735a0b0b33d51ccd73262a6fd4b7ea6396da5b",
+  "mgba_sha256": "148743efa1f9f0cab1185159a19e4efb3b0904ee256b57aad7b11f25808ee3b2",
+  "game": "FE6J",
+  "original_sha256": "e62288883544705b18f1a0753896fdd865a628fb4589135813b16a972a4c1557",
+  "slot": "0x80f88a0",
+  "cases": {
+    "original": {
+      "ewram": "02029404",
+      "pc": "000001F8",
+      "display": "3B00",
+      "blend": "2E61",
+      "brightness": "30B8",
+      "text_id": "0x951",
+      "pointer": "0x80e5cb4",
+      "compressed_bytes": 69,
+      "raw_sha256": "8203078767c4ec7798bd0a185c35f2b939229abd16cbdf9c737c7fbd397cbc64",
+      "rom_sha256": "9b581aab1f9394f232f896ea13ef02649a8a20a97bcdba0d8ec529174b179d9f",
+      "frame": 240,
+      "colors": 35,
+      "screen_sha256": "bebb37734d882ce62f126ad2f5c5b5f36c5adc89e93b36f8f533912a7dcef156"
+    },
+    "relocated": {
+      "ewram": "02029404",
+      "pc": "000001F8",
+      "display": "3B00",
+      "blend": "2E61",
+      "brightness": "30B8",
+      "text_id": "0x951",
+      "pointer": "0xa107000",
+      "compressed_bytes": 69,
+      "raw_sha256": "8203078767c4ec7798bd0a185c35f2b939229abd16cbdf9c737c7fbd397cbc64",
+      "rom_sha256": "8cc0f84d7d119d2f49b94b78c2971f93da7c1d126105e0f708bebb043caa849e",
+      "frame": 240,
+      "colors": 35,
+      "screen_sha256": "bebb37734d882ce62f126ad2f5c5b5f36c5adc89e93b36f8f533912a7dcef156"
+    },
+    "alternate": {
+      "ewram": "02029404",
+      "pc": "000001F8",
+      "display": "3B00",
+      "blend": "2E61",
+      "brightness": "30B8",
+      "text_id": "0x952",
+      "pointer": "0xa107000",
+      "compressed_bytes": 71,
+      "raw_sha256": "ffd694b23105c9d0a8941b7afb7043448c04fc13c32a1e3a28ba5d24d834f72c",
+      "rom_sha256": "89c68147de5af94e1ee127aff7e05f7b051a66d3dc343e56387a997289eded9c",
+      "frame": 240,
+      "colors": 35,
+      "screen_sha256": "1436d2ee20e8f83971514709ff7d33bf9931371023defa6325cfe6bcf57f3815"
+    }
+  }
+}

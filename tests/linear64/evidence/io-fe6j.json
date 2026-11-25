@@ -1,6 +1,6 @@
 {
   "game": "FE6J",
-  "exe_sha256": "817eab5659b3537e564f842de6f097f3b5cf122aabcf2445f312f7d763692c69",
+  "exe_sha256": "6c1be541b336115410ad0df9d6735a0b0b33d51ccd73262a6fd4b7ea6396da5b",
   "base_sha256": "e62288883544705b18f1a0753896fdd865a628fb4589135813b16a972a4c1557",
   "cases": [
     {
@@ -69,7 +69,7 @@
     {
       "operation": "assets",
       "passed": true,
-      "output": "Two relocations: minimug ARGB 092C7DF3023EE6F254D4F731BAB894436D26748C91706A27B3D890A449364630, map 15x21, MIDI 6162 bytes, chapter event 12 instructions"
+      "output": "Two relocations: minimug ARGB 092C7DF3023EE6F254D4F731BAB894436D26748C91706A27B3D890A449364630, map 15x21, MIDI 6162 bytes, chapter event 12 instructions\r\nChapter 01 unit editor EventUnitFE6Form: 2 -> 3 -> 4 records at two high locations."
     },
     {
       "operation": "readers",
@@ -99,7 +99,12 @@
     {
       "operation": "discard",
       "passed": true,
-      "output": "Unverified linear 64 MiB patch requires --allow-unknown-linear64-patch: test BIN\r\nThumb B/BL forward and backward limits, high register jump and out-of-range patch rollback verified.\r\nunknown-code consent and failed-patch rollback preserved redo and saved state"
+      "output": "Unverified linear 64 MiB patch requires --allow-unknown-linear64-patch: test BIN\r\nThumb B/BL forward and backward limits, high register jump and out-of-range patch rollback verified.\r\nFEB disassembled high B, conditional B, BL and PC-relative LDR, retained a RAM literal and filtered non-cartridge symbols.\r\nunknown-code consent and failed-patch rollback preserved redo and saved state"
+    },
+    {
+      "operation": "patch-group",
+      "passed": true,
+      "output": "Patch form parent + child, mandatory replacement refusal after reinstall, cyclic update, full-image rollback, pre-existing redo and unsaved symbols verified."
     },
     {
       "operation": "ea",

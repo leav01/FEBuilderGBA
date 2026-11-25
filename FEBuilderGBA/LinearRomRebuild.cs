@@ -22,7 +22,7 @@ namespace FEBuilderGBA
             {"638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f", new[]{173,3404,79,115}}
         };
 
-        enum Resource { Palette, Text, Miniportrait, Map, BattleTerrain }
+        enum Resource { Palette, Text, Miniportrait, Map, BattleTerrain, Portrait }
         sealed class Block
         {
             internal int Start, Size, Target, Equivalent = -1;
@@ -108,7 +108,7 @@ namespace FEBuilderGBA
             bool text = kind == Resource.Text;
             int start = (int)vanilla.p32(text ? vanilla.RomInfo.text_pointer : vanilla.RomInfo.portrait_pointer);
             int stride = text ? 4 : (int)vanilla.RomInfo.portrait_datasize;
-            int field = text ? 0 : kind == Resource.Palette ? 8 : 4;
+            int field = text || kind == Resource.Portrait ? 0 : kind == Resource.Palette ? 8 : 4;
             for (int i = text ? 0 : 1; i < counts[text ? 1 : 0]; i++)
                 yield return start + i * stride + field;
         }
@@ -154,7 +154,7 @@ namespace FEBuilderGBA
             var slots = new HashSet<int>();
             var blocks = new SortedDictionary<int, Block>();
             var palettes = new Dictionary<string,int>();
-            foreach (Resource kind in new[]{Resource.Palette, Resource.Text, Resource.Miniportrait, Resource.Map, Resource.BattleTerrain})
+            foreach (Resource kind in (Resource[])Enum.GetValues(typeof(Resource)))
             {
                 bool palette = kind == Resource.Palette, text = kind == Resource.Text;
                 foreach (int slot in PointerSlots(vanilla, counts, kind))
@@ -172,6 +172,15 @@ namespace FEBuilderGBA
                     int size = 32;
                     if (text) size = TextSize(vanilla, input, start);
                     else if (kind == Resource.Miniportrait && vanilla.RomInfo.version == 6) size = 512;
+                    else if (kind == Resource.Portrait && vanilla.u8((uint)low) != 0x10)
+                    {
+                        // The stock uncompressed sheet has a 4-byte header and 128 tiles.
+                        // Half-body extensions also change palette and mouth layouts.
+                        if (start > input.Length - 4 || vanilla.u32((uint)low) != 0x00100400 ||
+                            BitConverter.ToUInt32(input, start) != 0x00100400)
+                            throw Conflict(start, "Unsupported full portrait header or tile layout.");
+                        size = 4 + 0x1000;
+                    }
                     else if (!palette) size = ImageSize(input, start, kind, LZ77.getUncompressSize(original, (uint)low));
                     if (size <= 0 || size > input.Length - start)
                         throw Conflict(slot, "The referenced object crosses the ROM boundary.");

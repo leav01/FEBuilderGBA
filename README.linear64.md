@@ -56,6 +56,8 @@ python tests/linear64/inventory.py --check
 
 ## 验证范围
 
+五底版的根菜单矩阵记录了控件是否显示、是否启用，以及已经点击写入并在新进程中读回的字段。运行 `python tests/linear64/inventory.py --routes --runtime --check` 可让源码路由与五版运行报告相互核对。每个底版的运行状态来自各自的 WinForms 窗口。[运行矩阵](tests/linear64/runtime-menus.csv)
+
 | 验证项 | 核对方式 |
 | --- | --- |
 | 五个底版的普通及 40 MiB 工程 | 打开真实详细菜单、捕获窗口标题、正常关闭。运行 FELint 比较诊断和输入摘要。 |
@@ -81,7 +83,7 @@ python tests/linear64/debug_checks.py --ram --exe $feb --rom $rom --mgba 'D:/Pro
 
 ## 重建高区
 
-在「ROM 重建」中选取与工程地区相符的干净底版。线性重建器用整个文件的 SHA-256 确认底版，从原版文本表、头像表和章节设置中的地图编号追踪引用。可搬迁的对象包括标准 16 色调色板、Huffman 文本、小头像、章节地形图和战斗地形。FE6 的小头像使用原始图块，FE7 和 FE8 使用 LZ77。重建器会校验每个压缩标记的长度和回溯距离，并检查地图宽高与图块数量是否相符。自定义小头像、地图、调色板和文本都可以迁入此前释放的同类资源位置。共享表项会一起更新。
+在「ROM 重建」中选取与工程地区相符的干净底版。线性重建器用整个文件的 SHA-256 确认底版，从原版文本表、头像表和章节设置中的地图编号追踪引用。可搬迁的对象包括标准 16 色调色板、Huffman 文本、主头像、小头像、章节地形图和战斗地形。FE6J、FE7U 的主头像按原版 LZ77 流校验，FE7J、FE8J、FE8U 的主头像按原版四字节头和 4096 字节图块校验。FE6 的小头像使用原始图块，FE7 和 FE8 使用 LZ77。重建器会校验每个压缩标记的长度和回溯距离，并检查地图宽高与图块数量是否相符。自定义小头像、地图、调色板和文本都可以迁入此前释放的同类资源位置。共享表项会一起更新。
 
 战斗地形按五版指纹中的 66/106/106/115/115 个表项解析；每个图块流解压为 4096 字节，调色板占 32 字节。战斗地形与头像共用调色板时，两张表同时重定位。
 
@@ -98,7 +100,7 @@ python tests/linear64/debug_checks.py --ram --exe $feb --rom $rom --mgba 'D:/Pro
 
 近满 32 MiB 工程通过完整指针字段分配数据时，FEB 先确认扩容，再更新原数据与指针。批处理可传 `--allow-linear64`。五底版另有地图、小头像、歌曲头及章节结束事件的两次搬迁对照，分别逐字节比较解压地图、像素、MIDI 导出和反汇编后的事件指令。`--lint --lint-details` 可查看具体错误类型和地址。
 
-BIN 和 EA 代码补丁的安装入口会在扩展工程上先确认兼容性未知的风险。批处理可用 `--allow-unknown-linear64-patch` 明确同意这项操作。丢弃一项尚未提交的补丁编辑会恢复该项记录的字节、长度与保存状态，并保留之前的重做历史。Thumb 短跳以 PC+4 为基准，B 的可表示位移是 −2048 至 +2046 字节，BL 是 −4194304 至 +4194302 字节。BIN 补丁的寄存器跳板支持完整高区地址。超距的直接跳转报告错误并进入本次补丁的回滚路径。含多个依赖及外部符号的整套安装仍需单独验收。
+BIN 和 EA 代码补丁的安装入口会在扩展工程上先确认兼容性未知的风险。批处理可用 `--allow-unknown-linear64-patch` 明确同意这项操作。丢弃一项尚未提交的补丁编辑会恢复该项记录的字节、长度与保存状态，并保留之前的重做历史。Thumb 短跳以 PC+4 为基准，B 的可表示位移是 −2048 至 +2046 字节，BL 是 −4194304 至 +4194302 字节。BIN 补丁的寄存器跳板支持完整高区地址。超距的直接跳转报告错误并进入本次补丁的回滚路径。父子 BIN 安装与必需依赖替换共用一条撤销记录。逐版测试在旧依赖已卸载、主补丁已重装时让必需的新依赖拒绝安装，核对整份 ROM、长度、保存标志、既有重做记录及符号注释。线性工程的卸载器保留输入末尾的连续零字节。任意第三方补丁的自有寻址和外部链接符号仍按项目验收。
 
 线性工程写入高区需要支持 `--maximum-size` 的 ColorzCore。FEB 调用它时传入 `--maximum-size:04000000`。本机原有的旧核心会在 `ORG 0x02012004` 处报错。仓库中的准备脚本可以从 ColorzCore 源码和已有的 Event Assembler 资源包生成独立工具目录。默认输出在 FEB 程序旁的 `tools/EventAssembler64`。EA 选项留空时，扩展工程自动使用该目录。如果已有自定义 EA 路径，需要选取适配版本。测试所用引擎源码为提交 `7a3d18b341bc606af93bae936b29d5100df9a4ac`。[准备脚本](tools/prepare-linear64-ea.ps1) · [引擎源码](https://github.com/laqieer/ColorzCore/tree/7a3d18b341bc606af93bae936b29d5100df9a4ac)
 
@@ -114,18 +116,36 @@ python tests/linear64/verify.py --exe $feb --fixtures D:/ROMs --project D:/ROMs/
 
 ## 五底版验收记录
 
-本次交付的 WinForms 程序 SHA-256 为 `817eab5659b3537e564f842de6f097f3b5cf122aabcf2445f312f7d763692c69`，配套 ColorzCore 为 `40559bb1a9671c46ddf070398806dab9edefd41c56a35934568bbbfdbe3f16d2`。重建报告记录每个对象的原址、目标、大小和引用数。归档用例需要 Python 的 pywin32，测试程序只向自己的 WinForms 对话框发送选择。
+本次交付的 WinForms 程序 SHA-256 为 `6c1be541b336115410ad0df9d6735a0b0b33d51ccd73262a6fd4b7ea6396da5b`，配套 ColorzCore 为 `40559bb1a9671c46ddf070398806dab9edefd41c56a35934568bbbfdbe3f16d2`。重建报告记录每个对象的原址、目标、大小和引用数。归档用例需要 Python 的 pywin32，测试程序只向自己的 WinForms 对话框发送选择。
 
 | 底版 | 高区重建与回滚 | 保存、资源与外部补丁 | 7z 编辑及保存对话框 | 游戏内 Proc 与 RAM | ARM/Thumb 断点 | 五类菜单 |
 | --- | --- | --- | --- | --- | --- | --- |
-| FE6J | [重建](tests/linear64/evidence/rebuild-fe6j.json) | [读写](tests/linear64/evidence/io-fe6j.json) | [归档](tests/linear64/evidence/archive-fe6j.json) | [F5](tests/linear64/evidence/ram-fe6j.json) | [GDB](tests/linear64/evidence/debug-fe6j.json) | [打开及选行](tests/linear64/evidence/menus-fe6j.json) |
-| FE7J | [重建](tests/linear64/evidence/rebuild-fe7j.json) | [读写](tests/linear64/evidence/io-fe7j.json) | [归档](tests/linear64/evidence/archive-fe7j.json) | [F5](tests/linear64/evidence/ram-fe7j.json) | [GDB](tests/linear64/evidence/debug-fe7j.json) | [打开及选行](tests/linear64/evidence/menus-fe7j.json) |
-| FE7U | [重建](tests/linear64/evidence/rebuild-fe7u.json) | [读写](tests/linear64/evidence/io-fe7u.json) | [归档](tests/linear64/evidence/archive-fe7u.json) | [F5](tests/linear64/evidence/ram-fe7u.json) | [GDB](tests/linear64/evidence/debug-fe7u.json) | [打开及选行](tests/linear64/evidence/menus-fe7u.json) |
-| FE8J | [重建](tests/linear64/evidence/rebuild-fe8j.json) | [读写](tests/linear64/evidence/io-fe8j.json) | [归档](tests/linear64/evidence/archive-fe8j.json) | [F5](tests/linear64/evidence/ram-fe8j.json) | [GDB](tests/linear64/evidence/debug-fe8j.json) | [打开及选行](tests/linear64/evidence/menus-fe8j.json) |
-| FE8U | [重建及真实改版](tests/linear64/evidence/rebuild-fe8u.json) | [读写及真实头像](tests/linear64/evidence/io-fe8u.json) | [归档](tests/linear64/evidence/archive-fe8u.json) | [F5 和游戏事件](tests/linear64/evidence/ram-fe8u.json) | [GDB](tests/linear64/evidence/debug-fe8u.json) | [打开及选行](tests/linear64/evidence/menus-fe8u.json) |
+| FE6J | [重建](tests/linear64/evidence/rebuild-fe6j.json) | [读写](tests/linear64/evidence/io-fe6j.json) | [归档](tests/linear64/evidence/archive-fe6j.json) | [F5](tests/linear64/evidence/ram-fe6j.json) | [GDB](tests/linear64/evidence/debug-fe6j.json) | [写入与重开](tests/linear64/evidence/menus-fe6j.json) |
+| FE7J | [重建](tests/linear64/evidence/rebuild-fe7j.json) | [读写](tests/linear64/evidence/io-fe7j.json) | [归档](tests/linear64/evidence/archive-fe7j.json) | [F5](tests/linear64/evidence/ram-fe7j.json) | [GDB](tests/linear64/evidence/debug-fe7j.json) | [写入与重开](tests/linear64/evidence/menus-fe7j.json) |
+| FE7U | [重建](tests/linear64/evidence/rebuild-fe7u.json) | [读写](tests/linear64/evidence/io-fe7u.json) | [归档](tests/linear64/evidence/archive-fe7u.json) | [F5](tests/linear64/evidence/ram-fe7u.json) | [GDB](tests/linear64/evidence/debug-fe7u.json) | [写入与重开](tests/linear64/evidence/menus-fe7u.json) |
+| FE8J | [重建](tests/linear64/evidence/rebuild-fe8j.json) | [读写](tests/linear64/evidence/io-fe8j.json) | [归档](tests/linear64/evidence/archive-fe8j.json) | [F5](tests/linear64/evidence/ram-fe8j.json) | [GDB](tests/linear64/evidence/debug-fe8j.json) | [写入与重开](tests/linear64/evidence/menus-fe8j.json) |
+| FE8U | [重建及真实改版](tests/linear64/evidence/rebuild-fe8u.json) | [读写及真实头像](tests/linear64/evidence/io-fe8u.json) | [归档](tests/linear64/evidence/archive-fe8u.json) | [F5 和游戏事件](tests/linear64/evidence/ram-fe8u.json) | [GDB](tests/linear64/evidence/debug-fe8u.json) | [写入与重开](tests/linear64/evidence/menus-fe8u.json) |
 
-五版均通过简易菜单的真实按钮打开人物、职业、道具、歌曲及章节设置，分别使用普通底版和将这五张表移入高区的 64 MiB 副本。50 次操作核对实际显示的窗体、条目数、选中行和表地址。FE6 人物编辑器按原版行为跳过编号零。
+五版均通过简易菜单的真实按钮打开人物、职业、道具、歌曲及章节设置，分别使用普通底版和将这五张表移入高区的 64 MiB 副本。50 次写入均点击窗体自己的写入按钮，另起进程打开已保存的 ROM，从同一编辑器读回记录数、所选字段并独立核对磁盘字节。FE6 人物编辑器按原版行为跳过编号零。
 
-每个底版的重建样本放置 12 个高区对象，其中 11 个改变了地址。对照包括自定义章节地图、战斗地形、小头像、文本和两张表共用的调色板。未知引用、低区代码变化、部分重叠、LZ77 错误回溯、章节地图尺寸错误、战斗地形解压长度错误都必须保留原件和已有输出。发布失败及截断清单另有独立检查。实际 `FE8_FEB64_final.gba` 在 `0x088ACBE8` 有超出当前重建器支持范围的表项，保留原件；该结论只针对重建。mGBA 冷启动该项目时，从表项 `0x088ACC34` 取到 `0x0A047F18`，逐字节核对头像数据的 4100 字节。
+每个底版的重建样本放置 14 个高区对象，其中 13 个改变了地址。对照包括自定义章节地图、战斗地形、主头像、小头像、文本和两张表共用的调色板。七种冲突会保留原件和已有输出，包括未知引用、低区代码变化、部分重叠、LZ77 错误回溯、章节地图尺寸错误、战斗地形解压长度错误，以及主头像布局损坏。发布失败及截断清单另有独立检查。
 
-F5 用各版原游戏的 GAMECTRL 和原生事件分派函数运行高区脚本，核对 FEB 的 Proc 树、事件地址、运行行和两类 RAM 的写回。事件从 `0x0A012000` 开始，FE6J 实测执行行是 `0x0A012010`，其余四版是 `0x0A012008`。关闭实例后，调试器报告断开；打开第二个工程并再次 F5，五版都读取到第二个工程专有的 `0x0A019000`。单位窗用受控的 RAM 选择指向高区的原版人物记录，逐像素核对头像并检查姓名，最后恢复选择。GDB 用带 ELF 的测试函数检查指令、状态位和返回地址。真实项目的链接符号、完整游戏流程，以及每个编辑入口的运行结果仍按规划独立验收。
+实际 `FE8_FEB64_final.gba` 的首个重建冲突位于头像表第 1 项的调色板字段 `0x088ACBE8`。其目标已从原版的 `0x088AB524` 改为低区的 `0x08B6E6D4`，超出了当前重建器对变更表项的处理范围。与核对过的 FE8U 原版比较，前 16 MiB 中有 851,699 个不同字节，分布在 373 个 4 KiB 页。FEB 保留了原件和原有输出。mGBA 冷启动这份工程时，从另一表项 `0x088ACC34` 取到 `0x0A047F18`，逐字节核对了头像的 4100 字节。[实际项目重建与冷启动](tests/linear64/evidence/rebuild-fe8u.json)
+
+### 原游戏中的对白、主头像和音乐
+
+对白用原版游戏事件加载。每版先独立解码 Huffman 流，在 EWRAM 中找到解码结果的前 32 字节，再逐帧比较采样画面。原址与高区的同一段对白在所有采样帧逐像素相同，改用另一段高区对白后画面发生变化。
+
+主头像沿用同一段对白，将实际出现的人物图块先后放在 `0x0A037000`、`0x0B018000`。两个高区样本与原址的采样画面一致。只替换第二个高区位置的头像图块后，在同一帧测量变化的像素和边界。报告记录了人物编号、指针槽、图块长度、帧号和各组画面摘要。
+
+音乐在 mGBA 中由游戏自己的 MP2K 驱动播放。FE6J 通过原生事件点曲，其余四版走开机流程。测试找到活动播放器的歌曲头，读取五个指定帧的 Direct Sound 混音缓冲。低区和高区同一首曲子的五份采样逐字节一致，高区改曲后采样发生变化。报告记录的是游戏混音数据。
+
+| 底版 | 游戏对白 | 游戏主头像 | Direct Sound 混音 |
+| --- | --- | --- | --- |
+| FE6J | [帧与文本](tests/linear64/evidence/dialogue-fe6j.json) | [头像对照](tests/linear64/evidence/portrait-play-fe6j.json) | [曲目与采样](tests/linear64/evidence/music-fe6j.json) |
+| FE7J | [帧与文本](tests/linear64/evidence/dialogue-fe7j.json) | [头像对照](tests/linear64/evidence/portrait-play-fe7j.json) | [曲目与采样](tests/linear64/evidence/music-fe7j.json) |
+| FE7U | [帧与文本](tests/linear64/evidence/dialogue-fe7u.json) | [头像对照](tests/linear64/evidence/portrait-play-fe7u.json) | [曲目与采样](tests/linear64/evidence/music-fe7u.json) |
+| FE8J | [帧与文本](tests/linear64/evidence/dialogue-fe8j.json) | [头像对照](tests/linear64/evidence/portrait-play-fe8j.json) | [曲目与采样](tests/linear64/evidence/music-fe8j.json) |
+| FE8U | [帧与文本](tests/linear64/evidence/dialogue-fe8u.json) | [头像对照](tests/linear64/evidence/portrait-play-fe8u.json) | [曲目与采样](tests/linear64/evidence/music-fe8u.json) |
+
+F5 用各版原游戏的 GAMECTRL 和原生事件分派函数运行高区脚本，核对 FEB 的 Proc 树、事件地址、运行行和两类 RAM 的写回。事件从 `0x0A012000` 开始，各版报告记录采样时的实际执行行。关闭实例后，调试器报告断开；打开第二个工程并再次 F5，五版都读取到第二个工程专有的 `0x0A019000`。单位窗用受控的 RAM 选择指向高区的原版人物记录，逐像素核对头像并检查姓名，最后恢复选择。GDB 用带 ELF 的测试函数检查指令、状态位和返回地址。真实项目的链接符号、完整游戏流程，以及每个编辑入口的运行结果仍按规划独立验收。

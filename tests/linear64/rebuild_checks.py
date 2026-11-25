@@ -194,6 +194,24 @@ def check(exe, original, mgba, workdir, result, project=None):
     mini_late = 0x03220000
     pointer(data, second_mini, mini_late)
     data[mini_late:mini_late+len(changed_mini)] = changed_mini
+    face_slot = table + stride
+    second_face = face_slot + stride
+    original_face = word(base,face_slot)-BUS
+    next_face = word(base,second_face)-BUS
+    face_high, face_late = 0x029c0000, 0x034c0000
+    compressed_face = base[original_face] == 0x10
+    face_size = lz_size(base,original_face) if compressed_face else 0x1004
+    original_sheet = base[original_face:original_face+face_size]
+    if compressed_face:
+        changed_face = filled_image(b"\x25",word(base,next_face) >> 8)
+    else:
+        assert word(base,original_face) == word(base,next_face) == 0x00100400
+        changed_face = base[next_face:next_face+4] + b"\x25"*4096
+    assert len(changed_face) <= face_size
+    pointer(data,face_slot,face_high)
+    pointer(data,second_face,face_late)
+    data[face_high:face_high+face_size] = original_sheet
+    data[face_late:face_late+len(changed_face)] = changed_face
     map_slot, second_map = MAP_SLOTS[game]
     map_original = word(base, map_slot)-BUS
     map_size = lz_size(base, map_original)
@@ -238,6 +256,10 @@ def check(exe, original, mgba, workdir, result, project=None):
         source.write_bytes(data)
         source_digest = sha(source)
         expected = data.copy()
+        pointer(expected,face_slot,original_face)
+        pointer(expected,second_face,face_high)
+        expected[face_high:face_high+face_size] = changed_face + b"\xff"*(face_size-len(changed_face))
+        expected[face_late:face_late+len(changed_face)] = b"\xff"*len(changed_face)
         for slot, target in zip(slots, (equivalent, early, early, early)):
             pointer(expected, slot, target)
         expected[early:early+32] = custom
@@ -273,7 +295,8 @@ def check(exe, original, mgba, workdir, result, project=None):
             raise ValueError("Move/read-back failed: " + log)
         result.update(input_sha256=source_digest, output_sha256=digest, output_bytes=output.stat().st_size,
                       text_bytes=size, edited_shared_text_bytes=len(edited), miniportrait_bytes=image_size,
-                      edited_miniportrait_bytes=len(changed_mini), map_bytes=map_size, edited_map_bytes=len(changed_map),
+                      edited_miniportrait_bytes=len(changed_mini), portrait_bytes=face_size, edited_portrait_bytes=len(changed_face),
+                      map_bytes=map_size, edited_map_bytes=len(changed_map),
                       battle_terrain_bytes=tile_size, edited_battle_terrain_bytes=len(changed_tiles),
                       move_log=log.replace(str(root),"<fixture>"), record_bytes=record.stat().st_size)
         code, lint = run(output, "--lint")
@@ -303,7 +326,8 @@ def check(exe, original, mgba, workdir, result, project=None):
                                         ("overlap", slots[3], struct.pack("<I", BUS+late+4)),
                                         ("bad-map-reference", map_late+4, bytes([128, 0xf0, 0])),
                                         ("wrong-map-dimensions", map_late+5, bytes([5])),
-                                        ("wrong-battle-terrain-length", tile_late+2, bytes([15]))):
+                                        ("wrong-battle-terrain-length", tile_late+2, bytes([15])),
+                                        ("wrong-portrait-layout", face_late+2, bytes([0x7e]))):
             with source.open("r+b") as stream_file:
                 stream_file.seek(address)
                 stream_file.write(content)

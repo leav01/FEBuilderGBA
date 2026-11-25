@@ -365,7 +365,7 @@ namespace FEBuilderGBA
                         Address matchAddress = structlist[matchAddressPoint];
                         if (matchAddress.Pointer <= addr && addr < matchAddress.Pointer + 4)
                         {//ポインタ?
-                            writer.WriteLine(U.toPointer(addr).ToString("X08") + " " + U.MakeOPData(addr, 4) + "   //POINTER " + matchAddress.Info);
+                            writer.WriteLine(U.toROMPointer(addr).ToString("X08") + " " + U.MakeOPData(addr, 4) + "   //POINTER " + matchAddress.Info);
                             addr += 4;
                         }
                         else
@@ -373,7 +373,7 @@ namespace FEBuilderGBA
                             uint newaddr = U.Padding2(matchAddress.Addr + matchAddress.Length);
                             uint length = (newaddr - addr);
                             Debug.Assert(length < 10000000);
-                            writer.WriteLine("{0} - {1} //{2} ({3}bytes)", U.toPointer(addr).ToString("X08"), U.toPointer(newaddr).ToString("X08"), matchAddress.Info, length);
+                            writer.WriteLine("{0} - {1} //{2} ({3}bytes)", U.toROMPointer(addr).ToString("X08"), U.toROMPointer(newaddr).ToString("X08"), matchAddress.Info, length);
                             addr = U.Padding4(newaddr);
                         }
                         prevPointer = true;
@@ -386,11 +386,11 @@ namespace FEBuilderGBA
                         uint ldr = ldrtable[addr];
                         if (ldr == U.NOT_FOUND)
                         {//switch case
-                            writer.WriteLine(U.toPointer(addr).ToString("X08") + " " + U.MakeOPData(addr, 4) + "   //SWITCH CASE");
+                            writer.WriteLine(U.toROMPointer(addr).ToString("X08") + " " + U.MakeOPData(addr, 4) + "   //SWITCH CASE");
                         }
                         else
                         {
-                            writer.WriteLine(U.toPointer(addr).ToString("X08") + " " + U.MakeOPData(addr, 4) + "   //LDRDATA");
+                            writer.WriteLine(U.toROMPointer(addr).ToString("X08") + " " + U.MakeOPData(addr, 4) + "   //LDRDATA");
                         }
                         addr += 4;
                         prevPointer = true;
@@ -405,7 +405,7 @@ namespace FEBuilderGBA
                             if (lookupStructMap.TryGetValue(U.toOffset(data), out matchAddressPoint))
                             {
                                 Address matchAddress = structlist[matchAddressPoint];
-                                writer.WriteLine(U.toPointer(addr).ToString("X08") + " " + U.MakeOPData(addr, 4) + "   //Wild POINTER " + U.ToHexString8(data) + " " + matchAddress.Info);
+                                writer.WriteLine(U.toROMPointer(addr).ToString("X08") + " " + U.MakeOPData(addr, 4) + "   //Wild POINTER " + U.ToHexString8(data) + " " + matchAddress.Info);
                                 addr += 4;
                                 continue;
                             }
@@ -440,7 +440,7 @@ namespace FEBuilderGBA
                         }
                     }
 
-                    writer.WriteLine(jisageSpaceData + U.toPointer(addr).ToString("X08") + " " + U.MakeOPData(addr, code.GetLength()) + "   " + code.ASM.ToLower() + code.Comment);
+                    writer.WriteLine(jisageSpaceData + U.toROMPointer(addr).ToString("X08") + " " + U.MakeOPData(addr, code.GetLength()) + "   " + code.ASM.ToLower() + code.Comment);
 
                     if (code.Type == DisassemblerTrumb.CodeType.CONDJMP //条件式なので字下げ開始
                         )

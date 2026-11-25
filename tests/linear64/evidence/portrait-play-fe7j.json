@@ -1,0 +1,44 @@
+{
+  "passed": true,
+  "exe_sha256": "6c1be541b336115410ad0df9d6735a0b0b33d51ccd73262a6fd4b7ea6396da5b",
+  "mgba_sha256": "148743efa1f9f0cab1185159a19e4efb3b0904ee256b57aad7b11f25808ee3b2",
+  "game": "FE7J",
+  "original_sha256": "7ec691a7411864ab51765028156c5b8a3c23a317d23c95fbf07ac201212e25c0",
+  "face": "0x16",
+  "slot": "0x8d5e4a4",
+  "dialogue_id": "0x7cb",
+  "cases": {
+    "original": {
+      "pointer": "0x8d3f474",
+      "stored_bytes": 4100,
+      "rom_sha256": "3502f44c41f279acb312590370c0efe8f12d7ee56444bd05553d23327c83aa47",
+      "screen_sha256": "b578ddb7198a228bf50ddb60f789a3876d6b5c1a159eccecc2548e616b158525"
+    },
+    "relocated": {
+      "pointer": "0xa037000",
+      "stored_bytes": 4100,
+      "rom_sha256": "a7e580bb7b296cd4c9de7ee3a04b7f6cc0e124c5a8f85dc6142fd184bae24700",
+      "screen_sha256": "b578ddb7198a228bf50ddb60f789a3876d6b5c1a159eccecc2548e616b158525"
+    },
+    "second": {
+      "pointer": "0xb018000",
+      "stored_bytes": 4100,
+      "rom_sha256": "14ace7c59ff9366200eed48b8cc2fc11442e6e13e6f33b2dd2b154719793e18c",
+      "screen_sha256": "b578ddb7198a228bf50ddb60f789a3876d6b5c1a159eccecc2548e616b158525"
+    },
+    "alternate": {
+      "pointer": "0xb018000",
+      "stored_bytes": 4100,
+      "rom_sha256": "105f6563ce7040addbfb0550c16f07b41e4a15a0351ff0edcb3314942c7328ec",
+      "screen_sha256": "92ae5d90c995e5417107d6647b70d5eb63ec4ec7f4bdb23504f01de74c013a39"
+    }
+  },
+  "frame": 360,
+  "changed_pixels": 2346,
+  "changed_bounds": [
+    0,
+    56,
+    99,
+    160
+  ]
+}

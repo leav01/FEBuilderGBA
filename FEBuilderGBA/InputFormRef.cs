@@ -6321,6 +6321,11 @@ namespace FEBuilderGBA
         //範囲外書き込みの警告
         bool CheckSaftyRangeWrite(uint addr)
         {
+            if (!RomAddressSpace.Contains((uint)Program.ROM.Data.Length, addr, this.BlockSize))
+            {
+                R.ShowStopError("Cannot write {0} bytes at ROM offset {1}.", this.BlockSize, U.To0xHexString(addr));
+                return false;
+            }
             if (this.IsMemoryNotContinuous)
             {//確認不能.
                 return true;
@@ -6354,7 +6359,7 @@ namespace FEBuilderGBA
         //安全な領域か？
         bool IsSaftyRangeWrite(uint addr)
         {
-            Debug.Assert(U.isOffset(addr));
+            Debug.Assert(RomAddressSpace.Contains((uint)Program.ROM.Data.Length, addr, this.BlockSize));
 
             if (OldBaseAddress == 0 || OldDataCount == 0 || this.BlockSize == 0)
             {//判別不明
@@ -6365,12 +6370,7 @@ namespace FEBuilderGBA
             {//開始アドレスより低いアドレスに書こうとしている.
                 return false;
             }
-            uint limitAddr = OldBaseAddress + ( (OldDataCount) * this.BlockSize);
-            if (addr >= limitAddr)
-            {//終端を超えようとしている
-                return false;
-            }
-            return true;
+            return (ulong)(addr - OldBaseAddress) + this.BlockSize <= (ulong)OldDataCount * this.BlockSize;
         }
 
         //リロードボタンを押したとき

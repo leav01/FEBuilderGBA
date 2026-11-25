@@ -23,6 +23,16 @@ namespace FEBuilderGBA
         protected string Type;
         protected Dictionary<uint, string> Cache;
 
+        internal Dictionary<uint, string> Snapshot()
+        {
+            return new Dictionary<uint, string>(Cache);
+        }
+
+        internal void Restore(Dictionary<uint, string> snapshot)
+        {
+            Cache = snapshot;
+        }
+
         [MethodImpl(256)]
         public bool CheckFast(uint num)
         {
@@ -213,14 +223,14 @@ namespace FEBuilderGBA
             {
                 //no$gba形式
                 //800109C MMBDrawInventoryObjs
-                string[] sp = line.Split(' ');
+                string[] sp = line.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
                 if (sp.Length < 2)
                 {
                     continue;
                 }
                 string name = sp[1];
                 uint addr = U.atoh(sp[0]);
-                if (addr < 0x08000000 || addr > 0x0F000000)
+                if (!U.isPointer(addr) || U.toOffset(addr) >= Program.ROM.Data.Length)
                 {
                     continue;
                 }
