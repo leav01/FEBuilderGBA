@@ -1,0 +1,13 @@
+{
+  "game": "FE7J",
+  "header": "AE7J01",
+  "bytes": 16777216,
+  "crc32": "F0C10E72",
+  "rom_sha256": "7ec691a7411864ab51765028156c5b8a3c23a317d23c95fbf07ac201212e25c0",
+  "exe_sha256": "ff17b530d1d55f72baf7c64615cdc7db11b31e530d73884fe899432998c518fe",
+  "command": "--rom=<isolated copy> --lint",
+  "exit_code": 0,
+  "green_marker": true,
+  "rom_unchanged": true,
+  "passed": true
+}

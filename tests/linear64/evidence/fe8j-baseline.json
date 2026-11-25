@@ -1,0 +1,13 @@
+{
+  "game": "FE8J",
+  "header": "BE8J01",
+  "bytes": 16777216,
+  "crc32": "9D76826F",
+  "rom_sha256": "44fd343625ab9e6b90f63a80758c15066d526e6873fae91474006314a5ead464",
+  "exe_sha256": "ff17b530d1d55f72baf7c64615cdc7db11b31e530d73884fe899432998c518fe",
+  "command": "--rom=<isolated copy> --lint",
+  "exit_code": 0,
+  "green_marker": true,
+  "rom_unchanged": true,
+  "passed": true
+}

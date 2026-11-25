@@ -1,0 +1,86 @@
+{
+  "game": "FE6J",
+  "exe_sha256": "97558e95c599c98ffa240a2892d37e4adf1852ddbdbbfa23a4f323875625aeaa",
+  "base_sha256": "e62288883544705b18f1a0753896fdd865a628fb4589135813b16a972a4c1557",
+  "cases": [
+    {
+      "input_bytes": 8388608,
+      "passed": true,
+      "output_bytes": 8388608,
+      "sha256": "05c08952575133285654ae186d10490350344e13c9693d0897c3b8ce6da956fe"
+    },
+    {
+      "input_bytes": 16777216,
+      "passed": true,
+      "output_bytes": 16777216,
+      "sha256": "9a1686d57458beedeb0e9369cc609353c041f81012563ea5bcee4b2ee2200311"
+    },
+    {
+      "input_bytes": 33554432,
+      "passed": true,
+      "output_bytes": 33554432,
+      "sha256": "309fc05786d497ecb54749d7c9b3644a717fccfa4387e763ebc483608981e265"
+    },
+    {
+      "input_bytes": 33554433,
+      "passed": true,
+      "output_bytes": 67108864,
+      "sha256": "4df8112bb1b4b6aaad16647c0d2badb1956bd4192240fc9ae539353147944765"
+    },
+    {
+      "input_bytes": 41943040,
+      "passed": true,
+      "output_bytes": 67108864,
+      "sha256": "0455dea91515a21f5735ae6d2f2fb2012aa69eba714f33a47ed67652003b5113"
+    },
+    {
+      "input_bytes": 50331648,
+      "passed": true,
+      "output_bytes": 67108864,
+      "sha256": "ef34cb0e9cd8d3ef3c95052d1b3f591508a96d6f6ad7396daabdaa4a1a1de179"
+    },
+    {
+      "input_bytes": 62914560,
+      "passed": true,
+      "output_bytes": 67108864,
+      "sha256": "1be67c51e6e5d3055acaa1fc9aed8f9c9e5bab17e946fa4a95431d2958e40396"
+    },
+    {
+      "input_bytes": 67108863,
+      "passed": true,
+      "output_bytes": 67108864,
+      "sha256": "338d16835a833b3c2abb68b2c3371adcbe7aa25bc45246e989df24e86a58a1a1"
+    },
+    {
+      "input_bytes": 67108864,
+      "passed": true,
+      "output_bytes": 67108864,
+      "sha256": "6f6580537898ae1380ed5a3dd6bf6a34ca62a2d2ed0868a70b9af577435969cf"
+    },
+    {
+      "input_bytes": 67108865,
+      "passed": true
+    },
+    {
+      "operation": "changes",
+      "passed": true,
+      "output": "64 MiB expansion requires --allow-linear64: candidate (33554433 bytes)"
+    },
+    {
+      "operation": "ups",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "operation": "tables",
+      "passed": true,
+      "output": "FE6 unit, class, item and song editors resolved both relocations"
+    },
+    {
+      "operation": "text",
+      "passed": true,
+      "output": "Huffman and flagged uncompressed streams resolved through the high text table"
+    }
+  ],
+  "passed": true
+}

@@ -20,7 +20,7 @@ def run(exe, source, timeout):
                 f"{zlib.crc32(data):08X}")
     record = next((row for row in known["originals"] if
                    (row["bytes"], row["header"], row["crc32"]) == identity), None)
-    if record is None:
+    if record is None or digest(data) != record["sha256"]:
         raise ValueError(f"ROM does not match a pristine baseline: {identity}")
     if not (exe.parent / "config/data").is_dir():
         raise ValueError("Use a FEB build with its runtime config/data directory")

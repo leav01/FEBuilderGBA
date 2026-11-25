@@ -47,7 +47,7 @@ namespace FEBuilderGBA
         {
             if (U.isSafetyPointer(id, this.ROM))
             {//FE7だと曲名などにアドレス直指定 SJIS文字があるらしい...
-                return CString( U.toOffset(id),out out_DataSize);
+                return CString(RomAddressSpace.DecodePointer(id, this.ROM.Data.Length), out out_DataSize);
             }
 
             if (id >= 0x7FFF)
@@ -63,7 +63,7 @@ namespace FEBuilderGBA
             }
 
             uint p = text_base + (id * 4);
-            if (!U.isOffset(p))
+            if (!RomAddressSpace.Contains((uint)this.ROM.Data.Length, p, 4))
             {//エラー
                 out_DataSize = 0;
                 return "";
@@ -72,25 +72,26 @@ namespace FEBuilderGBA
         }
         public String DecodeAddr(uint addr, out int out_DataSize)
         {
-            addr = U.toOffset(addr);
-            if ( ! U.isSafetyOffset(addr, this.ROM))
+            addr = RomAddressSpace.DecodePointer(addr, this.ROM.Data.Length);
+            if (!U.isSafetyOffset(addr, this.ROM) || !RomAddressSpace.Contains((uint)this.ROM.Data.Length, addr, 4))
             {
                 out_DataSize = 0;
                 return "";
             }
             uint paddr = this.ROM.u32(addr);
 
-            if (FETextEncode.IsUnHuffmanPatchPointer(paddr))
-            {//un-huffman patch?
-                uint unhuffman_addr = U.toOffset(FETextEncode.ConvertUnHuffmanPatchToPointer(paddr));
-                return UnHffmanPatchDecode(unhuffman_addr, out out_DataSize);
-            }
-            else if (U.isPointer(paddr))
+            uint rawPointer = paddr & 0x7FFFFFFF;
+            if (!U.isSafetyPointer(rawPointer, this.ROM))
             {
-                return huffman_decode(U.toOffset(paddr), out out_DataSize);
+                out_DataSize = 0;
+                return "";
             }
-            out_DataSize = 0;
-            return "";
+            uint offset = rawPointer - RomAddressSpace.Base;
+            if ((paddr & 0x80000000) != 0)
+            {//un-huffman patch?
+                return UnHffmanPatchDecode(offset, out out_DataSize);
+            }
+            return huffman_decode(offset, out out_DataSize);
         }
 
         public String UnHffmanPatchDecode(uint addr, out int out_DataSize)

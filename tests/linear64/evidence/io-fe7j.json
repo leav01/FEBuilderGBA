@@ -1,0 +1,80 @@
+{
+  "game": "FE7J",
+  "exe_sha256": "97558e95c599c98ffa240a2892d37e4adf1852ddbdbbfa23a4f323875625aeaa",
+  "base_sha256": "7ec691a7411864ab51765028156c5b8a3c23a317d23c95fbf07ac201212e25c0",
+  "cases": [
+    {
+      "input_bytes": 16777216,
+      "passed": true,
+      "output_bytes": 16777216,
+      "sha256": "41963d57e5822b012877b340d5516924cfa07d50520fdf39bc4354983d158f0d"
+    },
+    {
+      "input_bytes": 33554432,
+      "passed": true,
+      "output_bytes": 33554432,
+      "sha256": "cdae951ff727556ca098a9bfe6fb7ad77127c21c4eaf6e669a7dd7ec7c291848"
+    },
+    {
+      "input_bytes": 33554433,
+      "passed": true,
+      "output_bytes": 67108864,
+      "sha256": "a4d0140b31c5c361b6d774d9a223ce4df1d45b703b0b977813cdba6bea87c209"
+    },
+    {
+      "input_bytes": 41943040,
+      "passed": true,
+      "output_bytes": 67108864,
+      "sha256": "d1fb56419232f883eca26ada0c0c9749f00b2d32d7b7dd90efe51fa1b05ce5b1"
+    },
+    {
+      "input_bytes": 50331648,
+      "passed": true,
+      "output_bytes": 67108864,
+      "sha256": "689e97f7251739863b654b4b968f9e4852eba766bc8c22b07f752d78767b1325"
+    },
+    {
+      "input_bytes": 62914560,
+      "passed": true,
+      "output_bytes": 67108864,
+      "sha256": "912cf748fae4c61bdebca2e74648dd87cddccd1c842c2a7d289ca428cd021e63"
+    },
+    {
+      "input_bytes": 67108863,
+      "passed": true,
+      "output_bytes": 67108864,
+      "sha256": "3c4cc92bccdb2dae243e92fbc91cd95e59ae5cfa363b05421e888913941f302f"
+    },
+    {
+      "input_bytes": 67108864,
+      "passed": true,
+      "output_bytes": 67108864,
+      "sha256": "ba2d67375dce9d3e6b4202190860c02de11fe4f4af46548645ecc0249f1ab0bf"
+    },
+    {
+      "input_bytes": 67108865,
+      "passed": true
+    },
+    {
+      "operation": "changes",
+      "passed": true,
+      "output": "64 MiB expansion requires --allow-linear64: candidate (33554433 bytes)"
+    },
+    {
+      "operation": "ups",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "operation": "tables",
+      "passed": true,
+      "output": "FE7 unit, class, item and song editors resolved both relocations"
+    },
+    {
+      "operation": "text",
+      "passed": true,
+      "output": "Huffman and flagged uncompressed streams resolved through the high text table"
+    }
+  ],
+  "passed": true
+}

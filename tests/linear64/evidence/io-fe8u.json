@@ -1,0 +1,86 @@
+{
+  "game": "FE8U",
+  "exe_sha256": "97558e95c599c98ffa240a2892d37e4adf1852ddbdbbfa23a4f323875625aeaa",
+  "base_sha256": "638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f",
+  "cases": [
+    {
+      "input_bytes": 16777216,
+      "passed": true,
+      "output_bytes": 16777216,
+      "sha256": "ea66f4a7454237266ce0ab956bbba653a33386a037f7258465b065d29347db65"
+    },
+    {
+      "input_bytes": 33554432,
+      "passed": true,
+      "output_bytes": 33554432,
+      "sha256": "ccd9ffab5e784c40cca86fdde980dbf9e1e017922102c6b2beb8aa6e281447af"
+    },
+    {
+      "input_bytes": 33554433,
+      "passed": true,
+      "output_bytes": 67108864,
+      "sha256": "9c08836858afdbe7c0b7f97e2fcfc8beed89a63845fa5c5c99616e4f2750d328"
+    },
+    {
+      "input_bytes": 41943040,
+      "passed": true,
+      "output_bytes": 67108864,
+      "sha256": "2a2e330d3592e97b6adcb04bccafa6fe13fdc67d6319b2416f648bc0aabaefe2"
+    },
+    {
+      "input_bytes": 50331648,
+      "passed": true,
+      "output_bytes": 67108864,
+      "sha256": "cd60788a9d145abd77c1d3eb1afdeb606f4523db19c33495b5ae31274a207a6b"
+    },
+    {
+      "input_bytes": 62914560,
+      "passed": true,
+      "output_bytes": 67108864,
+      "sha256": "6d184a7526d6c2359dfe8e0fc30bbbf2c0bf4356b17b395721bc81b92bf85b8b"
+    },
+    {
+      "input_bytes": 67108863,
+      "passed": true,
+      "output_bytes": 67108864,
+      "sha256": "632e28a96546836b49dc16cc3f6e84cefb1c849b8b7b72dd6a0dab38a9b16577"
+    },
+    {
+      "input_bytes": 67108864,
+      "passed": true,
+      "output_bytes": 67108864,
+      "sha256": "1826bf0b9c75f3bf538a1a98dcf04ae15ad397b1ed780b82916e2ae4dd829ac5"
+    },
+    {
+      "input_bytes": 67108865,
+      "passed": true
+    },
+    {
+      "operation": "changes",
+      "passed": true,
+      "output": "64 MiB expansion requires --allow-linear64: candidate (33554433 bytes)"
+    },
+    {
+      "operation": "ups",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "operation": "tables",
+      "passed": true,
+      "output": "FE8 unit, class, item and song editors resolved both relocations"
+    },
+    {
+      "operation": "text",
+      "passed": true,
+      "output": "Huffman and flagged uncompressed streams resolved through the high text table"
+    },
+    {
+      "fixture": "FE8U high portrait",
+      "input_sha256": "fbd4c4d9b3f7a1e14669618b3b3887e28a94d084fbd9ccd4766086148a6adf08",
+      "passed": true,
+      "output": "portrait ARGB SHA256 D14A5E9D2E58E3F4BD08E0E2B42888901857817B42B468BC6C0F45EFFB0B8877"
+    }
+  ],
+  "passed": true
+}

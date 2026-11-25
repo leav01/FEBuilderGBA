@@ -1,0 +1,30 @@
+{
+  "exe_sha256": "97558e95c599c98ffa240a2892d37e4adf1852ddbdbbfa23a4f323875625aeaa",
+  "project_sha256": "7ec691a7411864ab51765028156c5b8a3c23a317d23c95fbf07ac201212e25c0",
+  "project_bytes": 16777216,
+  "original": {
+    "exit": 0,
+    "bytes": 16777216,
+    "unchanged": true,
+    "diagnostics": [
+      "Check...",
+      "System ALL GREEN!"
+    ]
+  },
+  "linear": {
+    "exit": 0,
+    "bytes": 41943040,
+    "unchanged": true,
+    "diagnostics": [
+      "Check...",
+      "System ALL GREEN!"
+    ]
+  },
+  "rebuild": {
+    "exit": 4294967295,
+    "diagnostic": "Cannot relocate from 0x09000000: references into 0x0A000000-0x0BFFFFFF are not fully resolved.\r\nCannot relocate from 0x09000000: references into 0x0A000000-0x0BFFFFFF are not fully resolved.",
+    "unchanged": true,
+    "created": []
+  },
+  "passed": true
+}

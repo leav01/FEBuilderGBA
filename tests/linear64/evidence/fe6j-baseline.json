@@ -1,0 +1,13 @@
+{
+  "game": "FE6J",
+  "header": "AFEJ01",
+  "bytes": 8388608,
+  "crc32": "D38763E1",
+  "rom_sha256": "e62288883544705b18f1a0753896fdd865a628fb4589135813b16a972a4c1557",
+  "exe_sha256": "ff17b530d1d55f72baf7c64615cdc7db11b31e530d73884fe899432998c518fe",
+  "command": "--rom=<isolated copy> --lint",
+  "exit_code": 0,
+  "green_marker": true,
+  "rom_unchanged": true,
+  "passed": true
+}

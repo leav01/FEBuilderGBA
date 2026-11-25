@@ -1,0 +1,41 @@
+{
+  "feb_sha256": "97558e95c599c98ffa240a2892d37e4adf1852ddbdbbfa23a4f323875625aeaa",
+  "mgba_sha256": "148743efa1f9f0cab1185159a19e4efb3b0904ee256b57aad7b11f25808ee3b2",
+  "passed": true,
+  "gdb_output": "0x00000000 in ?? ()\nSESSION 64384246\nHardware assisted breakpoint 1 at 0xa001000: file F:\\game_main\\FE8Patch\\test-results\\feb64-dev\\tests\\linear64\\debug_probe.s, line 22.\n\nBreakpoint 1, arm_fn () at F:\\game_main\\FE8Patch\\test-results\\feb64-dev\\tests\\linear64\\debug_probe.s:22\n22\t    mov r0, #42\nARM a001000 2000001f 80000cc\n23\t    bx lr\nARM_STEP a001004 2a\nafter_arm () at F:\\game_main\\FE8Patch\\test-results\\feb64-dev\\tests\\linear64\\debug_probe.s:11\n11\t    adr lr, after_thumb\nARM_RET 80000cc 80000cc\nHardware assisted breakpoint 2 at 0xa001040: file F:\\game_main\\FE8Patch\\test-results\\feb64-dev\\tests\\linear64\\debug_probe.s, line 32.\n\nBreakpoint 2, thumb_fn () at F:\\game_main\\FE8Patch\\test-results\\feb64-dev\\tests\\linear64\\debug_probe.s:32\n32\t    movs r1, #77\nTHUMB a001040 2000003f 80000d8\n33\t    bx lr\nTHUMB_STEP a001042 4d\nafter_thumb () at F:\\game_main\\FE8Patch\\test-results\\feb64-dev\\tests\\linear64\\debug_probe.s:15\n15\t    b start\nTHUMB_RET 80000d8 80000d8\nCODE e3a0002a 214d\n\nwarning: could not convert 'main' from the host encoding (CP1252) to UTF-32.\nThis normally should not happen, please file a bug report.\nwarning: Overlapping regions in memory map: ignoring\n",
+  "registers": {
+    "SESSION": [
+      1681408582
+    ],
+    "ARM": [
+      167776256,
+      536870943,
+      134217932
+    ],
+    "ARM_STEP": [
+      167776260,
+      42
+    ],
+    "ARM_RET": [
+      134217932,
+      134217932
+    ],
+    "THUMB": [
+      167776320,
+      536870975,
+      134217944
+    ],
+    "THUMB_STEP": [
+      167776322,
+      77
+    ],
+    "THUMB_RET": [
+      134217944,
+      134217944
+    ],
+    "CODE": [
+      3818913834,
+      8525
+    ]
+  }
+}

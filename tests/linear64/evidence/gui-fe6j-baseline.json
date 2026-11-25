@@ -1,0 +1,14 @@
+{
+  "exe_sha256": "ff17b530d1d55f72baf7c64615cdc7db11b31e530d73884fe899432998c518fe",
+  "original_sha256": "e62288883544705b18f1a0753896fdd865a628fb4589135813b16a972a4c1557",
+  "cases": [
+    {
+      "bytes": 8388608,
+      "input_sha256": "e62288883544705b18f1a0753896fdd865a628fb4589135813b16a972a4c1557",
+      "passed": true,
+      "window_title": "详细的菜单 FE6J-GUI.gba",
+      "normal_close": true
+    }
+  ],
+  "passed": true
+}

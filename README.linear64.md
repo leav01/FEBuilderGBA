@@ -38,6 +38,40 @@ python tests/linear64/baseline.py --exe FEBuilderGBA/bin/Debug/FEBuilderGBA.exe 
 python tests/linear64/inventory.py --check
 ```
 
-2026-11-25 已在未改动的 FEB 基线上通过 FE8U 美版 16 MiB 的 FELint。其余四版的原版运行记录、GUI 操作和 64 MiB 高区用例待补。每次编译产生的 EXE 哈希可能不同，报告绑定实际运行的文件。[五底版指纹](tests/linear64/fixtures.json) · [本次 FE8U 实测](tests/linear64/evidence/fe8u-baseline.json)
+五个底版的普通容量 FELint 已分别在上游基线和本分支运行。FE6J 为 8 MiB，其余四版为 16 MiB。每个报告记录实际运行的 EXE、输入 ROM 的摘要及原件完整性。测试 ROM 单独保存在本机，Git 只收录指纹、测试代码和结果。[五底版指纹](tests/linear64/fixtures.json) · [实测报告](tests/linear64/evidence)
 
 入口索引由 `inventory.py` 从三套主窗体、简易菜单及其图像子菜单的 Designer 事件绑定和 `Program.ProcCommandLine` 生成。执行 `python tests/linear64/inventory.py` 会按当前源码重建索引。行号用于定位源码，底版候选范围来自各窗体；子窗体、动态分支、逐底版适用性及运行结果需在后续核对。[入口索引](tests/linear64/coverage.json)
+
+## 使用线性扩展工程
+
+打开超过 32 MiB 且不超过 64 MiB 的 GBA 文件后，详细菜单标题显示 `Linear64` 和原始字节数。文件偏移 `0x02000000` 对应总线地址 `0x0A000000`，最后一个可用字节位于 `0x0BFFFFFF`。保存、另存及 F5 测试副本均输出 67,108,864 字节，新增尾部填充 `FF`。普通容量工程沿用原输出长度。
+
+从较短的线性工程保存后，FEB 会在 ROM 旁创建 `<文件名>.feb64` 目录，以 SHA-256 记录本编辑器可以继续分配的尾部。移动工程时可一并移动这个目录。缺少匹配记录时，现有字节仍可读取和原位编辑，自动分配会保护来源未知的区域，包括连续的 `00` 和 `FF`。
+
+在选项中把第一个模拟器设为支持线性映射和 Lua 脚本的 mGBA。本机验证的路径是 `D:/Program Files/mGBA/rom64-netlink9/mGBA.exe`。F5 使用当前会话生成副本，FEB 的模拟器内存窗口通过运行实例的脚本读取 Proc、事件和 RAM。第二个模拟器选同一程序并将参数留空时，Ctrl+F5 会开启 GDB 服务。使用 ARM GDB 加载该 ROM 对应的 ELF，连接 `target remote 127.0.0.1:2345`。测试脚本会先验证监听端口属于此次启动的 mGBA 进程。[F5 实测](tests/linear64/evidence/ram-fe8u.json) · [高区 ARM/Thumb 断点实测](tests/linear64/evidence/debug-fe8u.json)
+
+## 验证范围
+
+| 验证项 | 核对方式 |
+| --- | --- |
+| 五个底版的普通及 40 MiB 工程 | 打开真实详细菜单、捕获窗口标题、正常关闭。运行 FELint 比较诊断和输入摘要。 |
+| 保存和临时副本 | 比较完整文件的预期摘要，覆盖最后一个字节、32 MiB+1、40/48/60 MiB、64 MiB−1、64 MiB，以及超限拒绝。 |
+| 人物、职业、道具、歌曲表 | 按底版选择编辑器，搬迁两次，改动旧地址，然后保存、重开并通过实际编辑器的表查询回读。 |
+| 文本 | 将真实文本表和 Huffman 文本移至高区，并在同一高区表中写入带 bit31 的未压缩文本指针。重开后从文本 ID 解码并逐项比较。 |
+| FE8U 头像 | 真实项目的高区头像再次搬迁后，重新渲染并比较全部像素。 |
+| UPS 与候选写入 | 比较 32→64 MiB UPS 应用结果的全部字节，验证拒绝、批准和撤销外部候选。批处理可用 `--allow-linear64` 明确批准候选首次跨界。 |
+| FE8 项目回归 | 在「明日的黄金国度」的隔离副本上比较扩容前后的 FELint 输出。项目本身有诊断，判定依据是结果一致和输入未改动。[报告](tests/linear64/evidence/project-cli.json) |
+
+在仓库根目录运行以下命令可复现检查。测试程序使用 Visual Studio 的 x86 测试平台与 .NET Framework 编译器。只传本机拥有的 ROM 路径。每个 JSON 的 `passed` 对应该脚本列出的用例。
+
+```powershell
+$feb = 'FEBuilderGBA/bin/Debug/FEBuilderGBA.exe'
+$rom = 'D:/ROMs/FE8U.gba'
+python tests/linear64/gui_checks.py --exe $feb --rom $rom --extended --report gui.json
+python tests/linear64/run_checks.py --exe $feb --rom $rom --report io.json
+python tests/linear64/cli_checks.py --exe $feb --project $rom --report cli.json
+python tests/linear64/debug_checks.py --exe $feb --rom $rom --mgba 'D:/Program Files/mGBA/rom64-netlink9/mGBA.exe' --arm-bin 'C:/devkitPro/devkitARM/bin' --report gdb.json
+python tests/linear64/debug_checks.py --ram --exe $feb --rom $rom --mgba 'D:/Program Files/mGBA/rom64-netlink9/mGBA.exe' --arm-bin 'C:/devkitPro/devkitARM/bin' --report ram.json
+```
+
+高区重建目前会在重定位前报告冲突并退出。已知块的安全局部重建、未知目标的引用分析、复合导入的统一跨界事务、EA 和第三方补丁的完整撤销，以及全部编辑器的游戏内验证仍在规划中。`--lint --lint-details` 可输出具体错误类型和地址。

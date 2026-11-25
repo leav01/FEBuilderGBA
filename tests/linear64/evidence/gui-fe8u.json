@@ -1,0 +1,21 @@
+{
+  "exe_sha256": "97558e95c599c98ffa240a2892d37e4adf1852ddbdbbfa23a4f323875625aeaa",
+  "original_sha256": "638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f",
+  "cases": [
+    {
+      "bytes": 16777216,
+      "input_sha256": "638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f",
+      "passed": true,
+      "window_title": "详细的菜单 baserom-GUI.gba",
+      "normal_close": true
+    },
+    {
+      "bytes": 41943040,
+      "input_sha256": "5fee7a335bbef45407e39a55a9042a564fea39683255a92e75bea285fffb625b",
+      "passed": true,
+      "window_title": "详细的菜单 baserom-GUI.gba [Linear64 | 41,943,040 B → 64 MiB]",
+      "normal_close": true
+    }
+  ],
+  "passed": true
+}

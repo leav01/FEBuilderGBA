@@ -1,0 +1,165 @@
+"""Run the FEB emulator2 launch path and check high ARM/Thumb execution using GNU GDB."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import socket
+import struct
+import subprocess
+import tempfile
+import time
+from run_checks import runner_command, sha
+from mstest_host import build_library
+
+HERE = Path(__file__).resolve().parent
+
+
+def verify(args, work, report):
+    def arm(tool, *options):
+        return subprocess.run([args.arm_bin / ("arm-none-eabi-" + tool + ".exe"), *options],
+                              cwd=work, check=True, capture_output=True, timeout=45)
+
+    arm("as", "-mcpu=arm7tdmi", "-g", HERE / "debug_probe.s", "-o", "probe.o")
+    arm("ld", "-T", HERE / "debug_probe.ld", "probe.o", "-o", "probe.elf")
+    rom = work / "probe.gba"
+    if sha(args.rom) != "638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f":
+        raise ValueError("Expected pristine FE8U")
+    shutil.copyfile(args.rom, rom)
+    with rom.open("r+b") as f:
+        f.truncate(40 << 20)
+        if args.ram:
+            # Vanilla FE8U GAMECTRL and its four literal pool readers.
+            f.seek(0x5916d4)
+            proc_script = bytearray(f.read(0x500))
+            assert proc_script[24:32] == struct.pack("<II", 2, 0x08009a01)
+            struct.pack_into("<I", proc_script, 28, 0x0a011001)
+            f.seek(0x2010000)
+            f.write(proc_script)
+            for slot in (0x9f3c, 0x9f4c, 0x9fac, 0x9fd0):
+                f.seek(slot)
+                assert f.read(4) == struct.pack("<I", 0x085916d4)
+                f.seek(slot)
+                f.write(struct.pack("<I", 0x0a010000))
+            # A Thumb tail call to FE8U CallEvent(high_event, EV_EXEC_QUIET).
+            f.seek(0x2011000)
+            f.write(struct.pack("<4H2I", 0x4801, 0x2103, 0x4b01, 0x4718, 0x0a012000, 0x0800d07d))
+            f.seek(0x2012000)
+            f.write(struct.pack("<4I", 0x00020540, 0x36424546, 0x2ee00e20, 0x120))
+        else:
+            f.write(struct.pack("<I", 0xea00002e))
+            for name, offset in ((".boot", 0xc0), (".higharm", 0x2001000), (".highthumb", 0x2001040)):
+                arm("objcopy", "-j", name, "-O", "binary", "probe.elf", "section.bin")
+                f.seek(offset)
+                f.write((work / "section.bin").read_bytes())
+    before = sha(rom)
+    runner = args.runner.resolve() if args.runner else work / "RomChecks.dll"
+    if not args.runner:
+        build_library(runner, args.exe)
+    if not args.ram:
+        with socket.socket() as port:
+            port.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            port.bind(("127.0.0.1", 2345))
+    pidfile = work / "mgba.pid"
+    start = time.monotonic()
+    launchlog = (work / "launch.log").open("wb")
+    while True:
+        try:
+            host = subprocess.Popen(runner_command(runner, "ram" if args.ram else "debugger", rom, pidfile, args.exe, args.mgba),
+                                    cwd=args.exe.parent, stdout=launchlog, stderr=subprocess.STDOUT)
+            break
+        except PermissionError as e:
+            if e.winerror != 32 or time.monotonic() - start > 45:
+                raise
+            time.sleep(1)
+    try:
+        if args.ram:
+            host.wait(timeout=90)
+            output = (work / "launch.log").read_bytes().decode(errors="replace")
+            report["observed"] = output.strip()
+            report["passed"] = host.returncode == 0 and "EWRAM/IWRAM verified" in output and sha(rom) == before
+            return
+        while not pidfile.exists():
+            if host.poll() is not None:
+                raise RuntimeError("FEB test host exited before registering mGBA")
+            if time.monotonic() - start > 75:
+                raise TimeoutError("FEB did not register the debugger instance")
+            time.sleep(0.25)
+        pid = int(pidfile.read_text())
+        deadline = time.monotonic() + 20
+        while True:
+            listening = subprocess.check_output(["netstat", "-ano", "-p", "tcp"]).decode(errors="replace")
+            if any(re.search(r":2345\s+\S+\s+\S+\s+" + str(pid) + r"\s*$", line)
+                   for line in listening.splitlines()):
+                break
+            if host.poll() is not None or time.monotonic() > deadline:
+                raise RuntimeError("GDB port is not owned by the process launched by FEB")
+            time.sleep(0.25)
+        commands = ["set pagination off", "set confirm off", "set tcp connect-timeout 5",
+                    "set remotetimeout 6", "target remote 127.0.0.1:2345",
+                    'printf "SESSION %x\\n", *(unsigned int*)0x0a00100c',
+                    "hbreak *0x0a001000", "continue",
+                    'printf "ARM %x %x %x\\n", $pc, $cpsr, $lr', "delete breakpoints",
+                    "stepi", 'printf "ARM_STEP %x %x\\n", $pc, $r0',
+                    "stepi", 'printf "ARM_RET %x %x\\n", $pc, &after_arm',
+                    "hbreak *0x0a001040", "continue",
+                    'printf "THUMB %x %x %x\\n", $pc, $cpsr, $lr', "delete breakpoints",
+                    "stepi", 'printf "THUMB_STEP %x %x\\n", $pc, $r1',
+                    "stepi", 'printf "THUMB_RET %x %x\\n", $pc, &after_thumb',
+                    'printf "CODE %x %x\\n", *(unsigned int*)0x0a001000, *(unsigned short*)0x0a001040',
+                    "disconnect"]
+        (work / "commands.gdb").write_text("\n".join(commands) + "\n", encoding="ascii")
+        try:
+            proc = subprocess.run([args.arm_bin / "arm-none-eabi-gdb.exe", "-nx", "-batch", "-x", "commands.gdb",
+                                   "probe.elf"], cwd=work, capture_output=True, timeout=30)
+        except subprocess.TimeoutExpired as error:
+            report["gdb_output"] = ((error.stdout or b"") + (error.stderr or b"")).decode(errors="replace")
+            raise
+        output = (proc.stdout + proc.stderr).decode(errors="replace").replace("\r\n", "\n")
+        report["gdb_output"] = output.replace(str(work), "<work>")
+        values = {key: [int(word, 16) for word in line.split()] for key, line in
+                  re.findall(r"^(SESSION|ARM|ARM_STEP|ARM_RET|THUMB|THUMB_STEP|THUMB_RET|CODE) ([0-9a-f ]+)$",
+                             output, re.MULTILINE)}
+        report["registers"] = values
+        if proc.returncode or len(values) != 8:
+            raise RuntimeError("GDB session did not return all eight observations")
+        report["passed"] = (values["SESSION"] == [0x64384246] and values["ARM"][0] == 0x0a001000
+                            and not values["ARM"][1] & 32 and values["ARM_STEP"] == [0x0a001004,42]
+                            and values["ARM_RET"][0] == values["ARM_RET"][1] == values["ARM"][2]
+                            and values["THUMB"][0] == 0x0a001040 and bool(values["THUMB"][1] & 32)
+                            and values["THUMB_STEP"] == [0x0a001042,77]
+                            and values["THUMB_RET"][0] == values["THUMB_RET"][1] == values["THUMB"][2]
+                            and values["CODE"] == [0xe3a0002a,0x214d] and sha(rom) == before
+                            and (work / "probe.emulator2.gba").stat().st_size == 64 << 20)
+    finally:
+        if host.poll() is None:
+            (work / "mgba.pid.stop").touch()
+            try:
+                host.wait(timeout=6)
+            except subprocess.TimeoutExpired:
+                subprocess.run(["taskkill", "/F", "/T", "/PID", str(host.pid)], capture_output=True)
+                host.wait(timeout=10)
+        launchlog.close()
+        if not report.get("passed"):
+            report["launch_log"] = (work / "launch.log").read_bytes()[-3000:].decode(errors="replace")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--runner", type=Path, help="Use a previously built x86 RomChecks.dll or .exe")
+    parser.add_argument("--ram", action="store_true", help="Test F5 and the real FE8 Proc/event loop")
+    for option in ("exe", "mgba", "rom", "arm-bin", "report"):
+        parser.add_argument("--" + option, type=lambda path: Path(path).resolve(), required=True)
+    args = parser.parse_args()
+    result = {"feb_sha256": sha(args.exe), "mgba_sha256": sha(args.mgba), "passed": False}
+    try:
+        # mGBA displays a modal "Temporary file loaded" dialog for ROMs under Windows TEMP.
+        with tempfile.TemporaryDirectory(prefix="feb-gdb-", dir=args.exe.parent) as temp:
+            verify(args, Path(temp), result)
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
+        result["passed"] = False
+        result["error"] = str(error)
+    args.report.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(result, indent=2))
+    raise SystemExit(0 if result["passed"] else 1)

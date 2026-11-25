@@ -1,0 +1,396 @@
+using System;
+using System.Drawing;
+using System.IO;
+using System.Reflection;
+using System.Diagnostics;
+using System.Collections.Generic;
+using System.Collections;
+using System.Threading;
+using System.Security.Cryptography;
+using FEBuilderGBA;
+
+internal static class RomChecks
+{
+    static void Check(bool condition, string name)
+    {
+        if (!condition) throw new InvalidDataException(name);
+    }
+
+    static ROM Open(string path)
+    {
+        ROM rom = new ROM();
+        string version;
+        Check(rom.Load(path, out version), "ROM.Load");
+        typeof(ROM).Assembly.GetType("FEBuilderGBA.Program").GetProperty("ROM")
+            .GetSetMethod(true).Invoke(null, new object[] { rom });
+        return rom;
+    }
+
+    static void Boundary(string path, string save)
+    {
+        int size = (int)new FileInfo(path).Length;
+        if (size > 0x4000000)
+        {
+            try { Open(path); }
+            catch (InvalidDataException e)
+            {
+                Check(e.Message.Contains("64 MiB"), "oversize diagnostic");
+                return;
+            }
+            throw new Exception("accepted oversize input");
+        }
+        ROM rom = Open(path);
+        bool linear = size > 0x2000000;
+        Check(rom.SourceLength == size && rom.IsLinear64 == linear, "input identity");
+        Check(U.isPointer(0x0a000000) == linear && !U.isPointer(0x0c000000), "mapped windows");
+        Check(!U.isPointer(0x0e000000) && !U.isPointer(0x02001000), "non-ROM buses");
+        Check(U.is_02RAMPointer(0x02001000) && U.toPointer(0x02001000) == 0x02001000, "RAM operand");
+        Check(U.toROMPointer(0x02001000) == (linear ? 0x0a001000u : 0x02001000u), "typed file offset");
+        Check(U.toROMPointer(0) == 0 && U.toROMPointer(1) == 1, "field sentinels");
+        Check(U.isPointerASM(0x0bfffffd) == linear && !U.isPointerASM(0x0bfffffc), "Thumb bit");
+        Check(U.isSafetyLength((uint)size - 4, 4) && !U.isSafetyLength((uint)size - 3, 4)
+            && !U.isSafetyLength(0xffffff00, 0x300), "read width and overflow");
+        Check(rom.p32((uint)size - 3) == 0, "partial pointer");
+        if (linear)
+        {
+            Type text = typeof(ROM).Assembly.GetType("FEBuilderGBA.FETextEncode");
+            object decoded = text.GetMethod("ConvertUnHuffmanPatchToPointer").Invoke(null, new object[] { 0x8bffffffu });
+            Check((uint)decoded == 0x0bffffff, "text bit 31");
+            rom.write_p32(0x100, 0x02001001);
+            Check(rom.u32(0x100) == 0x0a001001 && rom.p32(0x100) == 0x02001001, "odd data address");
+        }
+        rom.write_u8((uint)size - 1, 0x35);
+        Check(rom.CompareByte((uint)size - 1, new byte[] {0x35}), "last byte");
+        U.WriteTempROM("emulator");
+        Check(rom.Modified, "F5 dirty flag");
+        File.WriteAllText(save, "previous file");
+        using (FileStream locked = File.Open(save, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            try { rom.Save(save, false); throw new Exception("overwrote locked file"); }
+            catch (IOException) { Check(rom.Modified, "failed save dirty flag"); }
+        }
+        Check(File.ReadAllText(save) == "previous file", "failed save kept file");
+        rom.Save(save, false);
+        Check(!rom.Modified, "save dirty flag");
+        ROM reopened = Open(save);
+        Check(reopened.Data.Length == (linear ? 0x4000000 : size), "output length");
+        Check(reopened.u8((uint)size - 1) == 0x35, "reopened last source byte");
+    }
+
+    static string Pixels(ROM rom, uint slot)
+    {
+        using (Bitmap bitmap = ImagePortraitForm.DrawPortraitUnit(rom.u32(slot), rom.u32(slot+8),
+            rom.p32(slot+12), (byte)rom.u8(slot+20), (byte)rom.u8(slot+21), (byte)rom.u8(slot+22),
+            (byte)rom.u8(slot+23), (byte)rom.u8(slot+26), rom.u32(slot+16), (byte)rom.u8(slot+24), 0))
+        {
+            using (MemoryStream data = new MemoryStream())
+            using (BinaryWriter writer = new BinaryWriter(data))
+            using (SHA256 hash = SHA256.Create())
+            {
+                int first = bitmap.GetPixel(0,0).ToArgb();
+                bool hasDetail = false;
+                for (int y = 0; y < bitmap.Height; y++)
+                    for (int x = 0; x < bitmap.Width; x++)
+                    {
+                        int pixel = bitmap.GetPixel(x,y).ToArgb();
+                        hasDetail |= pixel != first;
+                        writer.Write(pixel);
+                    }
+                Check(hasDetail, "blank portrait");
+                return BitConverter.ToString(hash.ComputeHash(data.ToArray())).Replace("-", "");
+            }
+        }
+    }
+
+    static void Portrait(string path, string save)
+    {
+        ROM rom = Open(path);
+        uint slot = rom.p32(rom.RomInfo.portrait_pointer) + 4 * rom.RomInfo.portrait_datasize;
+        uint face = rom.p32(slot);
+        Check(face >= 0x02000000 && face < 0x04000000, "source portrait is in high ROM");
+        string before = Pixels(rom, slot);
+        // Isolated fixture: select unused space by construction in the test copy.
+        uint target = 0x03001000;
+        Check(rom.IsEmpty(target, 0x3000), "fixture target must be padding");
+        rom.write_range(target, rom.getBinaryData(face, 0x3000));
+        rom.write_p32(slot, target);
+        rom.write_u32(face + 4, ~rom.u32(face + 4));
+        rom.Save(save, false);
+        rom = Open(save);
+        Check(rom.u32(slot) == 0x0b001000 && before == Pixels(rom, slot), "reopened relocated portrait");
+        Console.WriteLine("portrait ARGB SHA256 " + before);
+    }
+
+    static void Tables(string path, string save)
+    {
+        ROM rom = Open(path);
+        Func<uint,uint>[] readers = { UnitForm.GetUnitAddr, ClassForm.GetClassAddr,
+            ItemForm.GetItemAddr, SongTableForm.GetSongAddr };
+        if (rom.RomInfo.version == 6)
+        {
+            readers[0] = delegate(uint id) { return FormEntry(typeof(UnitFE6Form), id); };
+            readers[1] = delegate(uint id) { return FormEntry(typeof(ClassFE6Form), id); };
+            readers[2] = ItemFE6Form.GetItemAddr;
+        }
+        if (rom.RomInfo.version == 7)
+            readers[0] = delegate(uint id) { return FormEntry(typeof(UnitFE7Form), id); };
+        uint[] slots = { rom.RomInfo.unit_pointer, rom.RomInfo.class_pointer,
+            rom.RomInfo.item_pointer, SongTableForm.GetSoundTablePointer() };
+        uint[] offsets = new uint[slots.Length];
+        uint[] old = new uint[slots.Length];
+        uint[] expected = new uint[slots.Length];
+        for (int i = 0; i < slots.Length; i++)
+        {
+            old[i] = rom.p32(slots[i]);
+            uint entry = readers[i](2);
+            Check(entry >= old[i] && entry - old[i] < 512, "original table entry");
+            offsets[i] = entry - old[i];
+            expected[i] = rom.u32(entry);
+        }
+        for (int pass = 0; pass < 2; pass++)
+        {
+            for (int i = 0; i < slots.Length; i++)
+            {
+                uint target = (pass == 0 ? 0x02010000u : 0x02610000u) + (uint)i * 0x20000;
+                // Known-empty ranges in this generated fixture. Leave the old table present
+                // to detect a reader that follows a stale root after the second move.
+                rom.write_range(target, rom.getBinaryData(old[i], 0x10000));
+                rom.write_p32(slots[i], target);
+                rom.write_u32(old[i] + offsets[i], ~expected[i]);
+                old[i] = target;
+            }
+            rom.Save(save, false);
+            rom = Open(save);
+            for (int i = 0; i < slots.Length; i++)
+            {
+                uint entry = readers[i](2);
+                Check(entry == old[i] + offsets[i] && rom.u32(entry) == expected[i],
+                    "reopened table " + i + " pass " + pass);
+            }
+        }
+        Console.WriteLine("FE" + rom.RomInfo.version + " unit, class, item and song editors resolved both relocations");
+    }
+
+    static uint FormEntry(Type type, uint id)
+    {
+        InputFormRef form = (InputFormRef)type.GetMethod("Init", BindingFlags.Static | BindingFlags.NonPublic)
+            .Invoke(null, new object[] { null });
+        return form.IDToAddr(id);
+    }
+
+    static string ReadText(ROM rom, uint id, out int size)
+    {
+        Type decoder = typeof(ROM).Assembly.GetType("FEBuilderGBA.FETextDecode");
+        SystemTextEncoder encoder = new SystemTextEncoder(OptionForm.textencoding_enum.Auto, rom);
+        object instance = Activator.CreateInstance(decoder, new object[] { rom, encoder });
+        object[] args = { id, 0 };
+        string result = (string)decoder.GetMethod("Decode", new Type[] { typeof(uint), typeof(int).MakeByRefType() })
+            .Invoke(instance, args);
+        size = (int)args[1];
+        return result;
+    }
+
+    static void TextBank(string path, string save)
+    {
+        ROM rom = Open(path);
+        uint root = rom.RomInfo.text_pointer;
+        uint table = rom.p32(root);
+        uint id = 0x200;
+        int size;
+        string original = ReadText(rom, id, out size);
+        Check(original.Length != 0 && size > 0 && size < 0x10000, "baseline Huffman text");
+        uint oldText = rom.p32(table + id * 4);
+        const uint highTable = 0x02080000, highStream = 0x02680000;
+        rom.write_range(highTable, rom.getBinaryData(table, (int)((id + 2) * 4)));
+        rom.write_range(highStream, rom.getBinaryData(oldText, size + 8));
+        rom.write_p32(root, highTable);
+        rom.write_p32(highTable + id * 4, highStream);
+        rom.write_p32(table + id * 4, 0);
+        rom.write_u32(highTable + (id + 1) * 4, 0x88000000u + highStream + 0x10000);
+        rom.write_range(highStream + 0x10000, new byte[] { 70, 69, 66, 0, 0 });
+        rom.Save(save, false);
+        rom = Open(save);
+        Check(ReadText(rom, id, out size) == original, "reopened high compressed text");
+        Check(ReadText(rom, id + 1, out size).Contains("FEB"), "reopened high uncompressed text");
+        Console.WriteLine("Huffman and flagged uncompressed streams resolved through the high text table");
+    }
+
+    static void SetProgram(string name, object value)
+    {
+        typeof(ROM).Assembly.GetType("FEBuilderGBA.Program").GetProperty(name)
+            .GetSetMethod(true).Invoke(null, new object[] { value });
+    }
+
+    static Undo.UndoData Begin(Undo undo)
+    {
+        return (Undo.UndoData)typeof(Undo).GetMethod("NewUndoDataLow", BindingFlags.Instance | BindingFlags.NonPublic)
+            .Invoke(undo, new object[] { "round trip" });
+    }
+
+    static void Changes(string path, string save)
+    {
+        ROM rom = Open(path);
+        Type program = typeof(ROM).Assembly.GetType("FEBuilderGBA.Program");
+        SetProgram("Config", Activator.CreateInstance(program.GetProperty("Config").PropertyType));
+        SetProgram("IsCommandLine", true);
+        Dictionary<string,string> options = new Dictionary<string,string>();
+        SetProgram("ArgsDic", options);
+        Undo undo = new Undo();
+        rom.write_u8(0x100, 0x42);
+        Undo.UndoData operation = Begin(undo);
+        byte[] candidate = (byte[])rom.Data.Clone();
+        Array.Resize(ref candidate, 0x02000001);
+        candidate[0x100] = 0x55;
+        candidate[0x02000000] = 0x7e;
+        Check(!rom.SwapNewROMData(candidate, "candidate", operation), "unconfirmed conversion");
+        Check(rom.Modified && rom.u8(0x100) == 0x42 && !rom.IsLinear64 && operation.list.Count == 0, "cancel kept earlier edits");
+        options["--allow-linear64"] = "1";
+        Check(rom.SwapNewROMData(candidate, "candidate", operation), "confirmed conversion");
+        Check(rom.IsLinear64 && rom.u8(0x02000000) == 0x7e && rom.u8(0x100) == 0x55, "candidate bytes");
+        MethodInfo patch = typeof(Undo).GetMethod("Patch", BindingFlags.NonPublic | BindingFlags.Instance);
+        patch.Invoke(undo, new object[] { operation, rom });
+        Check(!rom.IsLinear64 && rom.Data.Length == 32*1024*1024 && rom.u8(0x100) == 0x42, "undo crossing");
+        Check(rom.SwapNewROMData(candidate, "candidate", Begin(undo)), "retry conversion");
+        uint p = InputFormRef.AppendBinaryData(new byte[] {0xff,0xff,0xff,0xff}, Begin(undo));
+        Check(p == 0x02000004, "owned append and alignment");
+        rom.Save(save, false);
+        rom = Open(save);
+        Check(rom.Data.Length == 0x4000000, "managed save length");
+        uint next = InputFormRef.AppendBinaryData(new byte[] {2,3,4,5}, Begin(undo));
+        Check(next == p + 4 && rom.u32(next) == 0x05040302, "all-FF allocation survived reopen");
+        using (FileStream file = File.Open(save, FileMode.Open, FileAccess.Write))
+        {
+            file.Position = 0x100;
+            file.WriteByte(0xab);
+        }
+        rom = Open(save);
+        Check(MoveToFreeSapceForm.SearchFreeSpaceOne(4, false) == U.NOT_FOUND, "stale provenance ignored");
+    }
+
+    static void Ups(string source, string patch)
+    {
+        ROM rom = Open(source);
+        byte[] dest = new byte[0x4000000];
+        Array.Copy(rom.Data, dest, rom.Data.Length);
+        dest[0x2000000] = 42;
+        dest[dest.Length-1] = 99;
+        Type ups = typeof(ROM).Assembly.GetType("FEBuilderGBA.UPSUtil");
+        ups.GetMethod("MakeUPS", new Type[]{typeof(byte[]), typeof(byte[]), typeof(string)})
+            .Invoke(null, new object[]{rom.Data, dest, patch});
+        Check((bool)ups.GetMethod("ApplyUPS").Invoke(null, new object[]{rom, patch}), "apply FEB-generated UPS");
+        using (SHA256 hash = SHA256.Create())
+            Check(BitConverter.ToString(hash.ComputeHash(dest)) == BitConverter.ToString(hash.ComputeHash(rom.Data)),
+                  "full UPS expected bytes");
+    }
+
+    [STAThread]
+    internal static int Main(string[] args)
+    {
+        AppDomain.CurrentDomain.AssemblyResolve += delegate(object sender, ResolveEventArgs e)
+        {
+            return new AssemblyName(e.Name).Name == "FEBuilderGBA" ? Assembly.LoadFrom(args[3]) : null;
+        };
+        try
+        {
+            if (args[0] == "debugger" || args[0] == "ram") LaunchEmulator(args);
+            else if (args[0] == "portrait") Portrait(args[1], args[2]);
+            else if (args[0] == "changes") Changes(args[1], args[2]);
+            else if (args[0] == "ups") Ups(args[1], args[2]);
+            else if (args[0] == "tables") Tables(args[1], args[2]);
+            else if (args[0] == "text") TextBank(args[1], args[2]);
+            else Boundary(args[1], args[2]);
+            return 0;
+        }
+        catch (Exception e) { Console.Error.WriteLine(e); return 1; }
+    }
+
+    static void LaunchEmulator(string[] args)
+    {
+        ROM rom = Open(args[1]);
+        Type program = typeof(ROM).Assembly.GetType("FEBuilderGBA.Program");
+        foreach (string name in new string[] { "Config", "UpdateWatcher", "Undo", "RAM" })
+        {
+            PropertyInfo property = program.GetProperty(name);
+            property.GetSetMethod(true).Invoke(null, new object[] { Activator.CreateInstance(property.PropertyType) });
+        }
+        Dictionary<string,string> config = (Dictionary<string,string>)program.GetProperty("Config").GetValue(null,null);
+        bool debugger = args[0] == "debugger";
+        string key = debugger ? "emulator2" : "emulator";
+        config[key] = args[4];
+        config["func_auto_connect_emulator"] = "0";
+        // A change only in this editing session must be visible to GDB.
+        if (debugger) rom.write_u32(0x0200100c, 0x64384246);
+        Type main = typeof(ROM).Assembly.GetType("FEBuilderGBA.MainFormUtil");
+        MethodInfo launch = main.GetMethod("RunAs", new Type[] { typeof(string), typeof(string), typeof(string) });
+        using (Process child = (Process)launch.Invoke(null, new object[] { key, "<<ROM>>", "" }))
+        {
+            Check(child != null && !child.HasExited, "FEB emulator launch");
+            try
+            {
+                if (debugger)
+                {
+                    File.WriteAllText(args[2], child.Id.ToString());
+                    DateTime deadline = DateTime.UtcNow.AddSeconds(90);
+                    while (!child.WaitForExit(100) && DateTime.UtcNow < deadline && !File.Exists(args[2] + ".stop")) { }
+                }
+                else
+                    CheckRam(rom, program.GetProperty("RAM").GetValue(null, null));
+            }
+            finally
+            {
+                if (!child.HasExited)
+                {
+                    child.CloseMainWindow();
+                    if (!child.WaitForExit(2000)) child.Kill();
+                    child.WaitForExit();
+                }
+                ((IDisposable)program.GetProperty("RAM").GetValue(null, null)).Dispose();
+            }
+        }
+    }
+
+    static void CheckRam(ROM rom, object ram)
+    {
+        Type rt = ram.GetType();
+        MethodInfo refresh = rt.GetMethod("UpdateMemory");
+        MethodInfo read = rt.GetMethod("u32");
+        uint root = rom.RomInfo.workmemory_procs_game_main_address;
+        uint start = 0, line = 0, rootScript = 0;
+        using (EmulatorMemoryForm form = new EmulatorMemoryForm())
+        {
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            Type formType = form.GetType();
+            FieldInfo treeField = formType.GetField("ProcsTree", flags);
+            DateTime deadline = DateTime.UtcNow.AddSeconds(20);
+            do
+            {
+                Thread.Sleep(100);
+                if (!(bool)refresh.Invoke(ram, null)) continue;
+                rootScript = (uint)read.Invoke(ram, new object[] { root });
+                if (rootScript != 0x0a010000) continue;
+                IList tree = (IList)Activator.CreateInstance(treeField.FieldType);
+                for (uint i = 0; i < 8; i++)
+                    formType.GetMethod("MakeProcNode", flags).Invoke(form,
+                        new object[] {tree, rom.RomInfo.workmemory_procs_forest_address + i * 4, i, 0u});
+                treeField.SetValue(form, tree);
+                object[] result = new object[] { 0u, 0u };
+                formType.GetMethod("FindCurrentEvent", flags).Invoke(form, result);
+                start = (uint)result[0];
+                line = (uint)result[1];
+                if (start == 0x0a012000 && line >= start && line <= start + 12) break;
+            } while (DateTime.UtcNow < deadline);
+        }
+        Console.WriteLine("Proc={0:X8} event={1:X8} line={2:X8} RAM={3}", rootScript,start,line,rt.GetMethod("GetErrorMessage").Invoke(ram,null));
+        Check(rootScript == 0x0a010000 && start == 0x0a012000 && line >= start && line <= start+12, "live FE8 Proc/event");
+        foreach (uint address in new uint[] {root + 0x60, 0x030004e0})
+        {
+            uint before = (uint)read.Invoke(ram, new object[]{address});
+            uint expected = before ^ 0x005a1234;
+            rt.GetMethod("write_u24").Invoke(ram, new object[]{address, expected});
+            Check((bool)refresh.Invoke(ram, null) && (uint)read.Invoke(ram, new object[]{address}) == expected, "24-bit RAM write");
+            rt.GetMethod("write_range").Invoke(ram, new object[]{address, BitConverter.GetBytes(before)});
+            Check((bool)refresh.Invoke(ram, null) && (uint)read.Invoke(ram, new object[]{address}) == before, "RAM restore");
+        }
+        Console.WriteLine("EWRAM/IWRAM verified");
+    }
+}

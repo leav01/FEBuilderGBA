@@ -5,31 +5,36 @@
       "game": "FE6J",
       "header": "AFEJ01",
       "bytes": 8388608,
-      "crc32": "D38763E1"
+      "crc32": "D38763E1",
+      "sha256": "e62288883544705b18f1a0753896fdd865a628fb4589135813b16a972a4c1557"
     },
     {
       "game": "FE7J",
       "header": "AE7J01",
       "bytes": 16777216,
-      "crc32": "F0C10E72"
+      "crc32": "F0C10E72",
+      "sha256": "7ec691a7411864ab51765028156c5b8a3c23a317d23c95fbf07ac201212e25c0"
     },
     {
       "game": "FE7U",
       "header": "AE7E01",
       "bytes": 16777216,
-      "crc32": "2A524221"
+      "crc32": "2A524221",
+      "sha256": "f1200d19771b366b6ead15dec0eee4a7785b538d894c069c36f7592321ee799b"
     },
     {
       "game": "FE8J",
       "header": "BE8J01",
       "bytes": 16777216,
-      "crc32": "9D76826F"
+      "crc32": "9D76826F",
+      "sha256": "44fd343625ab9e6b90f63a80758c15066d526e6873fae91474006314a5ead464"
     },
     {
       "game": "FE8U",
       "header": "BE8E01",
       "bytes": 16777216,
-      "crc32": "A47246AE"
+      "crc32": "A47246AE",
+      "sha256": "638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f"
     }
   ]
 }
