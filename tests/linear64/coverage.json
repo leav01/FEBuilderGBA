@@ -4048,5 +4048,11 @@
         "DEBUG"
       ]
     }
-  ]
+  ],
+  "project_inventory": {
+    "designer_pairs": 325,
+    "explicit_event_bindings": 2836,
+    "static_jump_sites": 1152,
+    "scope": "Compiled Designer/code pairs and lexical generic JumpForm call sites"
+  }
 }

@@ -97,10 +97,10 @@ def main():
             finally:
                 for path in (source, saved, f5):
                     path.unlink(missing_ok=True)
-        for mode in ("changes", "ups", "tables", "text"):
+        for mode in ("changes", "ups", "tables", "text", "discard"):
             with source.open("wb") as fp:
                 fp.write(base)
-                fp.truncate((40 if mode in ("tables", "text") else 32)*MIB)
+                fp.truncate((32 if mode in ("changes", "ups") else 40)*MIB)
             proc = run_case(runner, mode, source, saved, args.exe)
             results["cases"].append({"operation": mode, "passed": proc.returncode == 0,
                                      "output": (proc.stdout + proc.stderr).decode(errors="replace").strip()})

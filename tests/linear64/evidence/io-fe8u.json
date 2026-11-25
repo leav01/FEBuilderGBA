@@ -1,6 +1,6 @@
 {
   "game": "FE8U",
-  "exe_sha256": "97558e95c599c98ffa240a2892d37e4adf1852ddbdbbfa23a4f323875625aeaa",
+  "exe_sha256": "8e9e4d1d731759fa3a5cc893abc721da54b17f83f822d612c1d1a8cfe3d13238",
   "base_sha256": "638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f",
   "cases": [
     {
@@ -74,6 +74,11 @@
       "operation": "text",
       "passed": true,
       "output": "Huffman and flagged uncompressed streams resolved through the high text table"
+    },
+    {
+      "operation": "discard",
+      "passed": true,
+      "output": "Unverified linear 64 MiB patch requires --allow-unknown-linear64-patch: test BIN\r\nunknown-code consent and failed-patch rollback preserved redo and saved state"
     },
     {
       "fixture": "FE8U high portrait",

@@ -42,6 +42,8 @@ python tests/linear64/inventory.py --check
 
 入口索引由 `inventory.py` 从三套主窗体、简易菜单及其图像子菜单的 Designer 事件绑定和 `Program.ProcCommandLine` 生成。执行 `python tests/linear64/inventory.py` 会按当前源码重建索引。行号用于定位源码，底版候选范围来自各窗体；子窗体、动态分支、逐底版适用性及运行结果需在后续核对。[入口索引](tests/linear64/coverage.json)
 
+工程级清单另列出 325 对编译进工程的 Designer 与实现文件，含 2,836 处显式事件绑定，以及 1,152 个能定位到具体源码类型的 `JumpForm` 调用位置。CSV 的每行可按文件和行号回到源码；每个入口在不同底版上的实际操作结果需另行验证。[控件事件](tests/linear64/form-events.csv) · [窗体跳转](tests/linear64/form-links.csv)
+
 ## 使用线性扩展工程
 
 打开超过 32 MiB 且不超过 64 MiB 的 GBA 文件后，详细菜单标题显示 `Linear64` 和原始字节数。文件偏移 `0x02000000` 对应总线地址 `0x0A000000`，最后一个可用字节位于 `0x0BFFFFFF`。保存、另存及 F5 测试副本均输出 67,108,864 字节，新增尾部填充 `FF`。普通容量工程沿用原输出长度。
@@ -75,3 +77,11 @@ python tests/linear64/debug_checks.py --ram --exe $feb --rom $rom --mgba 'D:/Pro
 ```
 
 高区重建目前会在重定位前报告冲突并退出。已知块的安全局部重建、未知目标的引用分析、复合导入的统一跨界事务、EA 和第三方补丁的完整撤销，以及全部编辑器的游戏内验证仍在规划中。`--lint --lint-details` 可输出具体错误类型和地址。
+
+BIN 和 EA 代码补丁的安装入口会在扩展工程上先确认兼容性未知的风险。批处理可用 `--allow-unknown-linear64-patch` 明确同意这项操作。丢弃一项尚未提交的补丁编辑会恢复该项记录的字节、长度与保存状态，并保留之前的重做历史。含多个依赖及外部符号的整套安装仍需单独验收。
+
+五底版套件可用 `tests/linear64/verify.py` 一次运行。将五个已核对的原版按 `FE6J.gba`、`FE7J.gba`、`FE7U.gba`、`FE8J.gba`、`FE8U.gba` 命名，放在同一目录。指定真实 FE8 项目、已有高区头像的 FE8U 样本及模拟器路径。
+
+```powershell
+python tests/linear64/verify.py --exe $feb --fixtures D:/ROMs --project D:/ROMs/project.gba --portrait-rom D:/ROMs/FE8_FEB64_final.gba --mgba 'D:/Program Files/mGBA/rom64-netlink9/mGBA.exe' --arm-bin C:/devkitPro/devkitARM/bin --reports tests/linear64/evidence
+```

@@ -1,6 +1,6 @@
 {
   "game": "FE8J",
-  "exe_sha256": "97558e95c599c98ffa240a2892d37e4adf1852ddbdbbfa23a4f323875625aeaa",
+  "exe_sha256": "8e9e4d1d731759fa3a5cc893abc721da54b17f83f822d612c1d1a8cfe3d13238",
   "base_sha256": "44fd343625ab9e6b90f63a80758c15066d526e6873fae91474006314a5ead464",
   "cases": [
     {
@@ -74,6 +74,11 @@
       "operation": "text",
       "passed": true,
       "output": "Huffman and flagged uncompressed streams resolved through the high text table"
+    },
+    {
+      "operation": "discard",
+      "passed": true,
+      "output": "Unverified linear 64 MiB patch requires --allow-unknown-linear64-patch: test BIN\r\nunknown-code consent and failed-patch rollback preserved redo and saved state"
     }
   ],
   "passed": true

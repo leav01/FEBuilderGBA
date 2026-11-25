@@ -1,8 +1,11 @@
 """Index conventional WinForms entry bindings at the start of the five-ROM audit."""
 import argparse
+import csv
+import io
 import json
 import re
 from pathlib import Path
+import xml.etree.ElementTree as ET
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -17,10 +20,52 @@ ROOT_FORMS = {
 BIND = re.compile(r"this\.(?:(\w+)\.)?(\w+)\s*\+=\s*new\s+[\w.]+\(this\.(\w+)\)")
 METHOD = re.compile(r"^\s*(?:(?:private|protected|public|static|override|virtual)\s+)*void\s+(\w+)\s*\(")
 COMMAND = re.compile(r'ArgsDic\.ContainsKey\("(--[\w-]+)"\)')
+JUMP = re.compile(r'\b(?:InputFormRef\.)?JumpForm(?:Low)?\s*<\s*(\w+)\s*>\s*\(')
 
 
 def lines(path):
     return path.read_text(encoding="utf-8-sig").splitlines()
+
+
+def designer_inventory(root):
+    src = root / "FEBuilderGBA"
+    project = ET.parse(src / "FEBuilderGBA.csproj")
+    includes = sorted(n.get("Include").replace("\\", "/") for n in project.iter()
+                      if n.tag.endswith("}Compile") and n.get("Include"))
+    compiled_types = {Path(name).stem for name in includes if name.lower().endswith(".cs")}
+    bindings, jumps = io.StringIO(), io.StringIO()
+    events = csv.writer(bindings, lineterminator="\n")
+    links = csv.writer(jumps, lineterminator="\n")
+    events.writerow(["designer", "line", "control", "event", "handler", "implementation_lines"])
+    links.writerow(["source", "line", "target_form"])
+    forms = count = edges = 0
+    for name in includes:
+        path = src / name
+        if name.lower().endswith(".designer.cs"):
+            implementation = src / (name[:-len(".Designer.cs")] + ".cs")
+            if not implementation.exists():
+                continue
+            forms += 1
+            handlers = {}
+            for line_no, line in enumerate(lines(implementation), 1):
+                m = METHOD.match(line)
+                if m:
+                    handlers.setdefault(m[1], []).append(str(line_no))
+            for line_no, line in enumerate(lines(path), 1):
+                for match in BIND.finditer(line.split("//", 1)[0]):
+                    control, event, handler = match.groups()
+                    events.writerow([name, line_no, control or "this", event, handler,
+                                     ",".join(handlers.get(handler, []))])
+                    count += 1
+        elif path.suffix.lower() == ".cs":
+            for line_no, line in enumerate(lines(path), 1):
+                for match in JUMP.finditer(line.split("//", 1)[0]):
+                    if match[1] not in compiled_types:
+                        continue
+                    links.writerow([name, line_no, match[1]])
+                    edges += 1
+    return {"form-events.csv": bindings.getvalue(), "form-links.csv": jumps.getvalue()}, {
+        "designer_pairs": forms, "explicit_event_bindings": count, "static_jump_sites": edges}
 
 
 def inventory(root):
@@ -68,10 +113,21 @@ if __name__ == "__main__":
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
     report = inventory(args.root)
+    tables, counts = designer_inventory(args.root)
+    report["project_inventory"] = counts
+    report["project_inventory"]["scope"] = "Compiled Designer/code pairs and lexical generic JumpForm call sites"
     output = args.root / "tests/linear64/coverage.json"
     if args.check:
         if report != json.loads(output.read_text(encoding="utf-8")):
             raise SystemExit("FEB entry points have changed; regenerate the coverage inventory")
     else:
         output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    for name, content in tables.items():
+        target = output.with_name(name)
+        if args.check:
+            if target.read_text(encoding="utf-8") != content:
+                raise SystemExit(name + " differs from the compiled project sources")
+        else:
+            target.write_text(content, encoding="utf-8", newline="\n")
     print(f"{len(report['rows'])} root bindings; {len(report['cli'])} CLI branches")
+    print(counts)

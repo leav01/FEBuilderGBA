@@ -45,6 +45,7 @@ namespace FEBuilderGBA
             public List<UndoPostion> list { get; internal set; }
             public uint filesize { get; internal set; }
             internal uint usedEnd;
+            internal bool wasModified;
             public bool is_f5test { get; internal set; }
 
         };
@@ -80,6 +81,7 @@ namespace FEBuilderGBA
             ud.list = new List<UndoPostion>();
             ud.filesize = (uint)Program.ROM.Data.Length;
             ud.usedEnd = Program.ROM.UsedEnd;
+            ud.wasModified = Program.ROM.Modified;
             ud.is_f5test = false;
             return ud;
         }
@@ -119,8 +121,16 @@ namespace FEBuilderGBA
         }
         public void Rollback(UndoData ud)
         {
-            Push(ud);
-            RunUndo();
+            // Discard an uncommitted operation without publishing it or dropping redo history.
+            ROM rom = Program.ROM;
+            Patch(ud, rom);
+            if (!ud.wasModified) rom.ClearModifiedFlag();
+            if (Program.CommentCache != null)
+                foreach (UndoPostion change in ud.list)
+                    Program.CommentCache.RemoveRange(change.addr, change.addr + (uint)change.data.Length);
+            InputFormRef.ClearCacheDataCount();
+            if (Program.AsmMapFileAsmCache != null) Program.AsmMapFileAsmCache.ClearCache();
+            InputFormRef.InvalidateALLForms();
         }
 
         public void Push(string name,uint addr,uint size)
@@ -132,6 +142,7 @@ namespace FEBuilderGBA
             ud.filesize = (uint)Program.ROM.Data.Length;
 
             ud.usedEnd = Program.ROM.UsedEnd;
+            ud.wasModified = Program.ROM.Modified;
             UndoPostion up = new UndoPostion(addr,size);
             ud.list.Add(up);
 

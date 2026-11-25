@@ -3523,6 +3523,7 @@ namespace FEBuilderGBA
 
                     SymbolUtil.DebugSymbol storeSymbol = SymbolUtil.DebugSymbol.SaveComment;
                     EventAssemblerForm.WriteEA(EAFilename, freearea, org_sp, org_data, undodata, storeSymbol);
+                    ReplacePointers(patch, undodata);
                 }
                 catch (PatchException exception)
                 {
@@ -3536,8 +3537,6 @@ namespace FEBuilderGBA
                     Program.Undo.Rollback(undodata);  //操作の取り消し
                     throw; //再送
                 }
-                ReplacePointers(patch, undodata);
-
                 R.Notify("パッチ({0})をインストールしました。{1} PATCH INSTALL", patch.Name, Path.GetFileNameWithoutExtension(patch.PatchFileName));
                 ClearCheckIF();
                 Program.Undo.Push(undodata);
@@ -3707,6 +3706,7 @@ namespace FEBuilderGBA
                     try
                     {
                         writeBIN(patch, keywords, undodata);
+                        ReplacePointers(patch, undodata);
                     }
                     catch (PatchException exception)
                     {
@@ -3727,8 +3727,6 @@ namespace FEBuilderGBA
                         Program.Undo.Rollback(undodata);  //操作の取り消し
                         throw; //再送
                     }
-
-                    ReplacePointers(patch,undodata);
 
                     R.Notify("パッチ({0})をインストールしました。{1} PATCH INSTALL", patch.Name, Path.GetFileNameWithoutExtension(patch.PatchFileName));
                     ClearCheckIF();
@@ -5974,7 +5972,8 @@ namespace FEBuilderGBA
 
 
             //書き込みボタンを押す.
-            r = ApplyPatchWriteButton(isSlient);
+            string type = U.at(this.Patchs[i].Param, "TYPE");
+            r = ApplyPatchWriteButton(isSlient, type == "BIN" || type == "EA");
 
             if (r == true)
             {
@@ -6012,7 +6011,7 @@ namespace FEBuilderGBA
             }
             return false;
         }
-        bool ApplyPatchWriteButton(bool isSlient)
+        bool ApplyPatchWriteButton(bool isSlient, bool requireCommit)
         {
             for (int n = 0; n < this.PatchPage.Controls.Count; n++)
             {
@@ -6028,7 +6027,12 @@ namespace FEBuilderGBA
 
                 //書き込みボタンを押す.
                 Button button = (Button)c;
+                if (!button.Enabled) return false;
+                Undo history = Program.Undo;
+                Undo.UndoData previous = history.Postion > 0 ? history.UndoBuffer[history.Postion - 1] : null;
                 button.PerformClick();
+                if (requireCommit && (history.Postion == 0 || Object.ReferenceEquals(previous, history.UndoBuffer[history.Postion - 1])))
+                    return false;
 
                 if (isSlient == false)
                 {
@@ -9474,6 +9478,7 @@ namespace FEBuilderGBA
         }
         bool CheckWarningUI(PatchSt patch)
         {
+            if (Program.ROM.IsLinear64 && !ConfirmLinearCodePatch(patch.Name)) return false;
             string deprecated = U.at(patch.Param, "WARNING", "false");
             if (U.stringbool(deprecated))
             {
@@ -9485,6 +9490,18 @@ namespace FEBuilderGBA
             }
             return true;
 
+        }
+
+        static bool ConfirmLinearCodePatch(string name)
+        {
+            if (Program.IsCommandLine)
+            {
+                if (Program.ArgsDic.ContainsKey("--allow-unknown-linear64-patch")) return true;
+                U.echo("Unverified linear 64 MiB patch requires --allow-unknown-linear64-patch: " + name);
+                return false;
+            }
+            return R.ShowNoYes("The patch {0} has not been verified on a linear 64 MiB ROM. Continue installing it?", name)
+                == DialogResult.Yes;
         }
 
         bool CheckSkillSystemsOverraideUI(PatchSt patch)

@@ -283,6 +283,78 @@ internal static class RomChecks
                   "full UPS expected bytes");
     }
 
+    static void DiscardPatch(string path)
+    {
+        ROM rom = Open(path);
+        SetProgram("BaseDirectory", Environment.CurrentDirectory);
+        Type program = typeof(ROM).Assembly.GetType("FEBuilderGBA.Program");
+        foreach (string name in new string[] { "Config", "UpdateWatcher" })
+            SetProgram(name, Activator.CreateInstance(program.GetProperty(name).PropertyType));
+        Dictionary<string,string> options = new Dictionary<string,string>();
+        SetProgram("ArgsDic", options);
+        SetProgram("IsCommandLine", true);
+        program.GetMethod("InitSystem", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, new object[] { "" });
+        MethodInfo policy = typeof(PatchForm).GetMethod("ConfirmLinearCodePatch", BindingFlags.Static | BindingFlags.NonPublic);
+        Check(!(bool)policy.Invoke(null, new object[] { "test BIN" }), "unknown code patch requires confirmation");
+        options["--allow-unknown-linear64-patch"] = "1";
+        Check((bool)policy.Invoke(null, new object[] { "test BIN" }), "explicit confirmation");
+        Undo undo = new Undo();
+        SetProgram("Undo", undo);
+        Undo.UndoData first = Begin(undo);
+        rom.write_u8(0x02000001, 0x12, first);
+        undo.Push(first);
+        Undo.UndoData second = Begin(undo);
+        rom.write_u8(0x02000001, 0x34, second);
+        undo.Push(second);
+        undo.RunUndo();
+        Check(undo.Postion == 1 && rom.u8(0x02000001) == 0x12, "existing redo");
+        rom.ClearModifiedFlag();
+        Undo.UndoData failed = Begin(undo);
+        rom.write_u32(0x02000000, 0xabcdef00, failed);
+        rom.write_u16(0x02000001, 0x7777, failed);
+        Check(rom.write_resize_data((uint)rom.Data.Length + 64), "partial patch grew image");
+        undo.Rollback(failed);
+        Check(!rom.Modified && rom.Data.Length == 40 * 1024 * 1024 && rom.u32(0x02000000) == 0x1200,
+            "discard restores overlapping writes, old length and saved state");
+        Check(undo.Postion == 1 && undo.UndoBuffer.Count == 2 && undo.UndoBuffer[1] == second,
+            "failed patch preserved both history entries");
+        undo.Rollback(2);
+        Check(rom.u8(0x02000001) == 0x34, "redo survived failed patch");
+        string folder = Path.GetDirectoryName(path);
+        SetProgram("BaseDirectory", folder);
+        Directory.CreateDirectory(Path.Combine(folder, "config", "patch2", rom.RomInfo.VersionToFilename));
+        File.WriteAllBytes(Path.Combine(folder, "payload.bin"), new byte[] { 1, 3, 5, 7 });
+        using (PatchForm form = new PatchForm())
+        {
+            var descriptor = new PatchForm.PatchSt {
+                Name = "high BIN fixture", PatchFileName = Path.Combine(folder, "PATCH_probe.txt"),
+                Param = new Dictionary<string,string> { { "BIN:0x0A000010", "payload.bin" } }
+            };
+            MethodInfo install = typeof(PatchForm).GetMethod("writeBIN", BindingFlags.NonPublic | BindingFlags.Instance);
+            Undo.UndoData change = Begin(undo);
+            install.Invoke(form, new object[] { descriptor, new string[] { "BIN" }, change });
+            Check(rom.u32(0x02000010) == 0x07050301, "BIN payload at high bus address");
+            undo.Push(change);
+            undo.RunUndo();
+            Check(rom.u32(0x02000010) == 0, "successful BIN undo");
+            descriptor.Param["BIN:0x0A000020"] = "missing-input.bin";
+            change = Begin(undo);
+            try
+            {
+                install.Invoke(form, new object[] { descriptor, new string[] { "BIN" }, change });
+                throw new Exception("partially missing BIN reported success");
+            }
+            catch (TargetInvocationException e)
+            {
+                if (!(e.InnerException is FileNotFoundException)) throw;
+                Check(rom.u32(0x02000010) == 0x07050301, "first BIN actually wrote before failure");
+                undo.Rollback(change);
+            }
+            Check(rom.u32(0x02000010) == 0, "partially installed BIN discarded");
+        }
+        Console.WriteLine("unknown-code consent and failed-patch rollback preserved redo and saved state");
+    }
+
     [STAThread]
     internal static int Main(string[] args)
     {
@@ -298,6 +370,7 @@ internal static class RomChecks
             else if (args[0] == "ups") Ups(args[1], args[2]);
             else if (args[0] == "tables") Tables(args[1], args[2]);
             else if (args[0] == "text") TextBank(args[1], args[2]);
+            else if (args[0] == "discard") DiscardPatch(args[1]);
             else Boundary(args[1], args[2]);
             return 0;
         }
