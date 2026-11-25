@@ -11,6 +11,7 @@ import subprocess
 import time
 
 from run_checks import MIB, build_library, runner_command, sha, test_directory
+from debug_checks import GAMECTRL
 
 
 BUS = 0x08000000
@@ -57,8 +58,9 @@ def find_entry_symbol(elf,arm_bin,address,sections):
 def check(args, work, result):
     original = args.rom.read_bytes()
     digest = hashlib.sha256(original).hexdigest()
-    if len(original)>64*MIB or original[0xac:0xb0] not in (b"BE8E",b"BE8J"):
-        raise ValueError("Expected the FE8 project supplied for this run")
+    headers=(b"AFEJ",b"AE7E",b"AE7J",b"BE8E",b"BE8J") if args.corpus_report else (b"BE8E",b"BE8J")
+    if len(original)>64*MIB or original[0xac:0xb0] not in headers:
+        raise ValueError("Unexpected project header or capacity")
     reset, = struct.unpack_from("<I", original)
     if reset >> 24 != 0xea:
         raise ValueError("Expected an ARM B at cartridge reset")
@@ -73,6 +75,19 @@ def check(args, work, result):
     expected = hashlib.sha256(original)
     expected.update(b"\xff"*(64*MIB-len(original)))
     regions={"entry":(entry,16),"header":(0xa0,32)}
+    if args.corpus_report:
+        native=json.loads(args.corpus_report.read_text(encoding="utf8"))
+        stage=native["stages"]["end-bank"]
+        if (not native["passed"] or not stage["matched_live_proc_frames"] or native["exe_sha256"]!=sha(args.exe)
+                or native["mgba_sha256"]!=sha(args.mgba) or stage["exported_rom_sha256"]!=digest or len(original)!=64*MIB):
+            raise ValueError("The native game report does not identify this exported project")
+        target=int(stage["target"],16)
+        regions["gamectrl"]=(target-BUS,GAMECTRL[native["game"]][1])
+        regions["end_of_rom"]=(64*MIB-4,4)
+        for i,pointer in enumerate(native["referenced_slots"]):
+            field=int(pointer,16)-BUS
+            if struct.unpack_from("<I",original,field)[0]!=target:raise ValueError("GAMECTRL reference differs")
+            regions["gamectrl_pointer_"+str(i)]=(field,4)
     if digest == PORTRAIT_PROJECT:
         slot = 0x8acc34
         high, = struct.unpack_from("<I",original,slot)
@@ -163,6 +178,7 @@ if __name__=="__main__":
     for name in ("exe","rom","mgba","arm-bin","runner","report"):
         ap.add_argument("--"+name,required=name!="runner",type=lambda s:Path(s).resolve())
     ap.add_argument("--elf",type=lambda s:Path(s).resolve(),help="Matching unstripped project ELF")
+    ap.add_argument("--corpus-report",type=Path,help="Matching native report for a 64 MiB template with relocated GAMECTRL")
     args=ap.parse_args()
     result=dict(exe_sha256=sha(args.exe),mgba_sha256=sha(args.mgba),passed=False)
     try:

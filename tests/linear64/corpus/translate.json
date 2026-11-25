@@ -1,0 +1,69 @@
+{
+  "passed": true,
+  "cases": [
+    {
+      "tag": "previous-denial",
+      "exe_sha256": "203b6740714287af2cb3d9c30c22963f08661f6ac44efb2f56cbd0beeb5536f6",
+      "rom_sha256": "25d728a7abe2e131fdba9eb22d4798d6796a40c3d74a42649f9268b1a3246700",
+      "before": "4a48fec84e5b9a66499fced9256663b0b67aebb1355614444bc21365ccc9aaa7",
+      "after": "6c5286a490799bd4289e21c55390c24ffaa1892063e441a46c686401ad89d144",
+      "source_preserved": true,
+      "code": 0,
+      "field": "0xa124320",
+      "saved_pointer": "0xa800000",
+      "wrote_expected_text": true,
+      "missing_patch_reported": true,
+      "changed_files": [
+        "working.gba.feb64"
+      ],
+      "saved_bytes": 67108864
+    },
+    {
+      "tag": "fixed-denial",
+      "exe_sha256": "b8093f8c52704dc72d7468a30f73be0f56984779f009ddff347930ce21365456",
+      "rom_sha256": "25d728a7abe2e131fdba9eb22d4798d6796a40c3d74a42649f9268b1a3246700",
+      "before": "4a48fec84e5b9a66499fced9256663b0b67aebb1355614444bc21365ccc9aaa7",
+      "after": "4a48fec84e5b9a66499fced9256663b0b67aebb1355614444bc21365ccc9aaa7",
+      "source_preserved": true,
+      "code": 1,
+      "field": "0xa124320",
+      "saved_pointer": "0xa125f00",
+      "wrote_expected_text": false,
+      "missing_patch_reported": true,
+      "changed_files": [],
+      "saved_bytes": 41943040
+    },
+    {
+      "tag": "already-installed",
+      "exe_sha256": "b8093f8c52704dc72d7468a30f73be0f56984779f009ddff347930ce21365456",
+      "rom_sha256": "028eec3f13cc73f0ff008abe7f1310dee699401127794d0ba42590cf702e5f1e",
+      "before": "763b99e4744b36a1773ef773ddfca8c9208aae8ff44cda91dd3fcc9d20e6d732",
+      "after": "111970027cc01dd67ac02fab58a884e2ffe31679c9b8129e6a7635a4d534aa83",
+      "source_preserved": true,
+      "code": 0,
+      "field": "0xa124320",
+      "saved_pointer": "0xa800000",
+      "wrote_expected_text": true,
+      "missing_patch_reported": false,
+      "changed_files": [
+        "working.gba.feb64"
+      ],
+      "saved_bytes": 67108864
+    },
+    {
+      "tag": "font-only-denial",
+      "exe_sha256": "b8093f8c52704dc72d7468a30f73be0f56984779f009ddff347930ce21365456",
+      "rom_sha256": "25d728a7abe2e131fdba9eb22d4798d6796a40c3d74a42649f9268b1a3246700",
+      "before": "4a48fec84e5b9a66499fced9256663b0b67aebb1355614444bc21365ccc9aaa7",
+      "after": "4a48fec84e5b9a66499fced9256663b0b67aebb1355614444bc21365ccc9aaa7",
+      "source_preserved": true,
+      "code": 1,
+      "field": "0xa124320",
+      "saved_pointer": "0xa125f00",
+      "wrote_expected_text": false,
+      "missing_patch_reported": true,
+      "changed_files": [],
+      "saved_bytes": 41943040
+    }
+  ]
+}

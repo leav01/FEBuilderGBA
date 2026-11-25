@@ -14,6 +14,8 @@ from run_checks import build_library, run_case, sha, test_directory
 
 
 PROJECTS = {
+    "2b85397b7bea833e535466c10ff6b49537b654e9ee720a99595c121958be7b49": "FE8 大师任务汉化版 v1.0",
+    "0a22240fb7d67de003f4fbd6568fc38ff25cfa42874353da99ac465ee959536a": "神圣三重奏·最终之战（全汉化）",
     "648674e077c66428c69e0b3d7547d2a3294b7c5676b938e4505e42c0555ad5c9": "瓜群圣魔修改模板 v3.11",
     "e8da06410d09b24e9f42d9edc31f6c547cf82306705cc2bbf321a2f16f0c494c": "fe8u不知名网友修改版",
 }
@@ -82,7 +84,7 @@ def check(args,work,result):
         if p.returncode: raise ValueError((p.stdout+p.stderr).decode(errors="replace")[-1800:])
         if edit: image[targets[1]+5]+=3
         if sha(out)!=hashlib.sha256(image).hexdigest(): raise ValueError("Unexpected saved ROM bytes: "+name)
-        last_frame=1320 if PROJECTS[digest]=="瓜群圣魔修改模板 v3.11" else 990
+        last_frame=990 if PROJECTS[digest]=="fe8u不知名网友修改版" else 1320
         obs=observe(args.mgba,out,raw,"FE8U",last_frame=last_frame,keyframes=keys)
         if not int(obs["ewram"],16): raise ValueError("Native UTF-8 dialogue missing")
         samples[name]=obs.pop("samples")

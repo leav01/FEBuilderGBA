@@ -1,0 +1,108 @@
+{
+  "passed": true,
+  "exe_sha256": "b8093f8c52704dc72d7468a30f73be0f56984779f009ddff347930ce21365456",
+  "mgba_sha256": "148743efa1f9f0cab1185159a19e4efb3b0904ee256b57aad7b11f25808ee3b2",
+  "package_sha256": "db976853badf64632a08b8a0f3b9e96cf6dcca9d308fe378967a7342a389df59",
+  "loose_files": 537,
+  "direct_by_root": {
+    "0": 232,
+    "1": 305
+  },
+  "archives": 140,
+  "archive_gba_names": 82,
+  "archive_candidates": 64,
+  "archive_skips": 18,
+  "unavailable_archives": 1,
+  "distinct": 480,
+  "counts": {
+    "passed": 423,
+    "huffman": 258,
+    "native": 423,
+    "live": 422,
+    "visible": 284,
+    "raw": 165,
+    "skip-open-or-editor-unavailable": 44,
+    "skip-protection-indication": 5,
+    "skip-unsupported": 8
+  },
+  "regions": {
+    "BE8J": {
+      "passed": 200,
+      "live": 199,
+      "skip-protection-indication": 1,
+      "skip-open-or-editor-unavailable": 1
+    },
+    "BE8E": {
+      "passed": 143,
+      "live": 143,
+      "skip-open-or-editor-unavailable": 9,
+      "skip-protection-indication": 3
+    },
+    "AE7J": {
+      "passed": 22,
+      "live": 22,
+      "skip-open-or-editor-unavailable": 8
+    },
+    "AE7E": {
+      "passed": 36,
+      "live": 36,
+      "skip-open-or-editor-unavailable": 23,
+      "skip-protection-indication": 1
+    },
+    "AFEJ": {
+      "passed": 22,
+      "live": 22,
+      "skip-open-or-editor-unavailable": 3
+    },
+    "BPRJ": {
+      "skip-unsupported": 1
+    },
+    "SBTP": {
+      "skip-unsupported": 1
+    },
+    "KWJ6": {
+      "skip-unsupported": 1
+    },
+    "BPEE": {
+      "skip-unsupported": 2
+    },
+    "'\\x00\\x00\\x00\\x00'": {
+      "skip-unsupported": 2
+    },
+    "\\x80\\xa20\\xc3": {
+      "skip-unsupported": 1
+    }
+  },
+  "deep_projects": 20,
+  "examples": 2,
+  "errors": [],
+  "glyph_pixels": {
+    "神圣三重奏·最终之战（全汉化）": {
+      "frame": 1320,
+      "bounds": [
+        24,
+        121,
+        169,
+        133
+      ],
+      "count": 895
+    },
+    "FE8 大师任务汉化版 v1.0": {
+      "frame": 900,
+      "bounds": [
+        24,
+        119,
+        171,
+        121
+      ],
+      "count": 145
+    }
+  },
+  "extended_observations": [
+    {
+      "sha256": "4687eaf37ea96dbcb2b2bdeac6206985e17e60455835aa2494f428bf76dfc0cb",
+      "last_frame": 1800,
+      "live_frames": []
+    }
+  ]
+}

@@ -29,9 +29,9 @@ Pop-Location
 
 生成的程序位于 `FEBuilderGBA/bin/Debug/FEBuilderGBA.exe`。单独复制产物做测试时，一并带上同目录的 `config/`、`7-zip32.dll` 和 `FEBuilderGBA.exe.config`，保留它们的相对位置。
 
-Windows x86 便携包为 `dist/FEBuilderGBA64-Windows-x86-203b6740.zip`，大小为 51,131,700 字节，SHA-256 为 `8017410b29035e1eac7f53de5055d3925a4b0f1985a4d0e9c9803cf503b6d677`。解压到可写目录，运行包根目录的 `FEBuilderGBA.exe`。包内含配置、翻译、补丁目录、7-Zip DLL 和适配 64 MiB 的 Event Assembler。F5 与 CPU 调试另外指定本机 mGBA 和 ARM GDB。五底版及个人工程由使用者提供。
+Windows x86 便携包为 `dist/FEBuilderGBA64-Windows-x86-b8093f8c.zip`，大小为 51,131,790 字节，SHA-256 为 `db976853badf64632a08b8a0f3b9e96cf6dcca9d308fe378967a7342a389df59`。对应 FEB 程序 SHA-256 为 `b8093f8c52704dc72d7468a30f73be0f56984779f009ddff347930ce21365456`，产品源码提交为 `cf53cf15`。本版在两处本地 ROM 收藏上重新验证打开、另存、真实文本高区迁移和 mGBA。具体范围及逐项结果见[本地改版验证](tests/linear64/corpus/README.md)。解压到可写目录，运行包根目录的 `FEBuilderGBA.exe`。包内含配置、翻译、补丁目录、7-Zip DLL 和适配 64 MiB 的 Event Assembler。F5 与 CPU 调试另外指定本机 mGBA 和 ARM GDB。五底版及个人工程由使用者提供。
 
-先完成构建并准备 Event Assembler，再运行下面的命令可生成便携包。在空目录解压后，便携包测试会从五个简易编辑入口写入并重开 FE8U，再分别验证 F5 的运行时内存和 Ctrl+F5 的高区 ARM、Thumb 断点。[打包脚本](tools/package-linear64.py) · [便携验收](tests/linear64/evidence/portable-smoke.json)
+先完成构建并准备 Event Assembler，再运行下面的命令可生成便携包。在空目录解压后，便携包测试会从五个简易编辑入口写入并重开 FE8U，再分别验证 F5 的运行时内存和 Ctrl+F5 的高区 ARM、Thumb 断点。[打包脚本](tools/package-linear64.py) · [本版便携验收](tests/linear64/corpus/portable.json)
 
 ```powershell
 python tools/package-linear64.py --build FEBuilderGBA/bin/Debug --output dist/FEBuilderGBA64-Windows-x86.zip
@@ -129,9 +129,9 @@ BIN 和 EA 代码补丁的安装入口会在扩展工程上先确认兼容性未
 python tests/linear64/verify.py --exe $feb --fixtures D:/ROMs --project D:/ROMs/project.gba --portrait-rom D:/ROMs/FE8_FEB64_final.gba --mgba 'D:/Program Files/mGBA/rom64-netlink9/mGBA.exe' --arm-bin C:/devkitPro/devkitARM/bin --sevenzip 'D:/Program Files/7-Zip/7z.exe' --ea FEBuilderGBA/bin/Debug/tools/EventAssembler64/ColorzCore.exe --reports tests/linear64/evidence
 ```
 
-## 五底版验收记录
+## 五底版验收记录（203b6740 版）
 
-本次交付的 WinForms 程序 SHA-256 为 `203b6740714287af2cb3d9c30c22963f08661f6ac44efb2f56cbd0beeb5536f6`，对应源码提交为 `1cc8ed60`，配套 ColorzCore 为 `40559bb1a9671c46ddf070398806dab9edefd41c56a35934568bbbfdbe3f16d2`。重建报告记录每个对象的原址、目标、大小和引用数。归档用例需要 Python 的 pywin32，测试程序只向自己的 WinForms 对话框发送选择。
+本节完整五底版套件使用的 WinForms 程序 SHA-256 为 `203b6740714287af2cb3d9c30c22963f08661f6ac44efb2f56cbd0beeb5536f6`，对应源码提交为 `1cc8ed60`，配套 ColorzCore 为 `40559bb1a9671c46ddf070398806dab9edefd41c56a35934568bbbfdbe3f16d2`。重建报告记录每个对象的原址、目标、大小和引用数。归档用例需要 Python 的 pywin32，测试程序只向自己的 WinForms 对话框发送选择。
 
 | 底版 | 高区重建与回滚 | 保存、资源与外部补丁 | 7z 编辑及保存对话框 | 游戏内 Proc 与 RAM | ARM/Thumb 断点 | 简易与详细菜单 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -213,7 +213,7 @@ python tests/linear64/utf8_project_checks.py --exe $feb --rom $rom --mgba $mgba 
 python tests/linear64/utf8_bank_checks.py --exe $feb --rom $rom --mgba $mgba --reference gua-editor.json --report gua-banks.json
 ```
 
-另在缺少 Anti-Huffman 的 FE8U 40 MiB 副本发现一键翻译的失败路径。调用 `--translate --allow-linear64` 时，日志报告解码补丁未获安装，进程却返回 0，保存的 ROM 也已发生变化。仅凭退出码无法确认游戏能解码一键翻译产生的文本。上面的瓜群字库实验使用模板自带的 UTF-8 和 Anti-Huffman，仅通过字体窗口操作。
+203b6740 版曾在缺少 Anti-Huffman 的 FE8U 40 MiB 副本上报告依赖安装失败，却仍然保存 ROM 并以 0 退出。b8093f8c 版在写入翻译文本、调整菜单和保存前检查这项依赖。一键翻译和命令行 `--translate --importfont` 拒绝时均以 1 退出。使用《圣魔之光石（美）现代版－固定成长》的隔离副本实测，两条失败路径都保留了 40 MiB 的原始字节。已有补丁的《火纹最终幻想汉化版》副本成功保存为 64 MiB，从指针槽 `0x0A124320` 能读回新文本地址 `0x0A800000`。
 
 ### 原游戏中的对白、主头像和音乐
 
@@ -247,10 +247,10 @@ python tests/linear64/stock_startup_symbols.py --source D:/src/fireemblem8u --ar
 
 ## 交付包与证据核对
 
-发布审计校验 139 份五底版与工程报告，以及同一候选程序的 12 份汉化字形编辑报告、3 份字形边界报告、2 份 FE8U UTF-8 工程报告和 1 份瓜群模板整库搬迁报告，并核对三份独立的日版汉化游戏画面对照及瓜群模板的上游 FEB 对照。审计还校验五个干净底版的 SHA-256、FEB 与 EA 的构建身份、mGBA 的一致性，以及便携包摘要。每个底版另保留两份上游对照报告。主要计数为 75 次重定位、50 项冲突回滚、334 次菜单写入、2 次受保护字段拒绝、30 次快捷键写入、20 次商店写入、22 次 AI 操作数回填、20 次双 ROM 指针对照和 20 次歌曲导入。40 个「底版 × 图像窗体」组合产生 240 张预览对照，另有 15 次 PNG 往返、10 份完整反汇编导出及 14 组事件布局。
+203b6740 版发布审计校验 139 份五底版与工程报告，以及同一程序的 12 份汉化字形编辑报告、3 份字形边界报告、2 份 FE8U UTF-8 工程报告和 1 份瓜群模板整库搬迁报告，并核对三份独立的日版汉化游戏画面对照及瓜群模板的上游 FEB 对照。审计还校验五个干净底版的 SHA-256、FEB 与 EA 的构建身份、mGBA 的一致性，以及便携包摘要。每个底版另保留两份上游对照报告。主要计数为 75 次重定位、50 项冲突回滚、334 次菜单写入、2 次受保护字段拒绝、30 次快捷键写入、20 次商店写入、22 次 AI 操作数回填、20 次双 ROM 指针对照和 20 次歌曲导入。40 个「底版 × 图像窗体」组合产生 240 张预览对照，另有 15 次 PNG 往返、10 份完整反汇编导出及 14 组事件布局。
 
 ```powershell
-python tests/linear64/audit_release.py --reports tests/linear64/evidence --zh-reports tests/linear64/zh-evidence --exe FEBuilderGBA/bin/Debug/FEBuilderGBA.exe --package dist/FEBuilderGBA64-Windows-x86-203b6740.zip
+python tests/linear64/audit_release.py --reports tests/linear64/evidence --zh-reports tests/linear64/zh-evidence --exe D:/FEB-203b6740/FEBuilderGBA.exe --package dist/FEBuilderGBA64-Windows-x86-203b6740.zip
 python tests/linear64/inventory.py --routes --runtime --check
 ```
 

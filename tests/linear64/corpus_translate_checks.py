@@ -7,7 +7,7 @@ import struct
 import subprocess
 from run_checks import sha, test_directory
 
-def check(exe,rom,ready,args,tag):
+def check(exe,rom,args,tag):
     with test_directory(args.report.parent,"translate-") as tmp:
         project=tmp/"working.gba"
         source=rom.read_bytes()
@@ -20,8 +20,10 @@ def check(exe,rom,ready,args,tag):
         text=tmp/"text.txt"
         text.write_text("[0A124320]\nFEB64 Offline\n",encoding="utf8")
         before=sha(project)
-        proc=subprocess.run([exe,"--rom="+str(project),"--translate","--allow-linear64","--fromrom="+str(args.original),
-                             "--torom="+str(args.counterpart),"--text="+str(text)],cwd=exe.parent,capture_output=True,timeout=240)
+        cmd=[exe,"--rom="+str(project),"--translate","--allow-linear64","--fromrom="+str(args.original),
+             "--torom="+str(args.counterpart),"--text="+str(text)]
+        if tag=="font-only-denial":cmd.append("--importfont")
+        proc=subprocess.run(cmd,cwd=exe.parent,capture_output=True,timeout=240)
         with project.open("rb") as f:
             f.seek(field);ptr,=struct.unpack("<I",f.read(4))
             f.seek(ptr-0x08000000);translated=f.read(14)
@@ -38,12 +40,13 @@ if __name__=="__main__":
     for arg in ("previous","exe","without","with-patch","original","counterpart","report"):
         ap.add_argument("--"+arg,required=True,type=lambda p:Path(p).resolve())
     args=ap.parse_args()
-    jobs=[(args.previous,args.without,False,args,"previous-denial"),(args.exe,args.without,False,args,"fixed-denial"),
-          (args.exe,args.with_patch,True,args,"already-installed")]
+    jobs=[(args.previous,args.without,args,"previous-denial"),(args.exe,args.without,args,"fixed-denial"),
+          (args.exe,args.with_patch,args,"already-installed"),(args.exe,args.without,args,"font-only-denial")]
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool: cases=[v.result() for v in [pool.submit(check,*job) for job in jobs]]
-    old,new,positive=cases
+    old,new,positive,font_only=cases
     passed=(old["code"]==0 and old["before"]!=old["after"] and old["missing_patch_reported"] and new["code"]!=0
             and new["missing_patch_reported"] and new["before"]==new["after"] and not new["changed_files"]
-            and positive["code"]==0 and positive["wrote_expected_text"] and positive["saved_bytes"]==64<<20)
+            and positive["code"]==0 and positive["wrote_expected_text"] and positive["saved_bytes"]==64<<20
+            and font_only["code"]!=0 and font_only["before"]==font_only["after"] and not font_only["changed_files"])
     args.report.write_text(json.dumps(dict(passed=passed,cases=cases),indent=2)+"\n",encoding="utf8")
     raise SystemExit(0 if passed else 1)
