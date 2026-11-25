@@ -3392,7 +3392,7 @@ namespace FEBuilderGBA
                 return ;
             }
 
-            U.ForceUpdate(src_object, U.toPointer(addr));
+            U.ForceUpdate(src_object, U.toROMPointer(addr));
             //新規に追加した分のデータを書き込み.
             Program.Undo.Push(undodata);
 
@@ -3526,7 +3526,7 @@ namespace FEBuilderGBA
                 }
                 else
                 {
-                    src_object.Value = U.toPointer(callEventAddr);
+                    src_object.Value = U.toROMPointer(callEventAddr);
                 }
 
                 //書き込みボタンを押して、本体に新規に確保したアドレスを確定させます.
@@ -3541,7 +3541,7 @@ namespace FEBuilderGBA
                 return;
             }
 
-            U.ForceUpdate(src_object, U.toPointer(addr) );
+            U.ForceUpdate(src_object, U.toROMPointer(addr) );
             //新規に追加した分のデータを書き込み.
             Program.Undo.Push(undodata);
 
@@ -8820,8 +8820,8 @@ namespace FEBuilderGBA
 
         static void NotifyChangePointer(uint oldaddr, uint newaddr)
         {
-            oldaddr = U.toPointer(oldaddr);
-            newaddr = U.toPointer(newaddr);
+            oldaddr = U.toROMPointer(oldaddr);
+            newaddr = U.toROMPointer(newaddr);
             if (oldaddr <= 1)
             {//0または1に対して置換すると誤爆するのでやめます
                 return;
@@ -9301,6 +9301,8 @@ namespace FEBuilderGBA
                 return ;
             }
             self.Text += " " + Path.GetFileName(Program.ROM.Filename);
+            if (Program.ROM.IsLinear64)
+                self.Text += String.Format(" [Linear64 | {0:N0} B → 64 MiB]", Program.ROM.SourceLength);
         }
 
         public static Type GetControll<Type>(Form self,Type not_found_def)
@@ -10354,11 +10356,11 @@ namespace FEBuilderGBA
 
                 if (raiseUnHuffman)
                 {//un-Huffman化する.
-                    Program.ROM.write_u32(write_pointer, FETextEncode.ConvertPointerToUnHuffmanPatchPointer(U.toPointer(write_addr)));
+                    Program.ROM.write_u32(write_pointer, FETextEncode.ConvertPointerToUnHuffmanPatchPointer(U.toROMPointer(write_addr)));
                 }
                 else
                 {//un-Huffman化しない.
-                    Program.ROM.write_u32(write_pointer, U.toPointer(write_addr));
+                    Program.ROM.write_u32(write_pointer, U.toROMPointer(write_addr));
                 }
 
                 return write_addr;
@@ -10397,7 +10399,7 @@ namespace FEBuilderGBA
             uint newFreeSapceAddr = freespace;
             if (useUnHuffmanPatch || raiseUnHuffman)
             {
-                Program.ROM.write_u32(write_pointer, FETextEncode.ConvertPointerToUnHuffmanPatchPointer(U.toPointer(newFreeSapceAddr)));
+                Program.ROM.write_u32(write_pointer, FETextEncode.ConvertPointerToUnHuffmanPatchPointer(U.toROMPointer(newFreeSapceAddr)));
             }
             else
             {
@@ -10558,7 +10560,7 @@ namespace FEBuilderGBA
                 {
                     InputFormRef.DoEvents(null, "PointerCount:" + i);
 
-                    Program.ROM.write_u32(movepointerlist[i], U.toPointer(newFreeSapceAddr), undodata);
+                    Program.ROM.write_u32(movepointerlist[i], U.toROMPointer(newFreeSapceAddr), undodata);
                 }
             }
 
@@ -10623,7 +10625,7 @@ namespace FEBuilderGBA
                 {
                     InputFormRef.DoEvents(null, "PointerCount:" + i);
 
-                    Program.ROM.write_u32(movepointerlist[i], U.toPointer(toAddr), undodata);
+                    Program.ROM.write_u32(movepointerlist[i], U.toROMPointer(toAddr), undodata);
                 }
             }
 
@@ -10769,7 +10771,7 @@ namespace FEBuilderGBA
                 //影響を受けるポインタの書き換え.
                 for (int i = 0; i < movepointerlist.Count; i++)
                 {
-                    Program.ROM.write_u32(movepointerlist[i], U.toPointer(newFreeSapceAddr), undodata);
+                    Program.ROM.write_u32(movepointerlist[i], U.toROMPointer(newFreeSapceAddr), undodata);
                 }
 
                 //データを新規領域にコピー.
@@ -10865,6 +10867,7 @@ namespace FEBuilderGBA
 
         static bool IsAppendTermData(uint newFreeSapceAddr, uint searchFreespaceSize)
         {
+            if (Program.ROM.IsLinear64) return false;
             uint termDataAddr = newFreeSapceAddr + searchFreespaceSize;
             if (termDataAddr + 4 > Program.ROM.Data.Length)
             {//範囲外だから、入れられるわけがない.
@@ -10996,14 +10999,14 @@ namespace FEBuilderGBA
             {
                 return U.NOT_FOUND;
             }
-            U.ForceUpdate(numObj, U.toPointer(newAddr));
+            U.ForceUpdate(numObj, U.toROMPointer(newAddr));
             return newAddr;
         }
 
         //未知の衝突
         static bool IsUnknownCollision(uint addr, uint newSize)
         {
-            uint a = U.toPointer(addr);
+            uint a = U.toROMPointer(addr);
             uint add_addr = a + newSize;
 
             Dictionary<uint, AsmMapFile.AsmMapSt> map = Program.AsmMapFileAsmCache.GetAsmMapFile().GetAsmMap();
@@ -11057,7 +11060,7 @@ namespace FEBuilderGBA
             }
             else
             {
-                List<uint> pointers = U.GrepPointerAll(Program.ROM.Data, U.toPointer(addr), this.BaseAddress,this.BaseAddress + this.BlockSize * this.DataCount);
+                List<uint> pointers = U.GrepPointerAll(Program.ROM.Data, U.toROMPointer(addr), this.BaseAddress,this.BaseAddress + this.BlockSize * this.DataCount);
                 if (pointers.Count <= 1)
                 {//単体から参照されていないので上書きできるなら上書きします.
                     if (useLZ77)
@@ -11144,7 +11147,7 @@ namespace FEBuilderGBA
             {
                 return U.NOT_FOUND;
             }
-            U.ForceUpdate(numObj, U.toPointer(newAddr));
+            U.ForceUpdate(numObj, U.toROMPointer(newAddr));
             return newAddr;
         }
         //画像みたいなデータの書き込み. 2分割
@@ -11164,7 +11167,7 @@ namespace FEBuilderGBA
                 {
                     return false;
                 }
-                U.ForceUpdate(numObj, U.toPointer(newAddr));
+                U.ForceUpdate(numObj, U.toROMPointer(newAddr));
             }
             {
                 byte[] pimage = U.subrange(image
@@ -11178,7 +11181,7 @@ namespace FEBuilderGBA
                 {
                     return false;
                 }
-                U.ForceUpdate(numObj, U.toPointer(newAddr));
+                U.ForceUpdate(numObj, U.toROMPointer(newAddr));
             }
             return true;
         }
@@ -12667,7 +12670,7 @@ namespace FEBuilderGBA
                 InputFormRef.ExpandsEventArgs eearg = (InputFormRef.ExpandsEventArgs)e;
                 uint addr = eearg.NewBaseAddress;
 
-                U.ForceUpdate(injectionCallback, U.toPointer(addr));
+                U.ForceUpdate(injectionCallback, U.toROMPointer(addr));
             };
             return eventHandler;
         }

@@ -14,3 +14,4 @@ FEBuilderGBA/bin/Debug/config/log/
 FEBuilderGBA/bin/x64
 FEBuilderGBA/obj
 .vs/
+/tests/linear64/__pycache__/

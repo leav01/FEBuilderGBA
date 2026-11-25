@@ -13,7 +13,7 @@ namespace FEBuilderGBA
         public static uint GetUPSSrcCRC32(string upsfilename)
         {
             byte[] patch = File.ReadAllBytes(upsfilename);
-            if (patch.Length < 16)
+            if (patch.Length < 18)
             {
                 return U.NOT_FOUND;
             }
@@ -24,7 +24,7 @@ namespace FEBuilderGBA
         public static bool ApplyUPS(ROM retrom, string upsfilename)
         {
             byte[] patch = File.ReadAllBytes(upsfilename);
-            if (patch.Length < 16)
+            if (patch.Length < 18)
             {
                 R.ShowStopError("UPSファイルが壊れています。最低サイズ以下です。");
                 return false;
@@ -40,11 +40,23 @@ namespace FEBuilderGBA
             }
 
             U.CRC32 crc32 = new U.CRC32();
+            uint cursor = 4;
+            uint end = (uint)patch.Length - 12;
+            uint sourceSize, targetSize;
+            if (!ReadValue(patch, ref cursor, end, out sourceSize)
+                || !ReadValue(patch, ref cursor, end, out targetSize)
+                || sourceSize != retrom.Data.Length || targetSize < 0x100 || targetSize > RomAddressSpace.LinearSize)
+            {
+                R.ShowStopError("Invalid UPS source or target size.");
+                return false;
+            }
+            bool linear = retrom.IsLinear64 || targetSize > RomAddressSpace.StandardSize;
             {
                 uint patch_calc_crc32 = crc32.Calc(U.subrange(patch, 0, (uint)(patch.Length - 4)));
                 uint patch_crc32 = U.u32(patch, (uint)(patch.Length - 4));
                 if (patch_calc_crc32 != patch_crc32)
                 {
+                    if (linear) { R.ShowStopError("UPS patch checksum mismatch."); return false; }
                     DialogResult dr = R.ShowNoYes("UPSファイルが壊れています。CRCが一致しません。\r\n\r\nnupsで作成したupsはCRCが壊れていることがあります。\r\nファイルのCRCが破損していますが、処理を続行しますか？\r\n");
                     if (dr != DialogResult.Yes)
                     {
@@ -62,40 +74,19 @@ namespace FEBuilderGBA
                 }
             }
 
-            uint i = 4; //skip UPS1 header
-            uint source_size = read_val_code(patch, i, out i);
-            uint dest_size = read_val_code(patch, i, out i);
-
-            //無改造ROMのデータ
-            byte[] bin = new byte[dest_size];
-            Array.Copy(retrom.Data, 0, bin, 0, Math.Min(retrom.Data.Length,dest_size) );
-
-            uint romi = 0;
-            uint end = (uint)(patch.Length - 4 * 3);
-            for (; i < end; i++)
+            byte[] bin = new byte[targetSize];
+            Array.Copy(retrom.Data, bin, Math.Min(sourceSize, targetSize));
+            if (!ApplyChanges(patch, cursor, end, Math.Max(sourceSize, targetSize), bin))
             {
-                uint skip_size = read_val_code(patch, i, out i);
-                romi += skip_size;
-                for (; i < end; i++)
-                {
-                    if (romi >= dest_size)
-                    {
-                        break;
-                    }
-
-                    bin[romi] = (byte)(bin[romi] ^ patch[i]);
-                    romi++;
-                    if (patch[i] == 0x00)
-                    {
-                        break;
-                    }
-                }
+                R.ShowStopError("Invalid UPS change range.");
+                return false;
             }
 
             uint dest_calc_crc32 = crc32.Calc(bin);
             uint dest_crc32 = U.u32(patch, (uint)(patch.Length - 8));
             if (dest_calc_crc32 != dest_crc32)
             {
+                if (linear) { R.ShowStopError("UPS target checksum mismatch."); return false; }
                 DialogResult dr = R.ShowNoYes("UPSを適応した結果が正しくありません。CRCが不一致です。\r\n\r\nnupsで作成したupsはCRCが壊れていることがあります。\r\nファイルのCRCが破損していますが、処理を続行しますか？\r\n");
                 if (dr != DialogResult.Yes)
                 {
@@ -125,26 +116,47 @@ namespace FEBuilderGBA
             }
             data.Add((byte)(x | 0x80));
         }
-        static uint read_val_code(byte[] data, uint i, out uint out_nextI)
+        static bool ReadValue(byte[] data, ref uint cursor, uint end, out uint result)
         {
-            uint shift = 1;
-            uint value = 0;
-            byte b;
-            while (true)
+            ulong shift = 1, value = 0;
+            result = 0;
+            while (cursor < end && shift <= uint.MaxValue)
             {
-                b = data[i];
-                i++;
-
-                value += ((uint)(b & 0x7f)) * shift;
-                if ((b & 0x80) == 0x80)
+                byte b = data[cursor++];
+                value += (uint)(b & 0x7f) * shift;
+                if (value > uint.MaxValue) return false;
+                if ((b & 0x80) != 0)
                 {
-                    break;
+                    result = (uint)value;
+                    return true;
                 }
                 shift <<= 7;
                 value += shift;
             }
-            out_nextI = i;
-            return value;
+            return false;
+        }
+
+        static bool ApplyChanges(byte[] patch, uint cursor, uint end, uint extent, byte[] target)
+        {
+            uint offset = 0;
+            while (cursor < end)
+            {
+                uint skip;
+                if (!ReadValue(patch, ref cursor, end, out skip) || !RomAddressSpace.Contains(extent, offset, skip))
+                    return false;
+                offset += skip;
+                while (cursor < end && patch[cursor] != 0)
+                {
+                    if (offset >= extent) return false;
+                    if (offset < target.Length) target[offset] ^= patch[cursor];
+                    offset++;
+                    cursor++;
+                }
+                if (cursor == end) return false;
+                cursor++;
+                offset++;
+            }
+            return true;
         }
 
         static byte[] WriteBuildVersion(byte[] d)
@@ -170,6 +182,12 @@ namespace FEBuilderGBA
         {
             byte[] s = File.ReadAllBytes(orignalROMFilename);
             byte[] d = Program.ROM.Data;
+            if (Program.ROM.IsLinear64 && d.Length < RomAddressSpace.LinearSize)
+            {
+                int length = d.Length;
+                Array.Resize(ref d, RomAddressSpace.LinearSize);
+                U.write_fill(d, (uint)length, (uint)(d.Length - length), 0xff);
+            }
 
             bool r = PatchUtil.IsWriteBuildVersion();
             if (r)
@@ -204,8 +222,7 @@ namespace FEBuilderGBA
 
                 append_val_code(ups, (uint)(i - last_point));
 
-                List<byte> diff = new List<byte>();
-                diff.Add((byte)(ss ^ dd));
+                ups.Add((byte)(ss ^ dd));
 
                 uint n;
                 for (n = i + 1; n < length; n++)
@@ -216,10 +233,9 @@ namespace FEBuilderGBA
                     {
                         break;
                     }
-                    diff.Add((byte)(ss ^ dd));
+                    ups.Add((byte)(ss ^ dd));
                 }
                 //i-n
-                ups.AddRange(diff.ToArray());
                 ups.Add(0);
 
                 i = n;

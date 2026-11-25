@@ -2060,6 +2060,10 @@ namespace FEBuilderGBA
         {
             write_u32(data, addr, U.toPointer(a));
         }
+        public static void write_rom_pointer(byte[] data, uint addr, uint value)
+        {
+            write_u32(data, addr, toROMPointer(value));
+        }
         public static void write_u32(byte[] data, uint addr, uint a)
         {
             check_safety(data, addr + 4);
@@ -2145,12 +2149,12 @@ namespace FEBuilderGBA
 
         public static bool is_03RAMPointer(uint a)
         {
-            return (a >= 0x03000000 && a < 0x03007FFF);
+            return (a >= 0x03000000 && a < 0x03008000);
         }
 
         public static bool is_02RAMPointer(uint a)
         {
-            return (a >= 0x02000000 && a < 0x0203FFFF);
+            return (a >= 0x02000000 && a < 0x02040000);
         }
         public static bool is_0EDiskPointer(uint a)
         {
@@ -2175,20 +2179,29 @@ namespace FEBuilderGBA
         [MethodImpl(256)]
         public static bool isPointerASM(uint a)
         {
-            return (a >= 0x08000000 && a < 0x0A000000) && U.IsValueOdd(a);
+            return isPointer(a) && U.IsValueOdd(a);
         }
 
         [MethodImpl(256)]
         public static bool isPointerASMOrNull(uint a)
         {
             if (a == 0) return true;
-            return (a >= 0x08000000 && a < 0x0A000000) && U.IsValueOdd(a);
+            return isPointerASM(a);
         }
 
         [MethodImpl(256)]
         public static bool isPointer(uint a)
         {
-            return (a >= 0x08000000 && a < 0x0A000000);
+            return RomAddressSpace.IsPointer(a, ActiveRomLength);
+        }
+        static int ActiveRomLength
+        {
+            get { return Program.ROM == null || Program.ROM.Data == null ? 0 : Program.ROM.Data.Length; }
+        }
+        // Call only for fields which store a ROM pointer or a ROM file offset.
+        public static uint toROMPointer(uint a)
+        {
+            return RomAddressSpace.EncodePointer(a, ActiveRomLength);
         }
         [MethodImpl(256)]
         public static bool isPointerOrNULL(uint a)
@@ -2906,27 +2919,20 @@ namespace FEBuilderGBA
 
         public static bool isSafetyLength(uint addr, uint length)
         {
-            uint a = addr + length;
-            if (a < 0x02000000 && a >= 0x00000100 && a <= Program.ROM.Data.Length)
-            {
-                if (length < 0x00200000)
-                {
-                    return true;
-                }
-            }
-            return false;
+            return length < 0x00200000 && RomAddressSpace.Contains((uint)ActiveRomLength, addr, length)
+                && addr + length >= 0x100;
         }
 
         [MethodImpl(256)]
         public static bool isSafetyOffset(uint a)
         {
-            return (a < 0x02000000 && a >= 0x00000200 && a < Program.ROM.Data.Length);
+            return a >= 0x200 && a < ActiveRomLength;
         }
 
         [MethodImpl(256)]
         public static bool isSafetyPointer(uint a)
         {
-            return (a < 0x0A000000 && a >= 0x08000200 && a - 0x08000000 < Program.ROM.Data.Length);
+            return a >= 0x08000200 && a - RomAddressSpace.Base < ActiveRomLength;
         }
         [MethodImpl(256)]
         public static bool isSafetyPointerOrNull(uint a)
@@ -2937,13 +2943,13 @@ namespace FEBuilderGBA
         [MethodImpl(256)]
         public static bool isSafetyOffset(uint a,ROM rom)
         {
-            return (a < 0x02000000 && a >= 0x00000200 && a < rom.Data.Length);
+            return a >= 0x200 && a < rom.Data.Length;
         }
 
         [MethodImpl(256)]
         public static bool isSafetyPointer(uint a,ROM rom)
         {
-            return (a < 0x0A000000 && a >= 0x08000200 && a - 0x08000000 < rom.Data.Length);
+            return a >= 0x08000200 && a - RomAddressSpace.Base < rom.Data.Length;
         }
 
         [MethodImpl(256)]
@@ -7685,7 +7691,7 @@ namespace FEBuilderGBA
                     continue;
                 }
 
-                a = U.toOffset(a);
+                a = RomAddressSpace.DecodePointer(a, rom.Data.Length);
                 if (!U.isSafetyOffset(a + checkPointer + 4, rom))
                 {
                     continue;
@@ -7717,7 +7723,7 @@ namespace FEBuilderGBA
                 {
                     continue;
                 }
-                a = U.toOffset(a);
+                a = RomAddressSpace.DecodePointer(a, rom.Data.Length);
                 if (!U.isSafetyOffset(a + 0x100, rom))
                 {
                     continue;

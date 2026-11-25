@@ -1331,16 +1331,16 @@ namespace FEBuilderGBA
                 //20 objPalettePointer
                 //24 bgPalettePointer
                 int a = (int)U.u32(frameData, n + 4);
-                U.write_p32(frameData, n + 4,  objImagesData[a].write_addr);
+                U.write_rom_pointer(frameData, n + 4,  objImagesData[a].write_addr);
 
                 a = (int)U.u32(frameData, n + 16);
-                U.write_p32(frameData, n + 16, bgImagesData[a].write_addr);
+                U.write_rom_pointer(frameData, n + 16, bgImagesData[a].write_addr);
 
                 a = (int)U.u32(frameData, n + 20);
-                U.write_p32(frameData, n + 20, objImagesData[a].write_addr);
+                U.write_rom_pointer(frameData, n + 20, objImagesData[a].write_addr);
 
                 a = (int)U.u32(frameData, n + 24);
-                U.write_p32(frameData, n + 24, bgImagesData[a].write_addr);
+                U.write_rom_pointer(frameData, n + 24, bgImagesData[a].write_addr);
                 n += 4 * 6;
             }
             return "";

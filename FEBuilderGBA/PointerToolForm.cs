@@ -466,7 +466,7 @@ namespace FEBuilderGBA
             int testMatchDataSize = minusAtoH(TestMatchDataSizeComboBox.Text);
 
             uint address = U.atoh(Address.Text);
-            uint pointer = U.toPointer(address);
+            uint pointer = U.toROMPointer(address);
             uint littleendian = ((pointer >> 24) & 0xFF) + (((pointer >> 16) & 0xFF) << 8) + (((pointer >> 8) & 0xFF) << 16) + (((pointer) & 0xFF) << 24);
 
             byte[] b = new byte[4];
@@ -481,7 +481,7 @@ namespace FEBuilderGBA
             SetAddressText(this.RefPointer, refaddress);
             SetAddressText(this.DataAddress, U.NOT_FOUND);
 
-            if (U.isSafetyPointer(pointer))
+            if (U.isSafetyPointer(pointer) && RomAddressSpace.Contains((uint)Program.ROM.Data.Length, U.toOffset(pointer), 4))
             {
                 uint addr = U.toOffset(address);
                 uint thisPointer = Program.ROM.u32(addr);

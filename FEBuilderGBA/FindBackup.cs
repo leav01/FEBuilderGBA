@@ -103,7 +103,7 @@ namespace FEBuilderGBA
                     {//ファイルサイズが小さすぎる
                         continue;
                     }
-                    if (filesize > 32 * 1024 * 1024)
+                    if (filesize > RomAddressSpace.LinearSize)
                     {//ファイルサイズが大きすぎる
                         continue;
                     }

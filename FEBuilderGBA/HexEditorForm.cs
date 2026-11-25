@@ -219,7 +219,7 @@ namespace FEBuilderGBA
                 uint length = this.HexBox.getDataLength();
                 if (length > Program.ROM.Data.Length)
                 {
-                    bool isResizeSuccess = Program.ROM.write_resize_data(length);
+                    bool isResizeSuccess = Program.ROM.ResizeForStagedEdit(length, this.Text);
                     if (isResizeSuccess == false)
                     {
                         return ;

@@ -550,11 +550,28 @@ namespace FEBuilderGBA
         public string Filename { get; protected set; }
         public ROMFEINFO RomInfo { get; protected set; }
         public byte[] Data{ get; protected set; }
+        public int SourceLength { get; private set; }
+        internal uint UsedEnd { get; set; }
+        public bool IsLinear64 { get { return this.Data != null && this.Data.Length > RomAddressSpace.StandardSize; } }
+        internal uint FindOwnedTail(uint size)
+        {
+            uint start = U.Padding4(Math.Max(UsedEnd, (uint)RomAddressSpace.StandardSize));
+            if (!RomAddressSpace.Contains(RomAddressSpace.LinearSize, start, size) || start >= RomAddressSpace.LinearSize)
+                return U.NOT_FOUND;
+            // Also protect data written through legacy array access since loading.
+            uint end = Math.Min((uint)Data.Length, start + size);
+            for (uint i = start; i < end; i++)
+                if (Data[i] != 0xff) return U.NOT_FOUND;
+            return start;
+        }
         public bool Modified { get; protected set; }
         public bool IsVirtualROM { get; protected set; }
 
         public bool LoadLow(string name, byte[] data,string version)
         {
+            RomAddressSpace.ValidateSize(data.Length);
+            this.SourceLength = data.Length;
+            this.UsedEnd = RomAddressSpace.ReadOwnedTail(name, data);
             this.Modified = false;
             this.Data = data;
             this.Filename = name;
@@ -604,7 +621,9 @@ namespace FEBuilderGBA
                 return false;
             }
 
+            RomAddressSpace.ValidateSize(new FileInfo(name).Length);
             byte[] data = File.ReadAllBytes(name);
+            if (data.Length < 0xb2) { version = ""; return false; }
             version = U.getASCIIString(data,U.toOffset(0x080000AC),6);
 
             return LoadLow(name, data, version);
@@ -617,7 +636,9 @@ namespace FEBuilderGBA
                 return false;
             }
 
+            RomAddressSpace.ValidateSize(new FileInfo(name).Length);
             byte[] data = File.ReadAllBytes(name);
+            if (data.Length < 0xb2) return false;
             string version = U.getASCIIString(data, U.toOffset(0x080000AC), 6);
 
             if (forceversion.IndexOf("FE8J") >= 0)
@@ -654,7 +675,7 @@ namespace FEBuilderGBA
 
         public void Save(string name,bool silent)
         {
-            U.WriteAllBytes(name, this.Data);
+            RomAddressSpace.Save(name, this.Data, this.UsedEnd, !silent);
 
             if (!silent)
             {
@@ -665,7 +686,7 @@ namespace FEBuilderGBA
         public bool IsEmpty(uint addr,uint count)
         {
             Debug.Assert(count > 0);
-            if (addr + count >= this.Data.Length)
+            if (!RomAddressSpace.Contains((uint)this.Data.Length, addr, count))
             {
                 return false;
             }
@@ -719,13 +740,13 @@ namespace FEBuilderGBA
         [MethodImpl(256)]
         public uint p32(uint addr)
         {
-            if (addr >= this.Data.Length)
+            if (!RomAddressSpace.Contains((uint)this.Data.Length, addr, 4))
             {
                 return 0;
             }
             uint a = u32(addr);
 
-            a = U.toOffset(a);
+            a = RomAddressSpace.DecodePointer(a, this.Data.Length);
             return a;
         }
         public uint p32p(uint addr)
@@ -736,27 +757,30 @@ namespace FEBuilderGBA
 
         public void write_p32(uint addr, uint a)
         {
-            U.write_u32(Data, addr, U.toPointer(a));
-            Modified = true;
+            write_u32(addr, RomAddressSpace.EncodePointer(a, this.Data.Length));
         }
         public void write_u32(uint addr, uint a)
         {
             U.write_u32(Data, addr, a);
+            UsedEnd = Math.Max(UsedEnd, addr + 4);
             Modified = true;
         }
         public void write_u16(uint addr,uint a)
         {
             U.write_u16(Data, addr, a);
+            UsedEnd = Math.Max(UsedEnd, addr + 2);
             Modified = true;
         }
         public void write_u8(uint addr,uint a)
         {
             U.write_u8(Data, addr, a);
+            UsedEnd = Math.Max(UsedEnd, addr + 1);
             Modified = true;
         }
         public void write_u4(uint addr, uint a, bool isHigh)
         {
             U.write_u4(Data, addr, a, isHigh);
+            UsedEnd = Math.Max(UsedEnd, addr + 1);
             Modified = true;
         }
 
@@ -766,16 +790,18 @@ namespace FEBuilderGBA
             {//サイズが同一なら何もしない
                 return true;
             }
-            if (resize > 0x02000000)
+            if (resize > RomAddressSpace.Capacity(this.Data.Length))
             {
-                R.ShowStopError("32MB(0x02000000)より大きな領域を割り当てることはできません。\r\n要求サイズ:{0}", U.ToHexString(resize));
+                R.ShowStopError("ROM size {0} exceeds the current limit of {1} bytes.", resize, RomAddressSpace.Capacity(this.Data.Length));
                 return false;
             }
-            if (Program.CommentCache != null)
-            {
-                Program.CommentCache.RemoveOverRange(resize);
-            }
+            ResizeExact(U.Padding4(resize));
+            return true;
+        }
 
+        internal void ResizeExact(uint resize)
+        {
+            RomAddressSpace.ValidateSize(resize);
             //OutOfMemoryException が発生することがあるらしいので、メモリを解放しておきます
             GC.Collect();
 
@@ -783,21 +809,26 @@ namespace FEBuilderGBA
             //文句はMSまで.どうぞ.
             //Array.Resize(ref this.Data,(int)resize);
             byte[] _d = this.Data;
-            Array.Resize(ref _d, (int)U.Padding4(resize));
+            Array.Resize(ref _d, (int)resize);
+            if (resize > RomAddressSpace.StandardSize && _d.Length > this.Data.Length)
+                U.write_fill(_d, (uint)this.Data.Length, (uint)(_d.Length - this.Data.Length), 0xff);
             this.Data = _d;
+            this.UsedEnd = Math.Min(this.UsedEnd, (uint)_d.Length);
+            if (Program.CommentCache != null && this == Program.ROM)
+                Program.CommentCache.RemoveOverRange(resize);
             Modified = true;
-
-            return true;
         }
         public void write_range(uint addr, byte[] write_data)
         {
             U.write_range(Data, addr, write_data);
+            if (write_data.Length != 0) UsedEnd = Math.Max(UsedEnd, addr + (uint)write_data.Length);
             Modified = true;
         }
         public void write_fill(uint addr,uint length,byte fill = 0x00)
         {
 //            Debug.Assert(length < 0xFFFF);
             U.write_fill(Data, addr, length, fill);
+            if (length != 0) UsedEnd = Math.Max(UsedEnd, addr + length);
             Modified = true;
         }
 
@@ -987,6 +1018,8 @@ namespace FEBuilderGBA
         {
             ROM newROM = new ROM();
             newROM.Filename = this.Filename;
+            newROM.SourceLength = this.SourceLength;
+            newROM.UsedEnd = this.UsedEnd;
             newROM.RomInfo = this.RomInfo; //書き込むデータがないので気にしない
             newROM.Data = (byte[])this.Data.Clone();
             newROM.Modified = this.Modified;
@@ -996,6 +1029,12 @@ namespace FEBuilderGBA
 
         public bool SwapNewROMData(byte[] newROMData, string name, Undo.UndoData undodata)
         {
+            if (newROMData.Length < 0x100 || newROMData.Length > RomAddressSpace.LinearSize
+                || (this.IsLinear64 && newROMData.Length < this.Data.Length))
+            {
+                R.ShowStopError("Invalid ROM output size for {0}: {1} bytes (current {2}).", name, newROMData.Length, this.Data.Length);
+                return false;
+            }
             //0x0が壊されていないかチェックする
             byte[] romheader = Program.ROM.getBinaryData(0, 0x100);
             if (U.memcmp(U.subrange(newROMData, 0, 0x100), romheader) != 0)
@@ -1007,10 +1046,14 @@ namespace FEBuilderGBA
                 }
             }
 
+            bool crossing = !IsLinear64 && newROMData.Length > RomAddressSpace.StandardSize;
+            if (crossing && !ConfirmLinearExpansion(name, (uint)newROMData.Length)) return false;
+
             //データが大きくなるので差分だけundoバッファに登録する
             const int RecoverMissMatch = 10;
             int checkpoint;
             int length = Math.Min(this.Data.Length, newROMData.Length);
+            List<Undo.UndoPostion> changes = new List<Undo.UndoPostion>();
             for (int i = 0; i < length; i++)
             {
                 if (this.Data[i] == newROMData[i])
@@ -1042,30 +1085,52 @@ namespace FEBuilderGBA
                 uint size = (uint)(i - checkpoint);
 
                 //checkpoint ～ i の間を相違点として記録.
-                undodata.list.Add(new Undo.UndoPostion((uint)checkpoint , size ));
-                //この範囲にコメントがある場合は再定義するので消す
-                Program.CommentCache.RemoveRange((uint)checkpoint, (uint)checkpoint + size);
+                changes.Add(new Undo.UndoPostion((uint)checkpoint, getBinaryData((uint)checkpoint, size)));
             }
 
-            if (newROMData.Length != this.Data.Length)
-            {//長さが増える場合、ROMを増設する.
-                bool isResizeSuccess = this.write_resize_data((uint)newROMData.Length);
-                if (isResizeSuccess == false)
-                {
-                    return false;
-                }
-            }
+            if (newROMData.Length < this.Data.Length)
+                changes.Add(new Undo.UndoPostion((uint)length, getBinaryData((uint)length, this.Data.Length - length)));
+            if (newROMData.Length != this.Data.Length) ResizeExact((uint)newROMData.Length);
+            undodata.list.AddRange(changes);
             this.write_range(0, newROMData);
+            if (Program.CommentCache != null)
+                foreach (Undo.UndoPostion change in changes)
+                    Program.CommentCache.RemoveRange(change.addr, change.addr + (uint)change.data.Length);
 
+            return true;
+        }
+
+        internal static bool ConfirmLinearExpansion(string operation, uint size)
+        {
+            if (Program.IsCommandLine)
+            {
+                if (Program.ArgsDic.ContainsKey("--allow-linear64")) return true;
+                U.echo("64 MiB expansion requires --allow-linear64: " + operation + " (" + size + " bytes)");
+                return false;
+            }
+            return R.ShowNoYes("{0} requires {1} bytes. Expand this ROM from 32 MiB to linear 64 MiB? A compatible emulator is required.",
+                operation, size) == System.Windows.Forms.DialogResult.Yes;
+        }
+
+        internal bool ResizeForStagedEdit(uint size, string operation)
+        {
+            if (size <= RomAddressSpace.StandardSize || IsLinear64 || size > RomAddressSpace.LinearSize)
+                return write_resize_data(size);
+            if (!ConfirmLinearExpansion(operation, size)) return false;
+            ResizeExact(U.Padding4(size));
+            UsedEnd = Math.Max(UsedEnd, (uint)RomAddressSpace.StandardSize);
             return true;
         }
         public void SwapNewROMDataDirect(byte[] newROMData)
         {
+            RomAddressSpace.ValidateSize(newROMData.Length);
+            this.SourceLength = newROMData.Length;
+            this.UsedEnd = (uint)newROMData.Length;
             this.Data = newROMData;
         }
         public bool CompareByte(uint addr, byte[] bin)
         {
-            if (addr + bin.Length >= this.Data.Length)
+            if (!RomAddressSpace.Contains((uint)this.Data.Length, addr, (uint)bin.Length))
             {
                 return false;
             }
@@ -1082,4 +1147,4 @@ namespace FEBuilderGBA
     }
 
 }
-    
+

@@ -62,6 +62,7 @@ namespace FEBuilderGBA
 
         private void MakeROMRebuildButton_Click(object sender, EventArgs e)
         {
+            if (!CanRelocateCurrentROM((uint)this.RebuildAddress.Value)) return;
             if (InputFormRef.IsPleaseWaitDialog(this))
             {//2重割り込み禁止
                 return;
@@ -109,7 +110,7 @@ namespace FEBuilderGBA
             
             
 
-            Make(save.FileName, OrignalFilename.Text, (uint)this.RebuildAddress.Value);
+            if (!Make(save.FileName, OrignalFilename.Text, (uint)this.RebuildAddress.Value)) return;
 
             //自動適応
             string newROM = ReOpen(save.FileName, OrignalFilename.Text
@@ -135,12 +136,24 @@ namespace FEBuilderGBA
 
             this.Close();
         }
-        static void Make(string romRebuildFilename, string orignalFilename,uint rebuildAddress)
+        static bool Make(string romRebuildFilename, string orignalFilename,uint rebuildAddress)
         {
+            string manifest = Path.GetFullPath(romRebuildFilename);
+            string output = U.ChangeExtFilename(manifest, ".gba");
+            foreach (string source in new string[] { Program.ROM.Filename, orignalFilename })
+            {
+                string fullSource = Path.GetFullPath(source);
+                if (String.Equals(manifest, fullSource, StringComparison.OrdinalIgnoreCase)
+                    || String.Equals(output, fullSource, StringComparison.OrdinalIgnoreCase))
+                {
+                    R.ShowStopError("Rebuild output would overwrite the input ROM: {0}", fullSource);
+                    return false;
+                }
+            }
             using (InputFormRef.AutoPleaseWait pleaseWait = new InputFormRef.AutoPleaseWait())
             {
                 ToolROMRebuildMake ROMRebuild = new ToolROMRebuildMake();
-                ROMRebuild.Make(pleaseWait, orignalFilename, romRebuildFilename, rebuildAddress);
+                return ROMRebuild.Make(pleaseWait, orignalFilename, romRebuildFilename, rebuildAddress);
             }
         }
         static string ReOpen(string romRebuildFilename, string orignalFilename, int useFreeArea, uint freeAreaMinimumSize, uint freeAreaStartAddress, string appendFreeAreaFilename, uint useShareSameData)
@@ -164,7 +177,8 @@ namespace FEBuilderGBA
                     , useShareSameData);
                 if (!r)
                 {
-                    U.SelectFileByExplorer(ToolROMRebuildApply.GetLogFilename(romRebuildFilename));
+                    if (!Program.IsCommandLine)
+                        U.SelectFileByExplorer(ToolROMRebuildApply.GetLogFilename(romRebuildFilename));
                     return "";
                 }
             }
@@ -177,6 +191,8 @@ namespace FEBuilderGBA
 
         public static int ComandLineRebuild()
         {
+            uint rebuildAddress = U.toOffset(Program.ROM.RomInfo.extends_address);
+            if (!CanRelocateCurrentROM(rebuildAddress)) return -1;
             String dir = Path.GetDirectoryName(Program.ROM.Filename);
             string orignalFilename = MainFormUtil.FindOrignalROM(dir);
             if (!File.Exists(orignalFilename))
@@ -186,9 +202,8 @@ namespace FEBuilderGBA
             }
             U.echo("ComandLineRebuild");
 
-            string romRebuildFilename = Program.ROM.Filename;
-            uint rebuildAddress = U.toOffset(Program.ROM.RomInfo.extends_address);
-            Make(romRebuildFilename, orignalFilename, rebuildAddress);
+            string romRebuildFilename = U.MakeFilename("R", ".rebuild");
+            if (!Make(romRebuildFilename, orignalFilename, rebuildAddress)) return -1;
 
             uint addr = U.Padding4(Program.ROM.RomInfo.compress_image_borderline_address);
             uint freeAreaMinimumSize = 2048;
@@ -198,7 +213,16 @@ namespace FEBuilderGBA
             string stdout = ReOpen(romRebuildFilename, orignalFilename, 1, freeAreaMinimumSize, freeAreaStartAddress, appendFreeAreaFilename, useShareSameData);
             U.echo(stdout);
 
-            return 0;
+            return stdout == "" ? -1 : 0;
+        }
+
+        static bool CanRelocateCurrentROM(uint address)
+        {
+            if (!Program.ROM.IsLinear64) return true;
+            string message = R._("Cannot relocate from {0}: references into 0x0A000000-0x0BFFFFFF are not fully resolved.",
+                U.To0xHexString(U.toROMPointer(address)));
+            if (Program.IsCommandLine) U.echo(message); else R.ShowStopError(message);
+            return false;
         }
 
         public static bool ApplyROMRebuild(InputFormRef.AutoPleaseWait wait, ROM vanilla, string filename, int useFreeArea, uint freeAreaMinimumSize, uint freeAreaStartAddress, string appendFreeAreaFilename, uint useShareSameData)

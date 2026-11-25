@@ -3353,7 +3353,7 @@ namespace FEBuilderGBA
             //楽器データ
             byte[] voca = new byte[12 * 2];
             voca[1] = 0x3c;
-            U.write_p32(voca, 4, gbawave_addr); //gba waveデータのアドレス書き込み
+            U.write_rom_pointer(voca, 4, gbawave_addr); //gba waveデータのアドレス書き込み
             voca[8] = 0xFF;
             voca[9] = 0x00;
             voca[10] = 0xFF;
@@ -3416,8 +3416,8 @@ namespace FEBuilderGBA
             //ソングヘッダ
             byte[] songheader = new byte[4 + 4 + 4];
             songheader[0] = 1; //1トラック
-            U.write_p32(songheader, 4, voca_addr); //楽器データへのポインタ
-            U.write_p32(songheader, 8, track_addr); //楽譜データへのポインタ
+            U.write_rom_pointer(songheader, 4, voca_addr); //楽器データへのポインタ
+            U.write_rom_pointer(songheader, 8, track_addr); //楽譜データへのポインタ
             uint songheader_addr = ra.Write(songheader, undodata);
 
             Program.ROM.write_p32(songtable_address + 0, songheader_addr);

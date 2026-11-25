@@ -1198,7 +1198,8 @@ namespace FEBuilderGBA
         [MethodImpl(256)]
         static bool isSafetyPointer(byte[] bin, uint a)
         {
-            return (a < 0x0A000000 && a >= 0x08000200 && a - 0x08000000 < bin.Length);
+            return a >= 0x08000200 && RomAddressSpace.IsPointer(a, bin.Length)
+                && a - RomAddressSpace.Base < bin.Length;
         }
         string CommentFunction(uint addr)
         {

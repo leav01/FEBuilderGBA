@@ -68,6 +68,15 @@ namespace FEBuilderGBA
         }
 
         Process Process;
+        MgbaRamSession mgba;
+        internal void AttachMgba(MgbaRamSession session, Process process)
+        {
+            DisConnect();
+            session.Emulator = process;
+            mgba = session;
+            AppnedOffset02 = AppnedOffset03 = 0;
+            Memory02 = Memory03 = new byte[0];
+        }
         IntPtr ProcessHandle;
         public byte[] Memory02 { get; private set; }
         MEMORY_BASIC_INFORMATION MemBasicInfo02;
@@ -394,23 +403,23 @@ namespace FEBuilderGBA
             if (U.is_02RAMPointer(addr))
             {
                 addr = addr - 0x02000000 + this.AppnedOffset02;
-                if (addr + 4 > this.Memory02.Length)
+                if (addr + 3 > this.Memory02.Length)
                 {
                     return;
                 }
                 U.write_u24(this.Memory02, addr, data);
-                WriteMemory02(addr, data, 4);
+                WriteMemory02(addr, BitConverter.GetBytes(data), 3);
                 return;
             }
             if (U.is_03RAMPointer(addr))
             {
                 addr = addr - 0x03000000 + this.AppnedOffset03;
-                if (addr + 4 > this.Memory03.Length)
+                if (addr + 3 > this.Memory03.Length)
                 {
                     return;
                 }
                 U.write_u24(this.Memory03, addr, data);
-                WriteMemory03(addr, data, 4);
+                WriteMemory03(addr, BitConverter.GetBytes(data), 3);
                 return;
             }
             Debug.Assert(false);
@@ -483,7 +492,7 @@ namespace FEBuilderGBA
                     return;
                 }
                 U.write_u4(this.Memory02, addr, data, isHigh);
-                WriteMemory02(addr, data, 1);
+                WriteMemory02(addr, this.Memory02[addr], 1);
                 return;
             }
             if (U.is_03RAMPointer(addr))
@@ -494,7 +503,7 @@ namespace FEBuilderGBA
                     return;
                 }
                 U.write_u4(this.Memory03, addr, data, isHigh);
-                WriteMemory03(addr, data, 1);
+                WriteMemory03(addr, this.Memory03[addr], 1);
                 return;
             }
             Debug.Assert(false);
@@ -505,7 +514,7 @@ namespace FEBuilderGBA
             if (U.is_02RAMPointer(addr))
             {
                 addr = addr - 0x02000000 + this.AppnedOffset02;
-                if (addr + 1 > this.Memory02.Length)
+                if (!RomAddressSpace.Contains((uint)this.Memory02.Length, addr, (uint)write_data.Length))
                 {
                     return;
                 }
@@ -516,11 +525,11 @@ namespace FEBuilderGBA
             if (U.is_03RAMPointer(addr))
             {
                 addr = addr - 0x03000000 + this.AppnedOffset03;
-                if (addr + 1 > this.Memory03.Length)
+                if (!RomAddressSpace.Contains((uint)this.Memory03.Length, addr, (uint)write_data.Length))
                 {
                     return;
                 }
-                U.write_range(this.Memory02, addr, write_data);
+                U.write_range(this.Memory03, addr, write_data);
                 WriteMemory03(addr, write_data, (uint)write_data.Length);
                 return;
             }
@@ -529,6 +538,12 @@ namespace FEBuilderGBA
 
         public void DisConnect()
         {
+            if (mgba != null)
+            {
+                mgba.Dispose();
+                mgba = null;
+                Memory02 = Memory03 = new byte[0];
+            }
             if (ProcessHandle != IntPtr.Zero)
             {
                 CloseHandle(ProcessHandle);
@@ -540,6 +555,8 @@ namespace FEBuilderGBA
 
         public bool IsConnect()
         {
+            if (mgba != null)
+                return !mgba.Emulator.HasExited && Memory02.Length == PAGE02_SIZE && Memory03.Length == PAGE03_SIZE;
             if (ProcessHandle == IntPtr.Zero)
             {
                 return false;
@@ -908,6 +925,26 @@ namespace FEBuilderGBA
 
         public bool UpdateMemory()
         {
+            if (mgba != null)
+            {
+                try
+                {
+                    byte[] snapshot = mgba.Request(0, null, 0);
+                    if (Memory02.Length != PAGE02_SIZE) Memory02 = new byte[PAGE02_SIZE];
+                    if (Memory03.Length != PAGE03_SIZE) Memory03 = new byte[PAGE03_SIZE];
+                    Buffer.BlockCopy(snapshot, 0, Memory02, 0, Memory02.Length);
+                    Buffer.BlockCopy(snapshot, Memory02.Length, Memory03, 0, Memory03.Length);
+                    ErrorMessage = "";
+                    return true;
+                }
+                catch (IOException e)
+                {
+                    ErrorMessage = e.Message;
+                    Memory02 = Memory03 = new byte[0];
+                    IsPageError = false;
+                    return false;
+                }
+            }
             if (!this.IsConnect())
             {
                 return this.Connect();
@@ -985,6 +1022,7 @@ namespace FEBuilderGBA
 
         void WriteMemory02(uint addr,uint data , uint size)
         {
+            if (mgba != null) { WriteMgba(0x02000000 + addr, BitConverter.GetBytes(data), size); return; }
             Debug.Assert(MemBasicInfo02.RegionSize > 0);
             Debug.Assert(size == 1 || size == 2 || size == 4);
             int bytesWrite = 0;  // number of bytes Write
@@ -1018,6 +1056,7 @@ namespace FEBuilderGBA
         }
         void WriteMemory03(uint addr, uint data, uint size)
         {
+            if (mgba != null) { WriteMgba(0x03000000 + addr, BitConverter.GetBytes(data), size); return; }
             Debug.Assert(MemBasicInfo03.RegionSize > 0);
             Debug.Assert(size == 1 || size == 2 || size == 4);
             int bytesWrite = 0;  // number of bytes Write
@@ -1051,6 +1090,7 @@ namespace FEBuilderGBA
         }
         void WriteMemory02(uint addr, byte[] data, uint size)
         {
+            if (mgba != null) { WriteMgba(0x02000000 + addr, data, size); return; }
             Debug.Assert(MemBasicInfo02.RegionSize > 0);
             int bytesWrite = 0;  // number of bytes Write
             uint writeAddr = (uint)(MemBasicInfo02.BaseAddress + addr);
@@ -1069,6 +1109,7 @@ namespace FEBuilderGBA
         }
         void WriteMemory03(uint addr, byte[] data, uint size)
         {
+            if (mgba != null) { WriteMgba(0x03000000 + addr, data, size); return; }
             Debug.Assert(MemBasicInfo03.RegionSize > 0);
             int bytesWrite = 0;  // number of bytes Write
             uint writeAddr = (uint)(MemBasicInfo03.BaseAddress + addr);
@@ -1084,6 +1125,16 @@ namespace FEBuilderGBA
             }
 
             return;
+        }
+        void WriteMgba(uint address, byte[] bytes, uint size)
+        {
+            try { mgba.Request(address, bytes, checked((int)size)); }
+            catch (IOException e)
+            {
+                ErrorMessage = e.Message;
+                Memory02 = Memory03 = new byte[0];
+                R.ShowStopError("mGBA RAM write was not confirmed: {0}", ErrorMessage);
+            }
         }
         string ErrorMessage;
         public string GetErrorMessage()

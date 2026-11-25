@@ -517,7 +517,7 @@ namespace FEBuilderGBA
 
         public static bool IsUnHuffmanPatchPointer(uint pointer)
         {
-            return (pointer >= 0x88000000 && pointer <= 0x8A000000);
+            return (pointer & 0x80000000) != 0 && U.isPointer(pointer & 0x7fffffff);
         }
         public static uint ConvertUnHuffmanPatchToPointer(uint pointer)
         {

@@ -44,6 +44,7 @@ namespace FEBuilderGBA
             public String name { get; internal set; }
             public List<UndoPostion> list { get; internal set; }
             public uint filesize { get; internal set; }
+            internal uint usedEnd;
             public bool is_f5test { get; internal set; }
 
         };
@@ -51,6 +52,7 @@ namespace FEBuilderGBA
         public int Postion { get; private set; } //UndoBufferの位置 通常 終端を指す.
         public int PostionWhenFileSaving { get; private set; } //ファイルを保存したときの終端
         byte[] RollBackCancelBackup; //ロールバックをキャンセルするためのバックアップ
+        uint rollbackUsedEnd;
 
         public Undo()
         {
@@ -77,6 +79,7 @@ namespace FEBuilderGBA
             ud.name = name;
             ud.list = new List<UndoPostion>();
             ud.filesize = (uint)Program.ROM.Data.Length;
+            ud.usedEnd = Program.ROM.UsedEnd;
             ud.is_f5test = false;
             return ud;
         }
@@ -128,6 +131,7 @@ namespace FEBuilderGBA
             ud.list = new List<UndoPostion>();
             ud.filesize = (uint)Program.ROM.Data.Length;
 
+            ud.usedEnd = Program.ROM.UsedEnd;
             UndoPostion up = new UndoPostion(addr,size);
             ud.list.Add(up);
 
@@ -193,6 +197,7 @@ namespace FEBuilderGBA
             {
                 //ロールバックをキャンセルできるようにするために、現状のROMを記録しておく.
                 this.RollBackCancelBackup = (byte[])rom.Data.Clone();
+                rollbackUsedEnd = rom.UsedEnd;
             }
             else
             {
@@ -205,9 +210,10 @@ namespace FEBuilderGBA
                 //まずロールバックする前の状態に戻す.
                 if (this.RollBackCancelBackup.Length != rom.Data.Length)
                 {//長さが増える場合、ROMを増設する.
-                    rom.write_resize_data((uint)this.RollBackCancelBackup.Length);
+                    rom.ResizeExact((uint)this.RollBackCancelBackup.Length);
                 }
                 rom.write_range(0, this.RollBackCancelBackup);
+                rom.UsedEnd = rollbackUsedEnd;
             }
 
             //undoの実行
@@ -223,18 +229,19 @@ namespace FEBuilderGBA
         {
             if (rom.Data.Length < ud.filesize)
             {//ROMサイズが増やさないといけないなら増やす.
-                rom.write_resize_data(ud.filesize);
+                rom.ResizeExact(ud.filesize);
             }
 
-            for(int i = 0 ; i < ud.list.Count ; i++)
+            for(int i = ud.list.Count - 1; i >= 0; i--)
             {
                 rom.write_range(ud.list[i].addr, ud.list[i].data);
             }
 
             if (rom.Data.Length > ud.filesize)
             {//ROMサイズを減らさないといけないなら、ここで減らす.
-                rom.write_resize_data(ud.filesize);
+                rom.ResizeExact(ud.filesize);
             }
+            rom.UsedEnd = ud.usedEnd;
         }
 
         //メモリ上だけでのUndo
@@ -248,17 +255,17 @@ namespace FEBuilderGBA
                 UndoData ud = u.UndoBuffer[i];
                 if (ret.Length < ud.filesize)
                 {//ROMサイズが増やさないといけないなら増やす.
-                    Array.Resize(ref ret, (int)U.Padding4(ud.filesize));
+                    Array.Resize(ref ret, (int)ud.filesize);
                 }
 
-                for (int n = 0; n < ud.list.Count; n++)
+                for (int n = ud.list.Count - 1; n >= 0; n--)
                 {
                     U.write_range(ret,ud.list[n].addr, ud.list[n].data);
                 }
 
                 if (ret.Length > ud.filesize)
                 {//ROMサイズを減らさないといけないなら、ここで減らす.
-                    Array.Resize(ref ret, (int)U.Padding4(ud.filesize));
+                    Array.Resize(ref ret, (int)ud.filesize);
                 }
             }
 

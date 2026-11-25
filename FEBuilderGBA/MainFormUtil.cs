@@ -352,7 +352,15 @@ namespace FEBuilderGBA
                 return;
             }
 
-            Program.ROM.Save(save.FileName, false);
+            try
+            {
+                Program.ROM.Save(save.FileName, false);
+            }
+            catch (Exception e)
+            {
+                R.ShowStopError("ROMを保存できませんでした。\r\n{0}\r\n{1}", save.FileName, e.ToString());
+                return;
+            }
             Program.UpdateWatcher.UpdateLastModified(File.GetLastWriteTime(save.FileName));
 
             Program.LastSelectedFilename.Save(self, "", save);
@@ -532,6 +540,13 @@ namespace FEBuilderGBA
                 string args = s_tempfilename;
 
                 string emulator_arg = Program.Config.at(run_name + "_arg", "");
+                bool linearMgba = Program.ROM.IsLinear64 && arg1 == "<<ROM>>"
+                    && String.Equals(Path.GetFileNameWithoutExtension(emulator), "mGBA", StringComparison.OrdinalIgnoreCase);
+                bool startGdb = linearMgba && emulator_arg == "" && run_name == "emulator2";
+                if (startGdb)
+                {
+                    emulator_arg = "--gdb {0}";
+                }
                 if (emulator_arg != "")
                 {
                     args = string.Format(emulator_arg, s_tempfilename);
@@ -542,12 +557,21 @@ namespace FEBuilderGBA
                 }
 
                 Process p;
+                MgbaRamSession ramSession = null;
                 try
                 {
-                    p = ProgramRunAs(emulator, args);
+                    if (linearMgba && run_name == "emulator")
+                    {
+                        ramSession = new MgbaRamSession();
+                        args = "--script " + U.escape_shell_args(ramSession.Script) + " " + args;
+                    }
+                    p = ProgramRunAs(emulator, args, startGdb ? 0 : 60000);
+                    if (ramSession != null) Program.RAM.AttachMgba(ramSession, p);
+                    else if (run_name == "emulator" && Program.RAM != null) Program.RAM.DisConnect();
                 }
                 catch (Exception e)
                 {
+                    if (ramSession != null) ramSession.Dispose();
                     R.ShowStopError(R._("プロセスを実行できませんでした。\r\nプロセス:{0}\r\n引数:{1}\r\n返されたエラー:\r\n{2}"), emulator, args, e.ToString());
                     return null;
                 }

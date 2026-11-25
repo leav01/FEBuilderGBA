@@ -279,7 +279,6 @@ namespace FEBuilderGBA
                 R.ShowStopError("データサイズを({0})確保できません。\r\nROM容量がもうないか、音楽のパースに失敗しています。",use_size);
                 return;
             }
-            U.toPointer(write_pointer);
 
             byte[] data = new byte[use_size];
             U.write_u8(data, 0, (uint)trackdata.Count );//トラック数
@@ -303,7 +302,7 @@ namespace FEBuilderGBA
             for (int track = 0; track < trackdata.Count; track++)
             {
                 //楽譜ポインタの書き込み
-                U.write_u32(data, 8 + (4 * (uint)track), U.toPointer(write_pointer + offset)); 
+                U.write_u32(data, 8 + (4 * (uint)track), U.toROMPointer(write_pointer + offset));
 
                 //楽譜データを書き込む.
                 burn_track(data, offset, write_pointer, trackdata[track].ToArray() );
@@ -312,7 +311,7 @@ namespace FEBuilderGBA
             offset = U.Padding4(offset); //楽譜と楽器の間は 4バイトアライメントが必要.
 
             //楽器ポインタ
-            U.write_u32(data, 4, U.toPointer(write_pointer + offset)); 
+            U.write_u32(data, 4, U.toROMPointer(write_pointer + offset));
 
             uint instrument_start = offset; //楽器開始
             uint instrumentdata_start = instrument_start + (12 * (uint)instrument_map.Instrument_mapping.Count); //楽器データ開始
@@ -361,7 +360,7 @@ namespace FEBuilderGBA
 				        //existing address in ROM.
 				        //recycle
                         data = U.del(data,sample_data_start,sample_data_start+sample_data_len);
-                        U.write_u32(data,this_instrument+4, U.toPointer(found_address) );
+                        U.write_u32(data,this_instrument+4, U.toROMPointer(found_address) );
 
 				        resyclesize += sample_data_len;
                     }
@@ -370,7 +369,7 @@ namespace FEBuilderGBA
 				        //nothing to recycle, write the data.
                         uint baseoffset = U.u32(data, this_instrument + 4); //相対アドレスが書いてあるので、それを求めに絶対値に変換する
                         U.write_u32(data, this_instrument + 4
-                            , U.toPointer((instrumentdata_start + write_pointer + baseoffset) - resyclesize));
+                            , U.toROMPointer((instrumentdata_start + write_pointer + baseoffset) - resyclesize));
                     }
 
                 }
@@ -378,19 +377,19 @@ namespace FEBuilderGBA
                 {//ドラム
                     uint baseoffset = U.u32(data, this_instrument + 4); //相対アドレスが書いてあるので、それを求めに絶対値に変換する
                     U.write_u32(data, this_instrument + 4
-                        , U.toPointer(instrument_start + write_pointer+baseoffset));
+                        , U.toROMPointer(instrument_start + write_pointer+baseoffset));
                 }
                 else if (instrumentCode == 0x40)
                 {
                     Log.Debug("MULTI TRACK!");
                     uint baseoffset = U.u32(data, this_instrument + 4); //相対アドレスが書いてあるので、それを求めに絶対値に変換する
                     U.write_u32(data, this_instrument + 4
-                        , U.toPointer(instrument_start + write_pointer + baseoffset));
+                        , U.toROMPointer(instrument_start + write_pointer + baseoffset));
 
 
                     baseoffset = U.u32(data, this_instrument + 8); //相対アドレスが書いてあるので、それを求めに絶対値に変換する
                     U.write_u32(data, this_instrument + 8
-                        , U.toPointer((instrumentdata_start + write_pointer + baseoffset) - resyclesize));
+                        , U.toROMPointer((instrumentdata_start + write_pointer + baseoffset) - resyclesize));
                 }
             }
             Log.Notify("resyclesize:", resyclesize.ToString(), U.To0xHexString(resyclesize));
@@ -399,7 +398,7 @@ namespace FEBuilderGBA
             Undo.UndoData undodata = Program.Undo.NewUndoData(undo_name);
             undodata.list.Add(new Undo.UndoPostion(song.table, 8));
 
-            Program.ROM.write_u32(song.table, U.toPointer(write_pointer));
+            Program.ROM.write_u32(song.table, U.toROMPointer(write_pointer));
             InputFormRef.WriteBinaryDataDirect(write_pointer, data, undodata);
 
             uint priority = GetSongPriority(trackdata.Count);
@@ -430,7 +429,7 @@ namespace FEBuilderGBA
                 if (b == 0xB2 || b == 0xB3)
                 {
                     uint p = U.u32(trackdata, (uint)i);
-                    U.write_u32(data, (uint)(i + offset), U.toPointer(p + offset + write_pointer));
+                    U.write_u32(data, (uint)(i + offset), U.toROMPointer(p + offset + write_pointer));
                     i += 4;
                 }
             }

@@ -381,6 +381,12 @@ namespace FEBuilderGBA
         static List<uint> SearchFreeSpace(uint newSize, int condFreeSpace)
         {
             List<uint> addrList = new List<uint>();
+            if (Program.ROM.IsLinear64)
+            {
+                uint end = Program.ROM.FindOwnedTail(newSize);
+                if (end != U.NOT_FOUND) addrList.Add(end);
+                return addrList;
+            }
 
             uint extendsArea = U.toOffset(Program.ROM.RomInfo.extends_address);
 
@@ -551,6 +557,11 @@ namespace FEBuilderGBA
         //空き領域の探索
         public static uint SearchFreeSpaceOne(uint newSize, bool isProgramArea)
         {
+            if (Program.ROM.IsLinear64)
+            {
+                // A generic code request has no branch reachability information.
+                return isProgramArea ? U.NOT_FOUND : Program.ROM.FindOwnedTail(newSize);
+            }
             uint extendsArea = 0x01000000;
             if (Program.ROM.RomInfo.version == 6)
             {

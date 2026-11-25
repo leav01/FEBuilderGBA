@@ -772,7 +772,7 @@ namespace FEBuilderGBA
         }
 
         uint RebuildAddress;
-        public void Make(InputFormRef.AutoPleaseWait wait
+        public bool Make(InputFormRef.AutoPleaseWait wait
             , string orignalFilename
             , string filename
             , uint rebuildAddress)
@@ -784,24 +784,24 @@ namespace FEBuilderGBA
             if (!r)
             {
                 R.ShowStopError("未対応のROMです。\r\ngame version={0}", version);
-                return;
+                return false;
             }
 
             this.BaseDir = Path.GetDirectoryName(filename);
             r = Mkdir("rebuild_ifr");    //フォームデータ
             if (!r)
             {
-                return;
+                return false;
             }
             r = Mkdir("rebuild_mix");    //データとポインタの混在するデータ
             if (!r)
             {
-                return;
+                return false;
             }
             r = Mkdir("rebuild_bin");    //固定データ
             if (!r)
             {
-                return;
+                return false;
             }
 
             //各種スクリプトの辞書を構築.
@@ -912,7 +912,14 @@ namespace FEBuilderGBA
             rebuildData.Append(RefSortSimple(wait, refCmdList));
 //            rebuildData.Append(AppendAssert(ldrmap));
 
-            U.WriteAllText(filename, rebuildData.ToString());
+            try
+            {
+                File.WriteAllText(filename, rebuildData.ToString());
+                return true;
+            }
+            catch (IOException e) { R.ShowStopError("{0}", e.Message); }
+            catch (UnauthorizedAccessException e) { R.ShowStopError("{0}", e.Message); }
+            return false;
         }
 
         //まだ処理していないポインタがあったら追記する.

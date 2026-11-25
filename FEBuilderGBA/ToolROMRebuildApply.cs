@@ -167,6 +167,11 @@ namespace FEBuilderGBA
         uint UseShareSameData = 0;
         public bool Apply(InputFormRef.AutoPleaseWait wait, ROM vanilla, string filename, int useFreeArea, uint freeAreaMinimumSize, uint freeAreaStartAddress, string appendFreeAreaFilename, uint useShareSameData)
         {
+            if (vanilla.IsLinear64)
+            {
+                R.ShowStopError("Cannot apply a legacy relocation map to a linear 64 MiB base.");
+                return false;
+            }
             U.ReleaseMemory(wait);
 
             this.ApplyLog = new StringBuilder();
@@ -290,6 +295,7 @@ namespace FEBuilderGBA
             if (!r)
             {
                 R.ShowStopError("適応した結果にエラーがあるようです。\r\nログを確認してください。\r\nログ:{0}", GetLogFilename(filename));
+                return false;
             }
 
             wait.DoEvents("ApplyVanillaROM");

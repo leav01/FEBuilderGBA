@@ -1200,7 +1200,7 @@ namespace FEBuilderGBA
                 }
                 else
                 {//既にあるので使いまわす.
-                    U.append_u32(bin, U.toPointer(found));
+                    U.append_u32(bin, U.toROMPointer(found));
                 }
                 U.append_u8(bin, U.atoh(sp[5]));
                 U.append_u8(bin, U.atoh(sp[6]));
@@ -1232,7 +1232,7 @@ namespace FEBuilderGBA
                 }
                 else
                 {//既にあるので使いまわす.
-                    U.append_u32(bin, U.toPointer(found));
+                    U.append_u32(bin, U.toROMPointer(found));
                 }
                 U.append_u8(bin, U.atoh(sp[5]));
                 U.append_u8(bin, U.atoh(sp[6]));
@@ -1276,7 +1276,7 @@ namespace FEBuilderGBA
                         R.ShowStopError("ネストする楽器データ({1})を登録できません。\r\n{0}行目", index + 1, file);
                         return false;
                     }
-                    U.append_u32(bin, U.toPointer(wav));
+                    U.append_u32(bin, U.toROMPointer(wav));
                 }
                 U.append_u8(bin, U.atoh(sp[5]));
                 U.append_u8(bin, U.atoh(sp[6]));
@@ -1305,7 +1305,7 @@ namespace FEBuilderGBA
                         R.ShowStopError("ネストする楽器データ({1})を登録できません。\r\n{0}行目", index + 1, file);
                         return false;
                     }
-                    U.append_u32(bin, U.toPointer(wav));
+                    U.append_u32(bin, U.toROMPointer(wav));
                 }
 
                 file = Path.Combine(dir, sp[5]);
@@ -1324,7 +1324,7 @@ namespace FEBuilderGBA
                 }
                 else
                 {//既にあるので使いまわす.
-                    U.append_u32(bin, U.toPointer(found));
+                    U.append_u32(bin, U.toROMPointer(found));
                 }
             }
             else
