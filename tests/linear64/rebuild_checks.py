@@ -19,6 +19,8 @@ TABLES = {"FE6J": (0x7fd8, 16, 231, 0x13b10), "FE7J": (0x69c0, 28, 229, 0x13370)
 MAP_SLOTS = {"FE6J": (0x6643c0, 0x6643d0), "FE7J": (0xd64914, 0xd64928),
              "FE7U": (0xc9c9e8, 0xc9c9fc), "FE8J": (0x907be8, 0x907bf4),
              "FE8U": (0x8b365c, 0x8b3668)}
+TERRAIN_TABLES = {"FE6J": 0x7ea008, "FE7J": 0xfc0008, "FE7U": 0xfc0008,
+                  "FE8J": 0xee0008, "FE8U": 0xee0008}
 
 
 def word(data, pos):
@@ -111,13 +113,13 @@ callbacks:add('frame', function()
     emu:screenshot(%s .. '.' .. frames .. '.png')
     local out = assert(io.open(%s, 'wb'))
     out:write(string.format('%%08X %%08X %%d %%d\\n', pointer, emu:readRegister('pc'), emu:romSize(), frames))
-    out:write(emu:readRange(pointer, 32))
+    out:write(emu:readRange(pointer, %d))
     out:close()
     end)
     state(ok and 'captured' or tostring(err))
   end
 end)
-""" % (json.dumps(status.as_posix()), BUS+slot, json.dumps(image.as_posix()), json.dumps(receipt.as_posix())), encoding="utf-8")
+""" % (json.dumps(status.as_posix()), BUS+slot, json.dumps(image.as_posix()), json.dumps(receipt.as_posix()), len(colors)), encoding="utf-8")
     startup = subprocess.STARTUPINFO()
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     proc = subprocess.Popen([mgba, "--script", script, rom], cwd=mgba.parent, startupinfo=startup,
@@ -134,6 +136,9 @@ end)
                 raise RuntimeError(f"mGBA {rom.name}: {progress}, samples={observations}, exit={proc.poll()}, windows={windows(proc.pid)}")
             if receipt.exists() and receipt.stat().st_size >= 50:
                 header, data = receipt.read_bytes().split(b"\n", 1)
+                if len(data) != len(colors):
+                    time.sleep(0.05)
+                    continue
                 addr, pc, length, frame_no = header.decode().split()
                 if int(addr,16) != BUS+expected or data != colors or int(length) != 64*MIB:
                     raise ValueError("mGBA cartridge read differs: "+str(header))
@@ -199,6 +204,18 @@ def check(exe, original, mgba, workdir, result, project=None):
     pointer(data, second_map, map_late)
     data[map_early:map_early+map_size] = base[map_original:map_original+map_size]
     data[map_late:map_late+len(changed_map)] = changed_map
+    terrain_table = TERRAIN_TABLES[game]
+    tile_slot, changed_slot, terrain_pal = terrain_table+24+12, terrain_table+48+12, terrain_table+48+16
+    tile_original = word(base, tile_slot)-BUS
+    tile_size = lz_size(base, tile_original)
+    tile_early, tile_late = 0x02b40000, 0x03640000
+    changed_tiles = filled_image(bytes([0x36]), 4096)
+    assert len(changed_tiles) <= tile_size
+    pointer(data, tile_slot, tile_early)
+    pointer(data, changed_slot, tile_late)
+    pointer(data, terrain_pal, late)  # shared with portrait palettes
+    data[tile_early:tile_early+tile_size] = base[tile_original:tile_original+tile_size]
+    data[tile_late:tile_late+len(changed_tiles)] = changed_tiles
     text_table = word(base, text)-BUS
     edited_slots = [text_table+4*i for i in (0x201,0x202)]
     for donor_id in range(0x300,0x380):
@@ -224,6 +241,11 @@ def check(exe, original, mgba, workdir, result, project=None):
         for slot, target in zip(slots, (equivalent, early, early, early)):
             pointer(expected, slot, target)
         expected[early:early+32] = custom
+        pointer(expected, terrain_pal, early)
+        pointer(expected, tile_slot, tile_original)
+        pointer(expected, changed_slot, tile_early)
+        expected[tile_late:tile_late+len(changed_tiles)] = b"\xff"*len(changed_tiles)
+        expected[tile_early:tile_early+tile_size] = changed_tiles+b"\xff"*(tile_size-len(changed_tiles))
         expected[late:late+32] = expected[duplicate:duplicate+32] = b"\xff"*32
         pointer(expected, text_slot, vanilla_text)
         expected[stream:stream+size] = b"\xff"*size
@@ -252,6 +274,7 @@ def check(exe, original, mgba, workdir, result, project=None):
         result.update(input_sha256=source_digest, output_sha256=digest, output_bytes=output.stat().st_size,
                       text_bytes=size, edited_shared_text_bytes=len(edited), miniportrait_bytes=image_size,
                       edited_miniportrait_bytes=len(changed_mini), map_bytes=map_size, edited_map_bytes=len(changed_map),
+                      battle_terrain_bytes=tile_size, edited_battle_terrain_bytes=len(changed_tiles),
                       move_log=log.replace(str(root),"<fixture>"), record_bytes=record.stat().st_size)
         code, lint = run(output, "--lint")
         if code or "System ALL GREEN!" not in lint:
@@ -279,7 +302,8 @@ def check(exe, original, mgba, workdir, result, project=None):
                                         ("unknown-low-code", 0xc0, b"\x13\x42"),
                                         ("overlap", slots[3], struct.pack("<I", BUS+late+4)),
                                         ("bad-map-reference", map_late+4, bytes([128, 0xf0, 0])),
-                                        ("wrong-map-dimensions", map_late+5, bytes([5]))):
+                                        ("wrong-map-dimensions", map_late+5, bytes([5])),
+                                        ("wrong-battle-terrain-length", tile_late+2, bytes([15]))):
             with source.open("r+b") as stream_file:
                 stream_file.seek(address)
                 stream_file.write(content)
@@ -317,6 +341,18 @@ def check(exe, original, mgba, workdir, result, project=None):
                     snapshot != {p.name:sha(p) for p in (source,record,replay)}):
                 raise ValueError("Real-project conflict did not preserve the inputs: "+diagnostic)
             result["real_project"] = {"sha256":project_digest,"diagnostic":diagnostic,"preserved":True}
+            if mgba and project_digest == "fbd4c4d9b3f7a1e14669618b3b3887e28a94d084fbd9ccd4766086148a6adf08":
+                live = root/"real-project.gba"
+                shutil.copyfile(project, live)
+                with live.open("rb") as stream_file:
+                    stream_file.seek(0x8acc34)
+                    target = struct.unpack("<I", stream_file.read(4))[0]-BUS
+                    if target != 0x02047f18: raise ValueError("Unexpected real project portrait pointer")
+                    stream_file.seek(target)
+                    face = stream_file.read(0x1004)
+                observed = boot(mgba, live, 0x8acc34, target, face)
+                observed.update(slot="088ACC34", bytes=len(face), sha256=hashlib.sha256(face).hexdigest())
+                result["real_project"]["live_portrait"] = observed
         result["passed"] = result["original_unchanged"]
 
 

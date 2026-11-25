@@ -4078,7 +4078,7 @@ namespace FEBuilderGBA
             }
             if (add_routine_addr == U.NOT_FOUND)
             {//ファイルがない
-                add_routine_addr = ItJumpAddr(filename);
+                add_routine_addr = U.toOffset(ItJumpAddr(filename));
                 if (!U.isSafetyOffset(add_routine_addr))
                 {//数字としても解釈できない
                     throw new PatchException(R.Error("ジャンプ先のファイル名 {0} がありません", filename));
@@ -4093,13 +4093,14 @@ namespace FEBuilderGBA
                     b = new byte[4];
                     U.write_p32(b, 0, add_routine_addr);
                 }
-                else if (sp[2] == "$B")
-                {//B Jump
-                    b = DisassemblerTrumb.MakeBJump(injection_addr, add_routine_addr);
-                }
-                else if (sp[2] == "$BL")
-                {//BL Jump
-                    b = DisassemblerTrumb.MakeBLJump(injection_addr, add_routine_addr);
+                else if (sp[2] == "$B" || sp[2] == "$BL")
+                {
+                    try
+                    {
+                        b = sp[2] == "$B" ? DisassemblerTrumb.MakeBJump(injection_addr, add_routine_addr)
+                            : DisassemblerTrumb.MakeBLJump(injection_addr, add_routine_addr);
+                    }
+                    catch (ArgumentOutOfRangeException ex) { throw new PatchException(ex.Message); }
                 }
                 else
                 {

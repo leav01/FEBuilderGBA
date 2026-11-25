@@ -4,6 +4,11 @@ import csv
 import io
 import json
 import re
+import subprocess
+import tempfile
+import time
+import shutil
+from contextlib import contextmanager
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -25,6 +30,21 @@ JUMP = re.compile(r'\b(?:InputFormRef\.)?JumpForm(?:Low)?\s*<\s*(\w+)\s*>\s*\(')
 
 def lines(path):
     return path.read_text(encoding="utf-8-sig").splitlines()
+
+@contextmanager
+def build_directory():
+    folder = tempfile.mkdtemp(prefix="feb-routes-")
+    try:
+        yield folder
+    finally:
+        for attempt in range(30):
+            try:
+                shutil.rmtree(folder)
+                break
+            except OSError as error:
+                if getattr(error, "winerror", None) not in (5, 32, 145) or attempt == 29:
+                    raise
+                time.sleep(0.5)
 
 
 def designer_inventory(root):
@@ -111,6 +131,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--root", type=Path, default=ROOT)
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--routes", action="store_true", help="Validate direct menu routes using the .NET SDK")
     args = ap.parse_args()
     report = inventory(args.root)
     tables, counts = designer_inventory(args.root)
@@ -129,5 +150,32 @@ if __name__ == "__main__":
                 raise SystemExit(name + " differs from the compiled project sources")
         else:
             target.write_text(content, encoding="utf-8", newline="\n")
+    if args.routes:
+        with build_directory() as folder:
+            candidate = Path(folder)/"routes.csv"
+            build = Path(folder)/"bin"
+            subprocess.run(["dotnet", "build", HERE/"EntryRoutes.csproj", "--nologo", "-o", build,
+                            "-p:UseSharedCompilation=false", "-nodeReuse:false",
+                            "-p:BaseIntermediateOutputPath="+str(Path(folder)/"obj")+"/",
+                            "-p:RestoreSources="+folder], check=True, timeout=120)
+            subprocess.run(["dotnet", build/"EntryRoutes.dll", args.root.resolve(), candidate],
+                           check=True, timeout=120)
+            with candidate.open(encoding="utf-8", newline="") as stream:
+                rows = list(csv.DictReader(stream))
+            bindings = {(r["form"], r["control"], r["event"], r["handler"]) for r in rows}
+            if len(bindings) != len(report["rows"]):
+                raise ValueError("The regional routes do not cover every root binding")
+            map_settings = [r for r in rows if r["form"] == "MainSimpleMenuForm"
+                            and r["handler"] == "MapSettingButton_Click"]
+            expected = ("MapSettingFE6Form", "MapSettingFE7Form", "MapSettingFE7UForm", "MapSettingForm", "MapSettingForm")
+            if any([r["target"] for r in map_settings if r[game] == "candidate"] != [form]
+                   for game, form in zip(GAMES, expected)):
+                raise ValueError("Regional chapter-settings branches changed; review against the main menu")
+            target = output.with_name("root-routes.csv")
+            if args.check:
+                if target.read_text(encoding="utf-8") != candidate.read_text(encoding="utf-8"):
+                    raise SystemExit("Root menu routes differ from the compiled sources")
+            else:
+                target.write_bytes(candidate.read_bytes())
     print(f"{len(report['rows'])} root bindings; {len(report['cli'])} CLI branches")
     print(counts)

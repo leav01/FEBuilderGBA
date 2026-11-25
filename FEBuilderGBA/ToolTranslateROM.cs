@@ -146,7 +146,7 @@ namespace FEBuilderGBA
             {
                 return;
             }
-            newaddr = U.toPointer(newaddr);
+            newaddr = U.toROMPointer(newaddr);
             newaddr = FETextEncode.ConvertPointerToUnHuffmanPatchPointer(newaddr);
             Program.ROM.write_u32(addr, newaddr, undodata);
         }
@@ -707,7 +707,7 @@ namespace FEBuilderGBA
                                 }
 
                                 pleaseWait.DoEvents("Menu:" + U.To0xHexString(textid));
-                                ExportText(writer, U.toPointer(text_pointer), str, tralnslate_from, tralnslate_to, transDic, isModifiedTextOnly, isOneLiner);
+                                ExportText(writer, U.toROMPointer(text_pointer), str, tralnslate_from, tralnslate_to, transDic, isModifiedTextOnly, isOneLiner);
                             }
                         }
                     }
@@ -731,7 +731,7 @@ namespace FEBuilderGBA
                             }
 
                             pleaseWait.DoEvents("Terrain:" + U.To0xHexString(textid));
-                            ExportText(writer, U.toPointer(text_pointer), str, tralnslate_from, tralnslate_to, transDic, isModifiedTextOnly, isOneLiner);
+                            ExportText(writer, U.toROMPointer(text_pointer), str, tralnslate_from, tralnslate_to, transDic, isModifiedTextOnly, isOneLiner);
                         }
                     }
 
@@ -755,7 +755,7 @@ namespace FEBuilderGBA
                             }
 
                             pleaseWait.DoEvents("SoundRoom:" + U.To0xHexString(textid));
-                            ExportText(writer, U.toPointer(text_pointer), str, tralnslate_from, tralnslate_to, transDic, isModifiedTextOnly, isOneLiner);
+                            ExportText(writer, U.toROMPointer(text_pointer), str, tralnslate_from, tralnslate_to, transDic, isModifiedTextOnly, isOneLiner);
                         }
                     }
                     //その他文字列
@@ -776,7 +776,7 @@ namespace FEBuilderGBA
                             }
 
                             pleaseWait.DoEvents("Other:" + U.To0xHexString(p_str));
-                            ExportText(writer, U.toPointer(text_pointer), str, tralnslate_from, tralnslate_to, transDic, isModifiedTextOnly, isOneLiner);
+                            ExportText(writer, U.toROMPointer(text_pointer), str, tralnslate_from, tralnslate_to, transDic, isModifiedTextOnly, isOneLiner);
                         }
                     }
                 }

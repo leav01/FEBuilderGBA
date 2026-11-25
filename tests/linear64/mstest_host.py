@@ -33,11 +33,22 @@ def main():
         options, log = folder / "arguments.txt", folder / "observed.txt"
         options.write_text("\n".join(args), encoding="utf-8")
         env = dict(os.environ, FEB64_TEST_ARGS=str(options), FEB64_TEST_LOG=str(log))
-        proc = subprocess.run([platform(), library, "/Platform:x86", "/Tests:CheckRom",
-                               "/ResultsDirectory:" + str(folder)], cwd=folder, env=env, capture_output=True)
+        command = [platform(), library, "/Platform:x86", "/Tests:CheckRom", "/ResultsDirectory:" + str(folder)]
+        marker = folder/"observed.txt.passed"
+        for attempt in range(2):
+            marker.unlink(missing_ok=True)
+            log.unlink(missing_ok=True)
+            proc = subprocess.run(command, cwd=Path(args[3]).resolve().parent, env=env, capture_output=True)
+            # Some Windows hosts close their result socket after the STA test has finished.
+            # Repeat an isolated ROM check only if its assertions completed before that failure.
+            transport = b"TestPlatform.CommunicationUtilities.LengthPrefixCommunicationChannel"
+            if (not proc.returncode or not marker.exists() or attempt or args[0] in ("debugger","ram","archive-save")
+                    or transport not in proc.stderr + proc.stdout):
+                break
+            print("Repeating completed test after a Visual Studio result-channel failure.", flush=True)
         if log.exists():
             sys.stdout.buffer.write(log.read_bytes())
-        if proc.returncode or not log.exists():
+        if proc.returncode or not log.exists() or not marker.exists():
             sys.stderr.buffer.write(proc.stdout + proc.stderr)
             return 1
     return 0

@@ -98,7 +98,7 @@ def main():
             finally:
                 for path in (source, saved, f5):
                     path.unlink(missing_ok=True)
-        modes = ["nearfull", "assets", "changes", "ups", "tables", "text", "discard"]
+        modes = ["nearfull", "assets", "readers", "changes", "ups", "tables", "text", "discard"]
         if args.ea:
             modes.append("ea")
             results["ea_sha256"] = sha(args.ea)

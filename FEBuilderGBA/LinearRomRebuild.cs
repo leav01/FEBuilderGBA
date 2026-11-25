@@ -13,16 +13,16 @@ namespace FEBuilderGBA
         const int High = RomAddressSpace.StandardSize;
         const int Limit = RomAddressSpace.LinearSize;
         const string Magic = "FEB-LINEAR64-1\n";
-        // Portrait, text and chapter table lengths in the fingerprinted originals.
+        // Portraits, texts, chapters and battle terrains in each fingerprinted original.
         static readonly Dictionary<string, int[]> Profiles = new Dictionary<string, int[]> {
-            {"e62288883544705b18f1a0753896fdd865a628fb4589135813b16a972a4c1557", new[]{231,3342,45}},
-            {"7ec691a7411864ab51765028156c5b8a3c23a317d23c95fbf07ac201212e25c0", new[]{229,4661,69}},
-            {"f1200d19771b366b6ead15dec0eee4a7785b538d894c069c36f7592321ee799b", new[]{229,4926,67}},
-            {"44fd343625ab9e6b90f63a80758c15066d526e6873fae91474006314a5ead464", new[]{175,3339,79}},
-            {"638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f", new[]{173,3404,79}}
+            {"e62288883544705b18f1a0753896fdd865a628fb4589135813b16a972a4c1557", new[]{231,3342,45,66}},
+            {"7ec691a7411864ab51765028156c5b8a3c23a317d23c95fbf07ac201212e25c0", new[]{229,4661,69,106}},
+            {"f1200d19771b366b6ead15dec0eee4a7785b538d894c069c36f7592321ee799b", new[]{229,4926,67,106}},
+            {"44fd343625ab9e6b90f63a80758c15066d526e6873fae91474006314a5ead464", new[]{175,3339,79,115}},
+            {"638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f", new[]{173,3404,79,115}}
         };
 
-        enum Resource { Palette, Text, Miniportrait, Map }
+        enum Resource { Palette, Text, Miniportrait, Map, BattleTerrain }
         sealed class Block
         {
             internal int Start, Size, Target, Equivalent = -1;
@@ -86,6 +86,13 @@ namespace FEBuilderGBA
 
         static IEnumerable<int> PointerSlots(ROM vanilla, int[] counts, Resource kind)
         {
+            if (kind == Resource.BattleTerrain || kind == Resource.Palette)
+            {
+                int table = (int)vanilla.p32(vanilla.RomInfo.battle_terrain_pointer);
+                int fieldOffset = kind == Resource.BattleTerrain ? 12 : 16;
+                for (int i = 0; i < counts[3]; i++) yield return table + i * 24 + fieldOffset;
+                if (kind == Resource.BattleTerrain) yield break;
+            }
             if (kind == Resource.Map)
             {
                 uint chapter = vanilla.p32(vanilla.RomInfo.map_setting_pointer);
@@ -108,10 +115,10 @@ namespace FEBuilderGBA
 
         // The editor's preview decoder tolerates malformed backreferences. Moving a
         // changed image needs an exact, self-contained stream with a valid layout.
-        static int ImageSize(byte[] data, int start, Resource kind, uint expectedMiniSize)
+        static int ImageSize(byte[] data, int start, Resource kind, uint originalLength)
         {
             uint length = LZ77.getUncompressSize(data, (uint)start);
-            if (length < 3 || (kind == Resource.Miniportrait && length != expectedMiniSize))
+            if (length < 3 || (kind != Resource.Map && length != originalLength))
                 throw Conflict(start, "Invalid decompressed image length.");
             int at = start + 4, produced = 0;
             while (produced < length)
@@ -147,7 +154,7 @@ namespace FEBuilderGBA
             var slots = new HashSet<int>();
             var blocks = new SortedDictionary<int, Block>();
             var palettes = new Dictionary<string,int>();
-            foreach (Resource kind in new[]{Resource.Palette, Resource.Text, Resource.Miniportrait, Resource.Map})
+            foreach (Resource kind in new[]{Resource.Palette, Resource.Text, Resource.Miniportrait, Resource.Map, Resource.BattleTerrain})
             {
                 bool palette = kind == Resource.Palette, text = kind == Resource.Text;
                 foreach (int slot in PointerSlots(vanilla, counts, kind))

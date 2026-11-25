@@ -1,6 +1,6 @@
 {
   "game": "FE8U",
-  "exe_sha256": "5c4660f42dbeabff6ef398d263c4914c5217441c1146630d6a7cc97d4ef1afef",
+  "exe_sha256": "817eab5659b3537e564f842de6f097f3b5cf122aabcf2445f312f7d763692c69",
   "base_sha256": "638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f",
   "cases": [
     {
@@ -66,6 +66,11 @@
       "output": "Two relocations: minimug ARGB 6729CB615D5B575047A4E2273755670FE42730611DAE0EE540B29CC1C39B3127, map 15x10, MIDI 15985 bytes, chapter event 23 instructions"
     },
     {
+      "operation": "readers",
+      "passed": true,
+      "output": "Glyph 41, terrain, battle animation (4 components) and DirectSound WAV matched two relocations. WAV SHA256 485DBF1A984830D5EA4673BB52145568DE706F1FFED186FF3F9C55AAB1D7208D"
+    },
+    {
       "operation": "changes",
       "passed": true,
       "output": "64 MiB expansion requires --allow-linear64: candidate (33554433 bytes)"
@@ -83,12 +88,12 @@
     {
       "operation": "text",
       "passed": true,
-      "output": "Huffman and flagged uncompressed streams resolved through the high text table"
+      "output": "Huffman and flagged uncompressed streams resolved through the high text table\r\n\u30ef\u30fc\u30af\u30e1\u30e2\u30ea\u3092\u89e3\u653e\u3057\u3066\u3044\u307e\u3059\u3002\r\nWrite:0x0201\r\nBulk TXT import/reopen/export preserved text ID 0201 and its high flagged pointer."
     },
     {
       "operation": "discard",
       "passed": true,
-      "output": "Unverified linear 64 MiB patch requires --allow-unknown-linear64-patch: test BIN\r\nunknown-code consent and failed-patch rollback preserved redo and saved state"
+      "output": "Unverified linear 64 MiB patch requires --allow-unknown-linear64-patch: test BIN\r\nThumb B/BL forward and backward limits, high register jump and out-of-range patch rollback verified.\r\nunknown-code consent and failed-patch rollback preserved redo and saved state"
     },
     {
       "operation": "ea",

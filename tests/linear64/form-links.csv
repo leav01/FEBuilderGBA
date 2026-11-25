@@ -999,8 +999,8 @@ PaletteFormRef.cs,239,PaletteChangeColorsForm
 PaletteFormRef.cs,416,ErrorPaletteMissMatchForm
 PaletteFormRef.cs,464,ErrorPaletteMissMatchForm
 PaletteFormRef.cs,785,PaletteClipboardForm
-PatchForm.cs,7997,PatchFormUninstallDialogForm
-PatchForm.cs,8213,PatchFilterExForm
+PatchForm.cs,7998,PatchFormUninstallDialogForm
+PatchForm.cs,8214,PatchFilterExForm
 PatchMainFilter.cs,47,PatchForm
 PointerToolCopyToForm.cs,59,HexEditorForm
 PointerToolForm.cs,787,PointerToolCopyToForm

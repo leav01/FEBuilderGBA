@@ -1931,7 +1931,7 @@ namespace FEBuilderGBA
             U.append_u16(asm, mov);
 
             //飛ばすルーチン
-            U.append_u32(asm, U.toPointer(add_routine_addr));
+            U.append_u32(asm, U.toROMPointer(add_routine_addr));
 
             return asm.ToArray();
         }
@@ -1994,17 +1994,8 @@ namespace FEBuilderGBA
         public static byte[] MakeBJump(uint inject_addr, uint add_routine_addr)
         {
             byte[] asm = new byte[2];
-            int im = (((int)add_routine_addr) - ((int)(inject_addr + 4))) / 2;
-            uint imm;
-            if (im < 0)
-            {
-                imm = (uint)im & 0x7FF; //マイナスビット分1ビット増えます.
-            }
-            else
-            {
-                imm = (uint)im & 0x3FF;
-            }
-            U.write_u16(asm, 0, (uint)imm | (0x1C << 11) );
+            int delta = BranchDisplacement(inject_addr, add_routine_addr, 2048, "B");
+            U.write_u16(asm, 0, 0xE000u | (uint)((delta >> 1) & 0x7FF));
             return asm;
         }
         public static uint ProgramAddrToPlain(uint addr)
@@ -2030,25 +2021,20 @@ namespace FEBuilderGBA
         {
             byte[] asm = new byte[4];
 
-            int a = ((int)add_routine_addr) - ((int)inject_addr + 4);
-            int im =  (a >> 12);
-            int im2 = (a >> 1 );
-
-            if (a < 0)
-            {
-                im = im & 0x7FF; //マイナスビット分1ビット増えます.
-            }
-            else
-            {
-                im = im & 0x3FF;
-            }
-
-            int b = (im         )  | (0x1E << 11);
-            int c = (im2 & 0xFFF) | (0x1F << 11);
-            U.write_u16(asm, 0, (uint)(b) );
-            U.write_u16(asm, 2, (uint)(c));
+            int delta = BranchDisplacement(inject_addr, add_routine_addr, 0x400000, "BL");
+            U.write_u16(asm, 0, 0xF000u | (uint)((delta >> 12) & 0x7FF));
+            U.write_u16(asm, 2, 0xF800u | (uint)((delta >> 1) & 0x7FF));
 
             return asm;
+        }
+
+        static int BranchDisplacement(uint from, uint target, int reach, string instruction)
+        {
+            // A Thumb symbol may carry bit zero. The branch itself addresses a halfword.
+            long delta = (long)(target & ~1u) - ((long)from + 4);
+            if ((from & 1) != 0 || delta < -reach || delta > reach - 2)
+                throw new ArgumentOutOfRangeException("target", R._("Thumb {0} cannot reach 0x{1:X8} from 0x{2:X8}.", instruction, target, from));
+            return (int)delta;
         }
 
 #if DEBUG

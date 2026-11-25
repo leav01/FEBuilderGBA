@@ -220,6 +220,37 @@ internal static class RomChecks
         Check(ReadText(rom, id, out size) == original, "reopened high compressed text");
         Check(ReadText(rom, id + 1, out size).Contains("FEB"), "reopened high uncompressed text");
         Console.WriteLine("Huffman and flagged uncompressed streams resolved through the high text table");
+        Type program = typeof(ROM).Assembly.GetType("FEBuilderGBA.Program");
+        SetProgram("BaseDirectory", Environment.CurrentDirectory);
+        foreach (string key in new[]{"Config","UpdateWatcher"})
+            SetProgram(key,Activator.CreateInstance(program.GetProperty(key).PropertyType));
+        SetProgram("ArgsDic",new Dictionary<string,string>());
+        SetProgram("IsCommandLine",true);
+        program.GetMethod("InitSystem", BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,new object[]{""});
+        // The importer can recycle this single known high string. A truncated pointer
+        // would look like EWRAM on reopening and lose the uncompressed-text flag.
+        rom.write_fill(highStream + 0x10000, 48, 65);
+        rom.write_u8(highStream + 0x10000 + 48, 0);
+        string import = Path.ChangeExtension(save, ".input.txt"), export = Path.ChangeExtension(save, ".export.txt");
+        File.WriteAllText(import, "[201]\r\nFEB\r\n");
+        new ToolTranslateROM().ImportAllText(null, import, false, Begin(new Undo()));
+        Check(rom.u32(highTable + (id+1)*4) == 0x88000000u + highStream + 0x10000,
+              "bulk import retains the high address and bit31");
+        rom.Save(save,false);
+        rom=Open(save);
+        Check(ReadText(rom, id+1, out size).Contains("FEB"), "reopen bulk import");
+        string text;
+        TextWriter previous=Console.Out;
+        try
+        {
+            Console.SetOut(TextWriter.Null);
+            new ToolTranslateROM().ExportallText(null,export,"","","","",false,false);
+            text=File.ReadAllText(export);
+        }
+        finally { Console.SetOut(previous); }
+        Check(System.Text.RegularExpressions.Regex.IsMatch(text, @"\[0*201\]\r?\nFEB(?:\r?\n|$)"),
+              "bulk export emits the changed high text under its own ID");
+        Console.WriteLine("Bulk TXT import/reopen/export preserved text ID 0201 and its high flagged pointer.");
     }
 
     static void SetProgram(string name, object value)
@@ -344,6 +375,96 @@ internal static class RomChecks
             face,expectedMap[0],expectedMap[1],expectedMidi.Length,originalCommands.Count);
     }
 
+    static void AdditionalReaders(string path, string save)
+    {
+        ROM rom = Open(path);
+        Type program = typeof(ROM).Assembly.GetType("FEBuilderGBA.Program");
+        SetProgram("BaseDirectory", Environment.CurrentDirectory);
+        foreach (string key in new[]{"Config","UpdateWatcher"})
+            SetProgram(key,Activator.CreateInstance(program.GetProperty(key).PropertyType));
+        SetProgram("ArgsDic",new Dictionary<string,string>());
+        SetProgram("IsCommandLine",true);
+        program.GetMethod("InitSystem", BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,new object[]{""});
+        var encoding=PatchUtil.SearchPriorityCode();
+        uint character=U.ConvertMojiCharToUnitFast(rom.RomInfo.is_multibyte ? "あ" : "A",encoding);
+        uint fontSlot;
+        uint glyph=FontForm.FindFontData(FontForm.GetFontPointer(false),character,out fontSlot,encoding);
+        Check(glyph!=U.NOT_FOUND && rom.p32(fontSlot)==glyph,"dialogue font pointer");
+        uint terrain=rom.p32(rom.RomInfo.battle_terrain_pointer)+24;
+        uint animation=rom.p32(rom.RomInfo.image_battle_animelist_pointer);
+        uint sampleSlot=U.NOT_FOUND;
+        for (uint song=1; song<8 && sampleSlot==U.NOT_FOUND; song++)
+        {
+            uint header=rom.p32(SongTableForm.GetSongAddr(song));
+            uint bank=rom.p32(header+4);
+            for (uint id=0; id<64; id++)
+            {
+                uint record=bank+12*id;
+                if (rom.u8(record)!=0 || !U.isSafetyPointer(rom.u32(record+4))) continue;
+                uint s=rom.p32(record+4);
+                if (!U.isSafetyLength(s,16) || SongUtil.IsDirectSoundWaveCompressedDPCM(s)) continue;
+                uint size=SongUtil.GetDirectSoundWaveDataLength(s);
+                if (size>64 && size<0x10000 && U.isSafetyLength(s+16,size)) { sampleSlot=record+4; break; }
+            }
+        }
+        Check(sampleSlot!=U.NOT_FOUND,"original DirectSound sample");
+        MethodInfo lz=typeof(ROM).Assembly.GetType("FEBuilderGBA.LZ77").GetMethod("getCompressedSize");
+        var slots=new List<uint>{fontSlot,terrain+12,terrain+16,sampleSlot};
+        var sizes=new List<uint>{72,(uint)lz.Invoke(null,new object[]{rom.Data,rom.p32(terrain+12)}),32,
+                                 16+SongUtil.GetDirectSoundWaveDataLength(rom.p32(sampleSlot))};
+        foreach (uint field in new uint[]{16,20,24,28})
+        {
+            uint size=(uint)lz.Invoke(null,new object[]{rom.Data,rom.p32(animation+field)});
+            if (size!=0) { slots.Add(animation+field); sizes.Add(size); }
+        }
+        Check(slots.Count==8,"frame, left and right OAM, and palette are present");
+        string glyphHash="", terrainHash="", animationHash="", wavHash="";
+        for(int pass=0; pass<=2; pass++)
+        {
+            if (pass>0)
+            {
+                var payloads=new List<byte[]>();
+                var oldAddresses=new List<uint>();
+                for(int i=0; i<slots.Count;i++)
+                {
+                    Check(sizes[i]>0 && sizes[i]<0x20000,"bounded asset size");
+                    oldAddresses.Add(rom.p32(slots[i]));
+                    payloads.Add(rom.getBinaryData(oldAddresses[i],sizes[i]));
+                }
+                for(int i=0;i<slots.Count;i++)
+                {
+                    uint target=(pass==1 ? 0x02020000u : 0x02520000u)+(uint)i*0x20000;
+                    rom.write_range(target,payloads[i]);
+                    rom.write_p32(slots[i],target);
+                }
+                foreach (int i in new[]{0,1,2,3})
+                    rom.write_fill(oldAddresses[i]+(i==0?8u:i==3?16u:0u),8,0xa6);
+                for (int i=4;i<slots.Count;i++) rom.write_u32(oldAddresses[i],0);
+                rom.Save(save,false);
+                rom=Open(save);
+                uint actual=FontForm.FindFontData(FontForm.GetFontPointer(false),character,out fontSlot,encoding);
+                Check(actual==rom.p32(slots[0]) && actual>=0x02000000,"high glyph lookup");
+                for (int i=0;i<slots.Count;i++)
+                    Check(rom.p32(slots[i])==(pass==1?0x02020000u:0x02520000u)+(uint)i*0x20000,"second pointer lookup");
+            }
+            int width;
+            using (Bitmap font=FontForm.DrawFont(character,false,out width,encoding))
+            using (Bitmap ground=ImageBattleTerrainForm.Draw(2))
+            using (Bitmap frame=ImageBattleAnimeForm.DrawBattleAnime(1))
+            using (var hash=SHA256.Create())
+            {
+                Check(font!=null && width>0,"real glyph width");
+                byte[] wav=SongUtil.byteToWav(rom.Data,rom.p32(sampleSlot));
+                Check(wav.Length>44 && System.Text.Encoding.ASCII.GetString(wav,0,4)=="RIFF","native WAV export");
+                string f=PixelHash(font), t=PixelHash(ground), a=PixelHash(frame), s=BitConverter.ToString(hash.ComputeHash(wav));
+                if(pass==0) { glyphHash=f; terrainHash=t; animationHash=a; wavHash=s; }
+                Check(f==glyphHash && t==terrainHash && a==animationHash && s==wavHash,"render/export after relocation");
+            }
+        }
+        Console.WriteLine("Glyph {0:X}, terrain, battle animation ({1} components) and DirectSound WAV matched two relocations. WAV SHA256 {2}",
+            character,slots.Count-4,wavHash.Replace("-",""));
+    }
+
     static void Changes(string path, string save)
     {
         ROM rom = Open(path);
@@ -451,6 +572,40 @@ internal static class RomChecks
         Console.WriteLine("External EA wrote 37 bytes at 0x0A012004; undo, syntax errors and launch failure verified");
     }
 
+    static void ThumbBranches()
+    {
+        const uint from = 0x02000000;
+        foreach (bool link in new[] { false, true })
+        {
+            int reach = link ? 0x400000 : 2048;
+            foreach (int distance in new[] { -reach - 2, -reach, -2, 0, reach - 2, reach })
+            {
+                uint target = (uint)((int)from + 4 + distance);
+                bool fits = distance >= -reach && distance <= reach - 2;
+                byte[] code;
+                try
+                {
+                    code = link ? DisassemblerTrumb.MakeBLJump(from, target | 1)
+                                : DisassemblerTrumb.MakeBJump(from, target | 1);
+                    Check(fits, "out-of-range Thumb instruction accepted");
+                }
+                catch (ArgumentOutOfRangeException) { if (fits) throw; continue; }
+                int first = BitConverter.ToUInt16(code, 0);
+                int encoded = first & 2047;
+                if (link)
+                {
+                    int last = BitConverter.ToUInt16(code, 2);
+                    Check((first >> 11) == 30 && (last >> 11) == 31, "BL opcodes");
+                    encoded = (encoded << 11) | (last & 2047);
+                }
+                else Check((first >> 11) == 28, "B opcode");
+                int bits = link ? 22 : 11;
+                int signed = (encoded << (32 - bits)) >> (32 - bits);
+                Check(from + 4 + 2 * signed == target, "decoded Thumb destination");
+            }
+        }
+    }
+
     static void DiscardPatch(string path)
     {
         ROM rom = Open(path);
@@ -519,7 +674,32 @@ internal static class RomChecks
                 undo.Rollback(change);
             }
             Check(rom.u32(0x02000010) == 0, "partially installed BIN discarded");
+            ThumbBranches();
+            descriptor.Param.Clear();
+            descriptor.Param.Add("JUMP:0x0A000040:$r3", "0x0A001000");
+            descriptor.Param.Add("JUMP:0x0A000050:$B", "0x0A000054");
+            change = Begin(undo);
+            install.Invoke(form, new object[] { descriptor, new string[] { "JUMP" }, change });
+            Check(rom.u16(0x02000040) == 0x4b00 && rom.u16(0x02000042) == 0x469f
+                  && rom.u32(0x02000044) == 0x0a001000 && rom.u16(0x02000050) == 0xe000,
+                  "register jump literal and short branch through BIN installer");
+            descriptor.Param.Clear();
+            descriptor.Param.Add("JUMP:0x0A000060:$BL", "0x08010000");
+            try
+            {
+                install.Invoke(form, new object[] { descriptor, new string[] { "JUMP" }, change });
+                throw new Exception("distant BL installed");
+            }
+            catch (TargetInvocationException e)
+            {
+                Check(e.InnerException is PatchForm.PatchException && e.InnerException.Message.Contains("BL"),
+                      "out-of-range BL reports patch error");
+            }
+            undo.Rollback(change);
+            Check(rom.u32(0x02000040) == 0 && rom.u32(0x02000044) == 0
+                  && rom.u32(0x02000050) == 0 && rom.u32(0x02000060) == 0, "branch group rollback");
         }
+        Console.WriteLine("Thumb B/BL forward and backward limits, high register jump and out-of-range patch rollback verified.");
         Console.WriteLine("unknown-code consent and failed-patch rollback preserved redo and saved state");
     }
 
@@ -534,6 +714,7 @@ internal static class RomChecks
         {
             if (args[0] == "debugger" || args[0] == "ram") LaunchEmulator(args);
             else if (args[0] == "archive-save") ArchiveSave(args[1], args[2]);
+            else if (args[0] == "menus") MenuEditors(args[1], args[2]);
             else if (args[0] == "portrait") Portrait(args[1], args[2]);
             else if (args[0] == "changes") Changes(args[1], args[2]);
             else if (args[0] == "ups") Ups(args[1], args[2]);
@@ -541,12 +722,72 @@ internal static class RomChecks
             else if (args[0] == "text") TextBank(args[1], args[2]);
             else if (args[0] == "nearfull") NearFull(args[1], args[2]);
             else if (args[0] == "assets") Assets(args[1], args[2]);
+            else if (args[0] == "readers") AdditionalReaders(args[1],args[2]);
             else if (args[0] == "ea") ExternalAssembler(args[1], args[2], args[4]);
             else if (args[0] == "discard") DiscardPatch(args[1]);
             else Boundary(args[1], args[2]);
             return 0;
         }
         catch (Exception e) { Console.Error.WriteLine(e); return 1; }
+    }
+
+    static void MenuEditors(string path, string output)
+    {
+        Type program = typeof(ROM).Assembly.GetType("FEBuilderGBA.Program");
+        SetProgram("BaseDirectory", Environment.CurrentDirectory);
+        foreach (string name in new[]{"Config","UpdateWatcher"})
+            SetProgram(name, Activator.CreateInstance(program.GetProperty(name).PropertyType));
+        SetProgram("ArgsDic", new Dictionary<string,string>());
+        SetProgram("IsCommandLine", true);
+        ((Dictionary<string,string>)program.GetProperty("Config").GetValue(null,null))["Last_Rom_Filename"] = path;
+        Check(MainFormUtil.Open(null, path, false, ""), "open menu fixture");
+        ROM rom = (ROM)program.GetProperty("ROM").GetValue(null,null);
+        int version = (int)rom.RomInfo.version;
+        string region = rom.RomInfo.is_multibyte ? "J" : "U";
+        string[] controls = {"UnitButton","ClassButton","ItemButton","SongTableButton","MapSettingButton"};
+        string[] forms = {version == 6 ? "UnitFE6Form" : version == 7 ? "UnitFE7Form" : "UnitForm",
+            version == 6 ? "ClassFE6Form" : "ClassForm", version == 6 ? "ItemFE6Form" : "ItemForm",
+            "SongTableForm", version == 6 ? "MapSettingFE6Form" : version == 8 ? "MapSettingForm" :
+            region == "U" ? "MapSettingFE7UForm" : "MapSettingFE7Form"};
+        uint[] roots = {rom.RomInfo.unit_pointer, rom.RomInfo.class_pointer, rom.RomInfo.item_pointer,
+                        SongTableForm.GetSoundTablePointer(), rom.RomInfo.map_setting_pointer};
+        if (rom.IsLinear64)
+        {
+            for (int i=0; i<roots.Length; i++)
+            {
+                uint target = 0x03020000u + (uint)i*0x20000;
+                rom.write_range(target, rom.getBinaryData(rom.p32(roots[i]), 0x10000));
+                rom.write_p32(roots[i],target);
+            }
+            InputFormRef.ClearCacheDataCount();
+        }
+        var rows = new List<string>();
+        using (var menu = new MainSimpleMenuForm())
+        {
+            menu.Show();
+            System.Windows.Forms.Application.DoEvents();
+            for (int i=0; i<controls.Length; i++)
+            {
+                var button = (System.Windows.Forms.Button)menu.Controls.Find(controls[i], true)[0];
+                Check(button.Visible && button.Enabled, controls[i]+" enabled");
+                button.PerformClick();
+                System.Windows.Forms.Application.DoEvents();
+                var child = System.Windows.Forms.Application.OpenForms[forms[i]];
+                Check(child!=null && child.Visible && child.GetType().Name==forms[i], controls[i]+" opened "+forms[i]);
+                var list = (System.Windows.Forms.ListBox)child.Controls.Find("AddressList",true)[0];
+                Check(list.Items.Count>2, forms[i]+" has selectable records");
+                list.SelectedIndex=2;
+                System.Windows.Forms.Application.DoEvents();
+                var table=(InputFormRef)child.GetType().GetField("InputFormRef").GetValue(child);
+                uint expected=rom.p32(roots[i]);
+                if (forms[i]=="UnitFE6Form") expected+=rom.RomInfo.unit_datasize; // FE6 hides character zero
+                Check(table.BaseAddress==expected && list.SelectedIndex==2,forms[i]+" displayed table root and selection");
+                rows.Add(String.Join("\t", new[]{controls[i],forms[i],table.BaseAddress.ToString("X8"),
+                    table.IDToAddr(2).ToString("X8"),list.Items.Count.ToString()}));
+                child.Close();
+            }
+        }
+        File.WriteAllLines(output, rows.ToArray());
     }
 
     static void ArchiveSave(string archive, string output)

@@ -49,6 +49,7 @@ def main():
             check("baseline", code + "-candidate-lint", args.exe, "--rom", rom)
             archive = ["--sevenzip", args.sevenzip] if args.sevenzip else []
             check("gui_checks", "gui-" + code, args.exe, "--rom", rom, "--extended", *archive)
+            check("menu_checks", "menus-" + code, args.exe, "--rom", rom)
             if args.sevenzip:
                 check("archive_checks", "archive-" + code, args.exe, "--rom", rom, *archive)
             check("cli_checks", code + "-extended-cli", args.exe, "--project", rom)
@@ -77,7 +78,7 @@ def main():
                 check("debug_checks", "debug-" + game.lower(), args.exe, "--rom", rom, *opts)
                 check("debug_checks", "ram-" + game.lower(), args.exe, "--ram", "--rom", rom, *opts)
 
-        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
             jobs = [pool.submit(inspect_feb), pool.submit(inspect_mgba)]
             if args.baseline_exe:
                 jobs.append(pool.submit(inspect_baseline))

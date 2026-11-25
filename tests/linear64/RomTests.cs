@@ -37,5 +37,6 @@ public class RomTests
         thread.Start();
         thread.Join();
         if (failure != null) throw failure;
+        File.WriteAllText(log + ".passed", "passed");
     }
 }

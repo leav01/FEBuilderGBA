@@ -1,0 +1,88 @@
+{
+  "game": "FE6J",
+  "exe_sha256": "817eab5659b3537e564f842de6f097f3b5cf122aabcf2445f312f7d763692c69",
+  "original_sha256": "e62288883544705b18f1a0753896fdd865a628fb4589135813b16a972a4c1557",
+  "cases": [
+    {
+      "input_bytes": 8388608,
+      "routes": [
+        {
+          "control": "UnitButton",
+          "form": "UnitFE6Form",
+          "table_offset": "006076D0",
+          "selected_offset": "00607730",
+          "count": 226
+        },
+        {
+          "control": "ClassButton",
+          "form": "ClassFE6Form",
+          "table_offset": "0060A0E8",
+          "selected_offset": "0060A178",
+          "count": 76
+        },
+        {
+          "control": "ItemButton",
+          "form": "ItemFE6Form",
+          "table_offset": "0060B648",
+          "selected_offset": "0060B688",
+          "count": 128
+        },
+        {
+          "control": "SongTableButton",
+          "form": "SongTableForm",
+          "table_offset": "003994D8",
+          "selected_offset": "003994E8",
+          "count": 621
+        },
+        {
+          "control": "MapSettingButton",
+          "form": "MapSettingFE6Form",
+          "table_offset": "006637A4",
+          "selected_offset": "0066382C",
+          "count": 45
+        }
+      ]
+    },
+    {
+      "input_bytes": 67108864,
+      "routes": [
+        {
+          "control": "UnitButton",
+          "form": "UnitFE6Form",
+          "table_offset": "03020030",
+          "selected_offset": "03020090",
+          "count": 226
+        },
+        {
+          "control": "ClassButton",
+          "form": "ClassFE6Form",
+          "table_offset": "03040000",
+          "selected_offset": "03040090",
+          "count": 76
+        },
+        {
+          "control": "ItemButton",
+          "form": "ItemFE6Form",
+          "table_offset": "03060000",
+          "selected_offset": "03060040",
+          "count": 128
+        },
+        {
+          "control": "SongTableButton",
+          "form": "SongTableForm",
+          "table_offset": "03080000",
+          "selected_offset": "03080010",
+          "count": 621
+        },
+        {
+          "control": "MapSettingButton",
+          "form": "MapSettingFE6Form",
+          "table_offset": "030A0000",
+          "selected_offset": "030A0088",
+          "count": 45
+        }
+      ]
+    }
+  ],
+  "passed": true
+}
