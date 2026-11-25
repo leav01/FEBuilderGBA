@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "exe_sha256": "203b6740714287af2cb3d9c30c22963f08661f6ac44efb2f56cbd0beeb5536f6",
+  "mgba_sha256": "148743efa1f9f0cab1185159a19e4efb3b0904ee256b57aad7b11f25808ee3b2",
+  "original_sha256": "648674e077c66428c69e0b3d7547d2a3294b7c5676b938e4505e42c0555ad5c9",
+  "item_keys": 7005,
+  "dialogue_keys": 7009,
+  "physical_records": 14014,
+  "stages": {
+    "original": {
+      "rom_sha256": "648674e077c66428c69e0b3d7547d2a3294b7c5676b938e4505e42c0555ad5c9",
+      "size": 18739392,
+      "first_glyph": "0x8589c9c",
+      "last_glyph": "0x9100abc",
+      "head_pointers": 512,
+      "checked_editor_keys": 14014,
+      "matching_game_frames": 44,
+      "ewram": "0202A6AC"
+    },
+    "first": {
+      "rom_sha256": "88569540cde02880498f2cfde9039f72ea86c7a5ce0cc1b4c4281fe7d9c0484e",
+      "size": 67108864,
+      "first_glyph": "0xa140000",
+      "last_glyph": "0xa236528",
+      "head_pointers": 512,
+      "checked_editor_keys": 14014,
+      "matching_game_frames": 44,
+      "ewram": "0202A6AC"
+    },
+    "second": {
+      "rom_sha256": "41f7e48562ce8457f62c249ef896e4aa63c8d554501c82920ee252157f5f0e47",
+      "size": 67108864,
+      "first_glyph": "0xb140000",
+      "last_glyph": "0xb236528",
+      "head_pointers": 512,
+      "checked_editor_keys": 14014,
+      "matching_game_frames": 44,
+      "ewram": "0202A6AC"
+    }
+  }
+}

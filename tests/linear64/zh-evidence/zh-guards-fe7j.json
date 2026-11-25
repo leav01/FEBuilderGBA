@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "exe_sha256": "203b6740714287af2cb3d9c30c22963f08661f6ac44efb2f56cbd0beeb5536f6",
+  "original_sha256": "828b8bb1bff54a66b89cb1e43901d88bb783a4da6e543ac31aa6edc17e162d25",
+  "linear": false,
+  "item": false,
+  "game": "FE7J",
+  "checked": [
+    "final-pair",
+    "partial-pixel",
+    "invalid-index",
+    "truncated-pair",
+    "invalid-root",
+    "unknown-selector",
+    "reentrant-refresh"
+  ]
+}

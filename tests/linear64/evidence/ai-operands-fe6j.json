@@ -1,5 +1,5 @@
 {
-  "exe_sha256": "41b648da1ac587d2bfd9f0ad9f5a2769d4a401e3cd349f904a990b0309e016b8",
+  "exe_sha256": "203b6740714287af2cb3d9c30c22963f08661f6ac44efb2f56cbd0beeb5536f6",
   "passed": true,
   "output": "High operand child round-trips, entire script saved/reopened: AIUnitsForm, AITilesForm",
   "game": "FE6J",

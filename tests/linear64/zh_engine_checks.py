@@ -54,6 +54,7 @@ def check(args, work, result):
         raise ValueError("The selected text or native literal differs")
     # Copy every slot addressable through the supplied code table, including its gaps.
     size=(max(slot(k) for k in rows)+1)*84
+    first=0x02140000
     high=0x03140000
     template=work/"template.gba"
     with template.open("w+b") as f:
@@ -63,18 +64,21 @@ def check(args, work, result):
             write_native_event(f,game,dialogue_event(game,text_id))
     cases={}
     result.update(game=game,original_sha256=digest,table_sha256=sha(tbl),literal=hex(BUS+literal),
-                  original_bank=hex(BUS+bank),high_bank=hex(BUS+high),copied_bytes=size,text_id=hex(text_id),
+                  original_bank=hex(BUS+bank),first_high_bank=hex(BUS+first),high_bank=hex(BUS+high),copied_bytes=size,text_id=hex(text_id),
                   character=rows[code],encoded=hex(code),pair_offset=hex(84*slot(code)),cases=cases,
                   scene="new game, world map prologue" if game=="FE6J" else "original dialogue event")
-    for name in ("original","high","low-edit-first","edit-first","edit-second"):
+    for name in ("original","first-high","high","low-edit-first","edit-first","edit-second"):
         rom=work/(name+".gba")
         shutil.copyfile(template,rom)
         if name!="original":
             with rom.open("r+b") as f:
-                active = bank if name == "low-edit-first" else high
-                if active == high:
-                    f.seek(high); f.write(base[bank:bank+size])
-                    f.seek(literal); f.write(struct.pack("<I",BUS+high))
+                active = bank
+                if name != "low-edit-first":
+                    for target in ([first] if name=="first-high" else [first,high]):
+                        f.seek(active); contents=f.read(size)
+                        f.seek(target); f.write(contents)
+                        f.seek(literal); f.write(struct.pack("<I",BUS+target))
+                        active=target
                 if "edit-" in name:
                     loc=active+84*slot(code)+(44 if name=="edit-second" else 0)+4
                     f.seek(loc)
@@ -85,7 +89,8 @@ def check(args, work, result):
         if int(obs["ewram"],16)==0: raise ValueError("Dialogue missing in "+name)
         cases[name]=obs
     original=cases["original"]["samples"]
-    if original!=cases["high"]["samples"]: raise ValueError("Unedited high bank changed native output")
+    if original!=cases["first-high"]["samples"] or original!=cases["high"]["samples"]:
+        raise ValueError("Unedited high bank changed native output")
     changed={name:[f for f in original if min(original[f][0],cases[name]["samples"][f][0])>=3
                    and original[f]!=cases[name]["samples"][f]] for name in ("edit-first","edit-second")}
     result["changed_frames"]=changed

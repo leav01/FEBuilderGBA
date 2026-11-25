@@ -1012,6 +1012,9 @@ internal static partial class RomChecks
             else if (args[0]=="icon-png") ImportExportIcon(args[1],args[2]);
             else if (args[0]=="graphics-dump") GraphicsDump(args[1],args[2]);
             else if (args[0]=="zh-glyph-png") ChineseGlyph(args[1],args[2]);
+            else if (args[0]=="utf8-project-glyph") Utf8ProjectGlyph(args[1],args[2]);
+            else if (args[0]=="utf8-font-chains") CheckUtf8FontChains(args[1],args[2]);
+            else if (args[0]=="zh-font-boundaries") ChineseFontBoundaries(args[1],args[2]);
             else if (args[0]=="event-flow") EventFlow(args[1],args[2]);
             else if (args[0] == "save-fixture") SaveFixture(args[1],args[2]);
             else Boundary(args[1], args[2]);

@@ -10,6 +10,122 @@ using FEBuilderGBA;
 
 internal static partial class RomChecks
 {
+    static void ChineseFontBoundaries(string path,string result)
+    {
+        ROM rom=OpenMenuProject(path);
+        Type program=typeof(ROM).Assembly.GetType("FEBuilderGBA.Program");
+        ((Dictionary<string,string>)program.GetProperty("Config").GetValue(null,null))["func_textencoding"]="4";
+        OptionForm.ClearCache();
+        SetProgram("SystemTextEncoder",new SystemTextEncoder(OptionForm.textencoding_enum.ZH_TBL,rom));
+        uint literal=rom.RomInfo.version==6 ? 0x5714u : rom.RomInfo.version==7 ? 0x52f0u : 0x3c34u;
+        uint previous=rom.u32(literal);
+        uint last=(uint)rom.Data.Length-84;
+        Check(FontZHForm.GetFontPointer(false,rom)==previous-0x08000000,"recognized native selector");
+        rom.write_u32(literal,0x08000000+last);
+        foreach(bool item in new[]{false,true})
+        {
+            uint address=last+(item ? 44u:0u);
+            rom.write_range(address,new byte[]{3,3,5,0,0,0,3});
+            int width;
+            using(Bitmap glyph=FontZHForm.DrawFont(0x8081,item,out width))
+            {
+                Check(width==5 && glyph.Width==3 && glyph.Height==3 &&
+                      glyph.GetPixel(2,2).ToArgb()==glyph.Palette.Entries[3].ToArgb(),"partial final byte drawn");
+                var imageUtil=typeof(ROM).Assembly.GetType("FEBuilderGBA.ImageUtil");
+                var packed=(byte[])imageUtil.GetMethod("Image4ToByteZH").Invoke(null,new object[]{glyph,3});
+                Check(packed.Length==3 && packed[2]==3,"nine pixels encoded continuously");
+            }
+            foreach(uint c in new uint[]{0x8080,0x7f81,0x8181,0x8099})
+                Check(FontZHForm.DrawFont(c,item,out width)==null,"unrepresentable or out of range glyph");
+        }
+        foreach(uint invalid in new[]{0x08000000+last+4,0x02000000u,0x0c000000u})
+        {
+            rom.write_u32(literal,invalid);
+            Check(FontZHForm.GetFontPointer(false,rom)==U.NOT_FOUND,"invalid pair root");
+        }
+        rom.write_u32(literal,previous);
+        uint opcode=rom.u8(literal-16);
+        rom.write_u8(literal-16,opcode^1);
+        Check(FontZHForm.GetFontPointer(false,rom)==U.NOT_FOUND,"unknown native font selector");
+        rom.write_u8(literal-16,opcode);
+        using(var window=(FontZHForm)InputFormRef.JumpFormLow<FontZHForm>())
+        {
+            window.Show();
+            Application.DoEvents();
+            bool repainted=false;
+            PaintEventHandler repaint=null;
+            repaint=delegate
+            {
+                window.Paint-=repaint;
+                using (Form transient=InputFormRef.JumpFormLow<Form>())
+                {
+                    transient.Show();
+                    transient.Close();
+                }
+                repainted=true;
+            };
+            window.Paint+=repaint;
+            InputFormRef.InvalidateALLForms();
+            Check(repainted,"a registered form opened and closed during refresh");
+            window.Close();
+        }
+        RomTests.StopMenuWorker(typeof(ROM).Assembly);
+        File.WriteAllText(result,"final-pair partial-pixel invalid-index truncated-pair invalid-root unknown-selector reentrant-refresh");
+    }
+
+    static void CheckUtf8FontChains(string source,string manifest)
+    {
+        ROM rom=OpenMenuProject(source);
+        var encoding=PatchUtil.SearchPriorityCode(rom);
+        Check(encoding==PatchUtil.PRIORITY_CODE.UTF8,"UTF-8 font chain profile");
+        foreach(string line in File.ReadLines(manifest))
+        {
+            string[] columns=line.Split(' ');
+            uint table=FontForm.GetFontPointer(columns[0]=="item",rom);
+            uint key=Convert.ToUInt32(columns[1],16);
+            uint expected=Convert.ToUInt32(columns[2],16);
+            uint prev;
+            uint actual=FontForm.FindFontData(table,key,out prev,rom,encoding);
+            Check(actual==expected && rom.p32(prev)==expected,"UTF-8 glyph and referencing slot "+line);
+        }
+    }
+
+    static void Utf8ProjectGlyph(string source,string output)
+    {
+        ROM rom=OpenMenuProject(source);
+        var encoding=PatchUtil.SearchPriorityCode(rom);
+        Check(encoding==PatchUtil.PRIORITY_CODE.UTF8,"FEB identified the UTF-8 renderer");
+        string[] spec=File.ReadAllLines(output+".spec");
+        using (Form menu=DetailedMenu((int)rom.RomInfo.version))
+        {
+            menu.Show();
+            ((Button)menu.Controls.Find("FontButton",true)[0]).PerformClick();
+            Application.DoEvents();
+            using (var editor=(FontForm)Application.OpenForms["FontForm"])
+            {
+                Check(editor!=null && editor.Visible,"regional main menu opened UTF-8 font editor");
+                editor.Controls.Find("SearchChar",true)[0].Text=spec[3];
+                for (int bank=0;bank<2;bank++)
+                {
+                    ((ComboBox)editor.Controls.Find("FontType",true)[0]).SelectedIndex=bank;
+                    ((Button)editor.Controls.Find("SearchButton",true)[0]).PerformClick();
+                    uint expected=Convert.ToUInt32(spec[bank],16);
+                    Check(((NumericUpDown)editor.Controls.Find("Address",true)[0]).Value==expected,"selected UTF-8 address");
+                    var width=(NumericUpDown)editor.Controls.Find("FontWidth",true)[0];
+                    Check(width.Value==rom.u8(expected-0x08000000+5),"selected UTF-8 width");
+                    if (bank==1 && spec[2]=="write")
+                    {
+                        width.Value+=3;
+                        ((Button)editor.Controls.Find("WriteButton",true)[0]).PerformClick();
+                    }
+                }
+                rom.Save(output,false);
+                editor.Close();
+            }
+            RomTests.StopMenuWorker(typeof(ROM).Assembly);
+        }
+    }
+
     static void ChineseGlyph(string source, string output)
     {
         ROM rom = OpenMenuProject(source);

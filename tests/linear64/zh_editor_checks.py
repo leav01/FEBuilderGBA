@@ -10,7 +10,7 @@ from debug_checks import write_native_event
 from dialogue_checks import dialogue_event, observe, read_text
 from graphics_dump_checks import run_file_dialog
 from rebuild_checks import BUS, TABLES, word
-from run_checks import build_library, sha, test_directory
+from run_checks import build_library, run_case, sha, test_directory
 from zh_engine_checks import PROFILES, scene, slot
 
 
@@ -23,6 +23,17 @@ def check(args,work,result):
     original=args.rom.read_bytes()
     staged=work/"input.gba"
     shutil.copyfile(args.rom,staged)
+    runner=args.runner or work/"Zh.dll"
+    if not args.runner: build_library(runner,args.exe)
+    if args.boundaries:
+        with staged.open("r+b") as f: f.truncate(64<<20)
+        saved_hash=sha(staged)
+        log=work/"guards.txt"
+        p=run_case(runner,"zh-font-boundaries",staged,log,args.exe)
+        if p.returncode: raise ValueError((p.stdout+p.stderr).decode(errors="replace")[-1800:])
+        guards=log.read_text().split()
+        result.update(game=game,checked=guards,passed=len(guards)==7 and sha(staged)==saved_hash and sha(args.rom)==fingerprint)
+        return
     active=bank
     if args.linear:
         active=int(reference["high_bank"],16)-BUS
@@ -36,8 +47,6 @@ def check(args,work,result):
     before=staged.read_bytes()
     out=work/"edited.gba"
     Path(str(out)+".spec").write_text(reference["character"]+("\n0\n" if args.item else "\n1\n"),encoding="utf-8")
-    runner=args.runner or work/"Zh.dll"
-    if not args.runner: build_library(runner,args.exe)
     run_file_dialog(args.exe,runner,"zh-glyph-png",staged,out,str(out)+".png")
     actual=int(Path(str(out)+".address").read_text(),16)
     edited=out.read_bytes()
@@ -84,6 +93,7 @@ if __name__=="__main__":
         ap.add_argument("--"+name,required=name!="runner",type=lambda s:Path(s).resolve())
     ap.add_argument("--linear",action="store_true")
     ap.add_argument("--item",action="store_true")
+    ap.add_argument("--boundaries",action="store_true")
     args=ap.parse_args()
     result=dict(passed=False,exe_sha256=sha(args.exe),original_sha256=sha(args.rom),linear=args.linear,item=args.item)
     try:

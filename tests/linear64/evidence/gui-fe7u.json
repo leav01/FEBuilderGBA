@@ -1,5 +1,5 @@
 {
-  "exe_sha256": "41b648da1ac587d2bfd9f0ad9f5a2769d4a401e3cd349f904a990b0309e016b8",
+  "exe_sha256": "203b6740714287af2cb3d9c30c22963f08661f6ac44efb2f56cbd0beeb5536f6",
   "original_sha256": "f1200d19771b366b6ead15dec0eee4a7785b538d894c069c36f7592321ee799b",
   "cases": [
     {
@@ -18,7 +18,7 @@
     },
     {
       "bytes": 10438437,
-      "input_sha256": "0db78d71b2790de5e7cfd52d17172b212103400f95040aa221ff0caee8c26f00",
+      "input_sha256": "fe535bac41e339cc104ab2c7036647eeb659e14268c07c701c34e7f40860b71b",
       "passed": true,
       "window_title": "详细的菜单 FE7U-GUI.gba.7z.VIRTUAL [Linear64 | 41,943,040 B → 64 MiB]",
       "normal_close": true,

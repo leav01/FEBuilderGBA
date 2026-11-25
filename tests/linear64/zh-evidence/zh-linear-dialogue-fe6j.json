@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "exe_sha256": "203b6740714287af2cb3d9c30c22963f08661f6ac44efb2f56cbd0beeb5536f6",
+  "original_sha256": "2bec6cf136bdb20f60d48dc7fa1a28c7b27a04dabc40d78ea88e4e52260677db",
+  "linear": true,
+  "item": false,
+  "character": "在",
+  "text_id": "0xa76",
+  "expected_address": "0xb16e8d8",
+  "selected_address": "0xb16e8d8",
+  "action": "PNG import",
+  "prior_header": "0d0c0d00",
+  "saved_header": "0d0c0d00",
+  "next_header_before": "0a0d0900",
+  "next_header_after": "0a0d0900",
+  "preview_matches_native_pixels": true,
+  "packed_bitmap_matches": true,
+  "unrelated_bytes_preserved": true,
+  "ewram": "02029404",
+  "changed_frames": [
+    990,
+    1020,
+    1050,
+    1080,
+    1110,
+    1140,
+    1170,
+    1200
+  ],
+  "imported_png_sha256": "716cffdcd193f08d4061274e4ee9707ad2c89862150395815189afb5b67c8008",
+  "undo_redo_verified": true
+}

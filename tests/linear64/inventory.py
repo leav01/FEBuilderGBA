@@ -270,6 +270,33 @@ def entry_evidence(report, output, tables):
         shown["GraphicsToolForm",game] = outcome
         designer_actions["MainFE"+game[2]+"Form","GraphicsToolStripMenuItem","Click",game] = outcome
         designer_actions["GraphicsToolForm","DataDumpButton","Click",game] = outcome
+        if game in ("FE6J","FE7J","FE8J"):
+            trans = output.parent/"zh-evidence"
+            label = game.lower()
+            for layout in ("original","linear"):
+                for kind in ("dialogue","item"):
+                    receipt = json.loads((trans/f"zh-{layout}-{kind}-{label}.json").read_text(encoding="utf-8"))
+                    if not receipt["passed"] or receipt["exe_sha256"]!=exports["exe_sha256"]:
+                        raise ValueError("Different or incomplete ZH_TBL editor receipt: "+game)
+            source = f"[zh-evidence/zh-linear-dialogue-{label}.json] [zh-evidence/zh-linear-item-{label}.json]"
+            result = "Japanese ROM with recognized ZH_TBL selector, both fixed-size glyph records searched, imported, saved and read back "+source
+            shown["FontZHForm",game] = result
+            designer_actions["MainFE"+game[2]+"Form","FontButton","Click",game] = result
+            for control in ("ImportButton","SearchButton"):
+                designer_actions["FontZHForm",control,"Click",game] = result
+            designer_actions["FontZHForm","WriteButton","Click",game] = "invoked by single-glyph PNG import; complete undo and redo "+source
+            designer_actions["FontZHForm","FontType","SelectedIndexChanged",game] = result
+        if game == "FE8U":
+            utf8=json.loads((output.parent/"zh-evidence"/"utf8-project-fe8u.json").read_text(encoding="utf-8"))
+            if not utf8["passed"] or utf8["exe_sha256"]!=exports["exe_sha256"]: raise ValueError("UTF-8 project receipt")
+            gua=json.loads((output.parent/"zh-evidence"/"utf8-gua-v311-fe8u.json").read_text(encoding="utf-8"))
+            if not gua["passed"] or gua["exe_sha256"]!=exports["exe_sha256"]: raise ValueError("Gua v3.11 editor receipt")
+            result="UTF-8 projects (including Gua v3.11): both glyphs selected at three addresses, dialogue advance written and observed in game [zh-evidence/utf8-gua-v311-fe8u.json; zh-evidence/utf8-project-fe8u.json]"
+            shown["FontForm",game]=result
+            designer_actions["MainFE8Form","FontButton","Click",game]=result
+            for control in ("SearchButton","WriteButton"):
+                designer_actions["FontForm",control,"Click",game]=result
+            designer_actions["FontForm","FontType","SelectedIndexChanged",game]=result
     buffer = io.StringIO(newline="")
     writer = csv.writer(buffer,lineterminator="\n")
     writer.writerow(["binding","source","line","owner","control","event","handler","conditions",*GAMES])
@@ -289,6 +316,8 @@ def entry_evidence(report, output, tables):
         cells=[]
         for game in GAMES:
             value=proof.get(game,state.get(game,"unverified"))
+            if owner=="FontZHForm" and game in ("FE7U","FE8U"):
+                value="unavailable on this base: every FontZHForm menu branch requires is_multibyte and ZH_TBL [root-routes.csv]"
             if game in proof and "write/reopen" in state.get(game,"") and owner in ROOT_FORMS:
                 value=state[game]+" | "+value
             cells.append(value)

@@ -1,0 +1,23 @@
+{
+  "passed": true,
+  "exe_sha256": "203b6740714287af2cb3d9c30c22963f08661f6ac44efb2f56cbd0beeb5536f6",
+  "original_sha256": "828b8bb1bff54a66b89cb1e43901d88bb783a4da6e543ac31aa6edc17e162d25",
+  "linear": true,
+  "item": true,
+  "character": "泥",
+  "text_id": "0x7cb",
+  "expected_address": "0xb16054c",
+  "selected_address": "0xb16054c",
+  "action": "PNG import",
+  "prior_header": "0a0d0900",
+  "saved_header": "0a0d0900",
+  "next_header_before": "0d0c0d00",
+  "next_header_after": "0d0c0d00",
+  "preview_matches_native_pixels": true,
+  "packed_bitmap_matches": true,
+  "unrelated_bytes_preserved": true,
+  "ewram": "0202A5B0",
+  "changed_frames": [],
+  "imported_png_sha256": "a0159ad1f7b6757440b553a0c35922d643e928d25a26afca07022f9b9985a6d1",
+  "undo_redo_verified": true
+}

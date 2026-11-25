@@ -2,7 +2,7 @@
   "passed": true,
   "game": "FE8U",
   "base_sha256": "638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f",
-  "exe_sha256": "41b648da1ac587d2bfd9f0ad9f5a2769d4a401e3cd349f904a990b0309e016b8",
+  "exe_sha256": "203b6740714287af2cb3d9c30c22963f08661f6ac44efb2f56cbd0beeb5536f6",
   "input_sha256": "4cc7a7efcb3bb3b076f6c599ea56cbdd4a34d09426cf5f2d11276fa307c031a0",
   "output_sha256": "cb84418b4414c401c325bc96835a194e06a48e74b6bb029b5140d58ed5cc0f3d",
   "output_bytes": 67108864,

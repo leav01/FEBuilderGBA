@@ -1,5 +1,5 @@
 {
-  "exe_sha256": "41b648da1ac587d2bfd9f0ad9f5a2769d4a401e3cd349f904a990b0309e016b8",
+  "exe_sha256": "203b6740714287af2cb3d9c30c22963f08661f6ac44efb2f56cbd0beeb5536f6",
   "original_sha256": "44fd343625ab9e6b90f63a80758c15066d526e6873fae91474006314a5ead464",
   "cases": [
     {
@@ -18,7 +18,7 @@
     },
     {
       "bytes": 9383411,
-      "input_sha256": "149842a94cb79cbf3505d991476fc795089ab08f4e182b8cb3ea7bd7eb7b9521",
+      "input_sha256": "972068324a6cab37d82bf5c1585b5e9c413111c3ad35047a953abbccc47a1a0f",
       "passed": true,
       "window_title": "详细的菜单 FE8J-GUI.gba.7z.VIRTUAL [Linear64 | 41,943,040 B → 64 MiB]",
       "normal_close": true,
