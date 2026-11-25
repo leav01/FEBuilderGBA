@@ -1,0 +1,240 @@
+{
+  "game": "FE7U",
+  "exe_sha256": "63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3",
+  "original_sha256": "f1200d19771b366b6ead15dec0eee4a7785b538d894c069c36f7592321ee799b",
+  "cases": [
+    {
+      "input_bytes": 16777216,
+      "routes": [
+        {
+          "control": "SoundBossBGMButton",
+          "form": "SoundBossBGMForm",
+          "table_offset": "00BDAF80",
+          "selected_offset": "00BDAF90",
+          "count": 60,
+          "edited_field": "D4",
+          "file_offset": "00BDAF94",
+          "reopened_value": 1
+        },
+        {
+          "control": "EventHaikuButton",
+          "form": "EventHaikuFE7Form",
+          "table_offset": "00C9F2EC",
+          "selected_offset": "00C9F30C",
+          "count": 110,
+          "edited_field": "B1",
+          "file_offset": "00C9F30D",
+          "reopened_value": 1
+        },
+        {
+          "control": "EventBattleTalkButton",
+          "form": "EventBattleTalkFE7Form",
+          "table_offset": "00C9EDA0",
+          "selected_offset": "00C9EDC0",
+          "count": 56,
+          "edited_field": "B1",
+          "file_offset": "00C9EDC1",
+          "reopened_value": 1
+        },
+        {
+          "control": "ItemCorneredButton",
+          "form": "ItemWeaponTriangleForm",
+          "table_offset": "00B9426C",
+          "selected_offset": "00B94274",
+          "count": 12,
+          "edited_field": "B1",
+          "file_offset": "00B94275",
+          "reopened_value": 1
+        },
+        {
+          "control": "SupportAttributeButton",
+          "form": "SupportAttributeForm",
+          "table_offset": "00C9A1C0",
+          "selected_offset": "00C9A1D0",
+          "count": 7,
+          "edited_field": "B1",
+          "file_offset": "00C9A1D1",
+          "reopened_value": 2
+        },
+        {
+          "control": "SupportTalkButton",
+          "form": "SupportTalkFE7Form",
+          "table_offset": "00C9F9F4",
+          "selected_offset": "00C9FA1C",
+          "count": 115,
+          "edited_field": "B0",
+          "file_offset": "00C9FA1C",
+          "reopened_value": 2
+        },
+        {
+          "control": "GameOptionOrderButton",
+          "form": "StatusOptionOrderForm",
+          "table_offset": "00CE5840",
+          "selected_offset": "00CE5842",
+          "count": 13,
+          "edited_field": "B0",
+          "file_offset": "00CE5842",
+          "reopened_value": 1
+        },
+        {
+          "control": "AIStealItemButton",
+          "form": "AIStealItemForm",
+          "table_offset": "00B97290",
+          "selected_offset": "00B97294",
+          "count": 39,
+          "edited_field": "B0",
+          "file_offset": "00B97294",
+          "reopened_value": 1
+        },
+        {
+          "control": "AIMapSettingButton",
+          "form": "AIMapSettingForm",
+          "table_offset": "001D3A60",
+          "selected_offset": "001D3A68",
+          "count": 52,
+          "edited_field": "B3",
+          "file_offset": "001D3A6B",
+          "reopened_value": 1
+        },
+        {
+          "control": "ArenaEnemyWeaponButton",
+          "form": "ArenaEnemyWeaponForm",
+          "table_offset": "001C403C",
+          "selected_offset": "001C403E",
+          "count": 8,
+          "edited_field": "B0",
+          "file_offset": "001C403E",
+          "reopened_value": 1
+        },
+        {
+          "control": "AI3FormButton",
+          "form": "AITargetForm",
+          "table_offset": "001D36F4",
+          "selected_offset": "001D371C",
+          "count": 8,
+          "edited_field": "B1",
+          "file_offset": "001D371D",
+          "reopened_value": 1
+        }
+      ],
+      "saved_sha256": "cc3e3678967ebfb7cfe730421adb99bf51ab10742ae20605634a3468928ef0cc"
+    },
+    {
+      "input_bytes": 67108864,
+      "routes": [
+        {
+          "control": "SoundBossBGMButton",
+          "form": "SoundBossBGMForm",
+          "table_offset": "03020000",
+          "selected_offset": "03020010",
+          "count": 60,
+          "edited_field": "D4",
+          "file_offset": "03020014",
+          "reopened_value": 1
+        },
+        {
+          "control": "EventHaikuButton",
+          "form": "EventHaikuFE7Form",
+          "table_offset": "03040000",
+          "selected_offset": "03040020",
+          "count": 110,
+          "edited_field": "B1",
+          "file_offset": "03040021",
+          "reopened_value": 1
+        },
+        {
+          "control": "EventBattleTalkButton",
+          "form": "EventBattleTalkFE7Form",
+          "table_offset": "03060000",
+          "selected_offset": "03060020",
+          "count": 56,
+          "edited_field": "B1",
+          "file_offset": "03060021",
+          "reopened_value": 1
+        },
+        {
+          "control": "ItemCorneredButton",
+          "form": "ItemWeaponTriangleForm",
+          "table_offset": "03080000",
+          "selected_offset": "03080008",
+          "count": 12,
+          "edited_field": "B1",
+          "file_offset": "03080009",
+          "reopened_value": 1
+        },
+        {
+          "control": "SupportAttributeButton",
+          "form": "SupportAttributeForm",
+          "table_offset": "030A0000",
+          "selected_offset": "030A0010",
+          "count": 7,
+          "edited_field": "B1",
+          "file_offset": "030A0011",
+          "reopened_value": 2
+        },
+        {
+          "control": "SupportTalkButton",
+          "form": "SupportTalkFE7Form",
+          "table_offset": "030C0000",
+          "selected_offset": "030C0028",
+          "count": 115,
+          "edited_field": "B0",
+          "file_offset": "030C0028",
+          "reopened_value": 2
+        },
+        {
+          "control": "GameOptionOrderButton",
+          "form": "StatusOptionOrderForm",
+          "table_offset": "030E0000",
+          "selected_offset": "030E0002",
+          "count": 13,
+          "edited_field": "B0",
+          "file_offset": "030E0002",
+          "reopened_value": 1
+        },
+        {
+          "control": "AIStealItemButton",
+          "form": "AIStealItemForm",
+          "table_offset": "03100000",
+          "selected_offset": "03100004",
+          "count": 39,
+          "edited_field": "B0",
+          "file_offset": "03100004",
+          "reopened_value": 1
+        },
+        {
+          "control": "AIMapSettingButton",
+          "form": "AIMapSettingForm",
+          "table_offset": "03120000",
+          "selected_offset": "03120008",
+          "count": 52,
+          "edited_field": "B3",
+          "file_offset": "0312000B",
+          "reopened_value": 1
+        },
+        {
+          "control": "ArenaEnemyWeaponButton",
+          "form": "ArenaEnemyWeaponForm",
+          "table_offset": "03140000",
+          "selected_offset": "03140002",
+          "count": 8,
+          "edited_field": "B0",
+          "file_offset": "03140002",
+          "reopened_value": 1
+        },
+        {
+          "control": "AI3FormButton",
+          "form": "AITargetForm",
+          "table_offset": "03160000",
+          "selected_offset": "03160028",
+          "count": 8,
+          "edited_field": "B1",
+          "file_offset": "03160029",
+          "reopened_value": 1
+        }
+      ],
+      "saved_sha256": "87140a5fd422f70ac105c87545de79a5966fbedbcb542261901a90739cbb4542"
+    }
+  ],
+  "passed": true
+}

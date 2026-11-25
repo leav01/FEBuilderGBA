@@ -1,0 +1,36 @@
+{
+  "exe_sha256": "63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3",
+  "passed": true,
+  "output": "\u66f8\u304d\u8fbc\u3093\u3067\u3044\u306a\u3044\u30c7\u30fc\u30bf\u304c\u3042\u308a\u307e\u3059\u304c\u3001\u30d5\u30a9\u30fc\u30e0\u3092\u9589\u3058\u3066\u3082\u3088\u308d\u3057\u3044\u3067\u3059\u304b\uff1f\r\nHigh operand child round-trips, entire script saved/reopened: AIUnitsForm, AITilesForm, AIASMRangeForm, AIASMCoordinateForm, AIASMCALLTALKForm",
+  "game": "FE8U",
+  "base_sha256": "638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f",
+  "saved_sha256": "eeda722fc4bd4f73aae56223a9b28caa9a62cbf04f7ccdc51d446f2e20e0d660",
+  "script_slot": "0x85a918c",
+  "saved_operands": [
+    {
+      "dialog": "AIUnitsForm",
+      "operand_address": "0xa800008",
+      "target": "0xa624000"
+    },
+    {
+      "dialog": "AITilesForm",
+      "operand_address": "0xa800018",
+      "target": "0xa624010"
+    },
+    {
+      "dialog": "AIASMRangeForm",
+      "operand_address": "0xa80002c",
+      "target": "0xa624020"
+    },
+    {
+      "dialog": "AIASMCoordinateForm",
+      "operand_address": "0xa80003c",
+      "target": "0xa624030"
+    },
+    {
+      "dialog": "AIASMCALLTALKForm",
+      "operand_address": "0xa80004c",
+      "target": "0xa624040"
+    }
+  ]
+}

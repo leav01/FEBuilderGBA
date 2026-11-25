@@ -1,0 +1,31 @@
+{
+  "exe_sha256": "63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3",
+  "original_sha256": "e62288883544705b18f1a0753896fdd865a628fb4589135813b16a972a4c1557",
+  "cases": [
+    {
+      "bytes": 33554432,
+      "slot": "0x1017000",
+      "pointers": [
+        "0x9018000",
+        "0x901c000",
+        "0x901d000",
+        "0x901e000",
+        "0x901f000"
+      ],
+      "saved_sha256": "fb02a03a3cb61474a2c30e61a57ea2368a1da8ddb28cac04c93aef4c70f55217"
+    },
+    {
+      "bytes": 67108864,
+      "slot": "0x3017000",
+      "pointers": [
+        "0xb018000",
+        "0xb01c000",
+        "0xb01d000",
+        "0xb01e000",
+        "0xb01f000"
+      ],
+      "saved_sha256": "e33202a445a85d56412b17f51918ecbfa972a8d87489d4fa74c642a06ae254e8"
+    }
+  ],
+  "passed": true
+}

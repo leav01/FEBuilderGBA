@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "exe_sha256": "63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3",
+  "original_sha256": "7ec691a7411864ab51765028156c5b8a3c23a317d23c95fbf07ac201212e25c0",
+  "stages": [
+    {
+      "file_offset": 791412,
+      "png_sha256": "7a6bdf2da9118926553ded2859677d85b78b42f5b049241c7ee6d2d602115c52",
+      "tile_sha256": "ee90e6a13be585e53e4bab2ad425ba798f8683a84cd2af8c26308e05fbd66163",
+      "saved_sha256": "b950e88437fe1a2c090267c74bfcb80f750919f72222c6350c9da3c96ec8fa53"
+    },
+    {
+      "file_offset": 34996352,
+      "png_sha256": "d462e051f29c639b763daad9b92b89b674effac21fcf8192163b008ba3c843bf",
+      "tile_sha256": "6f2b3adbca09f10711fd098a8cd5515f947fdd60c0a882516131a890ff445cf6",
+      "saved_sha256": "a79e88e37b57de4a7f1dc9413e5fcd8c8fbfb7b206cfbdc7c8eb9e40423e2fe8"
+    },
+    {
+      "file_offset": 51773568,
+      "png_sha256": "f5109db0133c9b57bd8b2b7658f3b48130e23da26a9e1f5f48d6955b8b584261",
+      "tile_sha256": "bc6484b6e49c7ae5950db63f145fff7a81b27b7663d2d945601acdcf98bb7186",
+      "saved_sha256": "9c97f9f157dbfb13b81733387fd348d2f6aaf405fe0b2033a0d7f494e1e4b6b7"
+    }
+  ]
+}

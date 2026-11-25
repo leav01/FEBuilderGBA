@@ -1,0 +1,48 @@
+{
+  "exe_sha256": "63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3",
+  "original_sha256": "e62288883544705b18f1a0753896fdd865a628fb4589135813b16a972a4c1557",
+  "passed": true,
+  "game": "FE6J",
+  "stages": [
+    {
+      "shops": [
+        {
+          "kind": "preparation",
+          "slot": "00095F10",
+          "old": "00690E60",
+          "address": "02030000",
+          "count": 7
+        },
+        {
+          "kind": "chapter-2",
+          "slot": "006677F8",
+          "old": "0066A81C",
+          "address": "02031000",
+          "count": 2
+        }
+      ],
+      "bytes": 67108864,
+      "sha256": "d2e12eeae44f3ad09898aa09e5e00a4442a8f30af6049032f85d5484bed151fd"
+    },
+    {
+      "shops": [
+        {
+          "kind": "preparation",
+          "slot": "00095F10",
+          "old": "02030000",
+          "address": "03040000",
+          "count": 8
+        },
+        {
+          "kind": "chapter-2",
+          "slot": "006677F8",
+          "old": "02031000",
+          "address": "03041000",
+          "count": 3
+        }
+      ],
+      "bytes": 67108864,
+      "sha256": "88c750f7d99f5cbcb578571f0b10de23a6a28703fa51d930a8d58ae3cbd5c31a"
+    }
+  ]
+}

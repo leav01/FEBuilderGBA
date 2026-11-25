@@ -3,6 +3,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
+using System.Xml.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -93,3 +94,53 @@ foreach(string form in forms)
     }
 }
 File.WriteAllText(args[1],String.Join("\n",lines)+"\n",new System.Text.UTF8Encoding(false));
+
+// Designer event tables miss the runtime registration of labels, context menus,
+// keyboard actions and drag targets. Keep each actual call site source-addressable.
+var projectDir=Path.Combine(root,"FEBuilderGBA");
+var included=XDocument.Load(Path.Combine(projectDir,"FEBuilderGBA.csproj")).Descendants()
+    .Where(e=>e.Name.LocalName=="Compile").Select(e=>(string)e.Attribute("Include"))
+    .Where(p=>p!=null && !p.EndsWith(".Designer.cs",StringComparison.OrdinalIgnoreCase))
+    .OrderBy(p=>p,StringComparer.Ordinal);
+var events=new HashSet<string>(File.ReadLines(Path.Combine(root,"tests","linear64","form-events.csv"))
+    .Skip(1).Select(l=>l.Split(',')[3]),StringComparer.Ordinal);
+events.UnionWith(new[]{"DragEnter","DragOver","DragDrop","Opening","ItemClicked","DropDownOpening",
+    "MouseWheel","PostAddressListExpandsEvent","PostWriteHandler"});
+var helpers=new HashSet<string>{"AllowDropFilename","MakeGeneralAddressListContextMenu","MakeEditListboxContextMenuN"};
+var hooks=new List<string>{"source,line,owner,method,receiver,event_or_helper,handler_or_arguments,conditions"};
+string Inline(SyntaxNode n)=>String.Join(" ",n.ToString().Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries)
+    .Select(s=>s.Trim()));
+foreach(string file in included)
+{
+    var tree=CSharpSyntaxTree.ParseText(File.ReadAllText(Path.Combine(projectDir,file)),
+        new CSharpParseOptions(preprocessorSymbols:new[]{"DEBUG","TRACE"}));
+    foreach(var node in tree.GetRoot().DescendantNodes())
+    {
+        string receiver, kind, handling;
+        if(node is AssignmentExpressionSyntax assign && assign.IsKind(SyntaxKind.AddAssignmentExpression)
+            && assign.Left is MemberAccessExpressionSyntax member && events.Contains(member.Name.Identifier.ValueText))
+        {
+            receiver=Inline(member.Expression);
+            kind=member.Name.Identifier.ValueText;
+            handling=assign.Right is AnonymousFunctionExpressionSyntax ? "inline callback" : Inline(assign.Right);
+        }
+        else if(node is InvocationExpressionSyntax invoke && invoke.Expression is MemberAccessExpressionSyntax factory
+            && helpers.Contains(factory.Name.Identifier.ValueText))
+        {
+            receiver=Inline(factory.Expression);
+            kind=factory.Name.Identifier.ValueText;
+            handling=String.Join(", ",invoke.ArgumentList.Arguments.Select(a=>a.Expression is AnonymousFunctionExpressionSyntax
+                ? "inline callback" : Inline(a)));
+        }
+        else continue;
+        var container=node.Ancestors().OfType<BaseTypeDeclarationSyntax>().FirstOrDefault();
+        var method=node.Ancestors().OfType<BaseMethodDeclarationSyntax>().FirstOrDefault();
+        string methodName=method is ConstructorDeclarationSyntax ctor ? ctor.Identifier.ValueText :
+            method is MethodDeclarationSyntax decl ? decl.Identifier.ValueText : "";
+        var guards=node.Ancestors().OfType<IfStatementSyntax>().Reverse().Select(cond=>
+            (cond.Statement.Span.Contains(node.Span)?"":"!")+"("+Inline(cond.Condition)+")");
+        hooks.Add(String.Join(",",new[]{file.Replace('\\','/'),(tree.GetLineSpan(node.Span).StartLinePosition.Line+1).ToString(),
+            container?.Identifier.ValueText??"",methodName,receiver,kind,handling,String.Join(" && ",guards)}.Select(Csv)));
+    }
+}
+File.WriteAllText(args[2],String.Join("\n",hooks)+"\n",new System.Text.UTF8Encoding(false));

@@ -1,0 +1,74 @@
+{
+  "method": "static comparison; runtime glyph roots undetermined",
+  "projects": [
+    {
+      "game": "FE6J",
+      "header": "AFEJ",
+      "file": "火焰纹章 - 封印之剑[Superxyj](简)(JP)(73.82Mb).gba",
+      "rom_sha256": "5d746b1c7b1847af7c947570d6642898b40df659cf02d2aa729b1229283c923a",
+      "base_sha256": "e62288883544705b18f1a0753896fdd865a628fb4589135813b16a972a4c1557",
+      "roots": [
+        {
+          "offset": "0x58ef28",
+          "examined_bytes": 258008,
+          "differences": 744,
+          "section_sha256": "cf25c820a51da69656b2c0af7f706e47d8891aedf088597016ed2857322ba0af",
+          "literal_bus_references": 0
+        },
+        {
+          "offset": "0x58ef54",
+          "examined_bytes": 258008,
+          "differences": 744,
+          "section_sha256": "67281e8a54381a85d3d71a8ab1ed1f2c51dc3c464897ebbd25fbb226e0c0db22",
+          "literal_bus_references": 0
+        }
+      ]
+    },
+    {
+      "game": "FE7J",
+      "header": "AE7J",
+      "file": "火焰纹章 - 烈火之剑[CGP](简)(JP)(145.19Mb).gba",
+      "rom_sha256": "6feb81cd9d43c7c4c9b3966130307ec40a4e8de58b021e307feb68fee528f2e4",
+      "base_sha256": "7ec691a7411864ab51765028156c5b8a3c23a317d23c95fbf07ac201212e25c0",
+      "roots": [
+        {
+          "offset": "0xbc0698",
+          "examined_bytes": 258008,
+          "differences": 734,
+          "section_sha256": "69ac27b1134f9d7731ae3ae2a806f45f14f76e6122c02fbadb7534d84213293e",
+          "literal_bus_references": 0
+        },
+        {
+          "offset": "0xbc06c4",
+          "examined_bytes": 258008,
+          "differences": 734,
+          "section_sha256": "a85067c8836d4723f2650456dc9d2651afa611dc6ad3753154296a05e5d0a724",
+          "literal_bus_references": 0
+        }
+      ]
+    },
+    {
+      "game": "FE8J",
+      "header": "BE8J",
+      "file": "无名英雄20260712汉化公测版.gba",
+      "rom_sha256": "255220d5caa2022b6a98f35f83659aeece1a528b87a260bac6270501f32f5f8a",
+      "base_sha256": "44fd343625ab9e6b90f63a80758c15066d526e6873fae91474006314a5ead464",
+      "roots": [
+        {
+          "offset": "0x577ff4",
+          "examined_bytes": 258008,
+          "differences": 1748,
+          "section_sha256": "6dda8b54af4256aa173fc4373bb74e499ad251c6100e69508e9deb88cd5fc4d7",
+          "literal_bus_references": 0
+        },
+        {
+          "offset": "0x578020",
+          "examined_bytes": 258008,
+          "differences": 1748,
+          "section_sha256": "da138a0939d9d3341814f8cb3ffc9882ab94d512e6baa65897ebb6123935c801",
+          "literal_bus_references": 0
+        }
+      ]
+    }
+  ]
+}

@@ -23,7 +23,8 @@ def build_library(output, exe):
     framework = platform().with_name("Microsoft.VisualStudio.QualityTools.UnitTestFramework.dll")
     subprocess.run([csc, "/nologo", "/target:library", "/platform:x86", "/r:System.Drawing.dll",
                     "/r:System.Windows.Forms.dll", "/r:" + str(framework), "/r:" + str(exe.resolve()),
-                    "/out:" + str(output), HERE / "RomChecks.cs", HERE / "RomTests.cs"], check=True)
+                    "/out:" + str(output), HERE / "RomChecks.cs", HERE / "FontChecks.cs", HERE / "ShopChecks.cs", HERE / "PointerChecks.cs",
+                    HERE / "EventFlowChecks.cs", HERE / "RomTests.cs"], check=True)
 
 
 def main():
@@ -41,7 +42,7 @@ def main():
             with subprocess.Popen(command,cwd=Path(args[3]).resolve().parent,env=env,
                                   stdout=subprocess.PIPE,stderr=subprocess.PIPE) as host:
                 try:
-                    output,errors = host.communicate(timeout=130 if args[0].startswith("menus") else 100)
+                    output,errors = host.communicate(timeout=180 if args[0].startswith(("menus", "details")) else 100)
                 except subprocess.TimeoutExpired:
                     subprocess.run(["taskkill","/F","/T","/PID",str(host.pid)],capture_output=True)
                     host.communicate(timeout=10)

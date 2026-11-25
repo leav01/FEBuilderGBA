@@ -1,0 +1,34 @@
+{
+  "exe_sha256": "63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3",
+  "mgba_sha256": "148743efa1f9f0cab1185159a19e4efb3b0904ee256b57aad7b11f25808ee3b2",
+  "passed": true,
+  "project_sha256": "fbd4c4d9b3f7a1e14669618b3b3887e28a94d084fbd9ccd4766086148a6adf08",
+  "input_size": 67108864,
+  "linear_copy_size": 67108864,
+  "entry": "0x80000c0",
+  "symbol_file": null,
+  "gdb_output": "The target architecture is set to \"armv4t\".\n0x00000000 in ?? ()\nHardware assisted breakpoint 1 at 0x80000c0\n\nBreakpoint 1, 0x080000c0 in ?? ()\nHIT 80000c0\n=> 0x80000c0:\tmov\tr0, #18\n   0x80000c4:\tmsr\tCPSR_fc, r0\n0x080000c4 in ?? ()\nSTEP 80000c4\nwarning: No executable has been specified and target does not support\ndetermining executable automatically.  Try using the \"file\" command.\nwarning: Overlapping regions in memory map: ignoring\n",
+  "reads": {
+    "entry": {
+      "address": "0x80000c0",
+      "bytes": 16,
+      "sha256": "452b51ef24e0283acf1185a010ac85d3fd5a7b6249eeec6bae70a846aa45b829"
+    },
+    "header": {
+      "address": "0x80000a0",
+      "bytes": 32,
+      "sha256": "8d272640e52dc1eaf0ca3362e1f738865488a591ff1739c22bc702c9649792c5"
+    },
+    "portrait_slot": {
+      "address": "0x88acc34",
+      "bytes": 4,
+      "sha256": "04185a867ded3b0ebdce56137aa8b9b4e1ad55e5093793810ab6bae392933c4d"
+    },
+    "portrait": {
+      "address": "0xa047f18",
+      "bytes": 4100,
+      "sha256": "cc681fed2fd31f56edce85f006f1da04801b567234f0d953dda0a2eb68a5d139"
+    }
+  },
+  "emulator_copy_sha256": "fbd4c4d9b3f7a1e14669618b3b3887e28a94d084fbd9ccd4766086148a6adf08"
+}

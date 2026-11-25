@@ -10,7 +10,7 @@ using System.Security.Cryptography;
 using System.Windows.Forms;
 using FEBuilderGBA;
 
-internal static class RomChecks
+internal static partial class RomChecks
 {
     static void Check(bool condition, string name)
     {
@@ -252,12 +252,98 @@ internal static class RomChecks
         Check(System.Text.RegularExpressions.Regex.IsMatch(text, @"\[0*201\]\r?\nFEB(?:\r?\n|$)"),
               "bulk export emits the changed high text under its own ID");
         Console.WriteLine("Bulk TXT import/reopen/export preserved text ID 0201 and its high flagged pointer.");
+        const uint shared = highStream+0x10000;
+        byte[] originalBytes=System.Text.Encoding.ASCII.GetBytes("SWORD SAGA\0\0");
+        rom.write_range(shared,originalBytes);
+        uint head=highTable+4*(id-2), suffix=highTable+4*(id-1), alias=highTable+4*(id+1);
+        rom.write_u32(head,0x88000000+shared);
+        rom.write_u32(suffix,0x88000000+shared+6);
+        rom.write_u32(alias,rom.u32(suffix));
+        Undo undo=new Undo();
+        var edit=Begin(undo);
+        uint moved=InputFormRef.WriteTextData(highTable,id+2,id-1,0,0,new byte[]{65,0},true,null,edit);
+        Check(moved!=U.NOT_FOUND && moved!=shared+6 && rom.u32(suffix)==0x88000000+moved &&
+              rom.CompareByte(shared,originalBytes) && rom.u32(alias)==0x88000000+shared+6,"single text write separated shared suffix");
+        undo.Push(edit);
+        undo.RunUndo();
+        Check(rom.u32(suffix)==rom.u32(alias),"undo restores suffix alias");
+        File.WriteAllText(import,"[1FE]\r\nFEB\r\n");
+        new ToolTranslateROM().ImportAllText(null,import,false,Begin(undo));
+        Check(rom.u32(head)!=0x88000000+shared && rom.CompareByte(shared,originalBytes) &&
+              rom.u32(suffix)==rom.u32(alias),"bulk import preserved shared backing and both suffix references");
+        rom.Save(save,false);
+        rom=Open(save);
+        Check(ReadText(rom,id-2,out size).Contains("FEB") &&
+              ReadText(rom,id-1,out size).Contains("SAGA") && ReadText(rom,id+1,out size).Contains("SAGA"),
+              "all three independently decoded IDs after reopening");
+        Console.WriteLine("Overlapping prefix, suffix and duplicate high text references survived single edit, undo, bulk import and reopening.");
     }
 
     static void SetProgram(string name, object value)
     {
         typeof(ROM).Assembly.GetType("FEBuilderGBA.Program").GetProperty(name)
             .GetSetMethod(true).Invoke(null, new object[] { value });
+    }
+
+    static void DictionaryTables(string path, string save)
+    {
+        ROM rom = Open(path);
+        uint[] roots = {rom.RomInfo.dic_main_pointer,rom.RomInfo.dic_chaptor_pointer,rom.RomInfo.dic_title_pointer};
+        if (rom.RomInfo.version < 8)
+        {
+            Check(Array.TrueForAll(roots, slot => slot == 0), "no declared stock dictionary for this game");
+            Console.WriteLine("Not applicable: all three dictionary roots are absent in this original.");
+            return;
+        }
+        string[] methods = {"Init","N1_Init","N2_Init"};
+        uint[] widths = {12,4,2}, counts = new uint[3], previous = new uint[3];
+        byte[][] payloads = new byte[3][];
+        var decoded = new Dictionary<uint,string>();
+        for (int pass=0; pass<3; pass++)
+        {
+            InputFormRef.ClearCacheDataCount();
+            for (int i=0; i<3; i++)
+            {
+                var init = typeof(TextDicForm).GetMethod(methods[i],BindingFlags.Static|BindingFlags.NonPublic);
+                var table = (InputFormRef)init.Invoke(null,new object[]{null});
+                uint start = rom.p32(roots[i]);
+                Check(roots[i]!=0 && table.BaseAddress==start && table.BlockSize==widths[i] && table.DataCount>0,
+                      "dictionary reader resolved "+methods[i]);
+                if (pass==0)
+                {
+                    counts[i]=table.DataCount;
+                    Check(i==0 || counts[i]==(i==1 ? 9u : 12u), "fixed dictionary table count");
+                    payloads[i]=rom.getBinaryData(start,(counts[i]+(i==0 ? 1u : 0u))*widths[i]);
+                }
+                else Check(table.DataCount==counts[i] && start==previous[i] && rom.CompareByte(start,payloads[i]),
+                           "saved dictionary root, count and records");
+                for (uint j=0;j<counts[i];j++)
+                {
+                    uint record=table.IDToAddr(j);
+                    Check(record==start+j*widths[i],"dictionary row offset");
+                    foreach (int offset in i==0 ? new[]{2,4} : new[]{0})
+                    {
+                        uint id=rom.u16(record+(uint)offset);
+                        int bytes;
+                        string value=ReadText(rom,id,out bytes);
+                        if (pass==0) decoded[id]=value;
+                        else Check(decoded[id]==value,"decoded dictionary text after move");
+                    }
+                }
+                if (pass<2)
+                {
+                    previous[i]=(pass==0 ? 0x020a0000u : 0x023a0000u)+(uint)i*0x10000;
+                    Check(payloads[i].Length<0x10000,"bounded dictionary fixture");
+                    rom.write_range(previous[i],payloads[i]);
+                    rom.write_p32(roots[i],previous[i]);
+                    rom.write_u16(start+(i==0 ? 2u : 0u),0);
+                }
+            }
+            if (pass<2) { rom.Save(save,false); rom=Open(save); }
+        }
+        Check(decoded.Count>12 && !String.IsNullOrEmpty(decoded[rom.u16(previous[0]+2)]),"actual dictionary text");
+        Console.WriteLine("Dictionary rows "+String.Join("/",Array.ConvertAll(counts,n=>n.ToString()))+
+            "; distinct text IDs "+decoded.Count+"; all records and decoded strings matched after two moves and reopens.");
     }
 
     static Undo.UndoData Begin(Undo undo)
@@ -656,10 +742,8 @@ internal static class RomChecks
         }
     }
 
-    static void PatchGroup(string path)
+    static void PreparePatchConfig(string folder)
     {
-        ROM rom = Open(path);
-        string folder = Path.GetDirectoryName(path);
         string configDir = Path.Combine(folder, "config");
         foreach (string kind in new string[] { "data", "translate" })
         {
@@ -673,6 +757,13 @@ internal static class RomChecks
         }
         Directory.CreateDirectory(Path.Combine(configDir, "etc"));
         SetProgram("BaseDirectory", folder);
+    }
+
+    static void PatchGroup(string path)
+    {
+        ROM rom = Open(path);
+        string folder = Path.GetDirectoryName(path);
+        PreparePatchConfig(folder);
         string patches = PatchForm.GetPatchDirectory();
         Directory.CreateDirectory(patches);
         Type program = typeof(ROM).Assembly.GetType("FEBuilderGBA.Program");
@@ -685,7 +776,7 @@ internal static class RomChecks
         object notes = program.GetProperty("CommentCache").GetValue(null, null);
         Action<uint,string> note = (address, value) => notes.GetType().GetMethod("Update").Invoke(notes, new object[]{ address, value });
         Func<uint,string> read = address => (string)notes.GetType().GetMethod("At").Invoke(notes, new object[]{ address, "" });
-        var run = typeof(Undo).GetMethod("RunPatchGroup", BindingFlags.NonPublic | BindingFlags.Instance);
+        var run = typeof(Undo).GetMethod("RunEditGroup", BindingFlags.NonPublic | BindingFlags.Instance);
         string parent = Path.Combine(patches, "PATCH_parent.txt"), child = Path.Combine(patches, "PATCH_child.txt");
         File.WriteAllText(parent, "NAME=FixtureParent\nTYPE=BIN\nBIN:0x0A000110=p.bin\nPATCHED_IF:0x0A000110=0x25 0x37\nAFTER_TRY_EXECUTE:1=PATCH_child.txt\nUPDATE_DEPENDS:1=PATCH_child.txt\n");
         File.WriteAllText(child, "NAME=FixtureChild\nTYPE=BIN\nBIN:0x0A000120=c.bin\nPATCHED_IF:0x0A000120=0x47 0x59\nUPDATE_DEPENDS:1=PATCH_parent.txt\n");
@@ -802,7 +893,7 @@ internal static class RomChecks
         undo.Rollback(2);
         Check(rom.u8(0x02000001) == 0x34, "redo survived failed patch");
         string folder = Path.GetDirectoryName(path);
-        SetProgram("BaseDirectory", folder);
+        PreparePatchConfig(folder);
         Directory.CreateDirectory(Path.Combine(folder, "config", "patch2", rom.RomInfo.VersionToFilename));
         File.WriteAllBytes(Path.Combine(folder, "payload.bin"), new byte[] { 1, 3, 5, 7 });
         using (PatchForm form = new PatchForm())
@@ -895,19 +986,31 @@ internal static class RomChecks
         try
         {
             if (args[0] == "debugger" || args[0] == "ram") LaunchEmulator(args);
+            else if (args[0] == "project-debugger") LaunchFromProjectMenu(args);
             else if (args[0] == "archive-save") ArchiveSave(args[1], args[2]);
-            else if (args[0] == "menus" || args[0] == "menus-reopen") MenuEditors(args[1], args[2], args[0] == "menus-reopen");
+            else if (args[0].StartsWith("menus") || args[0] == "details" || args[0] == "details-reopen")
+                MenuEditors(args[1], args[2], args[0].EndsWith("-reopen"), args[0].StartsWith("details"),args[0].StartsWith("menus-keys"));
             else if (args[0] == "portrait") Portrait(args[1], args[2]);
             else if (args[0] == "changes") Changes(args[1], args[2]);
             else if (args[0] == "ups") Ups(args[1], args[2]);
             else if (args[0] == "tables") Tables(args[1], args[2]);
             else if (args[0] == "text") TextBank(args[1], args[2]);
+            else if (args[0] == "dictionary") DictionaryTables(args[1], args[2]);
+            else if (args[0] == "font-bank" || args[0] == "font-play") FontBanks(args[1], args[2],args[0]=="font-play");
             else if (args[0] == "nearfull") NearFull(args[1], args[2]);
             else if (args[0] == "assets") Assets(args[1], args[2]);
             else if (args[0] == "readers") AdditionalReaders(args[1],args[2]);
             else if (args[0] == "ea") ExternalAssembler(args[1], args[2], args[4]);
             else if (args[0] == "discard") DiscardPatch(args[1]);
             else if (args[0] == "patch-group") PatchGroup(args[1]);
+            else if (args[0] == "table-resize") TableResize(args[1]);
+            else if (args[0] == "rebuild-session") RebuildSession(args[1],args[2],args[4]);
+            else if (args[0] == "ai-operands") AiOperands(args[1],args[2]);
+            else if (args[0].StartsWith("shop-")) ShopEditors(args[0],args[1],args[2]);
+            else if (args[0]=="resource-pointers") ResourcePointers(args[1],args[2]);
+            else if (args[0]=="graphic-previews") GraphicPreviews(args[1],args[2]);
+            else if (args[0]=="icon-png") ImportExportIcon(args[1],args[2]);
+            else if (args[0]=="event-flow") EventFlow(args[1],args[2]);
             else if (args[0] == "save-fixture") SaveFixture(args[1],args[2]);
             else Boundary(args[1], args[2]);
             return 0;
@@ -920,7 +1023,129 @@ internal static class RomChecks
         Open(source).Save(destination,false);
     }
 
-    static void MenuEditors(string path, string output, bool reopen)
+    static void AiOperands(string path,string save)
+    {
+        ROM rom=OpenMenuProject(path);
+        const uint script=0x02012000, first=0x02024000, second=0x02624000;
+        var forms=new List<string>{"AIUnitsForm","AITilesForm"};
+        var opcodes=new List<byte>{0x12,0x1a};
+        uint[] routines={};
+        if (rom.RomInfo.version>=7)
+        {
+            forms.AddRange(new[]{"AIASMRangeForm","AIASMCoordinateForm","AIASMCALLTALKForm"});
+            opcodes.AddRange(new byte[]{1,1,1});
+            if (rom.RomInfo.version==8)
+                routines=rom.RomInfo.is_multibyte ? new[]{0x0803f435u,0x0803f929u,0x0803f47du} :
+                    new[]{0x0803f4a5u,0x0803f9a9u,0x0803f4edu};
+            else routines=rom.RomInfo.is_multibyte ? new[]{0x0803a9fdu,0x0803aef5u,0x0803aa41u} :
+                    new[]{0x0803a549u,0x0803aa41u,0x0803a58du};
+        }
+        uint root=rom.p32(rom.RomInfo.ai1_pointer)+8;
+        rom.write_p32(root,script);
+        for(int i=0;i<forms.Count;i++)
+        {
+            uint pos=script+(uint)i*16;
+            rom.write_u8(pos,opcodes[i]);
+            rom.write_u8(pos+2,0xff);
+            if(i>=2) rom.write_u32(pos+8,routines[i-2]);
+            rom.write_p32(pos+(i<2?8u:12u),first+16*(uint)i);
+            rom.write_u8(first+16*(uint)i,1);
+            rom.write_u8(second+16*(uint)i,2);
+        }
+        rom.write_u8(script+(uint)forms.Count*16,3);
+        rom.write_u8(script+(uint)forms.Count*16+2,0xff);
+        var program=typeof(ROM).Assembly.GetType("FEBuilderGBA.Program");
+        var notes=program.GetProperty("CommentCache").GetValue(null,null);
+        notes.GetType().GetMethod("Update").Invoke(notes,new object[]{second,"high AI operands"});
+        Check(InputFormRef.GetU32Hint(0x08000000+second)=="high AI operands" &&
+            InputFormRef.GetDigitHintAndLabel(0x08000000+second)=="(high AI operands)","high ROM hint resolves note");
+        using (var form=(AIScriptForm)InputFormRef.JumpFormLow<AIScriptForm>())
+        {
+            form.Show();
+            Func<string,Control> find=n=>form.Controls.Find(n,true)[0];
+            ((ListBox)find("AddressList")).SelectedIndex=2;
+            var rows=(ListBox)find("Script");
+            Check(rows.Items.Count==forms.Count+1,"AI editor loaded complete high script");
+            for(int i=0;i<forms.Count;i++)
+            {
+                rows.SelectedIndex=i;
+                typeof(AIScriptForm).GetMethod("ShowFloatingControlpanel",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(form,null);
+                var operand=(NumericUpDown)find("ParamSrc1");
+                uint before=first+16*(uint)i, after=second+16*(uint)i;
+                Check((uint)operand.Value==0x08000000+before,"AI parameter is a full pointer: "+forms[i]);
+                bool visited=false;
+                using(var timer=new System.Windows.Forms.Timer())
+                {
+                    timer.Interval=40;
+                    timer.Tick+=delegate {
+                        Form child=Application.OpenForms[forms[i]];
+                        if(child==null || !child.Visible) return;
+                        timer.Stop();
+                        visited=(uint)child.GetType().GetMethod("GetBaseAddress").Invoke(child,null)==before;
+                        child.GetType().GetMethod(i<2?"JumpTo":"JumpToAddr").Invoke(child,new object[]{after});
+                        child.Close();
+                    };
+                    timer.Start();
+                    typeof(Control).GetMethod("OnClick",BindingFlags.NonPublic|BindingFlags.Instance)
+                        .Invoke(find("ParamLabel1"),new object[]{EventArgs.Empty});
+                }
+                Check(visited && (uint)operand.Value==0x08000000+after,"child returned relocated ROM pointer: "+forms[i]);
+                ((Button)find("UpdateButton")).PerformClick();
+            }
+            ((Button)find("AllWriteButton")).PerformClick();
+            RomTests.StopMenuWorker(program.Assembly);
+        }
+        rom.Save(save,false);
+        rom=Open(save);
+        for(int i=0;i<forms.Count;i++)
+            Check(rom.u32(rom.p32(root)+(uint)i*16+(i<2?8u:12u))==0x08000000+second+16*(uint)i,
+                "saved AI operand "+forms[i]);
+        Console.WriteLine("High operand child round-trips, entire script saved/reopened: "+String.Join(", ",forms.ToArray()));
+    }
+
+    static void RebuildSession(string source,string record,string original)
+    {
+        ROM rom=OpenMenuProject(source);
+        Type program=typeof(ROM).Assembly.GetType("FEBuilderGBA.Program");
+        var undo=(Undo)program.GetProperty("Undo").GetValue(null,null);
+        var notes=program.GetProperty("CommentCache").GetValue(null,null);
+        notes.GetType().GetMethod("Update").Invoke(notes,new object[]{0xc0u,"keep reset note"});
+        var previous=Begin(undo);
+        rom.write_u8(0xc0,(rom.u8(0xc0)^0x41),previous);
+        undo.Push(previous);
+        var redo=Begin(undo);
+        rom.write_u8(0x02000030,0x47,redo);
+        undo.Push(redo);
+        undo.RunUndo();
+        int cursor=undo.Postion;
+        string image=Convert.ToBase64String(SHA256.Create().ComputeHash(rom.Data));
+        File.WriteAllText(record,"existing manifest");
+        string output=Path.ChangeExtension(record,".gba");
+        File.WriteAllText(output,"existing output");
+        try
+        {
+            var builder=program.Assembly.GetType("FEBuilderGBA.LinearRomRebuild").GetMethod("Build",
+                BindingFlags.NonPublic|BindingFlags.Static);
+            builder.Invoke(null,new object[]{rom,original,record,0x02000000u,null});
+            throw new InvalidDataException("rebuild accepted an unclassified code change");
+        }
+        catch (TargetInvocationException e)
+        {
+            Check(e.InnerException is InvalidDataException && e.InnerException.Message.Contains("Source [0x080000C0") &&
+                e.InnerException.Message.Contains("target undetermined"),"report locates changed low instruction");
+        }
+        Check(rom.Modified && image==Convert.ToBase64String(SHA256.Create().ComputeHash(rom.Data)) &&
+            undo.Postion==cursor && undo.UndoBuffer[cursor]==redo,"failed rebuild kept active image and history");
+        Check((string)notes.GetType().GetMethod("At").Invoke(notes,new object[]{0xc0u,""})=="keep reset note",
+            "session annotation kept");
+        Check(File.ReadAllText(record)=="existing manifest" && File.ReadAllText(output)=="existing output",
+            "both prior output files kept");
+        undo.Rollback(cursor+1);
+        Check(rom.u8(0x02000030)==0x47,"earlier redo remains usable after rebuild refusal");
+        Console.WriteLine("Rebuild conflict retained the unsaved image, note, prior files, dirty flag and previous redo.");
+    }
+
+    static ROM OpenMenuProject(string path)
     {
         Type program = typeof(ROM).Assembly.GetType("FEBuilderGBA.Program");
         SetProgram("BaseDirectory", Environment.CurrentDirectory);
@@ -930,7 +1155,178 @@ internal static class RomChecks
         SetProgram("IsCommandLine", true);
         ((Dictionary<string,string>)program.GetProperty("Config").GetValue(null,null))["Last_Rom_Filename"] = path;
         Check(MainFormUtil.Open(null, path, false, ""), "open menu fixture");
-        ROM rom = (ROM)program.GetProperty("ROM").GetValue(null,null);
+        return (ROM)program.GetProperty("ROM").GetValue(null,null);
+    }
+
+    static void TableResize(string path)
+    {
+        ROM rom = OpenMenuProject(path);
+        Type program = typeof(ROM).Assembly.GetType("FEBuilderGBA.Program");
+        Undo undo = (Undo)program.GetProperty("Undo").GetValue(null,null);
+        var opts = (Dictionary<string,string>)program.GetProperty("ArgsDic").GetValue(null,null);
+        Check(rom.Data.Length == 32 << 20, "32 MiB resize fixture");
+        const uint source = 0x01fff000, root = 0x01ffe000, high = 0x02000000;
+        rom.write_u32(source,0x11223344);
+        rom.write_u32(source+4,0x55667788);
+        rom.write_u32(source+8,0xdec0adde);
+        rom.write_p32(root,source);
+        rom.write_p32(root+4,source);
+        var cache = program.GetProperty("CommentCache").GetValue(null,null);
+        var lint = program.GetProperty("LintCache").GetValue(null,null);
+        Action<object,uint,string> annotate = (c,a,v) => c.GetType().GetMethod("Update").Invoke(c,new object[]{a,v});
+        Func<object,uint,string> read = (c,a) => (string)c.GetType().GetMethod("At").Invoke(c,new object[]{a,""});
+        annotate(cache,source+4,"record two");
+        annotate(lint,source+4,"lint exception");
+        string before;
+        using (var hash=SHA256.Create()) before=Convert.ToBase64String(hash.ComputeHash(rom.Data));
+        int cursor = undo.Postion;
+        using (var form=new MoveToFreeSapceForm())
+        {
+            form.Show();
+            Func<string,Control> field = n => form.Controls.Find(n,true)[0];
+            ((NumericUpDown)field("MoveAddress")).Value=source;
+            ((NumericUpDown)field("MoveBlockSize")).Value=4;
+            ((NumericUpDown)field("DataCount")).Value=2;
+            ((NumericUpDown)field("NewDataCount")).Value=4;
+            ((ComboBox)field("TreatmentOldData")).SelectedIndex=1;
+            ((ComboBox)field("NewDataInit")).SelectedIndex=1;
+            ((ComboBox)field("CondFreeSpace")).SelectedIndex=0;
+            var aliases=(ListBox)field("DataPointerList");
+            aliases.Items.Add(root.ToString("X8"));
+            aliases.Items.Add((root+4).ToString("X8"));
+            aliases.SetSelected(0,true);
+            typeof(MoveToFreeSapceForm).GetMethod("SearchFreespaceButton_Click",BindingFlags.Instance|BindingFlags.NonPublic)
+                .Invoke(form,new object[]{form,EventArgs.Empty});
+            Check(((ListBox)field("FreeSpaceList")).Text.StartsWith("02000000"),"file end offered by real resize form");
+            var run=(Button)field("SimpleRunButton");
+            Check(run.Visible && run.Enabled,"resize command is available");
+            run.PerformClick();
+            Check(form.Visible && undo.Postion==cursor && rom.Data.Length==32<<20,"refused crossing kept form, history and capacity");
+            using (var hash=SHA256.Create())
+                Check(before==Convert.ToBase64String(hash.ComputeHash(rom.Data)),"refused resize kept every byte");
+            opts["--allow-linear64"]="1";
+            run.PerformClick();
+        }
+        Check(undo.Postion==cursor+1 && rom.u32(root)==0x0a000000 && rom.p32(root+4)==source,"one undo, selected alias moved");
+        Check(rom.u32(source)==0x11223344 && rom.u32(source+4)==0x55667788,"unselected alias kept both records");
+        Check(rom.u32(high)==0x11223344 && rom.u32(high+4)==0x55667788 && rom.u32(high+8)==0 &&
+              rom.u32(high+12)==0 && rom.u32(high+16)==0xdec0adde,"zero initialization and terminator");
+        Check(read(cache,high+4)=="record two" && read(cache,source+4)=="record two" &&
+              read(lint,high+4)=="lint exception","annotations follow both aliases");
+        undo.RunUndo();
+        using (var hash=SHA256.Create()) Check(before==Convert.ToBase64String(hash.ComputeHash(rom.Data)),"full undo of resize");
+        Check(read(cache,high+4)=="" && read(lint,high+4)=="" && read(lint,source+4)=="lint exception","annotation undo");
+        undo.Rollback(cursor+1);
+        Check(read(lint,high+4)=="lint exception" && rom.u32(high+16)==0xdec0adde,"annotation and data redo");
+        using (var form=new MoveToFreeSapceForm())
+        {
+            form.Show();
+            Func<string,Control> field=n=>form.Controls.Find(n,true)[0];
+            ((NumericUpDown)field("MoveAddress")).Value=high;
+            ((NumericUpDown)field("MoveBlockSize")).Value=4;
+            ((NumericUpDown)field("DataCount")).Value=4;
+            ((NumericUpDown)field("NewDataCount")).Value=2;
+            ((ComboBox)field("TreatmentOldData")).SelectedIndex=1;
+            ((Button)field("SimpleRunButton")).PerformClick();
+        }
+        Check(rom.u32(high+8)==0xdec0adde && rom.u32(high+12)==uint.MaxValue && rom.u32(high+16)==uint.MaxValue,"shrink terminator and FF cleanup");
+        undo.RunUndo();
+        Check(rom.u32(high+8)==0 && rom.u32(high+12)==0 && rom.u32(high+16)==0xdec0adde,"shrink undo includes terminator");
+        int redoCursor=undo.Postion;
+        string originalImage;
+        using (var hash=SHA256.Create()) originalImage=Convert.ToBase64String(hash.ComputeHash(rom.Data));
+        using (var owner=(AIMapSettingForm)InputFormRef.JumpFormLow<AIMapSettingForm>())
+        using (var form=new MoveToFreeSapceForm())
+        {
+            Console.WriteLine("Opening owning AI map editor for callback rollback");
+            owner.Show();
+            var table=owner.InputFormRef;
+            table.AddressList.SelectedIndex=2;
+            uint oldBase=table.BaseAddress, oldCount=table.DataCount;
+            typeof(MoveToFreeSapceForm).GetField("tableOwner",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(form,table);
+            form.Show();
+            Func<string,Control> field=n=>form.Controls.Find(n,true)[0];
+            ((NumericUpDown)field("MoveBlockSize")).Value=4;
+            ((NumericUpDown)field("NewDataCount")).Value=8;
+            ((ComboBox)field("CondFreeSpace")).SelectedIndex=0;
+            typeof(MoveToFreeSapceForm).GetMethod("SearchFreespaceButton_Click",BindingFlags.Instance|BindingFlags.NonPublic)
+                .Invoke(form,new object[]{form,EventArgs.Empty});
+            bool called=false;
+            Func<uint,uint,int> fail=delegate(uint addr,uint count) {
+                Console.WriteLine("Changing owning editor to allocated records at "+addr.ToString("X8"));
+                Check(count==8 && rom.u32(addr)==0,"callback received new storage");
+                called=true;
+                annotate(lint,source+4,"pending annotation");
+                rom.write_u8(root-1,0x56);
+                table.ReInit(addr,count);
+                table.AddressList.SelectedIndex=1;
+                throw new InvalidOperationException("linear64 injected table callback failure");
+            };
+            typeof(MoveToFreeSapceForm).GetField("CallbackAfterRun", BindingFlags.Instance|BindingFlags.NonPublic).SetValue(form,fail);
+            Console.WriteLine("Submitting allocation with a failing callback");
+            ((Button)field("SimpleRunButton")).PerformClick();
+            Check(called && form.Visible && undo.Postion==redoCursor,"failed callback retained form and history");
+            Check(table.BaseAddress==oldBase && table.DataCount==oldCount && table.AddressList.SelectedIndex==2,
+                  "failed callback restored the owning editor's table and selection");
+        }
+        using (var hash=SHA256.Create())
+            Check(originalImage==Convert.ToBase64String(hash.ComputeHash(rom.Data)),"failed allocation restored full ROM");
+        Check(read(lint,source+4)=="lint exception","failed allocation restored lint annotations");
+        undo.Rollback(redoCursor+1);
+        Check(rom.u32(high+8)==0xdec0adde && rom.u32(high+16)==uint.MaxValue,"failed callback retained prior redo");
+        foreach (int fillMode in new[]{0,2})
+        {
+            using (var form=new MoveToFreeSapceForm())
+            {
+                form.Show();
+                Func<string,Control> field=n=>form.Controls.Find(n,true)[0];
+                ((NumericUpDown)field("MoveAddress")).Value=high;
+                ((NumericUpDown)field("MoveBlockSize")).Value=4;
+                ((NumericUpDown)field("DataCount")).Value=2;
+                ((NumericUpDown)field("NewDataCount")).Value=5;
+                ((ComboBox)field("NewDataInit")).SelectedIndex=fillMode;
+                ((ComboBox)field("TreatmentOldData")).SelectedIndex=1;
+                ((ComboBox)field("CondFreeSpace")).SelectedIndex=0;
+                var aliases=(ListBox)field("DataPointerList");
+                aliases.Items.Add(root.ToString("X8"));
+                aliases.SetSelected(0,true);
+                typeof(MoveToFreeSapceForm).GetMethod("SearchFreespaceButton_Click",BindingFlags.Instance|BindingFlags.NonPublic)
+                    .Invoke(form,new object[]{form,EventArgs.Empty});
+                ((Button)field("SimpleRunButton")).PerformClick();
+            }
+            uint next=rom.p32(root);
+            uint wanted=fillMode==0 ? 0x11223344u : 0x55667788u;
+            Check(next>high && rom.u32(next+8)==wanted && rom.u32(next+12)==wanted &&
+                  rom.u32(next+16)==wanted && rom.u32(next+20)==0xdec0adde,"copied record choice and terminator");
+            Check(rom.u32(high)==uint.MaxValue && rom.u32(high+4)==uint.MaxValue,"explicit FF clearing of evacuated records");
+            Check(read(cache,high+4)=="" && read(cache,next+4)=="record two","moved annotation follows the new table");
+            undo.RunUndo();
+            Check(rom.p32(root)==high && rom.u32(high+4)==0x55667788 && read(cache,high+4)=="record two",
+                  "undo restored the evacuated table and its annotation");
+        }
+        RomTests.StopMenuWorker(typeof(ROM).Assembly);
+        Console.WriteLine("Resize dialog: refused/accepted 32 MiB crossing, partial/all aliases, zero/first/second record fill, FF move/shrink, annotation undo/redo and allocation callback failure verified.");
+    }
+
+    static Form DetailedMenu(int version)
+    {
+        if (version == 6) return InputFormRef.JumpFormLow<MainFE6Form>();
+        if (version == 7) return InputFormRef.JumpFormLow<MainFE7Form>();
+        return InputFormRef.JumpFormLow<MainFE8Form>();
+    }
+
+    static void PressFormKey(Form form, Keys keys)
+    {
+        var key = new KeyEventArgs(keys);
+        typeof(Control).GetMethod("OnKeyDown",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(form,new object[]{key});
+        Application.DoEvents();
+        Check(key.Handled, form.Name+" handled "+keys);
+    }
+
+    static void MenuEditors(string path, string output, bool reopen, bool detailed, bool keyboard)
+    {
+        ROM rom = OpenMenuProject(path);
+        Type program = typeof(ROM).Assembly.GetType("FEBuilderGBA.Program");
         int version = (int)rom.RomInfo.version;
         string region = rom.RomInfo.is_multibyte ? "J" : "U";
         string[] controls = {"UnitButton","ClassButton","ItemButton","SongTableButton","MapSettingButton"};
@@ -940,67 +1336,141 @@ internal static class RomChecks
             region == "U" ? "MapSettingFE7UForm" : "MapSettingFE7Form"};
         uint[] roots = {rom.RomInfo.unit_pointer, rom.RomInfo.class_pointer, rom.RomInfo.item_pointer,
                         SongTableForm.GetSoundTablePointer(), rom.RomInfo.map_setting_pointer};
+        string[] fields = {"B20","B12","B20","D4","B6"};
+        int count = keyboard ? 3 : controls.Length;
+        var config = (Dictionary<string,string>)program.GetProperty("Config").GetValue(null,null);
+        var reloadKeys = config.GetType().GetMethod("UpdateShortcutKeys");
+        if (detailed)
+        {
+            string[] lines=File.ReadAllLines(output+".tables");
+            controls=new string[lines.Length];
+            count=lines.Length;
+            forms=new string[lines.Length];
+            roots=new uint[lines.Length];
+            fields=new string[lines.Length];
+            for (int i=0; i<lines.Length; i++)
+            {
+                string[] spec=lines[i].Split('\t');
+                controls[i]=spec[0];
+                forms[i]=spec[1];
+                roots[i]=(uint)rom.RomInfo.GetType().GetProperty(spec[2]).GetValue(rom.RomInfo,null);
+                fields[i]=spec[3];
+            }
+        }
         if (rom.IsLinear64 && !reopen)
         {
-            for (int i=0; i<roots.Length; i++)
+            for (int i=0; i<count; i++)
             {
                 uint target = 0x03020000u + (uint)i*0x20000;
-                rom.write_range(target, rom.getBinaryData(rom.p32(roots[i]), 0x10000));
+                uint bytes = 0x10000;
+                if (detailed)
+                {
+                    Type type = program.Assembly.GetType("FEBuilderGBA."+forms[i]);
+                    var init = type.GetMethod("Init", BindingFlags.Static|BindingFlags.NonPublic|BindingFlags.Public);
+                    var table = (InputFormRef)init.Invoke(null,new object[]{null});
+                    bytes = (table.DataCount+1) * table.BlockSize;
+                    Check(bytes<=0x20000 && rom.p32(roots[i])+bytes<=rom.Data.Length,"bounded table copy "+forms[i]);
+                }
+                uint old = rom.p32(roots[i]);
+                rom.write_range(target, rom.getBinaryData(old, bytes));
+                if (forms[i]=="SupportUnitForm" || forms[i]=="SupportUnitFE6Form")
+                {
+                    int owners=0;
+                    foreach (var unit in UnitForm.MakeUnitList())
+                    {
+                        uint slot=unit.addr+44, record=rom.p32(slot);
+                        if (record<old || record>=old+bytes) continue;
+                        rom.write_p32(slot,target+(record-old));
+                        owners++;
+                    }
+                    Check(owners!=0,"relocated unit references to support records");
+                }
                 rom.write_p32(roots[i],target);
             }
             InputFormRef.ClearCacheDataCount();
         }
         var rows = new List<string>();
         var states = new List<string>();
-        using (var menu = (MainSimpleMenuForm)InputFormRef.JumpFormLow<MainSimpleMenuForm>())
+        using (Form menu = detailed ? DetailedMenu(version) : InputFormRef.JumpFormLow<MainSimpleMenuForm>())
         {
             menu.Show();
             System.Windows.Forms.Application.DoEvents();
             CollectControlStates(menu, states);
-            for (int i=0; i<controls.Length; i++)
+            for (int i=0; i<count; i++)
             {
+                if (detailed) Console.WriteLine("Checking "+forms[i]);
                 var button = (System.Windows.Forms.Button)menu.Controls.Find(controls[i], true)[0];
                 Check(button.Visible && button.Enabled, controls[i]+" enabled");
-                button.PerformClick();
+                if (keyboard)
+                {
+                    config["ShortCutKey15"]="F6";
+                    config["ShortCutValue15"]=(20+i).ToString();
+                    reloadKeys.Invoke(config,null);
+                    PressFormKey(menu,Keys.F6);
+                }
+                else button.PerformClick();
                 System.Windows.Forms.Application.DoEvents();
                 var child = System.Windows.Forms.Application.OpenForms[forms[i]];
                 Check(child!=null && child.Visible && child.GetType().Name==forms[i], controls[i]+" opened "+forms[i]);
                 var list = (System.Windows.Forms.ListBox)child.Controls.Find("AddressList",true)[0];
-                Check(list.Items.Count>2, forms[i]+" has selectable records");
-                list.SelectedIndex=2;
+                Check(list.Items.Count>0, forms[i]+" has selectable records");
+                int selected=Math.Min(2,list.Items.Count-1);
+                list.SelectedIndex=selected;
                 System.Windows.Forms.Application.DoEvents();
                 var table=(InputFormRef)child.GetType().GetField("InputFormRef").GetValue(child);
                 uint expected=rom.p32(roots[i]);
                 if (forms[i]=="UnitFE6Form") expected+=rom.RomInfo.unit_datasize; // FE6 hides character zero
-                Check(table.BaseAddress==expected && list.SelectedIndex==2,forms[i]+" displayed table root and selection");
-                string field = new string[]{"B20","B12","B20","D4","B6"}[i];
+                Check(table.BaseAddress==expected && list.SelectedIndex==selected,forms[i]+" displayed table root and selection");
+                string field = fields[i];
                 var editor = (NumericUpDown)child.Controls.Find(field,true)[0];
-                uint record = table.IDToAddr(2);
+                uint record = table.IDToAddr((uint)selected);
                 uint address = record + UInt32.Parse(field.Substring(1));
-                uint value = field[0] == 'D' ? rom.u32(address) : rom.u8(address);
+                Func<uint> currentValue = delegate { return field[0]=='D' ? rom.u32(address) : field[0]=='W' ? rom.u16(address) : rom.u8(address); };
+                uint value = currentValue();
                 Check(editor.Value == value, forms[i]+" displays the persisted field");
+                bool protectedRecord = forms[i]=="AIPerformStaffForm" && version==8 && region=="U"
+                    && table.BaseAddress < 0x0DB000;
                 if (!reopen)
                 {
-                    value ^= 1;
+                    uint originalValue=value;
+                    value = detailed ? (value == 1 ? 2u : 1u) : value ^ 1;
                     editor.Value = value;
                     var undo = (Undo)program.GetProperty("Undo").GetValue(null,null);
                     int previous = undo.Postion;
-                    ((Button)child.Controls.Find("WriteButton",true)[0]).PerformClick();
+                    if (keyboard)
+                    {
+                        editor.Focus();
+                        PressFormKey(child,Keys.Control|Keys.K);
+                    }
+                    else ((Button)child.Controls.Find("WriteButton",true)[0]).PerformClick();
                     Application.DoEvents();
-                    Check(undo.Postion == previous + 1 && (field[0]=='D'?rom.u32(address):rom.u8(address))==value,
-                        forms[i]+" WriteButton changed the selected ROM record");
+                    int undoCount=undo.Postion-previous;
+                    // This editor also records its automatic reciprocal update on the support partner.
+                    if (protectedRecord)
+                    {
+                        Check(undoCount==0 && currentValue()==originalValue,"protected FE8U staff record refused unchanged");
+                        value=originalValue;
+                    }
+                    else Check((undoCount==1 || (forms[i]=="SupportUnitForm" && undoCount==2)) && currentValue()==value,
+                               forms[i]+" WriteButton changed the selected ROM record");
                 }
                 rows.Add(String.Join("\t", new[]{controls[i],forms[i],table.BaseAddress.ToString("X8"),
-                    record.ToString("X8"),list.Items.Count.ToString(),field,address.ToString("X8"),value.ToString()}));
-                child.Close();
+                    record.ToString("X8"),list.Items.Count.ToString(),field,address.ToString("X8"),value.ToString()})
+                    +(protectedRecord ? "\tprotected" : ""));
+                if (keyboard)
+                {
+                    PressFormKey(child,Keys.Control|Keys.W);
+                    Check(!child.Visible, "Ctrl+W closed "+forms[i]);
+                }
+                else child.Close();
             }
             RomTests.StopMenuWorker(typeof(ROM).Assembly);
         }
         File.WriteAllLines(output, rows.ToArray());
         if (reopen) return;
         rom.Save(output+".gba",false);
-        using (Form detail = version == 6 ? InputFormRef.JumpFormLow<MainFE6Form>() :
-                             version == 7 ? InputFormRef.JumpFormLow<MainFE7Form>() : InputFormRef.JumpFormLow<MainFE8Form>())
+        if (detailed || keyboard) return;
+        using (Form detail = DetailedMenu(version))
         using (Form images = InputFormRef.JumpFormLow<MainSimpleMenuImageSubForm>())
         {
             foreach (var window in new Form[] { detail, images })
@@ -1076,6 +1546,45 @@ internal static class RomChecks
         Check(copy.Data.Length==0x04000000 && copy.u32(0x02002340)==0x36344246
               && copy.u32(0x02002344)==0x12345678, "reopen overwritten copy");
         Console.WriteLine("Archive edit, Save As, overwrite decline/approve and reopen verified");
+    }
+
+    static void LaunchFromProjectMenu(string[] args)
+    {
+        ROM rom=OpenMenuProject(args[1]);
+        Type program=typeof(ROM).Assembly.GetType("FEBuilderGBA.Program");
+        var config=(Dictionary<string,string>)program.GetProperty("Config").GetValue(null,null);
+        config["emulator2"]=args[4];
+        config["emulator2_arg"]="";
+        using (Form menu=DetailedMenu((int)rom.RomInfo.version))
+        {
+            menu.Show();
+            Application.DoEvents();
+            var cmd=(ToolStripMenuItem)menu.GetType().GetField("RunAsDebuggerToolStripMenuItem",BindingFlags.Instance|BindingFlags.NonPublic)
+                .GetValue(menu);
+            Check(cmd.Enabled && cmd.Available,"external debugger menu enabled");
+            cmd.PerformClick();
+            object watcher=program.GetProperty("UpdateWatcher").GetValue(null,null);
+            using (Process child=(Process)watcher.GetType().GetMethod("GetRunning").Invoke(watcher,new object[]{U.MakeFilename("emulator2")}))
+            {
+                Check(child!=null && !child.HasExited,"menu registered its emulator2 process");
+                try
+                {
+                    File.WriteAllText(args[2],child.Id.ToString());
+                    DateTime deadline=DateTime.UtcNow.AddSeconds(75);
+                    while (!child.WaitForExit(100) && !File.Exists(args[2]+".stop") && DateTime.UtcNow<deadline) { }
+                }
+                finally
+                {
+                    if (!child.HasExited)
+                    {
+                        child.CloseMainWindow();
+                        if (!child.WaitForExit(2000)) child.Kill();
+                        child.WaitForExit();
+                    }
+                }
+            }
+            RomTests.StopMenuWorker(typeof(ROM).Assembly);
+        }
     }
 
     static void LaunchEmulator(string[] args)

@@ -1,0 +1,200 @@
+{
+  "game": "FE8J",
+  "exe_sha256": "63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3",
+  "original_sha256": "44fd343625ab9e6b90f63a80758c15066d526e6873fae91474006314a5ead464",
+  "cases": [
+    {
+      "input_bytes": 16777216,
+      "routes": [
+        {
+          "control": "SupportUnitButton",
+          "form": "SupportUnitForm",
+          "table_offset": "00903138",
+          "selected_offset": "00903168",
+          "count": 33,
+          "edited_field": "B20",
+          "file_offset": "0090317C",
+          "reopened_value": 1
+        },
+        {
+          "control": "ItemEffectButton",
+          "form": "ItemWeaponEffectForm",
+          "table_offset": "00904164",
+          "selected_offset": "00904184",
+          "count": 161,
+          "edited_field": "B3",
+          "file_offset": "00904187",
+          "reopened_value": 1
+        },
+        {
+          "control": "EventForceSortieButton",
+          "form": "EventForceSortieForm",
+          "table_offset": "00A5F770",
+          "selected_offset": "00A5F778",
+          "count": 9,
+          "edited_field": "B3",
+          "file_offset": "00A5F77B",
+          "reopened_value": 1
+        },
+        {
+          "control": "EDButton",
+          "form": "EDForm",
+          "table_offset": "00AC0AF8",
+          "selected_offset": "00AC0B00",
+          "count": 33,
+          "edited_field": "B1",
+          "file_offset": "00AC0B01",
+          "reopened_value": 1
+        },
+        {
+          "control": "WorldMapRoadButton",
+          "form": "WorldMapPathForm",
+          "table_offset": "001F6340",
+          "selected_offset": "001F6358",
+          "count": 32,
+          "edited_field": "B5",
+          "file_offset": "001F635D",
+          "reopened_value": 1
+        },
+        {
+          "control": "SoundRoomuttoBn",
+          "form": "SoundRoomForm",
+          "table_offset": "00A9DDDC",
+          "selected_offset": "00A9DDFC",
+          "count": 69,
+          "edited_field": "D0",
+          "file_offset": "00A9DDFC",
+          "reopened_value": 1
+        },
+        {
+          "control": "AIPerformItemButton",
+          "form": "AIPerformItemForm",
+          "table_offset": "000DD3D0",
+          "selected_offset": "000DD3E0",
+          "count": 3,
+          "edited_field": "W2",
+          "file_offset": "000DD3E2",
+          "reopened_value": 1
+        },
+        {
+          "control": "AIPerformStaffButton",
+          "form": "AIPerformStaffForm",
+          "table_offset": "000DD368",
+          "selected_offset": "000DD378",
+          "count": 12,
+          "edited_field": "W2",
+          "file_offset": "000DD37A",
+          "reopened_value": 1
+        },
+        {
+          "control": "SummonsDemonKingButton",
+          "form": "SummonsDemonKingForm",
+          "table_offset": "009263A8",
+          "selected_offset": "009263D0",
+          "count": 12,
+          "edited_field": "B6",
+          "file_offset": "009263D6",
+          "reopened_value": 1
+        }
+      ],
+      "saved_sha256": "c958f965b4bde18eaacbf7687cc9552e166bda9df9a24994dff320bebe48cf59"
+    },
+    {
+      "input_bytes": 67108864,
+      "routes": [
+        {
+          "control": "SupportUnitButton",
+          "form": "SupportUnitForm",
+          "table_offset": "03020000",
+          "selected_offset": "03020030",
+          "count": 33,
+          "edited_field": "B20",
+          "file_offset": "03020044",
+          "reopened_value": 1
+        },
+        {
+          "control": "ItemEffectButton",
+          "form": "ItemWeaponEffectForm",
+          "table_offset": "03040000",
+          "selected_offset": "03040020",
+          "count": 161,
+          "edited_field": "B3",
+          "file_offset": "03040023",
+          "reopened_value": 1
+        },
+        {
+          "control": "EventForceSortieButton",
+          "form": "EventForceSortieForm",
+          "table_offset": "03060000",
+          "selected_offset": "03060008",
+          "count": 9,
+          "edited_field": "B3",
+          "file_offset": "0306000B",
+          "reopened_value": 1
+        },
+        {
+          "control": "EDButton",
+          "form": "EDForm",
+          "table_offset": "03080000",
+          "selected_offset": "03080008",
+          "count": 33,
+          "edited_field": "B1",
+          "file_offset": "03080009",
+          "reopened_value": 1
+        },
+        {
+          "control": "WorldMapRoadButton",
+          "form": "WorldMapPathForm",
+          "table_offset": "030A0000",
+          "selected_offset": "030A0018",
+          "count": 32,
+          "edited_field": "B5",
+          "file_offset": "030A001D",
+          "reopened_value": 1
+        },
+        {
+          "control": "SoundRoomuttoBn",
+          "form": "SoundRoomForm",
+          "table_offset": "030C0000",
+          "selected_offset": "030C0020",
+          "count": 69,
+          "edited_field": "D0",
+          "file_offset": "030C0020",
+          "reopened_value": 1
+        },
+        {
+          "control": "AIPerformItemButton",
+          "form": "AIPerformItemForm",
+          "table_offset": "030E0000",
+          "selected_offset": "030E0010",
+          "count": 3,
+          "edited_field": "W2",
+          "file_offset": "030E0012",
+          "reopened_value": 1
+        },
+        {
+          "control": "AIPerformStaffButton",
+          "form": "AIPerformStaffForm",
+          "table_offset": "03100000",
+          "selected_offset": "03100010",
+          "count": 12,
+          "edited_field": "W2",
+          "file_offset": "03100012",
+          "reopened_value": 1
+        },
+        {
+          "control": "SummonsDemonKingButton",
+          "form": "SummonsDemonKingForm",
+          "table_offset": "03120000",
+          "selected_offset": "03120028",
+          "count": 12,
+          "edited_field": "B6",
+          "file_offset": "0312002E",
+          "reopened_value": 1
+        }
+      ],
+      "saved_sha256": "176b27ca8c9f42aaf3cd1abdeef868ceb1c593bdbb2783e61b134a5b2b33d012"
+    }
+  ],
+  "passed": true
+}

@@ -1,0 +1,51 @@
+{
+  "passed": true,
+  "exe_sha256": "63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3",
+  "mgba_sha256": "148743efa1f9f0cab1185159a19e4efb3b0904ee256b57aad7b11f25808ee3b2",
+  "original_sha256": "44fd343625ab9e6b90f63a80758c15066d526e6873fae91474006314a5ead464",
+  "stages": [
+    {
+      "root": "0xa012000",
+      "scripts": 3,
+      "instructions": [
+        "02012000\t400DYYYYXXXXXXXX\t400D000001001409",
+        "02012008\t400A0000XXXXXXXX\t400A000000001009",
+        "02012010\t400DYYYYXXXXXXXX\t400D00000160050B",
+        "02012018\t20010000\t20010000",
+        "01100000\t400A0000XXXXXXXX\t400A00000040020B",
+        "01100008\t400DYYYYXXXXXXXX\t400D000041001409",
+        "01100010\t20010000\t20010000",
+        "03024000\t400DYYYYXXXXXXXX\t400D00000160050A",
+        "03024008\t20010000\t20010000"
+      ],
+      "marker": {
+        "frame": 12,
+        "value": 27,
+        "pc": "000001F8"
+      },
+      "saved_sha256": "f683ea9bd13cb21cf00b1991d3223c1e108fcee312a52badb3f598c52d22face"
+    },
+    {
+      "root": "0xb012000",
+      "scripts": 3,
+      "instructions": [
+        "03012000\t400DYYYYXXXXXXXX\t400D000001001409",
+        "03012008\t400A0000XXXXXXXX\t400A00000000180A",
+        "03012010\t400DYYYYXXXXXXXX\t400D00000160050B",
+        "03012018\t20010000\t20010000",
+        "02180000\t400A0000XXXXXXXX\t400A000000801009",
+        "02180008\t400DYYYYXXXXXXXX\t400D000041001409",
+        "02180010\t20010000\t20010000",
+        "01108000\t400DYYYYXXXXXXXX\t400D00000160050A",
+        "01108008\t20010000\t20010000"
+      ],
+      "marker": {
+        "frame": 14,
+        "value": 23,
+        "pc": "000001F8"
+      },
+      "saved_sha256": "3e6146251e79b451d38ac4cb846fd0844281e4eae47555fde2a4d1ad5309183f"
+    }
+  ],
+  "mechanism": "nested event calls"
+}

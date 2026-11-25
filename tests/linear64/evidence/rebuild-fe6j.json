@@ -2,9 +2,9 @@
   "passed": true,
   "game": "FE6J",
   "base_sha256": "e62288883544705b18f1a0753896fdd865a628fb4589135813b16a972a4c1557",
-  "exe_sha256": "6c1be541b336115410ad0df9d6735a0b0b33d51ccd73262a6fd4b7ea6396da5b",
-  "input_sha256": "d7ec1e71789bfec66a9d5a1d15e662ae60c1c5964a182a44672e101ed71918b9",
-  "output_sha256": "afb495c8481ac580857009a9a5ae80d69b82d6cdfac717318f75d4ea6873a328",
+  "exe_sha256": "63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3",
+  "input_sha256": "1430419c94092fc2f48579cd5bf8cf6fc27187b1bc298d64a1686b19b2e127f7",
+  "output_sha256": "cd9a3f31006ed7f7b07607471230a11f70b7ff552569da86bfdc748d4332ba7a",
   "output_bytes": 67108864,
   "text_bytes": 50,
   "edited_shared_text_bytes": 28,
@@ -16,10 +16,18 @@
   "edited_map_bytes": 44,
   "battle_terrain_bytes": 1985,
   "edited_battle_terrain_bytes": 490,
-  "move_log": "ComandLineRebuild\r\nComandLineRebuild\r\nMoved 13 of 14 high objects. Unclaimed ranges preserved.\n0x0A001200 -> 0x0860D474 (Palette, 32 bytes, 1 references)\n0x0A883000 -> 0x0860D474 (Miniportrait, 512 bytes, 1 references)\n0x0A910000 -> 0x082474C8 (Map, 589 bytes, 1 references)\n0x0A9C0000 -> 0x0860D0D8 (Portrait, 924 bytes, 1 references)\n0x0AB40000 -> 0x087EB464 (BattleTerrain, 1985 bytes, 1 references)\n0x0AEB0000 -> 0x0AEA0000 (Text, 28 bytes, 1 references)\n0x0B008000 -> 0x0A001200 (Palette, 32 bytes, 3 references)\n0x0B220000 -> 0x0A883000 (Miniportrait, 512 bytes, 1 references)\n0x0B310000 -> 0x0A910000 (Map, 44 bytes, 1 references)\n0x0B4C0000 -> 0x0A9C0000 (Portrait, 520 bytes, 1 references)\n0x0B640000 -> 0x0AB40000 (BattleTerrain, 490 bytes, 1 references)\n0x0BC00000 -> 0x0A001200 (Palette, 32 bytes, 1 references)\n0x0BFF0000 -> 0x080BA8A1 (Text, 50 bytes, 1 references)\n\r\nMoved 13 of 14 high objects. Unclaimed ranges preserved.\n0x0A001200 -> 0x0860D474 (Palette, 32 bytes, 1 references)\n0x0A883000 -> 0x0860D474 (Miniportrait, 512 bytes, 1 references)\n0x0A910000 -> 0x082474C8 (Map, 589 bytes, 1 references)\n0x0A9C0000 -> 0x0860D0D8 (Portrait, 924 bytes, 1 references)\n0x0AB40000 -> 0x087EB464 (BattleTerrain, 1985 bytes, 1 references)\n0x0AEB0000 -> 0x0AEA0000 (Text, 28 bytes, 1 references)\n0x0B008000 -> 0x0A001200 (Palette, 32 bytes, 3 references)\n0x0B220000 -> 0x0A883000 (Miniportrait, 512 bytes, 1 references)\n0x0B310000 -> 0x0A910000 (Map, 44 bytes, 1 references)\n0x0B4C0000 -> 0x0A9C0000 (Portrait, 520 bytes, 1 references)\n0x0B640000 -> 0x0AB40000 (BattleTerrain, 490 bytes, 1 references)\n0x0BC00000 -> 0x0A001200 (Palette, 32 bytes, 1 references)\n0x0BFF0000 -> 0x080BA8A1 (Text, 50 bytes, 1 references)\n\r\n<fixture>\\project.R.gba\r\n<fixture>\\project.R.gba",
-  "record_bytes": 2308,
+  "song_header_bytes": [
+    36,
+    36
+  ],
+  "song_table_slots": [
+    "0x83994e0",
+    "0x83994e8"
+  ],
+  "move_log": "ComandLineRebuild\r\nComandLineRebuild\r\nMoved 15 of 16 high objects. Unclaimed ranges preserved.\n0x0A001200 -> 0x0860D474 (Palette, 32 bytes, 1 references)\n0x0A883000 -> 0x0860D474 (Miniportrait, 512 bytes, 1 references)\n0x0A910000 -> 0x082474C8 (Map, 589 bytes, 1 references)\n0x0A9C0000 -> 0x0860D0D8 (Portrait, 924 bytes, 1 references)\n0x0AB40000 -> 0x087EB464 (BattleTerrain, 1985 bytes, 1 references)\n0x0AC00000 -> 0x08567958 (SongHeader, 36 bytes, 1 references)\n0x0AEB0000 -> 0x0AEA0000 (Text, 28 bytes, 1 references)\n0x0B008000 -> 0x0A001200 (Palette, 32 bytes, 3 references)\n0x0B220000 -> 0x0A883000 (Miniportrait, 512 bytes, 1 references)\n0x0B310000 -> 0x0A910000 (Map, 44 bytes, 1 references)\n0x0B4C0000 -> 0x0A9C0000 (Portrait, 520 bytes, 1 references)\n0x0B640000 -> 0x0AB40000 (BattleTerrain, 490 bytes, 1 references)\n0x0B680000 -> 0x0AC00000 (SongHeader, 36 bytes, 1 references)\n0x0BC00000 -> 0x0A001200 (Palette, 32 bytes, 1 references)\n0x0BFF0000 -> 0x080BA8A1 (Text, 50 bytes, 1 references)\n\r\nMoved 15 of 16 high objects. Unclaimed ranges preserved.\n0x0A001200 -> 0x0860D474 (Palette, 32 bytes, 1 references)\n0x0A883000 -> 0x0860D474 (Miniportrait, 512 bytes, 1 references)\n0x0A910000 -> 0x082474C8 (Map, 589 bytes, 1 references)\n0x0A9C0000 -> 0x0860D0D8 (Portrait, 924 bytes, 1 references)\n0x0AB40000 -> 0x087EB464 (BattleTerrain, 1985 bytes, 1 references)\n0x0AC00000 -> 0x08567958 (SongHeader, 36 bytes, 1 references)\n0x0AEB0000 -> 0x0AEA0000 (Text, 28 bytes, 1 references)\n0x0B008000 -> 0x0A001200 (Palette, 32 bytes, 3 references)\n0x0B220000 -> 0x0A883000 (Miniportrait, 512 bytes, 1 references)\n0x0B310000 -> 0x0A910000 (Map, 44 bytes, 1 references)\n0x0B4C0000 -> 0x0A9C0000 (Portrait, 520 bytes, 1 references)\n0x0B640000 -> 0x0AB40000 (BattleTerrain, 490 bytes, 1 references)\n0x0B680000 -> 0x0AC00000 (SongHeader, 36 bytes, 1 references)\n0x0BC00000 -> 0x0A001200 (Palette, 32 bytes, 1 references)\n0x0BFF0000 -> 0x080BA8A1 (Text, 50 bytes, 1 references)\n\r\n<fixture>\\project.R.gba\r\n<fixture>\\project.R.gba",
+  "record_bytes": 2364,
   "lint": "System ALL GREEN!",
-  "replayed_sha256": "afb495c8481ac580857009a9a5ae80d69b82d6cdfac717318f75d4ea6873a328",
+  "replayed_sha256": "cd9a3f31006ed7f7b07607471230a11f70b7ff552569da86bfdc748d4332ba7a",
   "open_record_lint": "System ALL GREEN!",
   "mgba_sha256": "148743efa1f9f0cab1185159a19e4efb3b0904ee256b57aad7b11f25808ee3b2",
   "game_before": {
@@ -42,38 +50,83 @@
   "rollback": [
     {
       "case": "unknown-high",
-      "diagnostic": "ComandLineRebuild\r\nComandLineRebuild\r\nCannot relocate: conflict at 0x0AB03100. Unclassified word 0x0B008006 points into Palette at 0x0B008000. Its target must remain fixed.\r\nCannot relocate: conflict at 0x0AB03100. Unclassified word 0x0B008006 points into Palette at 0x0B008000. Its target must remain fixed.",
-      "input_and_prior_outputs_unchanged": true
+      "diagnostic": "ComandLineRebuild\r\nComandLineRebuild\r\nCannot relocate: conflict at 0x0AB03100. Unclassified word 0x0B008006 points into Palette at 0x0B008000. Its target must remain fixed. Source [0x0AB03100, 0x0AB03104); target 0x0B008006; operation: rebuild high ROM.\r\nCannot relocate: conflict at 0x0AB03100. Unclassified word 0x0B008006 points into Palette at 0x0B008000. Its target must remain fixed. Source [0x0AB03100, 0x0AB03104); target 0x0B008006; operation: rebuild high ROM.",
+      "input_and_prior_outputs_unchanged": true,
+      "source_start": "0AB03100",
+      "source_end_exclusive": "0AB03104",
+      "target": "0x0B008006"
     },
     {
       "case": "unknown-low-code",
-      "diagnostic": "ComandLineRebuild\r\nComandLineRebuild\r\nCannot relocate: conflict at 0x080000C0. Unknown low data or code could reference a proposed move.\r\nCannot relocate: conflict at 0x080000C0. Unknown low data or code could reference a proposed move.",
-      "input_and_prior_outputs_unchanged": true
+      "diagnostic": "ComandLineRebuild\r\nComandLineRebuild\r\nCannot relocate: conflict at 0x080000C0. Unknown low data or code could reference a proposed move. Source [0x080000C0, 0x080000C1); target undetermined; operation: rebuild high ROM.\r\nCannot relocate: conflict at 0x080000C0. Unknown low data or code could reference a proposed move. Source [0x080000C0, 0x080000C1); target undetermined; operation: rebuild high ROM.",
+      "input_and_prior_outputs_unchanged": true,
+      "source_start": "080000C0",
+      "source_end_exclusive": "080000C1",
+      "target": "undetermined"
     },
     {
       "case": "overlap",
-      "diagnostic": "ComandLineRebuild\r\nComandLineRebuild\r\nCannot relocate: conflict at 0x0B008004. Two typed resources overlap.\r\nCannot relocate: conflict at 0x0B008004. Two typed resources overlap.",
-      "input_and_prior_outputs_unchanged": true
+      "diagnostic": "ComandLineRebuild\r\nComandLineRebuild\r\nCannot relocate: conflict at 0x0B008004. Two typed resources overlap. Source [0x0B008004, 0x0B008020); target 0x0B008004; operation: rebuild high ROM.\r\nCannot relocate: conflict at 0x0B008004. Two typed resources overlap. Source [0x0B008004, 0x0B008020); target 0x0B008004; operation: rebuild high ROM.",
+      "input_and_prior_outputs_unchanged": true,
+      "source_start": "0B008004",
+      "source_end_exclusive": "0B008020",
+      "target": "0x0B008004"
     },
     {
       "case": "bad-map-reference",
-      "diagnostic": "ComandLineRebuild\r\nComandLineRebuild\r\nCannot relocate: conflict at 0x0B310000. Invalid image backreference.\r\nCannot relocate: conflict at 0x0B310000. Invalid image backreference.",
-      "input_and_prior_outputs_unchanged": true
+      "diagnostic": "ComandLineRebuild\r\nComandLineRebuild\r\nCannot relocate: conflict at 0x0B310000. Invalid image backreference. Source [0x0B310000, 0x0B310001); target undetermined; operation: rebuild high ROM.\r\nCannot relocate: conflict at 0x0B310000. Invalid image backreference. Source [0x0B310000, 0x0B310001); target undetermined; operation: rebuild high ROM.",
+      "input_and_prior_outputs_unchanged": true,
+      "source_start": "0B310000",
+      "source_end_exclusive": "0B310001",
+      "target": "undetermined"
     },
     {
       "case": "wrong-map-dimensions",
-      "diagnostic": "ComandLineRebuild\r\nComandLineRebuild\r\nCannot relocate: conflict at 0x0B310000. Map dimensions disagree with its tile count.\r\nCannot relocate: conflict at 0x0B310000. Map dimensions disagree with its tile count.",
-      "input_and_prior_outputs_unchanged": true
+      "diagnostic": "ComandLineRebuild\r\nComandLineRebuild\r\nCannot relocate: conflict at 0x0B310000. Map dimensions disagree with its tile count. Source [0x0B310000, 0x0B310001); target undetermined; operation: rebuild high ROM.\r\nCannot relocate: conflict at 0x0B310000. Map dimensions disagree with its tile count. Source [0x0B310000, 0x0B310001); target undetermined; operation: rebuild high ROM.",
+      "input_and_prior_outputs_unchanged": true,
+      "source_start": "0B310000",
+      "source_end_exclusive": "0B310001",
+      "target": "undetermined"
     },
     {
       "case": "wrong-battle-terrain-length",
-      "diagnostic": "ComandLineRebuild\r\nComandLineRebuild\r\nCannot relocate: conflict at 0x0B640000. Invalid decompressed image length.\r\nCannot relocate: conflict at 0x0B640000. Invalid decompressed image length.",
-      "input_and_prior_outputs_unchanged": true
+      "diagnostic": "ComandLineRebuild\r\nComandLineRebuild\r\nCannot relocate: conflict at 0x0B640000. Invalid decompressed image length. Source [0x0B640000, 0x0B640001); target undetermined; operation: rebuild high ROM.\r\nCannot relocate: conflict at 0x0B640000. Invalid decompressed image length. Source [0x0B640000, 0x0B640001); target undetermined; operation: rebuild high ROM.",
+      "input_and_prior_outputs_unchanged": true,
+      "source_start": "0B640000",
+      "source_end_exclusive": "0B640001",
+      "target": "undetermined"
     },
     {
       "case": "wrong-portrait-layout",
-      "diagnostic": "ComandLineRebuild\r\nComandLineRebuild\r\nCannot relocate: conflict at 0x0B4C0000. Invalid decompressed image length.\r\nCannot relocate: conflict at 0x0B4C0000. Invalid decompressed image length.",
-      "input_and_prior_outputs_unchanged": true
+      "diagnostic": "ComandLineRebuild\r\nComandLineRebuild\r\nCannot relocate: conflict at 0x0B4C0000. Invalid decompressed image length. Source [0x0B4C0000, 0x0B4C0001); target undetermined; operation: rebuild high ROM.\r\nCannot relocate: conflict at 0x0B4C0000. Invalid decompressed image length. Source [0x0B4C0000, 0x0B4C0001); target undetermined; operation: rebuild high ROM.",
+      "input_and_prior_outputs_unchanged": true,
+      "source_start": "0B4C0000",
+      "source_end_exclusive": "0B4C0001",
+      "target": "undetermined"
+    },
+    {
+      "case": "wrong-song-track-count",
+      "diagnostic": "ComandLineRebuild\r\nComandLineRebuild\r\nCannot relocate: conflict at 0x0B680000. Unsupported MP2K track count or pattern block layout. Source [0x0B680000, 0x0B680001); target undetermined; operation: rebuild high ROM.\r\nCannot relocate: conflict at 0x0B680000. Unsupported MP2K track count or pattern block layout. Source [0x0B680000, 0x0B680001); target undetermined; operation: rebuild high ROM.",
+      "input_and_prior_outputs_unchanged": true,
+      "source_start": "0B680000",
+      "source_end_exclusive": "0B680001",
+      "target": "undetermined"
+    },
+    {
+      "case": "unknown-song-bank",
+      "diagnostic": "ComandLineRebuild\r\nComandLineRebuild\r\nCannot relocate: conflict at 0x0B680004. Unverified MP2K instrument or track pointer. Source [0x0B680004, 0x0B680008); target 0x0A001200; operation: rebuild high ROM.\r\nCannot relocate: conflict at 0x0B680004. Unverified MP2K instrument or track pointer. Source [0x0B680004, 0x0B680008); target 0x0A001200; operation: rebuild high ROM.",
+      "input_and_prior_outputs_unchanged": true,
+      "source_start": "0B680004",
+      "source_end_exclusive": "0B680008",
+      "target": "0x0A001200"
+    },
+    {
+      "case": "unknown-song-track",
+      "diagnostic": "ComandLineRebuild\r\nComandLineRebuild\r\nCannot relocate: conflict at 0x0B680008. Unverified MP2K instrument or track pointer. Source [0x0B680008, 0x0B68000C); target 0x0A001204; operation: rebuild high ROM.\r\nCannot relocate: conflict at 0x0B680008. Unverified MP2K instrument or track pointer. Source [0x0B680008, 0x0B68000C); target 0x0A001204; operation: rebuild high ROM.",
+      "input_and_prior_outputs_unchanged": true,
+      "source_start": "0B680008",
+      "source_end_exclusive": "0B68000C",
+      "target": "0x0A001204"
     }
   ],
   "truncated_record_rejected": true,

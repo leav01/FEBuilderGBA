@@ -1,0 +1,61 @@
+{
+  "passed": true,
+  "exe_sha256": "63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3",
+  "original_sha256": "638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f",
+  "cases": [
+    {
+      "linear": false,
+      "saved_bytes": 16777352,
+      "source_sha256": "4c904888b3d73ac2a67ffe6119fd147ae5aced978820f78d02b02557248ea09e",
+      "saved_sha256": "a5bafaefe806adb0c47aa8b96b8cf9eefbea414831db5519ff2d923b92894c0c",
+      "zero_slot_rejected": true,
+      "songs": [
+        {
+          "header": 16777216,
+          "tracks": [
+            16777232,
+            16777241
+          ],
+          "voices": 16777252,
+          "wave": 16777276
+        },
+        {
+          "header": 16777292,
+          "tracks": [
+            16777308,
+            16777317
+          ],
+          "voices": 16777328,
+          "wave": 16777276
+        }
+      ]
+    },
+    {
+      "linear": true,
+      "saved_bytes": 67108864,
+      "source_sha256": "570937dfdda20a58e355b8261a8f331a6cede7110191fda93b1111092845555b",
+      "saved_sha256": "a78f03013b0d793db244e00cf169e3323ec3a31f3189c94b81a641f208236641",
+      "zero_slot_rejected": true,
+      "songs": [
+        {
+          "header": 41943040,
+          "tracks": [
+            41943056,
+            41943065
+          ],
+          "voices": 41943076,
+          "wave": 41943100
+        },
+        {
+          "header": 41943116,
+          "tracks": [
+            41943132,
+            41943141
+          ],
+          "voices": 41943152,
+          "wave": 41943100
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "exe_sha256": "63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3",
+  "original_sha256": "7ec691a7411864ab51765028156c5b8a3c23a317d23c95fbf07ac201212e25c0",
+  "passed": true,
+  "game": "FE7J",
+  "stages": [
+    {
+      "shops": [
+        {
+          "kind": "chapter-3",
+          "slot": "00D68B68",
+          "old": "00D6F1AC",
+          "address": "02030000",
+          "count": 3
+        }
+      ],
+      "bytes": 67108864,
+      "sha256": "508d5d67d5c3b4c6d6024f41c9740a3aff7ac2a8dae4039f10af74abb4b474bb"
+    },
+    {
+      "shops": [
+        {
+          "kind": "chapter-3",
+          "slot": "00D68B68",
+          "old": "02030000",
+          "address": "03040000",
+          "count": 4
+        }
+      ],
+      "bytes": 67108864,
+      "sha256": "abcfc768ebd51089a2c8f1b219791618d787ec651d1b8d6f75e1a5b1d9f3f3ff"
+    }
+  ]
+}

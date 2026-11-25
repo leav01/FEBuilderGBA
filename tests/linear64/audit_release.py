@@ -1,0 +1,110 @@
+"""Check that every expected receipt comes from the delivered executable and its five known ROMs."""
+import argparse
+import json
+from pathlib import Path
+
+from run_checks import sha
+
+
+def audit(directory, exe, package):
+    digest=sha(exe)
+    bases=json.loads(Path(__file__).with_name("fixtures.json").read_text(encoding="utf-8"))["originals"]
+    expected={}
+    families=("gui","menus","details","more-tables","keys","archive","io","ai-operands","pointer-cli","ups-cli","shops",
+              "resource-pointers","graphic-previews","icon-png","disasm","song-exchange","debug","ram","dialogue","font-play","music","portrait-play","event-flow","rebuild")
+    for base in bases:
+        game=base["game"].lower()
+        names=[f"{f}-{game}" for f in families]+[game+"-candidate-lint", game+"-extended-cli"]
+        expected.update({name:base["sha256"] for name in names})
+    for name in ("project-cli","project-gdb","portrait-project-gdb","portable-smoke"):
+        expected[name]=None
+    results={}
+    for name,base_hash in expected.items():
+        path=directory/(name+".json")
+        data=json.loads(path.read_text(encoding="utf-8"))
+        if data["passed"] is not True or data.get("exe_sha256",data.get("feb_sha256")) != digest:
+            raise ValueError("Incorrect build or failed receipt: "+name)
+        input_hashes=[data.get(k) for k in ("original_sha256","base_sha256","rom_sha256","project_sha256")]
+        if base_hash and base_hash not in input_hashes:
+            raise ValueError("Wrong or missing base identity: "+name)
+        results[name]=data
+    counts={"reports":len(results),"menu_writes":0,"protected_writes":0,"shortcut_writes":0,"shop_writes":0,
+            "ai_operands":0,"pointer_comparisons":0,"relocations":0,"conflicts":0,"song_imports":0,"image_editors":0,"preview_images":0,
+            "png_roundtrips":0, "disassembly_listings":0,"event_layouts":0}
+    for base in bases:
+        game=base["game"].lower()
+        cases=results["io-"+game]["cases"]
+        operations={r.get("operation") for r in cases}
+        if not all(r["passed"] for r in cases) or not {"font-bank","rebuild-session","ea","dictionary","text","table-resize"} <= operations:
+            raise ValueError("Incomplete resource suite for "+game)
+        rebuild=results["rebuild-"+game]
+        if ("Moved 15 of 16 high objects" not in rebuild["move_log"] or rebuild["output_bytes"] != 64<<20
+                or rebuild["output_sha256"] != rebuild["replayed_sha256"] or len(rebuild["rollback"])!=10
+                or not rebuild["failed_publish_restored_prior_record"] or not rebuild["truncated_record_rejected"]):
+            raise ValueError("Incomplete relocation, replay or rollback for "+game)
+        for r in rebuild["rollback"]:
+            if not r["input_and_prior_outputs_unchanged"] or int(r["source_start"],16)>=int(r["source_end_exclusive"],16) or not r["target"]:
+                raise ValueError("Unverified conflict for "+game)
+        counts["relocations"]+=15
+        counts["conflicts"]+=len(rebuild["rollback"])
+        for family in ("menus","details","more-tables","keys"):
+            routes=[r for case in results[family+"-"+game]["cases"] for r in case["routes"]]
+            for route in routes:
+                if "reopened_value" not in route: raise ValueError("Missing reopened value: "+game)
+                category = "protected_writes" if route.get("operation") else "shortcut_writes" if family=="keys" else "menu_writes"
+                counts[category]+=1
+        counts["shop_writes"]+=sum(len(s["shops"]) for s in results["shops-"+game]["stages"])
+        counts["ai_operands"]+=len(results["ai-operands-"+game]["saved_operands"])
+        counts["pointer_comparisons"]+=len(results["pointer-cli-"+game]["cases"])
+        for case in results["song-exchange-"+game]["cases"]:
+            if not case["zero_slot_rejected"] or case["songs"][0]["wave"] != case["songs"][1]["wave"]:
+                raise ValueError("Missing song exchange verification: "+game)
+            counts["song_imports"] += len(case["songs"])
+        preview = results["graphic-previews-"+game]
+        if set(preview["stages"]) != {"first","second"} or not preview["editors"]:
+            raise ValueError("Missing graphic editor verification: "+game)
+        counts["image_editors"] += len(preview["editors"])
+        counts["preview_images"] += sum(len(r["images"]) for r in preview["editors"].values()) * 3
+        stages=results["icon-png-"+game]["stages"]
+        if len(stages)!=3 or not stages[0]["file_offset"]<32<<20<=stages[1]["file_offset"]<stages[2]["file_offset"]:
+            raise ValueError("Missing PNG relocation: "+game)
+        counts["png_roundtrips"] += len(stages)
+        listings=results["disasm-"+game]["cases"]
+        if [c["linear"] for c in listings] != [False,True] or not all(len(c["instructions"])==2 for c in listings):
+            raise ValueError("Missing low/high listing: "+game)
+        counts["disassembly_listings"]+=len(listings)
+        events=results["event-flow-"+game]
+        if [s["marker"]["value"] for s in events["stages"]] != [27,23]:
+            raise ValueError("The event engine did not finish the edited scripts: "+game)
+        if game.startswith("fe7"):
+            controls=events["nested_controls"]
+            if controls["nested-mixed"]["marker"]["value"] != controls["nested-low"]["marker"]["value"]:
+                raise ValueError("FE7 nested CALL differs after relocation: "+game)
+        counts["event_layouts"]+=len(events["stages"])+len(events.get("nested_controls",{}))
+        probe=results["debug-"+game]
+        if probe.get("breakpoint_symbols")!=["arm_fn","thumb_fn"] or not probe["different_high_code_rejected"]:
+            raise ValueError("Named breakpoints or ELF mismatch test missing: "+game)
+    portable=results["portable-smoke"]
+    if (portable["package_sha256"]!=sha(package) or set(portable["cases"])!={"editor-write-save-reopen","f5-game-ram","ctrl-f5-arm-thumb"}
+            or not all(p["passed"] for p in portable["cases"].values())):
+        raise ValueError("Portable package evidence differs")
+    emulator_hashes={r["mgba_sha256"] for r in results.values() if "mgba_sha256" in r}
+    if len(emulator_hashes)!=1 or any(results["io-"+base["game"].lower()]["ea_sha256"] != portable["ea_sha256"] for base in bases):
+        raise ValueError("Inconsistent emulator or EA build")
+    if results["project-cli"]["project_sha256"] != results["project-gdb"]["project_sha256"]:
+        raise ValueError("Project CLI and GDB did not use the same project")
+    actual=results["rebuild-fe8u"]["real_project"]
+    if not actual["preserved"] or actual["sha256"]!=results["portrait-project-gdb"]["project_sha256"]:
+        raise ValueError("Actual FE8U project evidence differs")
+    portable_game=next(base["sha256"] for base in bases if base["game"]=="FE8U")
+    if portable["game_sha256"]!=portable_game:
+        raise ValueError("Unexpected ROM in portable test")
+    return counts
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    for name in ("reports","exe","package"):
+        parser.add_argument("--"+name,type=Path,required=True)
+    args=parser.parse_args()
+    print(json.dumps(audit(args.reports,args.exe,args.package),indent=2))

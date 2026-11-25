@@ -1,0 +1,314 @@
+{
+  "passed": true,
+  "exe_sha256": "63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3",
+  "mgba_sha256": "148743efa1f9f0cab1185159a19e4efb3b0904ee256b57aad7b11f25808ee3b2",
+  "game": "FE7J",
+  "original_sha256": "7ec691a7411864ab51765028156c5b8a3c23a317d23c95fbf07ac201212e25c0",
+  "text_id": "0x7cb",
+  "cases": {
+    "original": {
+      "ewram": "0202A5B0",
+      "pc": "000001F8",
+      "display": "3F00",
+      "blend": "3F28",
+      "brightness": "30B8",
+      "samples": {
+        "30": [
+          13,
+          "d9726926cac89cd8766a95f845f7a889b043b8dfda4015881ded5f08064acf4e"
+        ],
+        "60": [
+          13,
+          "3fdee018e1dd6680628b299f8210921c70c1e5a75489300f59088cfd0edfdcac"
+        ],
+        "90": [
+          13,
+          "3fdee018e1dd6680628b299f8210921c70c1e5a75489300f59088cfd0edfdcac"
+        ],
+        "120": [
+          25,
+          "2b8ae0d16c8ae87949a2f3bcb31b99398fbfc5079ab691db1a99797e946e3b60"
+        ],
+        "150": [
+          26,
+          "b864814f3c54192d0e3d9715962695c66292e6a6cc68966d638d5d6bf290d99c"
+        ],
+        "180": [
+          23,
+          "3ca522520abc118d64c3ece1cbd77d5177dd3537178199aa6d62cf439e6c2ce1"
+        ],
+        "210": [
+          22,
+          "ed522b0b821903eff899a80d8a6340fa710f0d0a975f2c5c2e3327ae154ee78a"
+        ],
+        "240": [
+          24,
+          "f3dc042048d60d36511efa22d39443c07b39081ef94993bbd1ddef029a68a8b4"
+        ],
+        "270": [
+          17,
+          "c9e8d5e6ad3fe5cf7201496597df198edfa90d7233e497af9847db0676e08b7b"
+        ],
+        "300": [
+          78,
+          "a61fb97acaf38d8fe913cc3ca2b965163c674893d53aaf5c196cefac791430f9"
+        ],
+        "330": [
+          225,
+          "65670bbd6a5911de68741752491222a5424a58a6da085e631cde45d02bf3be62"
+        ],
+        "360": [
+          196,
+          "b578ddb7198a228bf50ddb60f789a3876d6b5c1a159eccecc2548e616b158525"
+        ],
+        "390": [
+          154,
+          "9505cc6173c0d715d259d1d7dd2519b32bfe8e3fd09bf7a270a95c111a695846"
+        ],
+        "420": [
+          134,
+          "58411c2fc2b8670fe1eaf92b103cdacba18111c84a68eec6d18a2fa8f5ef1112"
+        ],
+        "450": [
+          158,
+          "6dea8c3cbc8832d72aeca7e979ae6614cf020a0b1f0bc4b796fa96e3d53c2c3c"
+        ],
+        "480": [
+          166,
+          "f803dd665d6b91929eca28ea3c10c22f3e5581239e4102c68c47887c18c5b802"
+        ],
+        "510": [
+          130,
+          "fae4e3e4a4f12bcb4e69a848fd94928567dcac0990fa51d6ac6142a0d1b6d43d"
+        ],
+        "540": [
+          165,
+          "44600a48753822fa62c50cb586c1d9dca80c009d7f7428c22c3b47ecd4c2c92e"
+        ],
+        "570": [
+          165,
+          "5ef3a43b306a615071beed8787b7d37450005b6235dedd61ee914a47cd6579b8"
+        ],
+        "600": [
+          144,
+          "242e37471939a4eb7b5c0a6608297c02e744794f034392dafa3654eff1781c3e"
+        ]
+      },
+      "rom_sha256": "3502f44c41f279acb312590370c0efe8f12d7ee56444bd05553d23327c83aa47"
+    },
+    "relocated": {
+      "ewram": "0202A5B0",
+      "pc": "000001F8",
+      "display": "3F00",
+      "blend": "3F28",
+      "brightness": "30B8",
+      "samples": {
+        "30": [
+          13,
+          "d9726926cac89cd8766a95f845f7a889b043b8dfda4015881ded5f08064acf4e"
+        ],
+        "60": [
+          13,
+          "3fdee018e1dd6680628b299f8210921c70c1e5a75489300f59088cfd0edfdcac"
+        ],
+        "90": [
+          13,
+          "3fdee018e1dd6680628b299f8210921c70c1e5a75489300f59088cfd0edfdcac"
+        ],
+        "120": [
+          25,
+          "2b8ae0d16c8ae87949a2f3bcb31b99398fbfc5079ab691db1a99797e946e3b60"
+        ],
+        "150": [
+          26,
+          "b864814f3c54192d0e3d9715962695c66292e6a6cc68966d638d5d6bf290d99c"
+        ],
+        "180": [
+          23,
+          "3ca522520abc118d64c3ece1cbd77d5177dd3537178199aa6d62cf439e6c2ce1"
+        ],
+        "210": [
+          22,
+          "ed522b0b821903eff899a80d8a6340fa710f0d0a975f2c5c2e3327ae154ee78a"
+        ],
+        "240": [
+          24,
+          "f3dc042048d60d36511efa22d39443c07b39081ef94993bbd1ddef029a68a8b4"
+        ],
+        "270": [
+          17,
+          "c9e8d5e6ad3fe5cf7201496597df198edfa90d7233e497af9847db0676e08b7b"
+        ],
+        "300": [
+          78,
+          "a61fb97acaf38d8fe913cc3ca2b965163c674893d53aaf5c196cefac791430f9"
+        ],
+        "330": [
+          225,
+          "65670bbd6a5911de68741752491222a5424a58a6da085e631cde45d02bf3be62"
+        ],
+        "360": [
+          196,
+          "b578ddb7198a228bf50ddb60f789a3876d6b5c1a159eccecc2548e616b158525"
+        ],
+        "390": [
+          154,
+          "9505cc6173c0d715d259d1d7dd2519b32bfe8e3fd09bf7a270a95c111a695846"
+        ],
+        "420": [
+          134,
+          "58411c2fc2b8670fe1eaf92b103cdacba18111c84a68eec6d18a2fa8f5ef1112"
+        ],
+        "450": [
+          158,
+          "6dea8c3cbc8832d72aeca7e979ae6614cf020a0b1f0bc4b796fa96e3d53c2c3c"
+        ],
+        "480": [
+          166,
+          "f803dd665d6b91929eca28ea3c10c22f3e5581239e4102c68c47887c18c5b802"
+        ],
+        "510": [
+          130,
+          "fae4e3e4a4f12bcb4e69a848fd94928567dcac0990fa51d6ac6142a0d1b6d43d"
+        ],
+        "540": [
+          165,
+          "44600a48753822fa62c50cb586c1d9dca80c009d7f7428c22c3b47ecd4c2c92e"
+        ],
+        "570": [
+          165,
+          "5ef3a43b306a615071beed8787b7d37450005b6235dedd61ee914a47cd6579b8"
+        ],
+        "600": [
+          144,
+          "242e37471939a4eb7b5c0a6608297c02e744794f034392dafa3654eff1781c3e"
+        ]
+      },
+      "rom_sha256": "377534e707822949944606a53519909bfe418511af1cfbaeef111e9953ef3852"
+    },
+    "changed": {
+      "ewram": "0202A5B0",
+      "pc": "000001F8",
+      "display": "3F00",
+      "blend": "3F28",
+      "brightness": "30B8",
+      "samples": {
+        "30": [
+          13,
+          "d9726926cac89cd8766a95f845f7a889b043b8dfda4015881ded5f08064acf4e"
+        ],
+        "60": [
+          13,
+          "3fdee018e1dd6680628b299f8210921c70c1e5a75489300f59088cfd0edfdcac"
+        ],
+        "90": [
+          13,
+          "3fdee018e1dd6680628b299f8210921c70c1e5a75489300f59088cfd0edfdcac"
+        ],
+        "120": [
+          25,
+          "2b8ae0d16c8ae87949a2f3bcb31b99398fbfc5079ab691db1a99797e946e3b60"
+        ],
+        "150": [
+          26,
+          "b864814f3c54192d0e3d9715962695c66292e6a6cc68966d638d5d6bf290d99c"
+        ],
+        "180": [
+          23,
+          "3ca522520abc118d64c3ece1cbd77d5177dd3537178199aa6d62cf439e6c2ce1"
+        ],
+        "210": [
+          22,
+          "ed522b0b821903eff899a80d8a6340fa710f0d0a975f2c5c2e3327ae154ee78a"
+        ],
+        "240": [
+          24,
+          "f3dc042048d60d36511efa22d39443c07b39081ef94993bbd1ddef029a68a8b4"
+        ],
+        "270": [
+          17,
+          "c9e8d5e6ad3fe5cf7201496597df198edfa90d7233e497af9847db0676e08b7b"
+        ],
+        "300": [
+          78,
+          "a61fb97acaf38d8fe913cc3ca2b965163c674893d53aaf5c196cefac791430f9"
+        ],
+        "330": [
+          225,
+          "c7035ebe3e138633aa6aba3cdac6a9548c41820c2f84b62bbc83eaa537585cd1"
+        ],
+        "360": [
+          196,
+          "5d9e6bce5373afb6d1e4f74478bd736fd7cd2dc4cbc664abb286f9b0acca9057"
+        ],
+        "390": [
+          154,
+          "5dad4f10c30f1ce8421c38d6aab4cd26c2ff0670f601b1141bf44b3aa0268b82"
+        ],
+        "420": [
+          134,
+          "5088c7e43a1539ef440d5d4ac0668cf149495aba6106a6a7261b89cb69ae35d7"
+        ],
+        "450": [
+          158,
+          "4f0f8ab181b04fe516234f9454cc1b7ddff478a96b67a99828fee612aafda906"
+        ],
+        "480": [
+          166,
+          "fe090831fefdf043c52b8725277adbd2badad5c4805d1289a1ec90c03d4a5d15"
+        ],
+        "510": [
+          130,
+          "59558d299e2db9ee19f9db96bcda1bfe19ce6d922c4e3f1046a1cef4a8e855d1"
+        ],
+        "540": [
+          165,
+          "431961b1296230c277cba4371bbd26a412d09bdefd15a1a01f8d4064eaa32a96"
+        ],
+        "570": [
+          165,
+          "9ff2c219be78d843dfd60ee6dcc10031e67ea4a764bc7e5e0ba495b22ba07a94"
+        ],
+        "600": [
+          144,
+          "a41fca3ca290c19dee4b9a9b4bcc8cf7aeccc9bb9bc0e9c6c4a13b697b25dab2"
+        ]
+      },
+      "rom_sha256": "e4585aa87460df91966bb2236712a34b49415f14b00896be39f863999de78d62"
+    }
+  },
+  "equal_frames": [
+    30,
+    60,
+    90,
+    120,
+    150,
+    180,
+    210,
+    240,
+    270,
+    300,
+    330,
+    360,
+    390,
+    420,
+    450,
+    480,
+    510,
+    540,
+    570,
+    600
+  ],
+  "changed_frames": [
+    330,
+    360,
+    390,
+    420,
+    450,
+    480,
+    510,
+    540,
+    570,
+    600
+  ]
+}

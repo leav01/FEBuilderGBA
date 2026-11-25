@@ -1,5 +1,6 @@
-"""Open five actual simple-menu editors in normal and relocated five-region projects."""
+"""Write, save and reopen real simple and detailed menu editors on normal and relocated tables."""
 import argparse
+import csv
 import json
 import shutil
 from pathlib import Path
@@ -7,11 +8,65 @@ from pathlib import Path
 from run_checks import build_library, run_case, sha, test_directory
 
 
+# Only ordinary scalar fields are edited. The root and field names are taken
+# from the individual editors; regional dispatch is taken from the C# route map.
+DETAIL_FIELDS = {
+    "AIMapSettingForm": ("ai_map_setting_pointer","B3"),
+    "SupportAttributeForm": ("support_attribute_pointer","B1"),
+    "SupportTalkFE6Form": ("support_talk_pointer","B0"),
+    "SupportTalkFE7Form": ("support_talk_pointer","B0"),
+    "SupportTalkForm": ("support_talk_pointer","B0"),
+    "ItemWeaponTriangleForm": ("item_cornered_pointer","B1"),
+    "AIStealItemForm": ("ai_steal_item_pointer","B0"),
+    "AITargetForm": ("ai3_pointer","B1"),
+    "ArenaEnemyWeaponForm": ("arena_enemy_weapon_basic_pointer","B0"),
+    "EventHaikuFE6Form": ("event_haiku_pointer","B3"),
+    "EventHaikuFE7Form": ("event_haiku_pointer","B1"),
+    "EventHaikuForm": ("event_haiku_pointer","B3"),
+    "EventBattleTalkFE6Form": ("event_ballte_talk_pointer","B1"),
+    "EventBattleTalkFE7Form": ("event_ballte_talk_pointer","B1"),
+    "EventBattleTalkForm": ("event_ballte_talk_pointer","B4"),
+    "StatusOptionOrderForm": ("status_game_option_order_pointer","B0"),
+    "SoundBossBGMForm": ("sound_boss_bgm_pointer","D4"),
+    "WorldMapBGMForm": ("worldmap_bgm_pointer","W2"),
+    "WorldMapPointForm": ("worldmap_point_pointer","W24"),
+    "MonsterProbabilityForm": ("monster_probability_pointer","B1"),
+    "MonsterItemForm": ("monster_item_item_pointer","B1"),
+    "SummonUnitForm": ("summon_unit_pointer","B1"),
+    "LinkArenaDenyUnitForm": ("link_arena_deny_unit_pointer","B0"),
+}
+
+
+MORE_FIELDS = {
+    "SoundRoomFE6Form": ("sound_room_pointer","D0"),
+    "SoundRoomForm": ("sound_room_pointer","D0"),
+    "ItemWeaponEffectForm": ("item_effect_pointer","B3"),
+    "SupportUnitFE6Form": ("support_unit_pointer","B20"),
+    "SupportUnitForm": ("support_unit_pointer","B20"),
+    "AIPerformItemForm": ("ai_preform_item_pointer","W2"),
+    "AIPerformStaffForm": ("ai_preform_staff_pointer","W2"),
+    "EventForceSortieForm": ("event_force_sortie_pointer","B3"),
+    "WorldMapPathForm": ("worldmap_road_pointer","B5"),
+    "EDForm": ("ed_1_pointer","B1"),
+    "SummonsDemonKingForm": ("summons_demon_king_pointer","B6"),
+}
+
+
+def detail_routes(game, fields=DETAIL_FIELDS):
+    with Path(__file__).with_name("root-routes.csv").open(encoding="utf-8", newline="") as f:
+        return [(r["control"],r["target"],*fields[r["target"]]) for r in csv.DictReader(f)
+                if r["form"] == "MainFE"+game[2]+"Form" and r[game]=="candidate"
+                and r["event"]=="Click" and r["target"] in fields]
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     for name in ("exe", "rom", "report"):
         ap.add_argument("--"+name, required=True, type=lambda value: Path(value).resolve())
     ap.add_argument("--runner", type=lambda value: Path(value).resolve())
+    ap.add_argument("--detailed", action="store_true", help="Write stock tables through the region's detailed menu")
+    ap.add_argument("--keyboard", action="store_true", help="Configure F6 to open unit/class/item and write/close through default shortcuts")
+    ap.add_argument("--more-tables", action="store_true", help="Exercise further stock sound, support, AI and regional tables")
     args = ap.parse_args()
     fingerprint = sha(args.rom)
     originals = json.loads(Path(__file__).with_name("fixtures.json").read_text())["originals"]
@@ -20,6 +75,15 @@ if __name__ == "__main__":
     roots = {name for name, games in catalog["candidate_games_by_form"].items() if game in games}
     bindings = [row["id"].split("/") for row in catalog["rows"] if row["id"].split("/")[0] in roots]
     result = {"game":game, "exe_sha256":sha(args.exe), "original_sha256":fingerprint, "cases":[], "passed":False}
+    if args.more_tables:
+        args.detailed=True
+    if args.detailed and args.keyboard:
+        ap.error("--keyboard uses the simple menu")
+    mode = "menus-keys" if args.keyboard else "details" if args.detailed else "menus"
+    if args.keyboard:
+        result["shortcuts"] = {"15":{"key":"F6","actions":[20,21,22]}, "3":{"key":"Ctrl+K","actions":[12]},
+                               "11":{"key":"Ctrl+W","actions":[13]}}
+    details = detail_routes(game, MORE_FIELDS if args.more_tables else DETAIL_FIELDS) if args.detailed else []
     try:
         with test_directory(args.exe.parent,"feb-menu-") as folder:
             runner = args.runner or folder/"MenuTests.dll"
@@ -31,13 +95,17 @@ if __name__ == "__main__":
                     with source.open("r+b") as stream: stream.truncate(64<<20)
                 before = sha(source)
                 output = folder/(source.stem+".tsv")
-                proc = run_case(runner,"menus",source,output,args.exe)
+                reopened = folder/(source.stem+"-reopened.tsv")
+                if args.detailed:
+                    specification = "\n".join("\t".join(row) for row in details)
+                    for manifest in (output,reopened):
+                        Path(str(manifest)+".tables").write_text(specification,encoding="utf-8")
+                proc = run_case(runner,mode,source,output,args.exe)
                 if proc.returncode:
                     result["error"] = (proc.stdout+proc.stderr).decode("utf-8",errors="replace")
                     raise RuntimeError(result["error"])
                 persisted = Path(str(output)+".gba")
-                reopened = folder/(source.stem+"-reopened.tsv")
-                proc = run_case(runner,"menus-reopen",persisted,reopened,args.exe)
+                proc = run_case(runner,mode+"-reopen",persisted,reopened,args.exe)
                 if proc.returncode:
                     raise RuntimeError((proc.stdout+proc.stderr).decode("utf-8",errors="replace")[:2000])
                 if reopened.read_bytes()!=output.read_bytes():
@@ -45,13 +113,25 @@ if __name__ == "__main__":
                 routes = []
                 with persisted.open("rb") as saved:
                     for row in output.read_text(encoding="utf-8-sig").splitlines():
-                        control,form,base,selected,count,field,address,value = row.split("\t")
+                        control,form,base,selected,count,field,address,value,*flags = row.split("\t")
+                        if flags and flags!=["protected"]: raise ValueError("Unexpected operation result")
                         saved.seek(int(address,16))
-                        if int.from_bytes(saved.read(4 if field.startswith("D") else 1),"little")!=int(value):
+                        if int.from_bytes(saved.read({"B":1,"W":2,"D":4}[field[0]]),"little")!=int(value):
                             raise ValueError("Persisted "+form+" field differs")
                         routes.append(dict(control=control,form=form,table_offset=base,selected_offset=selected,count=int(count),
                                            edited_field=field,file_offset=address,reopened_value=int(value)))
-                if len(routes)!=5 or sha(source)!=before: raise ValueError("Incomplete menu observations or input changed")
+                        if flags:
+                            with args.rom.open("rb") as stock:
+                                stock.seek(int(address,16))
+                                if int.from_bytes(stock.read({"B":1,"W":2,"D":4}[field[0]]),"little")!=int(value):
+                                    raise ValueError("Protected value differs from original")
+                            routes[-1]["operation"]="write refused, original value reopened"
+                expected_count = len(details) if args.detailed else 3 if args.keyboard else 5
+                if len(routes)!=expected_count or sha(source)!=before:
+                    raise ValueError("Incomplete menu observations or input changed")
+                if args.detailed or args.keyboard:
+                    result["cases"].append(dict(input_bytes=source.stat().st_size,routes=routes,saved_sha256=sha(persisted)))
+                    continue
                 observed = {}
                 for row in Path(str(output)+".controls").read_text(encoding="utf-8-sig").splitlines():
                     form, control, enabled, visible = row.split("\t")

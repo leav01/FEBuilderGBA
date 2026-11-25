@@ -1,0 +1,62 @@
+{
+  "exe_sha256": "63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3",
+  "original_sha256": "638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f",
+  "passed": true,
+  "game": "FE8U",
+  "stages": [
+    {
+      "shops": [
+        {
+          "kind": "preparation",
+          "slot": "00099E64",
+          "old": "00A188E4",
+          "address": "02030000",
+          "count": 9
+        },
+        {
+          "kind": "world-map",
+          "slot": "002060FC",
+          "old": "00A3EFB8",
+          "address": "02031000",
+          "count": 9
+        },
+        {
+          "kind": "chapter-2",
+          "slot": "009E8884",
+          "old": "009ED7CC",
+          "address": "02032000",
+          "count": 6
+        }
+      ],
+      "bytes": 67108864,
+      "sha256": "26c2dd673678c7cb11728ede8d948ddf7271e744c57d82ad405a3cba325b1da0"
+    },
+    {
+      "shops": [
+        {
+          "kind": "preparation",
+          "slot": "00099E64",
+          "old": "02030000",
+          "address": "03040000",
+          "count": 10
+        },
+        {
+          "kind": "world-map",
+          "slot": "002060FC",
+          "old": "02031000",
+          "address": "03041000",
+          "count": 10
+        },
+        {
+          "kind": "chapter-2",
+          "slot": "009E8884",
+          "old": "02032000",
+          "address": "03042000",
+          "count": 7
+        }
+      ],
+      "bytes": 67108864,
+      "sha256": "6653154ec03be29ec17a9ef09f1fd159086c13ef986e07ab455aab82436908f4"
+    }
+  ]
+}

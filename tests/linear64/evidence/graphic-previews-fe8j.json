@@ -1,0 +1,211 @@
+{
+  "passed": true,
+  "exe_sha256": "63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3",
+  "original_sha256": "44fd343625ab9e6b90f63a80758c15066d526e6873fae91474006314a5ead464",
+  "stages": {
+    "first": {
+      "sha256": "0e85c177a0093d70b2dc34629f16ae3bf317ae56c2771d8934ba1709c50f4383",
+      "table_offsets": {
+        "ImageBGForm": 34603008,
+        "ImagePortraitForm": 34865152,
+        "ImageItemIconForm": 35127296,
+        "ImageUnitWaitIconFrom": 35389440,
+        "ImageUnitMoveIconFrom": 35651584,
+        "ImageBattleBGForm": 35913728,
+        "ImageBattleTerrainForm": 36175872,
+        "ImageGenericEnemyPortraitForm": 36438016
+      }
+    },
+    "second": {
+      "sha256": "466328e283b9c8395cfbb772239526327997f5d2aa10da4174ccf90525f97282",
+      "table_offsets": {
+        "ImageBGForm": 51380224,
+        "ImagePortraitForm": 51642368,
+        "ImageItemIconForm": 51904512,
+        "ImageUnitWaitIconFrom": 52166656,
+        "ImageUnitMoveIconFrom": 52428800,
+        "ImageBattleBGForm": 52690944,
+        "ImageBattleTerrainForm": 52953088,
+        "ImageGenericEnemyPortraitForm": 53215232
+      }
+    }
+  },
+  "editors": {
+    "ImageBGForm": {
+      "control": "ImageBGButton",
+      "root": 60068,
+      "start": 10279256,
+      "bytes": 984,
+      "images": [
+        {
+          "index": 1,
+          "relative_record": 12,
+          "width": 256,
+          "height": 160,
+          "argb_sha256": "4DB5FF08F530DAB9228DC989B3C1E021C8BBF5C4513D9C87ED9F5A297BB46182"
+        },
+        {
+          "index": 2,
+          "relative_record": 24,
+          "width": 256,
+          "height": 160,
+          "argb_sha256": "258E998EE916884E5ED5276B3D1BC93F1BCE5D57BB1827B2A61C7D1AE12F42C2"
+        }
+      ]
+    },
+    "ImagePortraitForm": {
+      "control": "ImagePortraitButton",
+      "root": 21548,
+      "start": 9441564,
+      "bytes": 4956,
+      "images": [
+        {
+          "index": 1,
+          "relative_record": 28,
+          "width": 32,
+          "height": 32,
+          "argb_sha256": "6729CB615D5B575047A4E2273755670FE42730611DAE0EE540B29CC1C39B3127"
+        },
+        {
+          "index": 2,
+          "relative_record": 56,
+          "width": 32,
+          "height": 32,
+          "argb_sha256": "00C1D3017318E127E96200B9620311A774EAFCCEC8F0FB3590486AF9D9882398"
+        }
+      ]
+    },
+    "ImageItemIconForm": {
+      "control": "ImageIconButton",
+      "root": 14036,
+      "start": 6005872,
+      "bytes": 28928,
+      "images": [
+        {
+          "index": 1,
+          "relative_record": 128,
+          "width": 16,
+          "height": 16,
+          "argb_sha256": "446C5CC9FD817167C6B21A7F8828A7C14BDF8591D2FAB18D835BE5FC7B27FE2D"
+        },
+        {
+          "index": 2,
+          "relative_record": 256,
+          "width": 16,
+          "height": 16,
+          "argb_sha256": "F2482FD71E3119B83B07A2F11D425442BA8FA5965653C026BE88B5E3D1615761"
+        }
+      ]
+    },
+    "ImageUnitWaitIconFrom": {
+      "control": "ImageUnitWaitIconButton",
+      "root": 157396,
+      "start": 9453068,
+      "bytes": 872,
+      "images": [
+        {
+          "index": 1,
+          "relative_record": 8,
+          "width": 16,
+          "height": 48,
+          "argb_sha256": "3FD6530683B4568262C343950BBA258AA7747D01D4F1BF18B1614542076A51E9"
+        },
+        {
+          "index": 2,
+          "relative_record": 16,
+          "width": 16,
+          "height": 96,
+          "argb_sha256": "B1C946202DA058D03490EE310D802E019F6231AA9A908F495E93B1917296ED3B"
+        }
+      ]
+    },
+    "ImageUnitMoveIconFrom": {
+      "control": "ImageUnitMoveIconButton",
+      "root": 506264,
+      "start": 10564744,
+      "bytes": 1032,
+      "images": [
+        {
+          "index": 1,
+          "relative_record": 8,
+          "width": 32,
+          "height": 480,
+          "argb_sha256": "1837A77C57D569296D7B823B058A03660FF4A650A695A621C51BF6261E1E1F25"
+        },
+        {
+          "index": 2,
+          "relative_record": 16,
+          "width": 32,
+          "height": 488,
+          "argb_sha256": "36E329761A0E404AF1F1B34800ECEAF9079353FC4A59D6112E2A23DC03674FF9"
+        }
+      ]
+    },
+    "ImageBattleBGForm": {
+      "control": "ImageBattleFieldButton",
+      "root": 491164,
+      "start": 8039624,
+      "bytes": 852,
+      "images": [
+        {
+          "index": 1,
+          "relative_record": 12,
+          "width": 240,
+          "height": 160,
+          "argb_sha256": "DDE94834F4DA0A040F1C198FE5F78F73073C67C14866B452703A3B2640F89E5A"
+        },
+        {
+          "index": 2,
+          "relative_record": 24,
+          "width": 240,
+          "height": 160,
+          "argb_sha256": "61B1F1DB114CDE47F2BC6B99B8CC3A4294E2C08339AE3AD4B60093771AB0525A"
+        }
+      ]
+    },
+    "ImageBattleTerrainForm": {
+      "control": "ImageBattleTerrainButton",
+      "root": 338752,
+      "start": 15597576,
+      "bytes": 2808,
+      "images": [
+        {
+          "index": 1,
+          "relative_record": 24,
+          "width": 256,
+          "height": 32,
+          "argb_sha256": "34176C7823C2154AAC38188FC386B589F447CF84FCCEEE05CD9928B4937D923F"
+        },
+        {
+          "index": 2,
+          "relative_record": 48,
+          "width": 256,
+          "height": 32,
+          "argb_sha256": "C5FD83E0F6FC1EB863C6BF013CE5BB69A21DE6ED32406EA384CA20BA6A2A40CB"
+        }
+      ]
+    },
+    "ImageGenericEnemyPortraitForm": {
+      "control": "ImageGenericEnemyPortraitButton",
+      "root": 24216,
+      "start": 902140,
+      "bytes": 64,
+      "images": [
+        {
+          "index": 1,
+          "relative_record": 4,
+          "width": 32,
+          "height": 32,
+          "argb_sha256": "43C940AC44FC03EE90DECD90B8A2CAD5291B38369415524229ADAC69CD3534B1"
+        },
+        {
+          "index": 2,
+          "relative_record": 8,
+          "width": 32,
+          "height": 32,
+          "argb_sha256": "F1DDB881656DB6442DE85CDEE2FD5B56338E8968689665B98E031ECEDACD25E5"
+        }
+      ]
+    }
+  }
+}

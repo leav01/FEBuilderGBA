@@ -1,0 +1,51 @@
+{
+  "passed": true,
+  "exe_sha256": "63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3",
+  "original_sha256": "7ec691a7411864ab51765028156c5b8a3c23a317d23c95fbf07ac201212e25c0",
+  "cases": {
+    "normal": {
+      "input_bytes": 33554432,
+      "target_bytes": 33554432,
+      "source": "09010000",
+      "target": "09012000",
+      "reference_offset": "01011000",
+      "input_sha256": [
+        "63cd66cc422eb747b9545e980b2e9f4936cacd287bc3902783bd7f395bbb8706",
+        "ece309dc17a1ce3c23ac8c5ba0af6b840165b98a60453f63c493c8d98173481c"
+      ]
+    },
+    "linear": {
+      "input_bytes": 67108864,
+      "target_bytes": 67108864,
+      "source": "0B010000",
+      "target": "0B012000",
+      "reference_offset": "03011000",
+      "input_sha256": [
+        "5dd1d34ad420ccc606a5944ff748ca453937a60ba3f301d554511afd9cc88d6e",
+        "094dc7acdffcb7d03890abeda1667df2786ecbab5e9dc9b7ad91d4a9e90f7b19"
+      ]
+    },
+    "normal-to-linear": {
+      "input_bytes": 33554432,
+      "target_bytes": 67108864,
+      "source": "09010000",
+      "target": "0B012000",
+      "reference_offset": "03011000",
+      "input_sha256": [
+        "63cd66cc422eb747b9545e980b2e9f4936cacd287bc3902783bd7f395bbb8706",
+        "094dc7acdffcb7d03890abeda1667df2786ecbab5e9dc9b7ad91d4a9e90f7b19"
+      ]
+    },
+    "linear-to-normal": {
+      "input_bytes": 67108864,
+      "target_bytes": 33554432,
+      "source": "0B010000",
+      "target": "09012000",
+      "reference_offset": "01011000",
+      "input_sha256": [
+        "5dd1d34ad420ccc606a5944ff748ca453937a60ba3f301d554511afd9cc88d6e",
+        "ece309dc17a1ce3c23ac8c5ba0af6b840165b98a60453f63c493c8d98173481c"
+      ]
+    }
+  }
+}

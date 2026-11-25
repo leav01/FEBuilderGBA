@@ -1,0 +1,211 @@
+{
+  "passed": true,
+  "exe_sha256": "63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3",
+  "original_sha256": "7ec691a7411864ab51765028156c5b8a3c23a317d23c95fbf07ac201212e25c0",
+  "stages": {
+    "first": {
+      "sha256": "dc58e10711c3ca32394dce9dd33f2f7cb9b7d394aef644649e05d6936f9b5389",
+      "table_offsets": {
+        "ImageBattleBGForm": 34603008,
+        "ImageUnitMoveIconFrom": 34865152,
+        "ImageUnitWaitIconFrom": 35127296,
+        "ImagePortraitForm": 35389440,
+        "ImageBGForm": 35651584,
+        "ImageItemIconForm": 35913728,
+        "ImageBattleTerrainForm": 36175872,
+        "ImageGenericEnemyPortraitForm": 36438016
+      }
+    },
+    "second": {
+      "sha256": "8b8249b6271e9617779cbc5e5c2e8bdeee012c09fe3cf8b4fa975807e55792b9",
+      "table_offsets": {
+        "ImageBattleBGForm": 51380224,
+        "ImageUnitMoveIconFrom": 51642368,
+        "ImageUnitWaitIconFrom": 51904512,
+        "ImagePortraitForm": 52166656,
+        "ImageBGForm": 52428800,
+        "ImageItemIconForm": 52690944,
+        "ImageBattleTerrainForm": 52953088,
+        "ImageGenericEnemyPortraitForm": 53215232
+      }
+    }
+  },
+  "editors": {
+    "ImageBattleBGForm": {
+      "control": "ImageBattleFieldButton",
+      "root": 440208,
+      "start": 12893552,
+      "bytes": 744,
+      "images": [
+        {
+          "index": 1,
+          "relative_record": 12,
+          "width": 240,
+          "height": 160,
+          "argb_sha256": "DDE94834F4DA0A040F1C198FE5F78F73073C67C14866B452703A3B2640F89E5A"
+        },
+        {
+          "index": 2,
+          "relative_record": 24,
+          "width": 240,
+          "height": 160,
+          "argb_sha256": "61B1F1DB114CDE47F2BC6B99B8CC3A4294E2C08339AE3AD4B60093771AB0525A"
+        }
+      ]
+    },
+    "ImageUnitMoveIconFrom": {
+      "control": "ImageUnitMoveIconButton",
+      "root": 449888,
+      "start": 14045364,
+      "bytes": 808,
+      "images": [
+        {
+          "index": 1,
+          "relative_record": 8,
+          "width": 32,
+          "height": 480,
+          "argb_sha256": "E853E0AEAF783C42FBAAB63191831629EBDACA0A14F997FEEACE646D7609F280"
+        },
+        {
+          "index": 2,
+          "relative_record": 16,
+          "width": 32,
+          "height": 480,
+          "argb_sha256": "321BDA55B580A5D255D817EFCF5F82A10B62386EA8A66E03ECBFED75A9544DA2"
+        }
+      ]
+    },
+    "ImageUnitWaitIconFrom": {
+      "control": "ImageUnitWaitIconButton",
+      "root": 152108,
+      "start": 14029752,
+      "bytes": 720,
+      "images": [
+        {
+          "index": 1,
+          "relative_record": 8,
+          "width": 16,
+          "height": 48,
+          "argb_sha256": "13CD7812246BB9B4B3338CE5FEE7E3B8C3D255CCF5125CAA5DA10FBEE15C9C42"
+        },
+        {
+          "index": 2,
+          "relative_record": 16,
+          "width": 16,
+          "height": 96,
+          "argb_sha256": "AA3536DE9B76082883CA0025697B7ED4050BC8EDE71AD5E41B19A654CCE2FF4C"
+        }
+      ]
+    },
+    "ImagePortraitForm": {
+      "control": "ImagePortraitButton",
+      "root": 27072,
+      "start": 14017084,
+      "bytes": 6468,
+      "images": [
+        {
+          "index": 1,
+          "relative_record": 28,
+          "width": 32,
+          "height": 32,
+          "argb_sha256": "27BBE5AC575468431EBDE4373DA940C7A63A021E5B58BA629F1268D2284FB756"
+        },
+        {
+          "index": 2,
+          "relative_record": 56,
+          "width": 32,
+          "height": 32,
+          "argb_sha256": "DC50C4DB8DBCEF6F9578A1D1B22F013A26C2C2BC01FE498D0CA5A741CF741F85"
+        }
+      ]
+    },
+    "ImageBGForm": {
+      "control": "ImageBGButton",
+      "root": 47024,
+      "start": 12584856,
+      "bytes": 1176,
+      "images": [
+        {
+          "index": 1,
+          "relative_record": 12,
+          "width": 256,
+          "height": 160,
+          "argb_sha256": "0C97C70CF7019047273D8CC0F281B10D939BAA685844A6EABF29B4A7BD51C18A"
+        },
+        {
+          "index": 2,
+          "relative_record": 24,
+          "width": 256,
+          "height": 160,
+          "argb_sha256": "258E998EE916884E5ED5276B3D1BC93F1BCE5D57BB1827B2A61C7D1AE12F42C2"
+        }
+      ]
+    },
+    "ImageItemIconForm": {
+      "control": "ImageIconButton",
+      "root": 19708,
+      "start": 791284,
+      "bytes": 22400,
+      "images": [
+        {
+          "index": 1,
+          "relative_record": 128,
+          "width": 16,
+          "height": 16,
+          "argb_sha256": "446C5CC9FD817167C6B21A7F8828A7C14BDF8591D2FAB18D835BE5FC7B27FE2D"
+        },
+        {
+          "index": 2,
+          "relative_record": 256,
+          "width": 16,
+          "height": 16,
+          "argb_sha256": "F2482FD71E3119B83B07A2F11D425442BA8FA5965653C026BE88B5E3D1615761"
+        }
+      ]
+    },
+    "ImageBattleTerrainForm": {
+      "control": "ImageBattleTerrainButton",
+      "root": 317660,
+      "start": 16515080,
+      "bytes": 2592,
+      "images": [
+        {
+          "index": 1,
+          "relative_record": 24,
+          "width": 256,
+          "height": 32,
+          "argb_sha256": "34176C7823C2154AAC38188FC386B589F447CF84FCCEEE05CD9928B4937D923F"
+        },
+        {
+          "index": 2,
+          "relative_record": 48,
+          "width": 256,
+          "height": 32,
+          "argb_sha256": "C5FD83E0F6FC1EB863C6BF013CE5BB69A21DE6ED32406EA384CA20BA6A2A40CB"
+        }
+      ]
+    },
+    "ImageGenericEnemyPortraitForm": {
+      "control": "ImageGenericEnemyPortraitButton",
+      "root": 29776,
+      "start": 1636612,
+      "bytes": 56,
+      "images": [
+        {
+          "index": 1,
+          "relative_record": 4,
+          "width": 32,
+          "height": 32,
+          "argb_sha256": "43C940AC44FC03EE90DECD90B8A2CAD5291B38369415524229ADAC69CD3534B1"
+        },
+        {
+          "index": 2,
+          "relative_record": 8,
+          "width": 32,
+          "height": 32,
+          "argb_sha256": "A58CEB7A912F47CF77A8064C626A9FFBBEDCE0375C6B28B0CDA9A47CD938D51D"
+        }
+      ]
+    }
+  }
+}

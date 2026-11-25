@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import struct
 import subprocess
@@ -10,6 +11,7 @@ import time
 from pathlib import Path
 
 from run_checks import MIB, sha
+from music_checks import SONG_ROOT
 
 BUS = 0x08000000
 # Independent fixture locations in the original engines.
@@ -159,7 +161,7 @@ end)
         proc.wait(timeout=10)
 
 
-def check(exe, original, mgba, workdir, result, project=None):
+def check(exe, original, mgba, workdir, result, project=None, detailed_conflicts=False):
     fixtures = json.loads(Path(__file__).with_name("fixtures.json").read_text())["originals"]
     game = next(row["game"] for row in fixtures if row["sha256"] == sha(original))
     result.update(game=game, base_sha256=sha(original), exe_sha256=sha(exe))
@@ -234,6 +236,20 @@ def check(exe, original, mgba, workdir, result, project=None):
     pointer(data, terrain_pal, late)  # shared with portrait palettes
     data[tile_early:tile_early+tile_size] = base[tile_original:tile_original+tile_size]
     data[tile_late:tile_late+len(changed_tiles)] = changed_tiles
+    song_table = word(base, SONG_ROOT[game]) - BUS
+    song_slots = sorted((song_table + 8, song_table + 16), key=lambda s: base[word(base, s)-BUS], reverse=True)
+    song_positions = (0x02c00000, 0x03680000)
+    song_heads = []
+    for slot, pos in zip(song_slots, song_positions):
+        original_song = word(base, slot) - BUS
+        tracks = base[original_song]
+        assert 0 < tracks <= 16 and base[original_song+1] == 0
+        head = bytearray(base[original_song:original_song+8+4*tracks])
+        if song_heads:
+            head[2] ^= 1
+        song_heads.append(head)
+        pointer(data, slot, pos)
+        data[pos:pos+len(head)] = head
     text_table = word(base, text)-BUS
     edited_slots = [text_table+4*i for i in (0x201,0x202)]
     for donor_id in range(0x300,0x380):
@@ -256,6 +272,11 @@ def check(exe, original, mgba, workdir, result, project=None):
         source.write_bytes(data)
         source_digest = sha(source)
         expected = data.copy()
+        song_early, song_late = song_positions
+        pointer(expected, song_slots[0], word(base, song_slots[0])-BUS)
+        pointer(expected, song_slots[1], song_early)
+        expected[song_early:song_early+len(song_heads[0])] = song_heads[1] + b"\xff"*(len(song_heads[0])-len(song_heads[1]))
+        expected[song_late:song_late+len(song_heads[1])] = b"\xff"*len(song_heads[1])
         pointer(expected,face_slot,original_face)
         pointer(expected,second_face,face_high)
         expected[face_high:face_high+face_size] = changed_face + b"\xff"*(face_size-len(changed_face))
@@ -298,6 +319,7 @@ def check(exe, original, mgba, workdir, result, project=None):
                       edited_miniportrait_bytes=len(changed_mini), portrait_bytes=face_size, edited_portrait_bytes=len(changed_face),
                       map_bytes=map_size, edited_map_bytes=len(changed_map),
                       battle_terrain_bytes=tile_size, edited_battle_terrain_bytes=len(changed_tiles),
+                      song_header_bytes=[len(h) for h in song_heads], song_table_slots=[hex(BUS+s) for s in song_slots],
                       move_log=log.replace(str(root),"<fixture>"), record_bytes=record.stat().st_size)
         code, lint = run(output, "--lint")
         if code or "System ALL GREEN!" not in lint:
@@ -327,7 +349,10 @@ def check(exe, original, mgba, workdir, result, project=None):
                                         ("bad-map-reference", map_late+4, bytes([128, 0xf0, 0])),
                                         ("wrong-map-dimensions", map_late+5, bytes([5])),
                                         ("wrong-battle-terrain-length", tile_late+2, bytes([15])),
-                                        ("wrong-portrait-layout", face_late+2, bytes([0x7e]))):
+                                        ("wrong-portrait-layout", face_late+2, bytes([0x7e])),
+                                        ("wrong-song-track-count", song_late, bytes([17])),
+                                        ("unknown-song-bank", song_late+4, struct.pack("<I",BUS+early)),
+                                        ("unknown-song-track", song_late+8, struct.pack("<I",BUS+early+4))):
             with source.open("r+b") as stream_file:
                 stream_file.seek(address)
                 stream_file.write(content)
@@ -338,6 +363,16 @@ def check(exe, original, mgba, workdir, result, project=None):
                     or record.read_bytes() != saved_record or set(root.iterdir()) != names):
                 raise ValueError(label + " rollback failed: " + log)
             cases.append({"case": label, "diagnostic": log, "input_and_prior_outputs_unchanged": True})
+            if detailed_conflicts:
+                match=re.search(r"Source \[0x([0-9A-F]{8}), 0x([0-9A-F]{8})\); target (undetermined|0x[0-9A-F]{8}); operation: rebuild high ROM\.",log)
+                if not match or not BUS<=int(match[1],16)<int(match[2],16)<=BUS+64*MIB:
+                    raise ValueError(label+" lacks a valid conflict range or operation")
+                if label in ("unknown-high","unknown-song-bank","unknown-song-track"):
+                    expected_target=struct.unpack("<I",content)[0]
+                    if (int(match[1],16)!=BUS+address or int(match[2],16)!=BUS+address+4 or
+                            match[3]!=f"0x{expected_target:08X}"):
+                        raise ValueError(label+" misidentified the reference/target")
+                cases[-1].update(source_start=match[1],source_end_exclusive=match[2],target=match[3])
             with source.open("r+b") as stream_file:
                 stream_file.seek(address)
                 stream_file.write(data[address:address+len(content)])
@@ -386,9 +421,10 @@ if __name__ == "__main__":
         ap.add_argument("--"+name, required=True, type=lambda p: Path(p).resolve())
     ap.add_argument("--mgba", type=lambda p: Path(p).resolve())
     ap.add_argument("--project", type=lambda p: Path(p).resolve())
+    ap.add_argument("--detailed-conflicts", action="store_true")
     a = ap.parse_args()
     result = {"passed": False}
     try:
-        check(a.exe, a.rom, a.mgba, a.report.parent, result, a.project)
+        check(a.exe, a.rom, a.mgba, a.report.parent, result, a.project, a.detailed_conflicts)
     finally:
         a.report.write_text(json.dumps(result, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")

@@ -1,0 +1,21 @@
+{
+  "exe_sha256": "63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3",
+  "passed": true,
+  "output": "High operand child round-trips, entire script saved/reopened: AIUnitsForm, AITilesForm",
+  "game": "FE6J",
+  "base_sha256": "e62288883544705b18f1a0753896fdd865a628fb4589135813b16a972a4c1557",
+  "saved_sha256": "4b780d3573ad5ceee48dcdd73b80d91391a7c1b0d48cb893c78344ef116d17e3",
+  "script_slot": "0x85c97b4",
+  "saved_operands": [
+    {
+      "dialog": "AIUnitsForm",
+      "operand_address": "0xa800008",
+      "target": "0xa624000"
+    },
+    {
+      "dialog": "AITilesForm",
+      "operand_address": "0xa800018",
+      "target": "0xa624010"
+    }
+  ]
+}

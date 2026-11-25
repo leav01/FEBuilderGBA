@@ -1,0 +1,43 @@
+{
+  "passed": true,
+  "exe_sha256": "63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3",
+  "mgba_sha256": "148743efa1f9f0cab1185159a19e4efb3b0904ee256b57aad7b11f25808ee3b2",
+  "original_sha256": "e62288883544705b18f1a0753896fdd865a628fb4589135813b16a972a4c1557",
+  "stages": [
+    {
+      "root": "0xa012000",
+      "scripts": 1,
+      "instructions": [
+        "02012000\t17000000XXXXXXXX\t1700000001001409",
+        "02012008\t17000000XXXXXXXX\t170000000160050A",
+        "02012010\t17000000XXXXXXXX\t1700000041001409",
+        "02012018\t17000000XXXXXXXX\t170000000160050B",
+        "02012020\t0600000000000000\t0600000000000000"
+      ],
+      "marker": {
+        "frame": 10,
+        "value": 27,
+        "pc": "000001F8"
+      },
+      "saved_sha256": "3c4a6a2f5635ba3af7500798dafd640c797de5451000be556947d98ad86bae73"
+    },
+    {
+      "root": "0xb012000",
+      "scripts": 1,
+      "instructions": [
+        "03012000\t17000000XXXXXXXX\t1700000001001409",
+        "03012008\t17000000XXXXXXXX\t170000000160050A",
+        "03012010\t17000000XXXXXXXX\t1700000041001409",
+        "03012018\t17000000XXXXXXXX\t170000000160050B",
+        "03012020\t0600000000000000\t0600000000000000"
+      ],
+      "marker": {
+        "frame": 10,
+        "value": 23,
+        "pc": "000001F8"
+      },
+      "saved_sha256": "fd1eae13548e83dd8f1405f1c80187a1a5f834b418aef717e0159ed61f892ba8"
+    }
+  ],
+  "mechanism": "event-to-Thumb subroutines"
+}

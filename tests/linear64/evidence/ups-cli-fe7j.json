@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "exe_sha256": "63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3",
+  "original_sha256": "7ec691a7411864ab51765028156c5b8a3c23a317d23c95fbf07ac201212e25c0",
+  "target_bytes": 67108864,
+  "target_sha256": "926685d1808afafebeba98c3098eb94faa92fce63099ffdbfd712a6f8796bc9d",
+  "patch_bytes": 59,
+  "patch_sha256": "b27a83d525f97d5db96260a4af0030f01f55482825a0c5f9cfda205e78989299",
+  "xor_runs": 4,
+  "crc32": [
+    "F0C10E72",
+    "DF16F293",
+    "94158CAB"
+  ]
+}

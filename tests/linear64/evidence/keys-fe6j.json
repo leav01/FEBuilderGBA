@@ -1,0 +1,102 @@
+{
+  "game": "FE6J",
+  "exe_sha256": "63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3",
+  "original_sha256": "e62288883544705b18f1a0753896fdd865a628fb4589135813b16a972a4c1557",
+  "cases": [
+    {
+      "input_bytes": 8388608,
+      "routes": [
+        {
+          "control": "UnitButton",
+          "form": "UnitFE6Form",
+          "table_offset": "006076D0",
+          "selected_offset": "00607730",
+          "count": 226,
+          "edited_field": "B20",
+          "file_offset": "00607744",
+          "reopened_value": 1
+        },
+        {
+          "control": "ClassButton",
+          "form": "ClassFE6Form",
+          "table_offset": "0060A0E8",
+          "selected_offset": "0060A178",
+          "count": 76,
+          "edited_field": "B12",
+          "file_offset": "0060A184",
+          "reopened_value": 5
+        },
+        {
+          "control": "ItemButton",
+          "form": "ItemFE6Form",
+          "table_offset": "0060B648",
+          "selected_offset": "0060B688",
+          "count": 128,
+          "edited_field": "B20",
+          "file_offset": "0060B69C",
+          "reopened_value": 34
+        }
+      ],
+      "saved_sha256": "e0de3f2f7fc9f6ef5e589d1a6f5ca735d535dc70a5daf8a4dd7b4ce19d454e0b"
+    },
+    {
+      "input_bytes": 67108864,
+      "routes": [
+        {
+          "control": "UnitButton",
+          "form": "UnitFE6Form",
+          "table_offset": "03020030",
+          "selected_offset": "03020090",
+          "count": 226,
+          "edited_field": "B20",
+          "file_offset": "030200A4",
+          "reopened_value": 1
+        },
+        {
+          "control": "ClassButton",
+          "form": "ClassFE6Form",
+          "table_offset": "03040000",
+          "selected_offset": "03040090",
+          "count": 76,
+          "edited_field": "B12",
+          "file_offset": "0304009C",
+          "reopened_value": 5
+        },
+        {
+          "control": "ItemButton",
+          "form": "ItemFE6Form",
+          "table_offset": "03060000",
+          "selected_offset": "03060040",
+          "count": 128,
+          "edited_field": "B20",
+          "file_offset": "03060054",
+          "reopened_value": 34
+        }
+      ],
+      "saved_sha256": "aa5445116eae1973e0190a1fd21198b08ff8a44ad5fd685c5aa4357fbd6480d5"
+    }
+  ],
+  "passed": true,
+  "shortcuts": {
+    "15": {
+      "key": "F6",
+      "actions": [
+        20,
+        21,
+        22
+      ]
+    },
+    "3": {
+      "key": "Ctrl+K",
+      "actions": [
+        12
+      ]
+    },
+    "11": {
+      "key": "Ctrl+W",
+      "actions": [
+        13
+      ]
+    }
+  }
+}

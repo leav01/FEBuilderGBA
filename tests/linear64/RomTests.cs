@@ -33,7 +33,7 @@ public class RomTests
                     {
                         Console.SetOut(stdout);
                         Console.SetError(stderr);
-                        if (args[0]=="menus" || args[0]=="menus-reopen") StopMenuWorker(feb);
+                        if (args[0].StartsWith("menus") || args[0].StartsWith("details")) StopMenuWorker(feb);
                     }
                 }
             }

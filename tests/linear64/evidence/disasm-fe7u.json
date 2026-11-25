@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "exe_sha256": "63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3",
+  "original_sha256": "f1200d19771b366b6ead15dec0eee4a7785b538d894c069c36f7592321ee799b",
+  "cases": [
+    {
+      "linear": false,
+      "source_sha256": "5e36197b45283ea1b486f4812a47a1b8eece965dea5ef8103a1ccf65ce0bfa66",
+      "listing_sha256": "3602871075ab9d20543bc353caa0aff8b5bb4ebc090fae9178248ce75d3af323",
+      "bytes": 37273554,
+      "instructions": [
+        "09000400 202A   mov r0, #0x2a",
+        "09000402 4770   bx lr"
+      ]
+    },
+    {
+      "linear": true,
+      "source_sha256": "5f836cc8b4eef0cb34560156864956196e22364f24136604b39164472f333e89",
+      "listing_sha256": "888b279f934667807299e37ab241dc122f575015c9c29eee82c22dc477defbc9",
+      "bytes": 742266908,
+      "instructions": [
+        "0B000400 202A   mov r0, #0x2a",
+        "0B000402 4770   bx lr"
+      ]
+    }
+  ]
+}

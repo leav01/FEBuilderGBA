@@ -89,6 +89,20 @@ def verify(args, work, report):
                 arm("objcopy", "-j", name, "-O", "binary", "probe.elf", "section.bin")
                 f.seek(offset)
                 f.write((work / "section.bin").read_bytes())
+    if not args.ram:
+        from project_debug_checks import matching_elf
+        image=bytearray(rom.read_bytes())
+        report["symbol_file"]=matching_elf(work/"probe.elf",image)
+        image[0x2001000]^=1
+        try:
+            matching_elf(work/"probe.elf",image)
+        except ValueError as exc:
+            if "ELF code differs" not in str(exc):
+                raise
+        else:
+            raise ValueError("Mismatched project ELF accepted")
+        report["different_high_code_rejected"]=True
+        del image
     second = work/"second.gba"
     if args.ram:
         shutil.copyfile(rom, second)
@@ -149,11 +163,11 @@ def verify(args, work, report):
         commands = ["set pagination off", "set confirm off", "set tcp connect-timeout 5",
                     "set remotetimeout 6", "target remote 127.0.0.1:2345",
                     'printf "SESSION %x\\n", *(unsigned int*)0x0a00100c',
-                    "hbreak *0x0a001000", "continue",
+                    "hbreak arm_fn", "continue",
                     'printf "ARM %x %x %x\\n", $pc, $cpsr, $lr', "delete breakpoints",
                     "stepi", 'printf "ARM_STEP %x %x\\n", $pc, $r0',
                     "stepi", 'printf "ARM_RET %x %x\\n", $pc, &after_arm',
-                    "hbreak *0x0a001040", "continue",
+                    "hbreak thumb_fn", "continue",
                     'printf "THUMB %x %x %x\\n", $pc, $cpsr, $lr', "delete breakpoints",
                     "stepi", 'printf "THUMB_STEP %x %x\\n", $pc, $r1',
                     "stepi", 'printf "THUMB_RET %x %x\\n", $pc, &after_thumb',
@@ -172,6 +186,7 @@ def verify(args, work, report):
                   re.findall(r"^(SESSION|ARM|ARM_STEP|ARM_RET|THUMB|THUMB_STEP|THUMB_RET|CODE) ([0-9a-f ]+)$",
                              output, re.MULTILINE)}
         report["registers"] = values
+        report["breakpoint_symbols"]=["arm_fn","thumb_fn"]
         if proc.returncode or len(values) != 8:
             raise RuntimeError("GDB session did not return all eight observations")
         report["passed"] = (values["SESSION"] == [0x64384246] and values["ARM"][0] == 0x0a001000

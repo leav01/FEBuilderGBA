@@ -127,7 +127,35 @@ def inventory(root):
             "rows": rows, "cli": cli}
 
 
+def shortcuts(root):
+    config = lines(root / "FEBuilderGBA" / "Config.cs")
+    dispatch = lines(root / "FEBuilderGBA" / "InputFormRef.cs")
+    defaults = {}
+    for line in config:
+        match = re.search(r'SetDefaultIfEmpty\("ShortCut(Key|Value)(\d+)", (.*?)\);', line)
+        if match:
+            value = match[3].replace('U.GetCtrlKeyName() + "+', '"Ctrl+').strip('"')
+            defaults[match[1], int(match[2])] = value
+    for i, line in enumerate(config, 1):
+        key = re.search(r'CheckKeys\(Program.Config.at\("ShortCutKey(\d+)"\), out ShortCutKeys\[(\d+)\]', line)
+        if key:
+            slot = int(key[1])
+            if slot != 1 + int(key[2]):
+                raise ValueError("Shortcut slot index differs")
+            yield ("shortcut slot", "Config.cs", i, "Config", "ShortCutKey"+str(slot), "configuration",
+                   "ShortCutValue"+str(slot), f"default key={defaults['Key',slot]} action={defaults['Value',slot]}")
+    start = next(i for i,line in enumerate(dispatch) if 'switch (U.atoi(Program.Config.at("ShortCutValue"' in line)
+    end = next(i for i in range(start+1, len(dispatch)) if dispatch[i].strip() == "};")
+    for i in range(start+1, end):
+        action = re.match(r"\s*case (0x[0-9A-Fa-f]+|\d+):", dispatch[i])
+        if action:
+            first = dispatch[i+1].strip().rstrip(";")
+            yield ("shortcut action", "InputFormRef.cs", i+1, "InputFormRef", "ShortCutValue", "KeyDown",
+                   action[1], first)
+
+
 def runtime_matrix(report, directory):
+    from menu_checks import MORE_FIELDS, detail_routes
     by_game = {}
     digests = set()
     for game in GAMES:
@@ -135,13 +163,31 @@ def runtime_matrix(report, directory):
         if not proof["passed"] or proof["game"] != game or len(proof["cases"]) != 2:
             raise ValueError("Missing normal and expanded menu runs for "+game)
         digests.add(proof["exe_sha256"])
+        details = json.loads((directory / ("details-"+game.lower()+".json")).read_text(encoding="utf-8"))
+        if not details["passed"] or details["game"] != game or len(details["cases"]) != 2:
+            raise ValueError("Missing normal and expanded detailed editor runs for "+game)
+        digests.add(details["exe_sha256"])
+        more = json.loads((directory / ("more-tables-"+game.lower()+".json")).read_text(encoding="utf-8"))
+        if not more["passed"] or more["game"] != game or len(more["cases"]) != 2:
+            raise ValueError("Missing regional table runs for "+game)
+        digests.add(more["exe_sha256"])
         observations = []
-        for case in proof["cases"]:
+        for case, primary, secondary in zip(proof["cases"],details["cases"],more["cases"]):
             states = {(form,name):state for form,groups in case["root_controls"].items()
                       for state,names in groups.items() for name in names}
-            writes = {route["control"]:route for route in case["routes"] if "reopened_value" in route}
-            if len(writes) != 5 or not case["saved_sha256"]:
+            if not all(c["input_bytes"]==case["input_bytes"] and c["saved_sha256"] for c in (case,primary,secondary)):
+                raise ValueError("Mismatched menu inputs or unsaved output for "+game)
+            writes = {("MainSimpleMenuForm",r["control"]):r for r in case["routes"] if "reopened_value" in r}
+            if len(writes) != 5:
                 raise ValueError("Missing saved and reopened editor observations for "+game)
+            detailed_routes = primary["routes"]+secondary["routes"]
+            for route in detailed_routes:
+                if "reopened_value" in route:
+                    writes["MainFE"+game[2]+"Form",route["control"]] = route
+            expected = {(name, form_name, field) for name, form_name, _, field in detail_routes(game)+detail_routes(game,MORE_FIELDS)}
+            observed = {(r["control"], r["form"], r["edited_field"]) for r in detailed_routes if "reopened_value" in r}
+            if not expected or observed != expected or len(writes) != 5 + len(expected):
+                raise ValueError("Missing detailed editor observations for "+game)
             observations.append((states,writes))
         by_game[game] = observations
     if len(digests) != 1:
@@ -159,12 +205,127 @@ def runtime_matrix(report, directory):
             values = []
             for states,writes in by_game[game]:
                 state = states[form,control]
-                if form == "MainSimpleMenuForm" and event == "Click" and control in writes:
-                    route = writes[control]
-                    state += " write/reopen "+route["form"]+"."+route["edited_field"]
+                if event == "Click" and (form,control) in writes:
+                    route = writes[form,control]
+                    state += " "+route.get("operation","write/reopen")+" "+route["form"]+"."+route["edited_field"]
                 values.append(state)
             cells.append(values[0] if values[0]==values[1] else "normal "+values[0]+" | linear "+values[1])
         writer.writerow([form,control,event,handler,*cells])
+    return buffer.getvalue()
+
+
+def entry_evidence(report, output, tables):
+    """Include every indexed action, keeping untested child events visible in the five columns."""
+    proof_dir = output.parent/"evidence"
+    roots = {}
+    for r in csv.DictReader(io.StringIO(tables["runtime-menus.csv"])):
+        roots[r["form"],r["control"],r["event"],r["handler"]] = r
+    observed = {}
+    for game in GAMES:
+        for mode in ("menus","details","more-tables"):
+            name = f"{mode}-{game.lower()}.json"
+            data = json.loads((proof_dir/name).read_text(encoding="utf8"))
+            for r in data["cases"][1]["routes"]:
+                observed.setdefault((r["form"],"WriteButton","Click"),{})[game] = (
+                    f"write/reopen {r['edited_field']} [evidence/{name}]")
+        name=f"shops-{game.lower()}.json"
+        shops=json.loads((proof_dir/name).read_text(encoding="utf-8"))
+        if not shops["passed"] or len(shops["stages"])!=2: raise ValueError(name)
+        outcome=f"two relocated shop catalogs, write/reopen B0 [evidence/{name}]"
+        observed.setdefault(("ItemShopForm","WriteButton","Click"),{})[game]=outcome
+        observed.setdefault(("MainFE"+game[2]+"Form","ItemShopButton","Click"),{})[game]=outcome
+        name = f"resource-pointers-{game.lower()}.json"
+        pointer_proof = json.loads((proof_dir / name).read_text(encoding="utf-8"))
+        if not pointer_proof["passed"] or len(pointer_proof["cases"]) != 2: raise ValueError(name)
+        observed.setdefault(("CStringForm","WriteButton","Click"),{})[game] = f"edited C string, checked pointer and bytes [evidence/{name}]"
+        name = f"graphic-previews-{game.lower()}.json"
+        previews = json.loads((proof_dir / name).read_text(encoding="utf-8"))
+        if not previews["passed"] or set(previews["stages"]) != {"first","second"}: raise ValueError(name)
+        for form, editor in previews["editors"].items():
+            outcome = f"opened {form}, rendered {len(editor['images'])} selections at three addresses [evidence/{name}]"
+            observed.setdefault(("MainFE"+game[2]+"Form",editor["control"],"Click"),{})[game] = outcome
+        name = f"icon-png-{game.lower()}.json"
+        icon = json.loads((proof_dir / name).read_text(encoding="utf-8"))
+        if not icon["passed"] or len(icon["stages"]) != 3: raise ValueError(name)
+        observed.setdefault(("ImageItemIconForm","ExportButton","Click"),{})[game] = f"indexed PNG saved and tile bytes checked at three table addresses [evidence/{name}]"
+    buffer = io.StringIO(newline="")
+    writer = csv.writer(buffer,lineterminator="\n")
+    writer.writerow(["binding","source","line","owner","control","event","handler","conditions",*GAMES])
+    indexed=set()
+    for r in csv.DictReader(io.StringIO(tables["form-events.csv"])):
+        owner = r["designer"].removesuffix(".Designer.cs")
+        control = owner if r["control"]=="this" else r["control"]
+        key = owner,control,r["event"]
+        indexed.add(key)
+        state = roots.get((*key,r["handler"]),{})
+        proof = observed.get(key,{})
+        writer.writerow(["designer",r["designer"],r["line"],owner,control,r["event"],r["handler"],"",
+            *[proof.get(g,state.get(g,"unverified")) for g in GAMES]])
+    registrations=output.with_name("form-registrations.csv")
+    with registrations.open(encoding="utf-8",newline="") as f:
+        generic=next(r for r in csv.DictReader(f) if r["owner"]=="InputFormRef" and r["receiver"]=="this.WriteButton"
+                     and r["event_or_helper"]=="Click" and r["handler_or_arguments"]=="WriteHandler")
+    for (owner,control,event),proof in sorted(observed.items()):
+        if (owner,control,event) not in indexed:
+            writer.writerow(["observed control",generic["source"],generic["line"],owner,control,event,"WriteHandler","",
+                             *[proof.get(g,"unverified") for g in GAMES]])
+    with registrations.open(encoding="utf-8",newline="") as f:
+        for r in csv.DictReader(f):
+            states = ["unverified"]*len(GAMES)
+            if (r["owner"], r["method"], r["event_or_helper"]) == ("InputFormRef","MakeInjectionAddrCallback","MouseDoubleClick"):
+                states=[f"double click returned a low/high cartridge pointer [evidence/resource-pointers-{g.lower()}.json]" for g in GAMES]
+            if (r["owner"],r["event_or_helper"]) == ("ImageItemIconForm","AllowDropFilename"):
+                states=[f"edited PNG dropped, saved ROM checked at three addresses [evidence/icon-png-{g.lower()}.json]" for g in GAMES]
+            if (r["owner"],r["event_or_helper"],r["handler_or_arguments"])==("AIScriptForm","Click","ParamLabel_Clicked"):
+                for i,game in enumerate(GAMES):
+                    name = f"ai-operands-{game.lower()}.json"
+                    proof = json.loads((proof_dir/name).read_text(encoding="utf-8"))
+                    if not proof["passed"] or not proof["saved_operands"]: raise ValueError(name)
+                    states[i]=f"{len(proof['saved_operands'])} operand dialogs saved/reopened [evidence/{name}]"
+            writer.writerow(["runtime registration",r["source"],r["line"],r["owner"],r["receiver"],r["event_or_helper"],
+                             r["handler_or_arguments"],r["conditions"],*states])
+    for row in report["cli"]:
+        states=["unverified"]*len(GAMES)
+        for i,game in enumerate(GAMES):
+            if row["option"]=="--lint": states[i]=f"FELint [evidence/{game.lower()}-candidate-lint.json]"
+            if row["option"]=="--rebuild": states[i]=f"move/replay/conflict [evidence/rebuild-{game.lower()}.json]"
+            if row["option"]=="--pointercalc":
+                name = f"pointer-cli-{game.lower()}.json"
+                proof = json.loads((proof_dir/name).read_text(encoding="utf-8"))
+                if not proof["passed"] or len(proof["cases"]) != 4: raise ValueError(name)
+                states[i] = f"low/high in both ROMs: data and reference matched [evidence/{name}]"
+            if row["option"]=="--makeups":
+                name=f"ups-cli-{game.lower()}.json"
+                proof=json.loads((proof_dir/name).read_text(encoding="utf-8"))
+                if not proof["passed"] or proof["target_bytes"] != 64 << 20: raise ValueError(name)
+                states[i]=f"created UPS, independently replayed 64 MiB [evidence/{name}]"
+            if row["option"]=="--songexchange":
+                name = f"song-exchange-{game.lower()}.json"
+                proof = json.loads((proof_dir / name).read_text(encoding="utf-8"))
+                if not proof["passed"] or len(proof["cases"]) != 2: raise ValueError(name)
+                states[i] = f"two imported songs, relocated track jumps and shared wave checked [evidence/{name}]"
+            if row["option"]=="--disasm":
+                name = f"disasm-{game.lower()}.json"
+                d = json.loads((proof_dir / name).read_text(encoding="utf-8"))
+                if not d["passed"] or len(d["cases"]) != 2: raise ValueError(name)
+                states[i] = f"full listing with expected normal/high Thumb instructions [evidence/{name}]"
+        writer.writerow(["CLI","Program.cs",row["line"],"Program",row["option"],"command","ProcCommandLine",
+                         " && ".join(row["conditions"]),*states])
+    keys = {}
+    for g in GAMES:
+        name=f"keys-{g.lower()}.json"
+        proof=json.loads((proof_dir/name).read_text(encoding="utf-8"))
+        if not proof["passed"] or [len(c["routes"]) for c in proof["cases"]] != [3,3]: raise ValueError(name)
+        keys[g] = proof["shortcuts"]
+    for row in shortcuts(output.parents[2]):
+        states=[]
+        for g in GAMES:
+            if row[0]=="shortcut slot":
+                tested=row[4].removeprefix("ShortCutKey") in keys[g]
+            else:
+                tested=any(int(row[6],0) in slot["actions"] for slot in keys[g].values())
+            states.append(f"KeyDown, write/close/reopen [evidence/keys-{g.lower()}.json]" if tested else "unverified")
+        writer.writerow([*row,*states])
     return buffer.getvalue()
 
 
@@ -197,12 +358,13 @@ if __name__ == "__main__":
     if args.routes:
         with build_directory() as folder:
             candidate = Path(folder)/"routes.csv"
+            registrations = Path(folder)/"registrations.csv"
             build = Path(folder)/"bin"
             subprocess.run(["dotnet", "build", HERE/"EntryRoutes.csproj", "--nologo", "-o", build,
                             "-p:UseSharedCompilation=false", "-nodeReuse:false",
                             "-p:BaseIntermediateOutputPath="+str(Path(folder)/"obj")+"/",
                             "-p:RestoreSources="+folder], check=True, timeout=120)
-            subprocess.run(["dotnet", build/"EntryRoutes.dll", args.root.resolve(), candidate],
+            subprocess.run(["dotnet", build/"EntryRoutes.dll", args.root.resolve(), candidate, registrations],
                            check=True, timeout=120)
             with candidate.open(encoding="utf-8", newline="") as stream:
                 rows = list(csv.DictReader(stream))
@@ -221,5 +383,19 @@ if __name__ == "__main__":
                     raise SystemExit("Root menu routes differ from the compiled sources")
             else:
                 target.write_bytes(candidate.read_bytes())
+            target = output.with_name("form-registrations.csv")
+            if args.check:
+                if target.read_text(encoding="utf-8") != registrations.read_text(encoding="utf-8"):
+                    raise SystemExit("Runtime control registrations differ from the project sources")
+            else:
+                target.write_bytes(registrations.read_bytes())
+    if args.runtime:
+        target=output.with_name("entry-evidence.csv")
+        contents=entry_evidence(report,output,tables)
+        if args.check:
+            if target.read_text(encoding="utf-8")!=contents:
+                raise SystemExit("Entry evidence differs from source and run reports")
+        else:
+            target.write_text(contents,encoding="utf-8",newline="\n")
     print(f"{len(report['rows'])} root bindings; {len(report['cli'])} CLI branches")
     print(counts)

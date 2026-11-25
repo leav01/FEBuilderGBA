@@ -51,7 +51,7 @@ def run_case(runner, mode, source, saved, exe, *extra):
     while True:
         try:
             return subprocess.run(runner_command(runner, mode, source, saved, exe.resolve(), *extra), cwd=exe.resolve().parent,
-                                  capture_output=True, timeout=320 if mode.startswith("menus") else 240)
+                                  capture_output=True, timeout=400 if mode.startswith(("menus", "details")) else 240)
         except PermissionError as exc:
             if exc.winerror != 32 or time.monotonic() >= deadline:
                 raise
@@ -65,6 +65,8 @@ def main():
     parser.add_argument("--runner", type=Path, help="Use a previously built x86 RomChecks.dll or .exe")
     parser.add_argument("--portrait-rom", type=Path, help="FE8_FEB64_final.gba high-portrait fixture")
     parser.add_argument("--ea", type=Path, help="Windows Event Assembler core")
+    parser.add_argument("--fonts", action="store_true", help="Relocate complete stock glyph banks and import PNGs")
+    parser.add_argument("--rebuild-session", action="store_true", help="Check conflict isolation in an edited session")
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
     base = args.rom.read_bytes()
@@ -115,10 +117,18 @@ def main():
             finally:
                 for path in (source, saved, f5):
                     path.unlink(missing_ok=True)
-        modes = ["nearfull", "assets", "readers", "changes", "ups", "tables", "text", "discard", "patch-group"]
+        modes = ["nearfull", "assets", "readers", "changes", "ups", "tables", "text", "dictionary", "discard", "patch-group", "table-resize"]
+        if args.fonts:
+            modes.append("font-bank")
+        if args.rebuild_session:
+            modes.append("rebuild-session")
         if args.ea:
             modes.append("ea")
             results["ea_sha256"] = sha(args.ea)
+            # This EA version opens its language tables exclusively, even for reading.
+            ea_directory = work / "EventAssembler"
+            shutil.copytree(args.ea.resolve().parent, ea_directory)
+            local_ea = ea_directory / args.ea.name
         for mode in modes:
             with source.open("wb") as fp:
                 fp.write(base)
@@ -126,9 +136,10 @@ def main():
                     while fp.tell() < 32*MIB:
                         fp.write(b"\xa5"*min(MIB,32*MIB-fp.tell()))
                 else:
-                    fp.truncate((32 if mode in ("changes", "ups") else 40)*MIB)
-            options = [args.ea.resolve()] if mode == "ea" else []
-            proc = run_case(runner, mode, source, saved, args.exe, *options)
+                    fp.truncate((32 if mode in ("changes", "ups", "table-resize") else 40)*MIB)
+            options = [local_ea] if mode == "ea" else [args.rom.resolve()] if mode == "rebuild-session" else []
+            destination = work/"previous.rebuild" if mode == "rebuild-session" else saved
+            proc = run_case(runner, mode, source, destination, args.exe, *options)
             results["cases"].append({"operation": mode, "passed": proc.returncode == 0,
                                      "output": (proc.stdout + proc.stderr).decode(errors="replace").strip()})
         if args.portrait_rom:

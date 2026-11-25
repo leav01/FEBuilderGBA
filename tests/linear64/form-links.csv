@@ -17,7 +17,7 @@ ClassFE6Form.cs,447,PatchForm
 ClassForm.cs,820,CCBranchForm
 ClassForm.cs,1168,PatchForm
 DisASMDumpAllArgGrepForm.cs,42,DumpStructSelectToTextDialogForm
-DisASMDumpAllForm.cs,570,DisASMDumpAllArgGrepForm
+DisASMDumpAllForm.cs,572,DisASMDumpAllArgGrepForm
 DisASMInnerControl.cs,295,HexEditorForm
 DisASMInnerControl.cs,301,DisASMDumpAllForm
 DisASMInnerControl.cs,558,ToolASMInsertForm
@@ -307,8 +307,8 @@ InputFormRef.cs,9610,ClassForm
 InputFormRef.cs,9616,ItemFE6Form
 InputFormRef.cs,9620,ItemForm
 InputFormRef.cs,9929,ToolClickWriteFloatControlPanelButtonForm
-InputFormRef.cs,13035,PointerToolCopyToForm
-InputFormRef.cs,13122,RAMRewriteToolForm
+InputFormRef.cs,13042,PointerToolCopyToForm
+InputFormRef.cs,13129,RAMRewriteToolForm
 ItemFE6Form.cs,97,ItemWeaponEffectForm
 ItemFE6Form.cs,143,PatchForm
 ItemForm.cs,691,ItemWeaponEffectForm
@@ -1059,11 +1059,11 @@ SupportUnitForm.cs,217,SupportTalkFE7Form
 SupportUnitForm.cs,222,SupportTalkFE6Form
 TextBadCharPopupForm.cs,56,PatchForm
 TextBadCharPopupForm.cs,64,TextCharCodeForm
-TextForm.cs,436,TextBadCharPopupForm
-TextForm.cs,3534,TextScriptFormCategorySelectForm
-TextForm.cs,3662,TextRefAddDialogForm
-TextForm.cs,3713,ImagePortraitFE6Form
-TextForm.cs,3717,ImagePortraitForm
+TextForm.cs,482,TextBadCharPopupForm
+TextForm.cs,3580,TextScriptFormCategorySelectForm
+TextForm.cs,3708,TextRefAddDialogForm
+TextForm.cs,3759,ImagePortraitFE6Form
+TextForm.cs,3763,ImagePortraitForm
 TextToSpeechForm.cs,230,TextToSpeechForm
 ToolAnimationCreatorUserControl.cs,2373,ImageBattleAnimeForm
 ToolAnimationCreatorUserControl.cs,2388,ImageMagicCSACreatorForm

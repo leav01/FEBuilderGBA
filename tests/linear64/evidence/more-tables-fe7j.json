@@ -1,0 +1,120 @@
+{
+  "game": "FE7J",
+  "exe_sha256": "63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3",
+  "original_sha256": "7ec691a7411864ab51765028156c5b8a3c23a317d23c95fbf07ac201212e25c0",
+  "cases": [
+    {
+      "input_bytes": 16777216,
+      "routes": [
+        {
+          "control": "SoundRoomuttoBn",
+          "form": "SoundRoomForm",
+          "table_offset": "00DAE514",
+          "selected_offset": "00DAE534",
+          "count": 100,
+          "edited_field": "D0",
+          "file_offset": "00DAE534",
+          "reopened_value": 1
+        },
+        {
+          "control": "ItemEffectButton",
+          "form": "ItemWeaponEffectForm",
+          "table_offset": "00D61678",
+          "selected_offset": "00D61698",
+          "count": 127,
+          "edited_field": "B3",
+          "file_offset": "00D6169B",
+          "reopened_value": 1
+        },
+        {
+          "control": "SupportUnitButton",
+          "form": "SupportUnitForm",
+          "table_offset": "00D607D0",
+          "selected_offset": "00D60800",
+          "count": 48,
+          "edited_field": "B20",
+          "file_offset": "00D60814",
+          "reopened_value": 1
+        },
+        {
+          "control": "AIPerformItemButton",
+          "form": "AIPerformItemForm",
+          "table_offset": "001D9470",
+          "selected_offset": "001D9480",
+          "count": 3,
+          "edited_field": "W2",
+          "file_offset": "001D9482",
+          "reopened_value": 1
+        },
+        {
+          "control": "AIPerformStaffButton",
+          "form": "AIPerformStaffForm",
+          "table_offset": "001D9408",
+          "selected_offset": "001D9418",
+          "count": 12,
+          "edited_field": "W2",
+          "file_offset": "001D941A",
+          "reopened_value": 1
+        }
+      ],
+      "saved_sha256": "bee51e9689e5633740b166e318787b2af185b36d391a8549f1fa742160a782ec"
+    },
+    {
+      "input_bytes": 67108864,
+      "routes": [
+        {
+          "control": "SoundRoomuttoBn",
+          "form": "SoundRoomForm",
+          "table_offset": "03020000",
+          "selected_offset": "03020020",
+          "count": 100,
+          "edited_field": "D0",
+          "file_offset": "03020020",
+          "reopened_value": 1
+        },
+        {
+          "control": "ItemEffectButton",
+          "form": "ItemWeaponEffectForm",
+          "table_offset": "03040000",
+          "selected_offset": "03040020",
+          "count": 127,
+          "edited_field": "B3",
+          "file_offset": "03040023",
+          "reopened_value": 1
+        },
+        {
+          "control": "SupportUnitButton",
+          "form": "SupportUnitForm",
+          "table_offset": "03060000",
+          "selected_offset": "03060030",
+          "count": 48,
+          "edited_field": "B20",
+          "file_offset": "03060044",
+          "reopened_value": 1
+        },
+        {
+          "control": "AIPerformItemButton",
+          "form": "AIPerformItemForm",
+          "table_offset": "03080000",
+          "selected_offset": "03080010",
+          "count": 3,
+          "edited_field": "W2",
+          "file_offset": "03080012",
+          "reopened_value": 1
+        },
+        {
+          "control": "AIPerformStaffButton",
+          "form": "AIPerformStaffForm",
+          "table_offset": "030A0000",
+          "selected_offset": "030A0010",
+          "count": 12,
+          "edited_field": "W2",
+          "file_offset": "030A0012",
+          "reopened_value": 1
+        }
+      ],
+      "saved_sha256": "2d2ad640bd1d718a67b76646573ba88a0569584742fc6291fa9e76421511781b"
+    }
+  ],
+  "passed": true
+}

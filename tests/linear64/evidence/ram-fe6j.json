@@ -1,8 +1,8 @@
 {
-  "feb_sha256": "6c1be541b336115410ad0df9d6735a0b0b33d51ccd73262a6fd4b7ea6396da5b",
+  "feb_sha256": "63037bd30184e55d2cd19a3c8cf6201b60601a2aad52e91e435322f3cb2516a3",
   "mgba_sha256": "148743efa1f9f0cab1185159a19e4efb3b0904ee256b57aad7b11f25808ee3b2",
   "passed": true,
   "game": "FE6J",
   "base_sha256": "e62288883544705b18f1a0753896fdd865a628fb4589135813b16a972a4c1557",
-  "observed": "\u30d7\u30ed\u30bb\u30b9\u3092\u8d77\u52d5\u4e2d:emulator\r\nProc=0A010000 event=0A012000 line=0A012010 RAM=\r\nEWRAM/IWRAM verified\r\n\u30d7\u30ed\u30bb\u30b9\u3092\u8d77\u52d5\u4e2d:emulator\r\nSecond GAMECTRL 0A019000\r\nUnit pane verified: 0A01B000 portrait BCD7904573042D2199A6BB5D7203CC53480774EBC8040839B73CB0AF4DE3CBC4"
+  "observed": "\u30d7\u30ed\u30bb\u30b9\u3092\u8d77\u52d5\u4e2d:emulator\r\nProc=0A010000 event=0A012000 line=0A012008 RAM=\r\nEWRAM/IWRAM verified\r\n\u30d7\u30ed\u30bb\u30b9\u3092\u8d77\u52d5\u4e2d:emulator\r\nSecond GAMECTRL 0A019000\r\nUnit pane verified: 0A01B000 portrait BCD7904573042D2199A6BB5D7203CC53480774EBC8040839B73CB0AF4DE3CBC4"
 }
