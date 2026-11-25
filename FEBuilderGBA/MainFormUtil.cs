@@ -1198,15 +1198,21 @@ namespace FEBuilderGBA
         }
 
 
+        internal static string GetEventAssembler()
+        {
+            string configured = Program.Config.at("event_assembler", "");
+            if (configured.Length != 0 || !(Program.ROM.IsLinear64 || Program.ArgsDic.ContainsKey("--allow-linear64")))
+                return configured;
+            return Path.Combine(Program.BaseDirectory, "tools", "EventAssembler64", "ColorzCore.exe");
+        }
+
         //EventAssemblerで対象物をコンパイル
         public static bool CompilerEventAssembler(string target_filename, uint freearea,uint org_sp,uint org_data, out string output, out string out_symbol)
         {
             output = "";
             out_symbol = "";
 
-            string compiler_exe = Program.Config.at("event_assembler", "");
-            if (compiler_exe == "" && Program.ROM.IsLinear64)
-                compiler_exe = Path.Combine(Program.BaseDirectory, "tools", "EventAssembler64", "ColorzCore.exe");
+            string compiler_exe = GetEventAssembler();
             if (compiler_exe == "" || !File.Exists(compiler_exe))
             {
                 output = R._("{0}の設定がありません。 設定->オプションから、{0}を設定してください。", "event_assembler core.exe");
@@ -1216,57 +1222,42 @@ namespace FEBuilderGBA
 
             string autoDef = EAUtil.MakeEAAutoDef(target_filename, freearea, org_sp,org_data, isColorzCore);
 
-            string freeareadef_targetfile = "_FBG_Temp_" +　DateTime.Now.Ticks.ToString() + ".event";
+            string token = Guid.NewGuid().ToString("N");
+            string freeareadef_targetfile = "_FBG_Temp_" + token + ".event";
             string freeareadef_targetfile_fullpath = Path.Combine(Path.GetDirectoryName(target_filename), freeareadef_targetfile);
             freeareadef_targetfile_fullpath = Path.GetFullPath(freeareadef_targetfile_fullpath);
 
-            U.WriteAllText(freeareadef_targetfile_fullpath, autoDef);
-            Log.Notify("_FBG_Temp_");
-            Log.Notify(autoDef);
-            Log.Notify("-----------------");
-
-            if (!File.Exists(freeareadef_targetfile_fullpath))
-            {
-                output = R._("ファイルに書き込めませんでした。\r\nディレクトリに、書き込みできるようになっているか確認してください。\r\n{0}", freeareadef_targetfile_fullpath);
-                return false;
-            }
-
-            string output_symFile = Path.GetTempFileName();
-
-            string output_target_rom;
+            string output_symFile = Path.Combine(Path.GetTempPath(), "feb-ea-" + token + ".sym");
+            string output_target_rom = U.MakeFilename("event_assembler-" + token);
+            bool complete = false;
             try
             {
-                output_target_rom = U.WriteTempROM("event_assembler");
+                U.WriteAllText(freeareadef_targetfile_fullpath, autoDef);
+                Program.ROM.Save(output_target_rom, true);
+                output = CompilerEventAssemblerInner(compiler_exe, Path.GetDirectoryName(compiler_exe),
+                    freeareadef_targetfile_fullpath, output_target_rom, output_symFile);
+                if (IsCompilerErrorByEventAssembler(output)) return false;
+                if (File.Exists(output_symFile)) out_symbol = File.ReadAllText(output_symFile);
+                output = output_target_rom;
+                complete = true;
+                return true;
             }
-            catch (Exception e)
+            catch (IOException e)
             {
-                output = R._("ファイルに書き込めませんでした。\r\nファイルが他アプリケーションで利用中の可能性があります。\r\n{0}",e.ToString());
+                output = e.Message;
                 return false;
             }
-
-            string tooldir = Path.GetDirectoryName(compiler_exe);
-
-            //A FE8 "-input:EA.txt" "-output:temp.gba"
-            output = CompilerEventAssemblerInner(compiler_exe ,tooldir, freeareadef_targetfile_fullpath, output_target_rom, output_symFile);
-            if (IsCompilerErrorByEventAssembler(output))
+            catch (UnauthorizedAccessException e)
             {
-                File.Delete(output_target_rom);
+                output = e.Message;
+                return false;
+            }
+            finally
+            {
+                if (!complete) File.Delete(output_target_rom);
                 File.Delete(freeareadef_targetfile_fullpath);
                 File.Delete(output_symFile);
-                return false;
             }
-
-            if (File.Exists(output_symFile))
-            {
-                Log.Notify("=== SYMBOL ===");
-                out_symbol = File.ReadAllText(output_symFile);
-                Log.Notify(out_symbol);
-                File.Delete(output_symFile);
-            }
-
-            File.Delete(freeareadef_targetfile_fullpath);
-            output = output_target_rom;
-            return true;
         }
 
         //GoldRoadで対象物をコンパイル

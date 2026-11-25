@@ -3452,8 +3452,9 @@ namespace FEBuilderGBA
                 R.ShowStopError("EAでエクスポートできませんでした。\r\n{0}",errorOutput);
                 return;
             }
-            byte[] ea_romdata = File.ReadAllBytes(errorOutput);
-            File.Delete(errorOutput); //temp ROMの削除
+            byte[] ea_romdata;
+            try { ea_romdata = File.ReadAllBytes(errorOutput); }
+            finally { File.Delete(errorOutput); }
 
             //EAで変更された temp romからイベントを回収します.
             //イベント以外が変更されていたら無視します.

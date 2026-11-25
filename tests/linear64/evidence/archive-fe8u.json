@@ -1,0 +1,15 @@
+{
+  "exe_sha256": "5c4660f42dbeabff6ef398d263c4914c5217441c1146630d6a7cc97d4ef1afef",
+  "base_sha256": "638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f",
+  "passed": true,
+  "dialogs": [
+    "cancel",
+    "save",
+    "decline",
+    "approve"
+  ],
+  "archive_preserved": true,
+  "output_bytes": 67108864,
+  "output_sha256": "41481ca9c54507900109c1a0587c136e12855c4154679e3dd2417629a4b09964",
+  "expected_sha256": "41481ca9c54507900109c1a0587c136e12855c4154679e3dd2417629a4b09964"
+}

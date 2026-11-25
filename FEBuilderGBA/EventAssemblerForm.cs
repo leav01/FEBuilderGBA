@@ -151,8 +151,7 @@ namespace FEBuilderGBA
 
         private void EventAssemblerForm_Load(object sender, EventArgs e)
         {
-            string event_assembler = Program.Config.at("event_assembler", "");
-            if (event_assembler == "")
+            if (!File.Exists(MainFormUtil.GetEventAssembler()))
             {
                 R.ShowStopError("{0}の設定がありません。 設定->オプションから、{0}を設定してください。", "event_assembler");
                 this.Close();
@@ -209,12 +208,9 @@ namespace FEBuilderGBA
             {
                 //16バイトごとに書こうか.
                 sb.Append("BYTE");
-                for (; k < 16; k++)
+                int end = k + Math.Min(16, bytes.Length - k);
+                for (; k < end; k++)
                 {
-                    if (k >= bytes.Length)
-                    {
-                        break;
-                    }
                     sb.Append(" ");
                     sb.Append(bytes[k]);
                 }

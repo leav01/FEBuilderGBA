@@ -15,6 +15,16 @@ from mstest_host import build_library
 
 HERE = Path(__file__).resolve().parent
 
+# Original GAMECTRL script, its size including PROC_END, and the verified Thumb
+# literal readers used to start or look up GAMECTRL in each fingerprinted engine.
+GAMECTRL = {
+    "FE6J": (0x085c4a34, 784, (0x138e2, 0x13938, 0x139e2, 0x13a12, 0x1b01e)),
+    "FE7J": (0x08c01744, 1088, (0x131c6, 0x131f2, 0x13242, 0x13266, 0x1328a, 0x1c2de)),
+    "FE7U": (0x08b924bc, 1000, (0x12b0e, 0x12b3a, 0x12b8a, 0x12bae, 0x12bd2, 0x1bf3e)),
+    "FE8J": (0x085b946c, 1064, (0x9e76, 0x9ea2, 0x9eee, 0x9f12)),
+    "FE8U": (0x085916d4, 976, (0x9f16, 0x9f42, 0x9f8e, 0x9fb2)),
+}
+
 
 def verify(args, work, report):
     def arm(tool, *options):
@@ -27,30 +37,38 @@ def verify(args, work, report):
     digest = sha(args.rom)
     originals = json.loads((HERE/"fixtures.json").read_text(encoding="utf-8"))["originals"]
     game = next((r["game"] for r in originals if r["sha256"] == digest), None)
-    if game is None or (args.ram and game != "FE8U"):
-        raise ValueError("Expected a verified original (FE8U for the live Proc fixture)")
+    if game is None:
+        raise ValueError("Expected a verified original")
     report.update(game=game, base_sha256=digest)
     shutil.copyfile(args.rom, rom)
     with rom.open("r+b") as f:
         f.truncate(40 << 20)
         if args.ram:
-            # Vanilla FE8U GAMECTRL and its four literal pool readers.
-            f.seek(0x5916d4)
-            proc_script = bytearray(f.read(0x500))
-            assert proc_script[24:32] == struct.pack("<II", 2, 0x08009a01)
-            struct.pack_into("<I", proc_script, 28, 0x0a011001)
+            script, size, readers = GAMECTRL[game]
+            f.seek(script - 0x08000000)
+            proc_script = bytearray(f.read(size))
+            if proc_script[-8:] != bytes(8):
+                raise ValueError("Expected a terminating GAMECTRL command")
+            if game == "FE8U":
+                assert proc_script[24:32] == struct.pack("<II", 2, 0x08009a01)
+                struct.pack_into("<I", proc_script, 28, 0x0a011001)
             f.seek(0x2010000)
             f.write(proc_script)
-            for slot in (0x9f3c, 0x9f4c, 0x9fac, 0x9fd0):
+            for reader in readers:
+                f.seek(reader)
+                instruction, = struct.unpack("<H", f.read(2))
+                assert instruction & 0xf800 == 0x4800
+                slot = ((reader + 4) & ~3) + (instruction & 255) * 4
                 f.seek(slot)
-                assert f.read(4) == struct.pack("<I", 0x085916d4)
+                assert f.read(4) == struct.pack("<I", script)
                 f.seek(slot)
                 f.write(struct.pack("<I", 0x0a010000))
             # A Thumb tail call to FE8U CallEvent(high_event, EV_EXEC_QUIET).
-            f.seek(0x2011000)
-            f.write(struct.pack("<4H2I", 0x4801, 0x2103, 0x4b01, 0x4718, 0x0a012000, 0x0800d07d))
-            f.seek(0x2012000)
-            f.write(struct.pack("<4I", 0x00020540, 0x36424546, 0x2ee00e20, 0x120))
+            if game == "FE8U":
+                f.seek(0x2011000)
+                f.write(struct.pack("<4H2I", 0x4801, 0x2103, 0x4b01, 0x4718, 0x0a012000, 0x0800d07d))
+                f.seek(0x2012000)
+                f.write(struct.pack("<4I", 0x00020540, 0x36424546, 0x2ee00e20, 0x120))
         else:
             f.write(struct.pack("<I", 0xea00002e))
             for name, offset in ((".boot", 0xc0), (".higharm", 0x2001000), (".highthumb", 0x2001040)):

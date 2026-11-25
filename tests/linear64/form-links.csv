@@ -40,7 +40,7 @@ EmulatorMemoryForm.cs,4047,RAMRewriteToolMAPForm
 EmulatorMemoryForm.cs,4053,RAMRewriteToolForm
 EmulatorMemoryForm.cs,4287,ToolBGMMuteDialogForm
 EmulatorMemoryForm.cs,4385,RAMRewriteToolMAPForm
-EventAssemblerForm.cs,394,PatchForm
+EventAssemblerForm.cs,390,PatchForm
 EventCondForm.cs,2215,EventScriptForm
 EventCondForm.cs,2224,EventUnitForm
 EventCondForm.cs,2229,EventUnitFE7Form
@@ -87,8 +87,8 @@ EventScriptInnerControl.cs,1588,SoundRoomFE6Form
 EventScriptInnerControl.cs,1596,SoundRoomForm
 EventScriptInnerControl.cs,1605,ImageMapActionAnimationForm
 EventScriptInnerControl.cs,2724,EventScriptFormCategorySelectForm
-EventScriptInnerControl.cs,3773,PointerToolCopyToForm
-EventScriptInnerControl.cs,3790,EventScriptTemplateForm
+EventScriptInnerControl.cs,3774,PointerToolCopyToForm
+EventScriptInnerControl.cs,3791,EventScriptTemplateForm
 EventUnitFE6Form.cs,190,EventBattleTalkFE6Form
 EventUnitFE6Form.cs,196,EventHaikuFE6Form
 EventUnitFE7Form.cs,188,EventBattleTalkFE7Form
@@ -773,9 +773,9 @@ MainFormUtil.cs,166,OverraideCheckWithErrorDialog
 MainFormUtil.cs,225,OverraideCheckWithErrorDialog
 MainFormUtil.cs,500,HexEditorForm
 MainFormUtil.cs,644,EmulatorMemoryForm
-MainFormUtil.cs,3005,ToolInitWizardForm
-MainFormUtil.cs,3018,WelcomeForm
-MainFormUtil.cs,3079,ToolDisasmSourceCode
+MainFormUtil.cs,2996,ToolInitWizardForm
+MainFormUtil.cs,3009,WelcomeForm
+MainFormUtil.cs,3070,ToolDisasmSourceCode
 MainSimpleMenuEventErrorForm.cs,60,MainSimpleMenuEventErrorIgnoreErrorForm
 MainSimpleMenuEventErrorForm.cs,610,EventScriptForm
 MainSimpleMenuEventErrorForm.cs,618,EventUnitFE6Form

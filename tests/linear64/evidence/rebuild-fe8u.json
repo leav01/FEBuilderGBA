@@ -2,17 +2,20 @@
   "passed": true,
   "game": "FE8U",
   "base_sha256": "638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f",
-  "exe_sha256": "4f2fc684fc56b56688a57b630251b33e08bd4e9421bbf8f7a67a9647d1ef6bf3",
-  "input_sha256": "bf7f45db1fe5f64111add76df98557c6041e2e6553cd4cdf1c3ba60dfdbc756f",
-  "output_sha256": "ac0ab3e5e7913f51168d4db88aac07292ce711c96d28a6351c015c3919f5d3ab",
+  "exe_sha256": "5c4660f42dbeabff6ef398d263c4914c5217441c1146630d6a7cc97d4ef1afef",
+  "input_sha256": "e13acbf7bb44707c37226a4d3f34e41adabfc26a6d5b7e736f7d90dfc4f6ff97",
+  "output_sha256": "ea7f115dce8386f6eae65caa19a045745eb1a3ca13c52d435fb8667d08c4f1b0",
   "output_bytes": 67108864,
   "text_bytes": 5,
   "edited_shared_text_bytes": 8,
   "miniportrait_bytes": 152,
-  "move_log": "ComandLineRebuild\r\nComandLineRebuild\r\nMoved 6 of 7 high objects. Unclaimed ranges preserved.\n0x0A001200 -> 0x088AB524 (Palette, 32 bytes, 1 references)\n0x0A883000 -> 0x088ABB44 (Miniportrait, 152 bytes, 1 references)\n0x0AEB0000 -> 0x0AEA0000 (Text, 8 bytes, 1 references)\n0x0B008000 -> 0x0A001200 (Palette, 32 bytes, 2 references)\n0x0BC00000 -> 0x0A001200 (Palette, 32 bytes, 1 references)\n0x0BFF0000 -> 0x080E9296 (Text, 5 bytes, 1 references)\n\r\nMoved 6 of 7 high objects. Unclaimed ranges preserved.\n0x0A001200 -> 0x088AB524 (Palette, 32 bytes, 1 references)\n0x0A883000 -> 0x088ABB44 (Miniportrait, 152 bytes, 1 references)\n0x0AEB0000 -> 0x0AEA0000 (Text, 8 bytes, 1 references)\n0x0B008000 -> 0x0A001200 (Palette, 32 bytes, 2 references)\n0x0BC00000 -> 0x0A001200 (Palette, 32 bytes, 1 references)\n0x0BFF0000 -> 0x080E9296 (Text, 5 bytes, 1 references)\n\r\n<fixture>\\project.R.gba\r\n<fixture>\\project.R.gba",
-  "record_bytes": 255,
+  "edited_miniportrait_bytes": 67,
+  "map_bytes": 290,
+  "edited_map_bytes": 44,
+  "move_log": "ComandLineRebuild\r\nComandLineRebuild\r\nMoved 9 of 10 high objects. Unclaimed ranges preserved.\n0x0A001200 -> 0x088AB524 (Palette, 32 bytes, 1 references)\n0x0A883000 -> 0x088ABB44 (Miniportrait, 152 bytes, 1 references)\n0x0A910000 -> 0x081B75D0 (Map, 290 bytes, 1 references)\n0x0AEB0000 -> 0x0AEA0000 (Text, 8 bytes, 1 references)\n0x0B008000 -> 0x0A001200 (Palette, 32 bytes, 2 references)\n0x0B220000 -> 0x0A883000 (Miniportrait, 67 bytes, 1 references)\n0x0B310000 -> 0x0A910000 (Map, 44 bytes, 1 references)\n0x0BC00000 -> 0x0A001200 (Palette, 32 bytes, 1 references)\n0x0BFF0000 -> 0x080E9296 (Text, 5 bytes, 1 references)\n\r\nMoved 9 of 10 high objects. Unclaimed ranges preserved.\n0x0A001200 -> 0x088AB524 (Palette, 32 bytes, 1 references)\n0x0A883000 -> 0x088ABB44 (Miniportrait, 152 bytes, 1 references)\n0x0A910000 -> 0x081B75D0 (Map, 290 bytes, 1 references)\n0x0AEB0000 -> 0x0AEA0000 (Text, 8 bytes, 1 references)\n0x0B008000 -> 0x0A001200 (Palette, 32 bytes, 2 references)\n0x0B220000 -> 0x0A883000 (Miniportrait, 67 bytes, 1 references)\n0x0B310000 -> 0x0A910000 (Map, 44 bytes, 1 references)\n0x0BC00000 -> 0x0A001200 (Palette, 32 bytes, 1 references)\n0x0BFF0000 -> 0x080E9296 (Text, 5 bytes, 1 references)\n\r\n<fixture>\\project.R.gba\r\n<fixture>\\project.R.gba",
+  "record_bytes": 419,
   "lint": "System ALL GREEN!",
-  "replayed_sha256": "ac0ab3e5e7913f51168d4db88aac07292ce711c96d28a6351c015c3919f5d3ab",
+  "replayed_sha256": "ea7f115dce8386f6eae65caa19a045745eb1a3ca13c52d435fb8667d08c4f1b0",
   "open_record_lint": "System ALL GREEN!",
   "mgba_sha256": "148743efa1f9f0cab1185159a19e4efb3b0904ee256b57aad7b11f25808ee3b2",
   "game_before": {
@@ -46,6 +49,16 @@
     {
       "case": "overlap",
       "diagnostic": "ComandLineRebuild\r\nComandLineRebuild\r\nCannot relocate: conflict at 0x0B008004. Two typed resources overlap.\r\nCannot relocate: conflict at 0x0B008004. Two typed resources overlap.",
+      "input_and_prior_outputs_unchanged": true
+    },
+    {
+      "case": "bad-map-reference",
+      "diagnostic": "ComandLineRebuild\r\nComandLineRebuild\r\nCannot relocate: conflict at 0x0B310000. Invalid image backreference.\r\nCannot relocate: conflict at 0x0B310000. Invalid image backreference.",
+      "input_and_prior_outputs_unchanged": true
+    },
+    {
+      "case": "wrong-map-dimensions",
+      "diagnostic": "ComandLineRebuild\r\nComandLineRebuild\r\nCannot relocate: conflict at 0x0B310000. Map dimensions disagree with its tile count.\r\nCannot relocate: conflict at 0x0B310000. Map dimensions disagree with its tile count.",
       "input_and_prior_outputs_unchanged": true
     }
   ],

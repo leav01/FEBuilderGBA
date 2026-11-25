@@ -1,6 +1,6 @@
 {
   "game": "FE7J",
-  "exe_sha256": "4f2fc684fc56b56688a57b630251b33e08bd4e9421bbf8f7a67a9647d1ef6bf3",
+  "exe_sha256": "5c4660f42dbeabff6ef398d263c4914c5217441c1146630d6a7cc97d4ef1afef",
   "base_sha256": "7ec691a7411864ab51765028156c5b8a3c23a317d23c95fbf07ac201212e25c0",
   "cases": [
     {
@@ -93,7 +93,7 @@
     {
       "operation": "ea",
       "passed": true,
-      "output": "External EA wrote at 0x0A012004; full undo, earlier changes and syntax-failure cleanup verified"
+      "output": "External EA wrote 37 bytes at 0x0A012004; undo, syntax errors and launch failure verified"
     }
   ],
   "ea_sha256": "40559bb1a9671c46ddf070398806dab9edefd41c56a35934568bbbfdbe3f16d2",

@@ -406,22 +406,29 @@ internal static class RomChecks
         Type program = typeof(ROM).Assembly.GetType("FEBuilderGBA.Program");
         SetProgram("BaseDirectory", Environment.CurrentDirectory);
         var config = Activator.CreateInstance(program.GetProperty("Config").PropertyType);
-        ((Dictionary<string,string>)config)["event_assembler"] = assembler;
         SetProgram("Config", config);
         SetProgram("ArgsDic", new Dictionary<string,string>());
         SetProgram("IsCommandLine", true);
+        MethodInfo locate = typeof(MainFormUtil).GetMethod("GetEventAssembler", BindingFlags.Static | BindingFlags.NonPublic);
+        string bundled = (string)locate.Invoke(null, null);
+        Check(Path.GetFileName(bundled) == "ColorzCore.exe", "linear EA default");
+        if (!String.Equals(Path.GetFullPath(bundled), Path.GetFullPath(assembler), StringComparison.OrdinalIgnoreCase))
+            ((Dictionary<string,string>)config)["event_assembler"] = assembler;
         string script = Path.ChangeExtension(save, ".event");
-        File.WriteAllText(script, "ORG 0x02012004\nBYTE 0x46 0x45 0x42 0x36\n");
+        byte[] payload = new byte[37];
+        for (int i=0; i<payload.Length; i++) payload[i]=(byte)(0x40+i);
+        File.WriteAllText(script, EventAssemblerForm.BlockToEA(0x02012004, payload));
         Undo undo = new Undo();
         rom.write_u8(0x101,0x71);
         Undo.UndoData edit = Begin(undo);
         byte[] before = (byte[])rom.Data.Clone();
         EventAssemblerForm.WriteEA(script,U.NOT_FOUND,U.NOT_FOUND,U.NOT_FOUND,edit,SymbolUtil.DebugSymbol.None);
-        Check(rom.u32(0x02012004)==0x36424546 && rom.u8(0x101)==0x71,"external assembler high write");
+        Check(rom.CompareByte(0x02012004,payload) && rom.u8(0x101)==0x71,"external assembler high write");
         rom.Save(save,true);
         undo.Rollback(edit);
         Check(rom.Data.Length==before.Length && rom.CompareByte(0,before) && rom.Modified,"external assembler rollback");
-        Check(!File.Exists(U.MakeFilename("event_assembler")),"candidate cleanup after install");
+        string directory = Path.GetDirectoryName(script);
+        Check(Directory.GetFiles(directory,"*.event_assembler*.gba").Length == 0,"candidate cleanup after install");
         File.WriteAllText(script,"THIS_COMMAND_DOES_NOT_EXIST\n");
         try
         {
@@ -429,8 +436,19 @@ internal static class RomChecks
             throw new InvalidDataException("Expected assembler syntax failure");
         }
         catch (PatchForm.PatchException) { }
-        Check(rom.CompareByte(0,before) && !File.Exists(U.MakeFilename("event_assembler")),"failed assembler cleanup");
-        Console.WriteLine("External EA wrote at 0x0A012004; full undo, earlier changes and syntax-failure cleanup verified");
+        Check(rom.CompareByte(0,before) && Directory.GetFiles(directory,"*.event_assembler*.gba").Length == 0,"failed assembler cleanup");
+        string invalidTool = Path.ChangeExtension(script, ".exe");
+        File.WriteAllText(invalidTool, "Invalid executable for process launch failure test");
+        ((Dictionary<string,string>)config)["event_assembler"] = invalidTool;
+        try
+        {
+            EventAssemblerForm.WriteEA(script,U.NOT_FOUND,U.NOT_FOUND,U.NOT_FOUND,Begin(undo),SymbolUtil.DebugSymbol.None);
+            throw new InvalidDataException("Expected assembler launch failure");
+        }
+        catch (PatchForm.PatchException) { }
+        Check(rom.CompareByte(0,before) && Directory.GetFiles(directory,"*.event_assembler*.gba").Length == 0
+              && Directory.GetFiles(directory,"_FBG_Temp_*.event").Length == 0, "launch-failure cleanup");
+        Console.WriteLine("External EA wrote 37 bytes at 0x0A012004; undo, syntax errors and launch failure verified");
     }
 
     static void DiscardPatch(string path)
@@ -515,6 +533,7 @@ internal static class RomChecks
         try
         {
             if (args[0] == "debugger" || args[0] == "ram") LaunchEmulator(args);
+            else if (args[0] == "archive-save") ArchiveSave(args[1], args[2]);
             else if (args[0] == "portrait") Portrait(args[1], args[2]);
             else if (args[0] == "changes") Changes(args[1], args[2]);
             else if (args[0] == "ups") Ups(args[1], args[2]);
@@ -528,6 +547,51 @@ internal static class RomChecks
             return 0;
         }
         catch (Exception e) { Console.Error.WriteLine(e); return 1; }
+    }
+
+    static void ArchiveSave(string archive, string output)
+    {
+        Type program = typeof(ROM).Assembly.GetType("FEBuilderGBA.Program");
+        SetProgram("BaseDirectory", Environment.CurrentDirectory);
+        foreach (string name in new[]{"Config", "UpdateWatcher"})
+            SetProgram(name, Activator.CreateInstance(program.GetProperty(name).PropertyType));
+        SetProgram("ArgsDic", new Dictionary<string,string>());
+        SetProgram("IsCommandLine", true);
+        Check(MainFormUtil.Open(null, archive, false, ""), "Open archive via GUI handler");
+        ROM rom = (ROM)program.GetProperty("ROM").GetValue(null,null);
+        Check(rom.IsVirtualROM && rom.IsLinear64, "archive produced a linear virtual ROM");
+        rom.write_u32(0x02002340, 0x36344246);
+        Type menu = typeof(ROM).Assembly.GetType("FEBuilderGBA.MainFE"+rom.RomInfo.version+"Form");
+        using (var form = (System.Windows.Forms.Form)Activator.CreateInstance(menu))
+        {
+            string marker = output+".dialog";
+            File.WriteAllText(marker, Process.GetCurrentProcess().Id+" cancel");
+            MainFormUtil.SaveForce(form);
+            Check(rom.Modified && !File.Exists(output), "cancel kept unsaved data");
+            File.WriteAllText(marker, Process.GetCurrentProcess().Id+" save");
+            menu.GetMethod("SaveAsToolStripMenuItem_Click", BindingFlags.Instance|BindingFlags.NonPublic)
+                .Invoke(form,new object[]{form, EventArgs.Empty});
+            Check(!rom.Modified && File.Exists(output), "archive Save As completed");
+            ROM saved = Open(output);
+            Check(saved.Data.Length==0x04000000 && saved.u32(0x02002340)==0x36344246, "reopen archive edit");
+            ((Dictionary<string,string>)program.GetProperty("Config").GetValue(null,null))["func_overraide_simple_error_check"]="0";
+            saved.write_u32(0x02002344, 0x12345678);
+            MethodInfo overwrite = menu.GetMethod("SaveToolStripMenuItem_Click", BindingFlags.Instance|BindingFlags.NonPublic);
+            File.WriteAllText(marker, Process.GetCurrentProcess().Id+" decline");
+            overwrite.Invoke(form,new object[]{form,EventArgs.Empty});
+            using (var stream=File.OpenRead(output))
+            {
+                stream.Position=0x02002344;
+                Check(saved.Modified && stream.ReadByte()==0xff,"declining overwrite preserved saved copy");
+            }
+            File.WriteAllText(marker, Process.GetCurrentProcess().Id+" approve");
+            overwrite.Invoke(form,new object[]{form,EventArgs.Empty});
+            Check(!saved.Modified, "approved overwrite cleared the modification flag");
+        }
+        ROM copy = Open(output);
+        Check(copy.Data.Length==0x04000000 && copy.u32(0x02002340)==0x36344246
+              && copy.u32(0x02002344)==0x12345678, "reopen overwritten copy");
+        Console.WriteLine("Archive edit, Save As, overwrite decline/approve and reopen verified");
     }
 
     static void LaunchEmulator(string[] args)
@@ -582,6 +646,8 @@ internal static class RomChecks
         MethodInfo read = rt.GetMethod("u32");
         uint root = rom.RomInfo.workmemory_procs_game_main_address;
         uint start = 0, line = 0, rootScript = 0;
+        bool checkEvent = rom.RomInfo.version == 8 && !rom.RomInfo.is_multibyte;
+        bool foundProc = false;
         using (EmulatorMemoryForm form = new EmulatorMemoryForm())
         {
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
@@ -599,6 +665,12 @@ internal static class RomChecks
                     formType.GetMethod("MakeProcNode", flags).Invoke(form,
                         new object[] {tree, rom.RomInfo.workmemory_procs_forest_address + i * 4, i, 0u});
                 treeField.SetValue(form, tree);
+                foreach (object proc in tree)
+                    if ((uint)proc.GetType().GetField("ROMAddr").GetValue(proc) == rootScript
+                        && (uint)proc.GetType().GetField("RAMAddr").GetValue(proc) == root)
+                        foundProc = true;
+                if (!foundProc) continue;
+                if (!checkEvent) break;
                 object[] result = new object[] { 0u, 0u };
                 formType.GetMethod("FindCurrentEvent", flags).Invoke(form, result);
                 start = (uint)result[0];
@@ -607,7 +679,9 @@ internal static class RomChecks
             } while (DateTime.UtcNow < deadline);
         }
         Console.WriteLine("Proc={0:X8} event={1:X8} line={2:X8} RAM={3}", rootScript,start,line,rt.GetMethod("GetErrorMessage").Invoke(ram,null));
-        Check(rootScript == 0x0a010000 && start == 0x0a012000 && line >= start && line <= start+12, "live FE8 Proc/event");
+        Check(foundProc && rootScript == 0x0a010000, "live GAMECTRL in the FEB Proc tree");
+        if (checkEvent)
+            Check(start == 0x0a012000 && line >= start && line <= start+12, "live FE8U event");
         foreach (uint address in new uint[] {root + 0x60, 0x030004e0})
         {
             uint before = (uint)read.Invoke(ram, new object[]{address});

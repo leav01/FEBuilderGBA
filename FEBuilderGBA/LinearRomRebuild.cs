@@ -13,16 +13,16 @@ namespace FEBuilderGBA
         const int High = RomAddressSpace.StandardSize;
         const int Limit = RomAddressSpace.LinearSize;
         const string Magic = "FEB-LINEAR64-1\n";
-        // Bounds of the two original tables, tied to the entire immutable base.
+        // Portrait, text and chapter table lengths in the fingerprinted originals.
         static readonly Dictionary<string, int[]> Profiles = new Dictionary<string, int[]> {
-            {"e62288883544705b18f1a0753896fdd865a628fb4589135813b16a972a4c1557", new[]{231,3342}},
-            {"7ec691a7411864ab51765028156c5b8a3c23a317d23c95fbf07ac201212e25c0", new[]{229,4661}},
-            {"f1200d19771b366b6ead15dec0eee4a7785b538d894c069c36f7592321ee799b", new[]{229,4926}},
-            {"44fd343625ab9e6b90f63a80758c15066d526e6873fae91474006314a5ead464", new[]{175,3339}},
-            {"638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f", new[]{173,3404}}
+            {"e62288883544705b18f1a0753896fdd865a628fb4589135813b16a972a4c1557", new[]{231,3342,45}},
+            {"7ec691a7411864ab51765028156c5b8a3c23a317d23c95fbf07ac201212e25c0", new[]{229,4661,69}},
+            {"f1200d19771b366b6ead15dec0eee4a7785b538d894c069c36f7592321ee799b", new[]{229,4926,67}},
+            {"44fd343625ab9e6b90f63a80758c15066d526e6873fae91474006314a5ead464", new[]{175,3339,79}},
+            {"638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f", new[]{173,3404,79}}
         };
 
-        enum Resource { Palette, Text, Miniportrait }
+        enum Resource { Palette, Text, Miniportrait, Map }
         sealed class Block
         {
             internal int Start, Size, Target, Equivalent = -1;
@@ -84,6 +84,61 @@ namespace FEBuilderGBA
             throw Conflict(start, "No verified Huffman terminator in the available text range.");
         }
 
+        static IEnumerable<int> PointerSlots(ROM vanilla, int[] counts, Resource kind)
+        {
+            if (kind == Resource.Map)
+            {
+                uint chapter = vanilla.p32(vanilla.RomInfo.map_setting_pointer);
+                uint plist = vanilla.p32(vanilla.RomInfo.map_map_pointer_pointer);
+                var visited = new HashSet<int>();
+                for (int i = 0; i < counts[2]; i++, chapter += vanilla.RomInfo.map_setting_datasize)
+                {
+                    int slot = (int)(plist + 4 * vanilla.u8(chapter + 8));
+                    if (visited.Add(slot)) yield return slot;
+                }
+                yield break;
+            }
+            bool text = kind == Resource.Text;
+            int start = (int)vanilla.p32(text ? vanilla.RomInfo.text_pointer : vanilla.RomInfo.portrait_pointer);
+            int stride = text ? 4 : (int)vanilla.RomInfo.portrait_datasize;
+            int field = text ? 0 : kind == Resource.Palette ? 8 : 4;
+            for (int i = text ? 0 : 1; i < counts[text ? 1 : 0]; i++)
+                yield return start + i * stride + field;
+        }
+
+        // The editor's preview decoder tolerates malformed backreferences. Moving a
+        // changed image needs an exact, self-contained stream with a valid layout.
+        static int ImageSize(byte[] data, int start, Resource kind, uint expectedMiniSize)
+        {
+            uint length = LZ77.getUncompressSize(data, (uint)start);
+            if (length < 3 || (kind == Resource.Miniportrait && length != expectedMiniSize))
+                throw Conflict(start, "Invalid decompressed image length.");
+            int at = start + 4, produced = 0;
+            while (produced < length)
+            {
+                if (at >= data.Length) throw Conflict(start, "Truncated image stream.");
+                int flags = data[at++];
+                for (int bit = 128; bit > 0 && produced < length; bit >>= 1)
+                {
+                    if (at >= data.Length) throw Conflict(start, "Truncated image token.");
+                    if ((flags & bit) == 0) { at++; produced++; continue; }
+                    if (at >= data.Length - 1) throw Conflict(start, "Truncated image backreference.");
+                    int token = data[at++] << 8 | data[at++];
+                    int count = (token >> 12) + 3;
+                    if ((token & 4095) >= produced || produced + count > length)
+                        throw Conflict(start, "Invalid image backreference.");
+                    produced += count;
+                }
+            }
+            if (kind == Resource.Map)
+            {
+                byte[] tiles = LZ77.decompress(data, (uint)start);
+                if (tiles[0] == 0 || tiles[1] == 0 || 2 + 2 * tiles[0] * tiles[1] != tiles.Length)
+                    throw Conflict(start, "Map dimensions disagree with its tile count.");
+            }
+            return at - start;
+        }
+
         static byte[] Plan(ROM source, ROM vanilla, int[] counts, uint floor, out string report)
         {
             byte[] original = vanilla.Data, input = source.Data;
@@ -92,15 +147,11 @@ namespace FEBuilderGBA
             var slots = new HashSet<int>();
             var blocks = new SortedDictionary<int, Block>();
             var palettes = new Dictionary<string,int>();
-            foreach (Resource kind in new[]{Resource.Palette, Resource.Text, Resource.Miniportrait})
+            foreach (Resource kind in new[]{Resource.Palette, Resource.Text, Resource.Miniportrait, Resource.Map})
             {
                 bool palette = kind == Resource.Palette, text = kind == Resource.Text;
-                int stride = text ? 4 : (int)vanilla.RomInfo.portrait_datasize;
-                int table = (int)vanilla.p32(text ? vanilla.RomInfo.text_pointer : vanilla.RomInfo.portrait_pointer);
-                int field = text ? 0 : palette ? 8 : 4;
-                for (int id = text ? 0 : 1; id < counts[text ? 1 : 0]; id++)
+                foreach (int slot in PointerSlots(vanilla, counts, kind))
                 {
-                    int slot = table + stride * id + field;
                     uint old = vanilla.u32((uint)slot);
                     uint ptr = source.u32((uint)slot);
                     if (old < Bus || old >= Bus + original.Length) continue;
@@ -113,11 +164,12 @@ namespace FEBuilderGBA
                     int start = (int)(ptr - Bus);
                     int size = 32;
                     if (text) size = TextSize(vanilla, input, start);
-                    else if (!palette) size = vanilla.RomInfo.version == 6 ? 512 : (int)LZ77.getCompressedSize(original, (uint)low);
+                    else if (kind == Resource.Miniportrait && vanilla.RomInfo.version == 6) size = 512;
+                    else if (!palette) size = ImageSize(input, start, kind, LZ77.getUncompressSize(original, (uint)low));
                     if (size <= 0 || size > input.Length - start)
                         throw Conflict(slot, "The referenced object crosses the ROM boundary.");
                     if (!text && (start & 3) != 0)
-                        throw Conflict(start, "Unaligned portrait data.");
+                        throw Conflict(start, "Unaligned image or palette.");
                     Block block;
                     if (!blocks.TryGetValue(start, out block))
                     {
@@ -128,8 +180,6 @@ namespace FEBuilderGBA
                         throw Conflict(start, "Shared references disagree about the resource type or size.");
                     if (!palette && size <= original.Length-low && Equal(input, start, original, low, size))
                         block.Equivalent = low;
-                    else if (kind == Resource.Miniportrait)
-                        throw Conflict(start, "Miniportrait differs from its verified original image.");
                     slots.Add(slot);
                     block.Slots.Add(slot);
                 }

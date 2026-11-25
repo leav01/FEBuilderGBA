@@ -49,6 +49,8 @@ def main():
             check("baseline", code + "-candidate-lint", args.exe, "--rom", rom)
             archive = ["--sevenzip", args.sevenzip] if args.sevenzip else []
             check("gui_checks", "gui-" + code, args.exe, "--rom", rom, "--extended", *archive)
+            if args.sevenzip:
+                check("archive_checks", "archive-" + code, args.exe, "--rom", rom, *archive)
             check("cli_checks", code + "-extended-cli", args.exe, "--project", rom)
             real_project = ["--project", args.portrait_rom] if game == "FE8U" else []
             check("rebuild_checks", "rebuild-" + code, args.exe, "--rom", rom, "--mgba", args.mgba, *real_project)
@@ -73,7 +75,7 @@ def main():
             opts = ["--runner", library, "--mgba", args.mgba, "--arm-bin", args.arm_bin]
             for game, rom in roms.items():
                 check("debug_checks", "debug-" + game.lower(), args.exe, "--rom", rom, *opts)
-            check("debug_checks", "ram-fe8u", args.exe, "--ram", "--rom", roms["FE8U"], *opts)
+                check("debug_checks", "ram-" + game.lower(), args.exe, "--ram", "--rom", rom, *opts)
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
             jobs = [pool.submit(inspect_feb), pool.submit(inspect_mgba)]

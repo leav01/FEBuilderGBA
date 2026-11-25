@@ -1,0 +1,8 @@
+{
+  "feb_sha256": "5c4660f42dbeabff6ef398d263c4914c5217441c1146630d6a7cc97d4ef1afef",
+  "mgba_sha256": "148743efa1f9f0cab1185159a19e4efb3b0904ee256b57aad7b11f25808ee3b2",
+  "passed": true,
+  "game": "FE7J",
+  "base_sha256": "7ec691a7411864ab51765028156c5b8a3c23a317d23c95fbf07ac201212e25c0",
+  "observed": "Proc=0A010000 event=00000000 line=00000000 RAM=\r\nEWRAM/IWRAM verified"
+}

@@ -16,6 +16,9 @@ BUS = 0x08000000
 TABLES = {"FE6J": (0x7fd8, 16, 231, 0x13b10), "FE7J": (0x69c0, 28, 229, 0x13370),
           "FE7U": (0x6b30, 28, 229, 0x12cb8), "FE8J": (0x542c, 28, 175, 0xa000),
           "FE8U": (0x5524, 28, 173, 0xa2a0)}
+MAP_SLOTS = {"FE6J": (0x6643c0, 0x6643d0), "FE7J": (0xd64914, 0xd64928),
+             "FE7U": (0xc9c9e8, 0xc9c9fc), "FE8J": (0x907be8, 0x907bf4),
+             "FE8U": (0x8b365c, 0x8b3668)}
 
 
 def word(data, pos):
@@ -45,6 +48,27 @@ def lz_size(data, start):
             if produced >= length:
                 break
     return cursor-start
+
+
+def filled_image(prefix, length):
+    """Encode a small map or minimug, filling the remaining bytes with one tile value."""
+    tokens = [(False, bytes([byte])) for byte in prefix]
+    rest = length-len(prefix)
+    while rest:
+        count = min(rest, 18)
+        if count < 3:
+            tokens.append((False, prefix[-1:]))
+            count = 1
+        else:
+            tokens.append((True, bytes([(count-3) << 4, 0])))
+        rest -= count
+    result = bytearray(struct.pack("<I", length << 8 | 0x10))
+    for n in range(0, len(tokens), 8):
+        group = tokens[n:n+8]
+        result.append(sum(int(copy) << (7-i) for i,(copy, _) in enumerate(group)))
+        for _, payload in group:
+            result.extend(payload)
+    return bytes(result)
 
 
 def text_length(data, start, game):
@@ -159,6 +183,22 @@ def check(exe, original, mgba, workdir, result, project=None):
     image_high = 0x02883000
     pointer(data, mini_slot, image_high)
     data[image_high:image_high+image_size] = base[original_image:original_image+image_size]
+    second_mini = mini_slot+stride
+    second_original = word(base, second_mini)-BUS
+    changed_mini = bytes([0x22])*512 if game == "FE6J" else filled_image(b"\x22", word(base, second_original) >> 8)
+    mini_late = 0x03220000
+    pointer(data, second_mini, mini_late)
+    data[mini_late:mini_late+len(changed_mini)] = changed_mini
+    map_slot, second_map = MAP_SLOTS[game]
+    map_original = word(base, map_slot)-BUS
+    map_size = lz_size(base, map_original)
+    map_early, map_late = 0x02910000, 0x03310000
+    changed_map = filled_image(bytes((15, 10, 0)), 2+15*10*2)
+    assert len(changed_mini) <= image_size and len(changed_map) <= map_size
+    pointer(data, map_slot, map_early)
+    pointer(data, second_map, map_late)
+    data[map_early:map_early+map_size] = base[map_original:map_original+map_size]
+    data[map_late:map_late+len(changed_map)] = changed_map
     text_table = word(base, text)-BUS
     edited_slots = [text_table+4*i for i in (0x201,0x202)]
     for donor_id in range(0x300,0x380):
@@ -189,6 +229,13 @@ def check(exe, original, mgba, workdir, result, project=None):
         expected[stream:stream+size] = b"\xff"*size
         pointer(expected, mini_slot, original_image)
         expected[image_high:image_high+image_size] = b"\xff"*image_size
+        for slot, old_high, new_high, image in ((second_mini, mini_late, image_high, changed_mini),
+                                                (second_map, map_late, map_early, changed_map)):
+            pointer(expected, slot, new_high)
+            expected[old_high:old_high+len(image)] = b"\xff"*len(image)
+            expected[new_high:new_high+len(image)] = image
+        pointer(expected, map_slot, map_original)
+        expected[map_early+len(changed_map):map_early+map_size] = b"\xff"*(map_size-len(changed_map))
         pointer(expected,edited_slots[1],edited_positions[0])
         expected[edited_positions[1]:edited_positions[1]+len(edited)] = b"\xff"*len(edited)
         digest = hashlib.sha256(expected).hexdigest()
@@ -204,6 +251,7 @@ def check(exe, original, mgba, workdir, result, project=None):
             raise ValueError("Move/read-back failed: " + log)
         result.update(input_sha256=source_digest, output_sha256=digest, output_bytes=output.stat().st_size,
                       text_bytes=size, edited_shared_text_bytes=len(edited), miniportrait_bytes=image_size,
+                      edited_miniportrait_bytes=len(changed_mini), map_bytes=map_size, edited_map_bytes=len(changed_map),
                       move_log=log.replace(str(root),"<fixture>"), record_bytes=record.stat().st_size)
         code, lint = run(output, "--lint")
         if code or "System ALL GREEN!" not in lint:
@@ -229,7 +277,9 @@ def check(exe, original, mgba, workdir, result, project=None):
         cases = []
         for label, address, content in (("unknown-high", 0x02b03100, struct.pack("<I", BUS+late+6)),
                                         ("unknown-low-code", 0xc0, b"\x13\x42"),
-                                        ("overlap", slots[3], struct.pack("<I", BUS+late+4))):
+                                        ("overlap", slots[3], struct.pack("<I", BUS+late+4)),
+                                        ("bad-map-reference", map_late+4, bytes([128, 0xf0, 0])),
+                                        ("wrong-map-dimensions", map_late+5, bytes([5]))):
             with source.open("r+b") as stream_file:
                 stream_file.seek(address)
                 stream_file.write(content)

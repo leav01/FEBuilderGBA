@@ -78,7 +78,7 @@ python tests/linear64/debug_checks.py --ram --exe $feb --rom $rom --mgba 'D:/Pro
 
 ## 重建高区
 
-在「ROM 重建」中选取与工程地区相符的干净底版。线性重建器用完整文件的 SHA-256 确认底版，从原版文本表和头像表建立资源与引用的对应关系。它支持标准 16 色调色板、Huffman 文本，以及能与原版逐字节匹配的小头像。FE6 的小头像使用原始图块，FE7 和 FE8 使用 LZ77。相同内容可以共用一份数据，经过修改的调色板或文本也可迁入先前已经证明属于同类资源的位置。引用一个对象的多个表项会一起更新。
+在「ROM 重建」中选取与工程地区相符的干净底版。线性重建器用整个文件的 SHA-256 确认底版，从原版文本表、头像表和章节设置中的地图编号追踪引用。可搬迁的对象包括标准 16 色调色板、Huffman 文本、小头像和章节地形图。FE6 的小头像使用原始图块，FE7 和 FE8 使用 LZ77。重建器会校验每个压缩标记的长度和回溯距离，并检查地图宽高与图块数量是否相符。自定义小头像、地图、调色板和文本都可以迁入此前释放的同类资源位置。共享表项会一起更新。
 
 现有空白区域保持原样。重建只回收已识别且全部引用都可追踪的旧位置。低区出现其他改动、高区出现未归类数据、两个对象部分重叠或来源类型冲突时，FEB 会报告冲突地址并保留输入和已有输出。这项约束会挡住许多装有自定义 ASM、事件或字库的实际改版。常规保存、原位编辑和运行各自使用原有入口。
 
@@ -106,3 +106,19 @@ BIN 和 EA 代码补丁的安装入口会在扩展工程上先确认兼容性未
 ```powershell
 python tests/linear64/verify.py --exe $feb --fixtures D:/ROMs --project D:/ROMs/project.gba --portrait-rom D:/ROMs/FE8_FEB64_final.gba --mgba 'D:/Program Files/mGBA/rom64-netlink9/mGBA.exe' --arm-bin C:/devkitPro/devkitARM/bin --sevenzip 'D:/Program Files/7-Zip/7z.exe' --ea FEBuilderGBA/bin/Debug/tools/EventAssembler64/ColorzCore.exe --reports tests/linear64/evidence
 ```
+
+## 五底版验收记录
+
+本次交付的 WinForms 程序 SHA-256 为 `5c4660f42dbeabff6ef398d263c4914c5217441c1146630d6a7cc97d4ef1afef`，配套 ColorzCore 为 `40559bb1a9671c46ddf070398806dab9edefd41c56a35934568bbbfdbe3f16d2`。重建报告记录每个对象的原址、目标、大小和引用数。归档用例需要 Python 的 pywin32，测试程序只向自己的 WinForms 对话框发送选择。
+
+| 底版 | 高区重建与回滚 | 保存、资源与外部补丁 | 7z 编辑及保存对话框 | 游戏内 Proc 与 RAM | ARM/Thumb 断点 |
+| --- | --- | --- | --- | --- | --- |
+| FE6J | [重建](tests/linear64/evidence/rebuild-fe6j.json) | [读写](tests/linear64/evidence/io-fe6j.json) | [归档](tests/linear64/evidence/archive-fe6j.json) | [F5](tests/linear64/evidence/ram-fe6j.json) | [GDB](tests/linear64/evidence/debug-fe6j.json) |
+| FE7J | [重建](tests/linear64/evidence/rebuild-fe7j.json) | [读写](tests/linear64/evidence/io-fe7j.json) | [归档](tests/linear64/evidence/archive-fe7j.json) | [F5](tests/linear64/evidence/ram-fe7j.json) | [GDB](tests/linear64/evidence/debug-fe7j.json) |
+| FE7U | [重建](tests/linear64/evidence/rebuild-fe7u.json) | [读写](tests/linear64/evidence/io-fe7u.json) | [归档](tests/linear64/evidence/archive-fe7u.json) | [F5](tests/linear64/evidence/ram-fe7u.json) | [GDB](tests/linear64/evidence/debug-fe7u.json) |
+| FE8J | [重建](tests/linear64/evidence/rebuild-fe8j.json) | [读写](tests/linear64/evidence/io-fe8j.json) | [归档](tests/linear64/evidence/archive-fe8j.json) | [F5](tests/linear64/evidence/ram-fe8j.json) | [GDB](tests/linear64/evidence/debug-fe8j.json) |
+| FE8U | [重建及真实改版](tests/linear64/evidence/rebuild-fe8u.json) | [读写及真实头像](tests/linear64/evidence/io-fe8u.json) | [归档](tests/linear64/evidence/archive-fe8u.json) | [F5 和游戏事件](tests/linear64/evidence/ram-fe8u.json) | [GDB](tests/linear64/evidence/debug-fe8u.json) |
+
+每个底版的重建样本放置 10 个高区对象，其中 9 个改变了地址。对照包括自定义地图、小头像、文本和多个表项共用的调色板。未知引用、低区代码变化、部分重叠、LZ77 错误回溯、地图尺寸错误都必须保留原件和已有输出。发布失败及截断清单另有独立检查。实际 `FE8_FEB64_final.gba` 在 `0x088ACBE8` 有超出当前重建器支持范围的表项，保留原件；该结论只针对重建。
+
+F5 用各版原游戏的 GAMECTRL 脚本，在 FEB 的 Proc 树中核对高区地址，并写回、恢复 EWRAM 与 IWRAM。FE8U 另记录高区事件和正在执行的指令。GDB 用带 ELF 的测试函数检查指令、状态位和返回地址。真实项目的链接符号、完整游戏流程，以及每个编辑入口的运行结果仍按规划独立验收。
