@@ -27,6 +27,10 @@ def smoke(args,folder,report):
     if sha(mgba) != sha(args.mgba):
         raise ValueError("Bundled mGBA differs from the tested emulator")
     report["bundled_mgba_sha256"] = sha(mgba)
+    converter = "FEBuilderGBA64-Expand.exe"
+    report["converter_sha256"] = sha(app/converter)
+    if report["converter_sha256"] != sha(args.exe.parent/converter):
+        raise ValueError("Bundled converter differs from the tested executable")
     here=Path(__file__).resolve().parent
     for name,tool,extra in (
             ("editor-write-save-reopen","menu_checks",[]),

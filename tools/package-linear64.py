@@ -13,7 +13,7 @@ def package(repo, build, destination, git):
     records=subprocess.check_output([git,"-C",str(repo),"ls-files","-z","--","FEBuilderGBA/bin/Debug/config",
                                      "FEBuilderGBA/bin/Debug/7-zip32.dll"]).decode("utf-8").split("\0")
     entries={ (repo/path).relative_to(runtime).as_posix():repo/path for path in records if path }
-    for name in ("FEBuilderGBA.exe","FEBuilderGBA.exe.config","FEBuilderGBA.pdb"):
+    for name in ("FEBuilderGBA.exe","FEBuilderGBA.exe.config","FEBuilderGBA.pdb","FEBuilderGBA64-Expand.exe"):
         entries[name]=build/name
     ea=build/"tools/EventAssembler64"
     if not (ea/"ColorzCore.exe").is_file() or not (ea/"ColorzCore-LICENSE").is_file():
