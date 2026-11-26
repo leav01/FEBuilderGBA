@@ -86,14 +86,17 @@ if __name__ == "__main__":
     ap=argparse.ArgumentParser(description=__doc__)
     for name in ("converter","exe","fixtures","report"):
         ap.add_argument("--"+name,type=lambda p:Path(p).resolve(),required=True)
+    ap.add_argument("--probe",type=lambda p:Path(p).resolve(),help="Published .NET 10 CorpusProbe.exe")
     args=ap.parse_args()
     results=[]
     with tempfile.TemporaryDirectory(dir=args.report.parent) as directory:
         root=Path(directory)
-        probe=root/"CorpusProbe.exe"
-        compiler=Path(os.environ["WINDIR"])/"Microsoft.NET/Framework/v4.0.30319/csc.exe"
-        subprocess.run([compiler,"/nologo","/platform:x86","/optimize+","/target:exe","/r:System.Drawing.dll",
-                        "/r:System.Windows.Forms.dll","/r:"+str(args.exe),"/out:"+str(probe),HERE/"CorpusProbe.cs"],check=True)
+        probe=args.probe
+        if probe is None:
+            probe=root/"CorpusProbe.exe"
+            compiler=Path(os.environ["WINDIR"])/"Microsoft.NET/Framework/v4.0.30319/csc.exe"
+            subprocess.run([compiler,"/nologo","/platform:x86","/optimize+","/target:exe","/r:System.Drawing.dll",
+                            "/r:System.Windows.Forms.dll","/r:"+str(args.exe),"/out:"+str(probe),HERE/"CorpusProbe.cs"],check=True)
         cases=[(game,None) for game in ("FE6J","FE7J","FE7U","FE8J","FE8U")]
         cases.extend(("FE8U",size) for size in (32*MIB,32*MIB+1,40*MIB,48*MIB,60*MIB))
         for game,length in cases:

@@ -1,0 +1,514 @@
+{
+  "passed": true,
+  "validated_on": "2026-11-26",
+  "upstream": "c359295e49c855f10a7b83da1bfa2e6b5d224129",
+  "source_merge": "0ac245415",
+  "desktop": "Windows Forms / win-x86",
+  "sdk": "10.0.403",
+  "runtime": [
+    {
+      "name": "Microsoft.NETCore.App",
+      "version": "10.0.14"
+    },
+    {
+      "name": "Microsoft.WindowsDesktop.App",
+      "version": "10.0.14"
+    }
+  ],
+  "sha256": {
+    "FEBuilderGBA.exe": "de77b22bc3a76ba2a5f8424e7f5ad19fdda6560b04dd03edef53ddd902d7c26d",
+    "FEBuilderGBA.dll": "2a9475b3ae6b37264392b037a38dcd024f94d3123f91ee74d0064bb42a3d3d5b",
+    "FEBuilderGBA.Core.dll": "ef224a17326568e96e3aab45b8132cb2d59cb94ed3208e7d3c8b2d7d69dcae5a",
+    "FEBuilderGBA64-Expand.exe": "a8b743ae37460ef89061661d8cbb2bb533436c26833230de40a0e4688e14c57f",
+    "tools/mGBA-rom64/mGBA.exe": "148743efa1f9f0cab1185159a19e4efb3b0904ee256b57aad7b11f25808ee3b2",
+    "FEBuilderGBA64-net10-mGBA-Windows-x64.zip": "a3ff64c3a1e1a9864a7d335cc47b124f26fcb906318fac4e074671aaf4f90533"
+  },
+  "five_bases": [
+    {
+      "game": "FE6J",
+      "base_sha256": "e62288883544705b18f1a0753896fdd865a628fb4589135813b16a972a4c1557",
+      "original_unchanged": true,
+      "allocated_text": {
+        "game": "FE6J",
+        "source_bytes": 8388608,
+        "output_bytes": 67108864,
+        "first_allocated_offset": "0x2000000",
+        "text_saved_and_reopened": true
+      },
+      "final_word_saved_reopened": "0x0BFFFFFC",
+      "gdb_registers": {
+        "SESSION": [
+          1681408582
+        ],
+        "ARM": [
+          167776256,
+          536870943,
+          134217932
+        ],
+        "ARM_STEP": [
+          167776260,
+          42
+        ],
+        "ARM_RET": [
+          134217932,
+          134217932
+        ],
+        "THUMB": [
+          167776320,
+          536870975,
+          134217944
+        ],
+        "THUMB_STEP": [
+          167776322,
+          77
+        ],
+        "THUMB_RET": [
+          134217944,
+          134217944
+        ],
+        "CODE": [
+          3818913834,
+          8525
+        ]
+      },
+      "ram_observation": [
+        "0A010000 event=0A012000 line=0A012010 RAM=",
+        "EWRAM/IWRAM verified",
+        "プロセスを起動中:emulator",
+        "プロセスを起動中:emulator",
+        "Second GAMECTRL 0A019000",
+        "Unit pane verified: 0A01B000 portrait BCD7904573042D2199A6BB5D7203CC53480774EBC8040839B73CB0AF4DE3CBC4"
+      ],
+      "rebuilt_output_sha256": "cd9a3f31006ed7f7b07607471230a11f70b7ff552569da86bfdc748d4332ba7a",
+      "record_replayed": true,
+      "lint": "System ALL GREEN!",
+      "conflicts_preserving_input_and_prior_outputs": [
+        "unknown-high",
+        "unknown-low-code",
+        "overlap",
+        "bad-map-reference",
+        "wrong-map-dimensions",
+        "wrong-battle-terrain-length",
+        "wrong-portrait-layout",
+        "wrong-song-track-count",
+        "unknown-song-bank",
+        "unknown-song-track"
+      ],
+      "failed_publish_restored_prior_record": true,
+      "truncated_record_rejected": true
+    },
+    {
+      "game": "FE7J",
+      "base_sha256": "7ec691a7411864ab51765028156c5b8a3c23a317d23c95fbf07ac201212e25c0",
+      "original_unchanged": true,
+      "allocated_text": {
+        "game": "FE7J",
+        "source_bytes": 16777216,
+        "output_bytes": 67108864,
+        "first_allocated_offset": "0x2000000",
+        "text_saved_and_reopened": true
+      },
+      "final_word_saved_reopened": "0x0BFFFFFC",
+      "gdb_registers": {
+        "SESSION": [
+          1681408582
+        ],
+        "ARM": [
+          167776256,
+          536870943,
+          134217932
+        ],
+        "ARM_STEP": [
+          167776260,
+          42
+        ],
+        "ARM_RET": [
+          134217932,
+          134217932
+        ],
+        "THUMB": [
+          167776320,
+          536870975,
+          134217944
+        ],
+        "THUMB_STEP": [
+          167776322,
+          77
+        ],
+        "THUMB_RET": [
+          134217944,
+          134217944
+        ],
+        "CODE": [
+          3818913834,
+          8525
+        ]
+      },
+      "ram_observation": [
+        "0A010000 event=0A012000 line=0A012008 RAM=",
+        "EWRAM/IWRAM verified",
+        "プロセスを起動中:emulator",
+        "プロセスを起動中:emulator",
+        "Second GAMECTRL 0A019000",
+        "Unit pane verified: 0A01B000 portrait 3B3DF7B0C3170BC7515ADB85FE62427826A97FFCB3292F9879B62BBA25163401"
+      ],
+      "rebuilt_output_sha256": "5a2405fc22d553c104d8b487fd3af4c56a15738231287d660dc5e4114a7f200d",
+      "record_replayed": true,
+      "lint": "System ALL GREEN!",
+      "conflicts_preserving_input_and_prior_outputs": [
+        "unknown-high",
+        "unknown-low-code",
+        "overlap",
+        "bad-map-reference",
+        "wrong-map-dimensions",
+        "wrong-battle-terrain-length",
+        "wrong-portrait-layout",
+        "wrong-song-track-count",
+        "unknown-song-bank",
+        "unknown-song-track"
+      ],
+      "failed_publish_restored_prior_record": true,
+      "truncated_record_rejected": true
+    },
+    {
+      "game": "FE7U",
+      "base_sha256": "f1200d19771b366b6ead15dec0eee4a7785b538d894c069c36f7592321ee799b",
+      "original_unchanged": true,
+      "allocated_text": {
+        "game": "FE7U",
+        "source_bytes": 16777216,
+        "output_bytes": 67108864,
+        "first_allocated_offset": "0x2000000",
+        "text_saved_and_reopened": true
+      },
+      "final_word_saved_reopened": "0x0BFFFFFC",
+      "gdb_registers": {
+        "SESSION": [
+          1681408582
+        ],
+        "ARM": [
+          167776256,
+          536870943,
+          134217932
+        ],
+        "ARM_STEP": [
+          167776260,
+          42
+        ],
+        "ARM_RET": [
+          134217932,
+          134217932
+        ],
+        "THUMB": [
+          167776320,
+          536870975,
+          134217944
+        ],
+        "THUMB_STEP": [
+          167776322,
+          77
+        ],
+        "THUMB_RET": [
+          134217944,
+          134217944
+        ],
+        "CODE": [
+          3818913834,
+          8525
+        ]
+      },
+      "ram_observation": [
+        "0A010000 event=0A012000 line=0A012008 RAM=",
+        "EWRAM/IWRAM verified",
+        "プロセスを起動中:emulator",
+        "プロセスを起動中:emulator",
+        "Second GAMECTRL 0A019000",
+        "Unit pane verified: 0A01B000 portrait 3B3DF7B0C3170BC7515ADB85FE62427826A97FFCB3292F9879B62BBA25163401"
+      ],
+      "rebuilt_output_sha256": "565dc5b1442a9f234077b1ec701e6f87ae90bbea08c941fef5d871498ab58357",
+      "record_replayed": true,
+      "lint": "System ALL GREEN!",
+      "conflicts_preserving_input_and_prior_outputs": [
+        "unknown-high",
+        "unknown-low-code",
+        "overlap",
+        "bad-map-reference",
+        "wrong-map-dimensions",
+        "wrong-battle-terrain-length",
+        "wrong-portrait-layout",
+        "wrong-song-track-count",
+        "unknown-song-bank",
+        "unknown-song-track"
+      ],
+      "failed_publish_restored_prior_record": true,
+      "truncated_record_rejected": true
+    },
+    {
+      "game": "FE8J",
+      "base_sha256": "44fd343625ab9e6b90f63a80758c15066d526e6873fae91474006314a5ead464",
+      "original_unchanged": true,
+      "allocated_text": {
+        "game": "FE8J",
+        "source_bytes": 16777216,
+        "output_bytes": 67108864,
+        "first_allocated_offset": "0x2000000",
+        "text_saved_and_reopened": true
+      },
+      "final_word_saved_reopened": "0x0BFFFFFC",
+      "gdb_registers": {
+        "SESSION": [
+          1681408582
+        ],
+        "ARM": [
+          167776256,
+          536870943,
+          134217932
+        ],
+        "ARM_STEP": [
+          167776260,
+          42
+        ],
+        "ARM_RET": [
+          134217932,
+          134217932
+        ],
+        "THUMB": [
+          167776320,
+          536870975,
+          134217944
+        ],
+        "THUMB_STEP": [
+          167776322,
+          77
+        ],
+        "THUMB_RET": [
+          134217944,
+          134217944
+        ],
+        "CODE": [
+          3818913834,
+          8525
+        ]
+      },
+      "ram_observation": [
+        "0A010000 event=0A012000 line=0A012008 RAM=",
+        "EWRAM/IWRAM verified",
+        "プロセスを起動中:emulator",
+        "プロセスを起動中:emulator",
+        "Second GAMECTRL 0A019000",
+        "Unit pane verified: 0A01B000 portrait E36BD771E6D431D53A332C4676F65FD2417DE2359056F457D67FB3868BE12A22"
+      ],
+      "rebuilt_output_sha256": "92dad894b2e97a18300bec680915dcdd6eb906f5f8582885fb18fae5ee66d32d",
+      "record_replayed": true,
+      "lint": "System ALL GREEN!",
+      "conflicts_preserving_input_and_prior_outputs": [
+        "unknown-high",
+        "unknown-low-code",
+        "overlap",
+        "bad-map-reference",
+        "wrong-map-dimensions",
+        "wrong-battle-terrain-length",
+        "wrong-portrait-layout",
+        "wrong-song-track-count",
+        "unknown-song-bank",
+        "unknown-song-track"
+      ],
+      "failed_publish_restored_prior_record": true,
+      "truncated_record_rejected": true
+    },
+    {
+      "game": "FE8U",
+      "base_sha256": "638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f",
+      "original_unchanged": true,
+      "allocated_text": {
+        "game": "FE8U",
+        "source_bytes": 16777216,
+        "output_bytes": 67108864,
+        "first_allocated_offset": "0x2000000",
+        "text_saved_and_reopened": true
+      },
+      "final_word_saved_reopened": "0x0BFFFFFC",
+      "gdb_registers": {
+        "SESSION": [
+          1681408582
+        ],
+        "ARM": [
+          167776256,
+          536870943,
+          134217932
+        ],
+        "ARM_STEP": [
+          167776260,
+          42
+        ],
+        "ARM_RET": [
+          134217932,
+          134217932
+        ],
+        "THUMB": [
+          167776320,
+          536870975,
+          134217944
+        ],
+        "THUMB_STEP": [
+          167776322,
+          77
+        ],
+        "THUMB_RET": [
+          134217944,
+          134217944
+        ],
+        "CODE": [
+          3818913834,
+          8525
+        ]
+      },
+      "ram_observation": [
+        "0A010000 event=0A012000 line=0A012008 RAM=",
+        "EWRAM/IWRAM verified",
+        "プロセスを起動中:emulator",
+        "プロセスを起動中:emulator",
+        "Second GAMECTRL 0A019000",
+        "Unit pane verified: 0A01B000 portrait E36BD771E6D431D53A332C4676F65FD2417DE2359056F457D67FB3868BE12A22"
+      ],
+      "rebuilt_output_sha256": "cb84418b4414c401c325bc96835a194e06a48e74b6bb029b5140d58ed5cc0f3d",
+      "record_replayed": true,
+      "lint": "System ALL GREEN!",
+      "conflicts_preserving_input_and_prior_outputs": [
+        "unknown-high",
+        "unknown-low-code",
+        "overlap",
+        "bad-map-reference",
+        "wrong-map-dimensions",
+        "wrong-battle-terrain-length",
+        "wrong-portrait-layout",
+        "wrong-song-track-count",
+        "unknown-song-bank",
+        "unknown-song-track"
+      ],
+      "failed_publish_restored_prior_record": true,
+      "truncated_record_rejected": true
+    }
+  ],
+  "expansion": {
+    "passed": true,
+    "converter_sha256": "a8b743ae37460ef89061661d8cbb2bb533436c26833230de40a0e4688e14c57f",
+    "feb_sha256": "de77b22bc3a76ba2a5f8424e7f5ad19fdda6560b04dd03edef53ddd902d7c26d",
+    "cases": [
+      {
+        "game": "FE6J",
+        "source_bytes": 8388608,
+        "output_bytes": 67108864,
+        "first_allocated_offset": "0x2000000",
+        "text_saved_and_reopened": true
+      },
+      {
+        "game": "FE7J",
+        "source_bytes": 16777216,
+        "output_bytes": 67108864,
+        "first_allocated_offset": "0x2000000",
+        "text_saved_and_reopened": true
+      },
+      {
+        "game": "FE7U",
+        "source_bytes": 16777216,
+        "output_bytes": 67108864,
+        "first_allocated_offset": "0x2000000",
+        "text_saved_and_reopened": true
+      },
+      {
+        "game": "FE8J",
+        "source_bytes": 16777216,
+        "output_bytes": 67108864,
+        "first_allocated_offset": "0x2000000",
+        "text_saved_and_reopened": true
+      },
+      {
+        "game": "FE8U",
+        "source_bytes": 16777216,
+        "output_bytes": 67108864,
+        "first_allocated_offset": "0x2000000",
+        "text_saved_and_reopened": true
+      },
+      {
+        "game": "FE8U",
+        "source_bytes": 33554432,
+        "output_bytes": 67108864,
+        "first_allocated_offset": "0x2000000",
+        "text_saved_and_reopened": true
+      },
+      {
+        "game": "FE8U",
+        "source_bytes": 33554433,
+        "output_bytes": 67108864,
+        "first_allocated_offset": "0x2000004",
+        "text_saved_and_reopened": true
+      },
+      {
+        "game": "FE8U",
+        "source_bytes": 41943040,
+        "output_bytes": 67108864,
+        "first_allocated_offset": "0x2800000",
+        "text_saved_and_reopened": true
+      },
+      {
+        "game": "FE8U",
+        "source_bytes": 50331648,
+        "output_bytes": 67108864,
+        "first_allocated_offset": "0x3000000",
+        "text_saved_and_reopened": true
+      },
+      {
+        "game": "FE8U",
+        "source_bytes": 62914560,
+        "output_bytes": 67108864,
+        "first_allocated_offset": "0x3c00000",
+        "text_saved_and_reopened": true
+      }
+    ],
+    "protected_rejected": true,
+    "race_preserves_winner": true,
+    "unchanged_existing_64": true,
+    "invalid_rejected": true
+  },
+  "gui": {
+    "exe_sha256": "de77b22bc3a76ba2a5f8424e7f5ad19fdda6560b04dd03edef53ddd902d7c26d",
+    "original_sha256": "638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f",
+    "cases": [
+      {
+        "bytes": 16777216,
+        "input_sha256": "638cda9d9b72657220fbf7e7a500cd3b64d9686c36e8a56fca69d26d13886f2f",
+        "passed": true,
+        "window_title": "详细的菜单 FE8U-GUI.gba",
+        "normal_close": true
+      },
+      {
+        "bytes": 41943040,
+        "input_sha256": "5fee7a335bbef45407e39a55a9042a564fea39683255a92e75bea285fffb625b",
+        "passed": true,
+        "window_title": "详细的菜单 FE8U-GUI.gba [Linear64 | 41,943,040 B → 64 MiB]",
+        "normal_close": true
+      }
+    ],
+    "passed": true
+  },
+  "core_test_filter": "Undo | RomStream | RecycleAddress | UPSUtil",
+  "core_test_counts": {
+    "total": "134",
+    "executed": "134",
+    "passed": "134",
+    "failed": "0",
+    "error": "0",
+    "timeout": "0",
+    "aborted": "0",
+    "inconclusive": "0",
+    "passedButRunAborted": "0",
+    "notRunnable": "0",
+    "notExecuted": "0",
+    "disconnected": "0",
+    "warning": "0",
+    "completed": "0",
+    "inProgress": "0",
+    "pending": "0"
+  }
+}

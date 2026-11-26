@@ -264,3 +264,6 @@ id_ed25519
 /tests/linear64/net10/bin/
 /tests/linear64/net10/obj/
 /dist/FEBuilderGBA64-net10-mGBA-Windows-x64.zip
+/dist/FEBuilderGBA64-net10/
+/dist/probe/
+/dist/publish/

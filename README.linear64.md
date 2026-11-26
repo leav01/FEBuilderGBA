@@ -4,38 +4,31 @@
 
 ## 合并官方更新
 
-本机的 `upstream` 指向 [FEBuilderGBA 官方仓库](https://github.com/FEBuilderGBA/FEBuilderGBA.git)。开发分支跟踪 `upstream/master`。工作树干净时，在新仓库执行以下命令即可查看并合并上游提交。
+本机保留官方仓库远程 `upstream` 和拉切尔分支远程 `laqieer`。传统 WinForms 版已合入拉切尔的 `c359295e49c8`。在工作树干净时，用下列命令查看并合入该分支的后续更新。
 
 ```sh
 git switch codex/linear64
-git fetch upstream
-git log --oneline HEAD..upstream/master
-git merge upstream/master
+git fetch laqieer
+git log --oneline HEAD..laqieer/master
+git merge laqieer/master
+git submodule update --init config/patch2
 ```
-
-也可以在该开发分支直接执行 `git pull --no-rebase`。遇到同一段代码的合并冲突时，结合官方变更和本分支的地址约束解决后重新跑回归。本机保留完整提交历史，较旧文件的内容由 Git 按需向上游获取。当前开发提交在本机保存。以后如需发布，可将自己的远程仓库命名为 `origin`，继续用 `upstream` 拉取官方更新。
 
 ## 构建传统 WinForms 版
 
-在 Visual Studio Developer PowerShell 中，从仓库根目录运行以下命令。工程使用桌面 MSBuild、.NET Framework 4.0 引用程序集、Debug 和 x86。进入项目目录可让编译器正确查找相对路径的配置文件。
+在装有 .NET 10 SDK 的 Windows 环境中，从仓库根目录发布。编辑器和核心项目使用 .NET 10，包内带 x86 Windows Desktop Runtime。配套 mGBA 为 x64，整包适用于 64 位 Windows。
 
 ```powershell
-Push-Location FEBuilderGBA
-MSBuild.exe FEBuilderGBA.csproj /t:Build /p:Configuration=Debug /p:Platform=x86
-Pop-Location
+git submodule update --init config/patch2
+dotnet publish FEBuilderGBA/FEBuilderGBA.csproj -c Release -r win-x86 --self-contained true -p:Platform=x86 -o dist/publish
 ```
 
-如果系统缺少 4.0 引用程序集，可解包微软的 `Microsoft.NETFramework.ReferenceAssemblies.net40` 版本 `1.0.3`。本次使用的 nupkg SHA-256 为 `54d6e20a1b61caf79395d6d71d091265e81f5a5705ac4ae52af45ca143c3c694`。在上述命令后追加 `"/p:TargetFrameworkRootPath=<解包目录>/build/"`，该目录下应有 `.NETFramework/v4.0/mscorlib.dll`。本次构建成功，SpeechLib 产生 MSB3305 警告。[微软参考包](https://www.nuget.org/packages/Microsoft.NETFramework.ReferenceAssemblies.net40/1.0.3)
-
-生成的程序位于 `FEBuilderGBA/bin/Debug/FEBuilderGBA.exe`。单独复制产物做测试时，一并带上同目录的 `config/`、`7-zip32.dll` 和 `FEBuilderGBA.exe.config`，保留它们的相对位置。
-
-当前 64 位 Windows 便携包为 `dist/FEBuilderGBA64-mGBA-rom64-Windows-x64.zip`。FEB 是 x86 程序，随包的 mGBA 是 x64 程序。解压到可写目录后，F5 和线性工程的 Ctrl+F5 默认使用 `tools/mGBA-rom64/mGBA.exe`；已选过其他模拟器的用户可以在选项里更改。整包移动后，内置路径按 FEB 所在目录解析。另备 ARM GDB 可做 CPU 断点和单步。[可转发的 Word 使用指南](docs/FEBuilderGBA64-用户指南.docx) · [本版解压验收](tests/linear64/bundled-emulator.json)
+当前 64 位 Windows 便携包为 `dist/FEBuilderGBA64-net10-mGBA-Windows-x64.zip`。FEB 是 x86 程序，随包的 mGBA 是 x64 程序。解压到可写目录后，F5 和线性工程的 Ctrl+F5 默认使用 `tools/mGBA-rom64/mGBA.exe`；已选过其他模拟器的用户可以在选项里更改。整包移动后，内置路径按 FEB 所在目录解析。另备 ARM GDB 可做 CPU 断点和单步。[可转发的 Word 使用指南](docs/FEBuilderGBA64-用户指南.docx) · [新版五底版验收](tests/linear64/net10-verification.json)
 
 构建前请准备 Event Assembler，再将上游 `mGBA-celio-2.0.0-rom64-netlink9-win64.zip` 中 `mGBA-celio-rom64-netlink9` 文件夹的内容解压至 `FEBuilderGBA/bin/Debug/tools/mGBA-rom64`。上游 ZIP 的 SHA-256 为 `fd8f4fa3f135f8b08b5c265fe5feeec9c81e65534e31d32e0f5b0107b03c3ea6`。打包脚本只收入清单中逐项校验通过的发行文件，含上游使用说明和源码差分。[mGBA 发行页](https://github.com/pm-start/mGBA_celio_edition/releases/tag/rom64-netlink-9) · [文件清单](tools/mgba-rom64-files.sha256)
 
 ```powershell
-python tools/package-linear64.py --build FEBuilderGBA/bin/Debug --output dist/FEBuilderGBA64-mGBA-rom64-Windows-x64.zip
-python tests/linear64/portable_checks.py --package dist/FEBuilderGBA64-mGBA-rom64-Windows-x64.zip --exe FEBuilderGBA/bin/Debug/FEBuilderGBA.exe --rom D:/ROMs/FE8U.gba --mgba FEBuilderGBA/bin/Debug/tools/mGBA-rom64/mGBA.exe --arm-bin C:/devkitPro/devkitARM/bin --report tests/linear64/bundled-emulator.json
+python tools/package-linear64.py --build dist/publish --tools-root FEBuilderGBA/bin/Debug --output dist/FEBuilderGBA64-net10-mGBA-Windows-x64.zip
 ```
 
 此前的 `b8093f8c` 版对两处收藏的 423 个正常打开的 ROM 验证了编辑保存与启动。本版便携测试另从空目录运行编辑器、默认 F5 和 Ctrl+F5。[上版逐 ROM 结果](tests/linear64/corpus/README.md)
@@ -46,7 +39,19 @@ python tests/linear64/portable_checks.py --package dist/FEBuilderGBA64-mGBA-rom6
 
 开发者可用桌面 MSBuild 构建 `tools/ExpandRom64/ExpandRom64.csproj`；产物会放在 FEB 的 Debug 输出目录，再运行上面的打包命令。工具也接受 `FEBuilderGBA64-Expand.exe --convert "Game.gba"` 进行无界面转换。逐版验证包含普通打开、首次自动分配、真实文本重定位和保存重开。[扩容验收](tests/linear64/expand-tool.json)
 
-## 复现基线检查
+## .NET 10 五底版复验
+
+将便携包解压至独立目录。在仓库根目录执行以下命令，将路径换成本机路径。扩容脚本读取 `FE6J.gba`、`FE7J.gba`、`FE7U.gba`、`FE8J.gba`、`FE8U.gba` 的副本。调试脚本每次验一个底版，并校验原版摘要。
+
+```powershell
+dotnet publish tests/linear64/net10/CorpusProbe.csproj -c Release -r win-x86 --self-contained true -p:Platform=x86 -o dist/probe
+$editor = 'D:/FEB/FEBuilderGBA.exe'
+$probe = 'dist/probe/CorpusProbe.exe'
+python tests/linear64/expand_checks.py --exe $editor --probe $probe --converter D:/FEB/FEBuilderGBA64-Expand.exe --fixtures D:/ROMs --report expand.json
+python tests/linear64/debug_checks.py --exe $editor --runner $probe --rom D:/ROMs/FE8U.gba --mgba D:/FEB/tools/mGBA-rom64/mGBA.exe --bundled --arm-bin C:/devkitPro/devkitARM/bin --report gdb.json
+```
+
+## 旧版 .NET Framework 基线检查
 
 在 Windows 上从仓库根目录运行以下命令，将 `--rom` 指向自己的原版文件。脚本按容量、游戏头和 CRC32 核对身份，在临时副本上执行 FEB 的 `--lint`。通过条件为进程退出码 0、输出含 `System ALL GREEN!`、原件及临时副本的 SHA-256 一致。可用 `--report <文件>` 写入 JSON。
 

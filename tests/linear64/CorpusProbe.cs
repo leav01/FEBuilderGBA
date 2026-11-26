@@ -21,6 +21,16 @@ internal static class CorpusProbe
     [STAThread]
     static int Main(string[] args)
     {
+#if NET10_0_OR_GREATER
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        if (args[0] == "debugger" || args[0] == "ram")
+        {
+            executable = Path.GetFullPath(args[3]);
+            Environment.CurrentDirectory = Path.GetDirectoryName(executable);
+            RomChecks.LaunchEmulator(args);
+            return 0;
+        }
+#endif
         executable = Path.GetFullPath(args[0]);
         Environment.CurrentDirectory = Path.GetDirectoryName(executable);
         AppDomain.CurrentDomain.AssemblyResolve += delegate(object sender, ResolveEventArgs e) {
@@ -35,14 +45,14 @@ internal static class CorpusProbe
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine(phase + ": " + ex.GetBaseException().Message);
+            Console.Error.WriteLine(phase + ": " + ex);
             return phase=="open" ? 3 : 1;
         }
     }
 
-    static ROM Open(string file)
+    internal static ROM Open(string file)
     {
-        Type program = typeof(ROM).Assembly.GetType("FEBuilderGBA.Program");
+        Type program = typeof(MainFormUtil).Assembly.GetType("FEBuilderGBA.Program");
         if (program.GetProperty("Config").GetValue(null,null)==null)
         {
             program.GetProperty("BaseDirectory").GetSetMethod(true).Invoke(null,new object[]{Environment.CurrentDirectory});
@@ -54,6 +64,10 @@ internal static class CorpusProbe
             program.GetProperty("ArgsDic").GetSetMethod(true).Invoke(null,new object[]{new Dictionary<string,string>()});
             program.GetProperty("IsCommandLine").GetSetMethod(true).Invoke(null,new object[]{true});
         }
+#if NET10_0_OR_GREATER
+        CoreState.BaseDirectory = (string)program.GetProperty("BaseDirectory").GetValue(null);
+        CoreState.Config = (Config)program.GetProperty("Config").GetValue(null);
+#endif
         ((Dictionary<string,string>)program.GetProperty("Config").GetValue(null,null))["Last_Rom_Filename"]=file;
         if (!MainFormUtil.Open(null,file,false,"")) throw new InvalidDataException("FEB declined ordinary open");
         return (ROM)program.GetProperty("ROM").GetValue(null,null);
@@ -120,10 +134,16 @@ internal static class CorpusProbe
         if (address < 0x02000000 || address >= 0x04000000 || rom.p32(slot)!=address)
             throw new InvalidDataException("High allocation failed");
         rom.write_u32(slot,rom.u32(slot) | (old & 0x80000000));
+        const uint lastWord = 0x03fffffc;
+        rom.write_p32(lastWord - 4, lastWord);
+        rom.write_u32(lastWord, 0xB6F00864);
+        if (rom.u32(lastWord - 4) != 0x0bfffffc || rom.p32(lastWord - 4) != lastWord)
+            throw new InvalidDataException("Final 0B bank pointer mismatch");
         rom.Save(output,false);
         ROM reopened = Open(output);
         uint again;
-        if (Observe(reopened,out again)!=original || again!=slot || !reopened.CompareByte(address,data)
+        if (reopened.p32(lastWord - 4) != lastWord || reopened.u32(lastWord) != 0xB6F00864
+            || Observe(reopened,out again)!=original || again!=slot || !reopened.CompareByte(address,data)
             || reopened.u32(slot)!=((0x08000000+address)|(old & 0x80000000)))
             throw new InvalidDataException("Reopened text or pointer differs");
         Console.WriteLine("ALLOCATED " + address.ToString("X8"));

@@ -23,7 +23,7 @@ def build_library(output, exe):
     framework = platform().with_name("Microsoft.VisualStudio.QualityTools.UnitTestFramework.dll")
     subprocess.run([csc, "/nologo", "/target:library", "/platform:x86", "/r:System.Drawing.dll",
                     "/r:System.Windows.Forms.dll", "/r:" + str(framework), "/r:" + str(exe.resolve()),
-                    "/out:" + str(output), HERE / "RomChecks.cs", HERE / "FontChecks.cs", HERE / "ShopChecks.cs", HERE / "PointerChecks.cs",
+                    "/out:" + str(output), HERE / "RomChecks.cs", HERE / "EmulatorChecks.cs", HERE / "FontChecks.cs", HERE / "ShopChecks.cs", HERE / "PointerChecks.cs",
                     HERE / "EventFlowChecks.cs", HERE / "RomTests.cs"], check=True)
 
 
