@@ -13,6 +13,8 @@ FEBuilderGBA/bin/Debug/config/etc/
 FEBuilderGBA/bin/Debug/config/log/
 FEBuilderGBA/bin/x64
 FEBuilderGBA/obj
+/tools/ExpandRom64/obj/
+/dist/FEBuilderGBA64-Expand.exe
 .vs/
 /tests/linear64/__pycache__/
 /FEBuilderGBA/bin/Debug/tools/EventAssembler64/

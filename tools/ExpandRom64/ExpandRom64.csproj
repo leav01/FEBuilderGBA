@@ -1,0 +1,18 @@
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <OutputPath>..\..\FEBuilderGBA\bin\Debug\</OutputPath>
+    <AssemblyName>FEBuilderGBA64-Expand</AssemblyName>
+    <ApplicationIcon>..\..\FEBuilderGBA\Icon1.ico</ApplicationIcon>
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Windows.Forms" />
+    <Compile Include="ExpandRom64.cs" />
+    <Compile Include="..\..\FEBuilderGBA\LinearRomFile.cs"><Link>LinearRomFile.cs</Link></Compile>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>
