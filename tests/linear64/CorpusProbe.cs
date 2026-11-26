@@ -23,6 +23,8 @@ internal static class CorpusProbe
     {
 #if NET10_0_OR_GREATER
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        if (args.Length > 0 && (args[0] == "real-edit" || args[0] == "real-debug"))
+            return RealProjectProbe.Run(args);
         if (args[0] == "debugger" || args[0] == "ram")
         {
             executable = Path.GetFullPath(args[3]);
@@ -73,7 +75,7 @@ internal static class CorpusProbe
         return (ROM)program.GetProperty("ROM").GetValue(null,null);
     }
 
-    static string Observe(ROM rom, out uint slot)
+    internal static string Observe(ROM rom, out uint slot)
     {
         uint item=ItemForm.GetItemAddr(1);
         uint unit=UnitForm.GetUnitAddr(0);
