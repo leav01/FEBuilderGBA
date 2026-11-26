@@ -261,6 +261,7 @@ namespace FEBuilderGBA
         private string _Placeholder = "";
 
         //プレースフォルダ
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
         public string Placeholder
         {
             get { return _Placeholder; }
@@ -275,6 +276,7 @@ namespace FEBuilderGBA
         }
         string _ErrorMessage = "";
         //エラーメッセージ
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
         public string ErrorMessage
         {
             get { return _ErrorMessage; }
@@ -331,48 +333,50 @@ namespace FEBuilderGBA
             this.SelectAll();
         }
 
+        // Replace the usage of ContextMenu with ContextMenuStrip as ContextMenu is obsolete
         void MakeContextMenu()
         {
-            ContextMenu contextMenu = new System.Windows.Forms.ContextMenu();
-            MenuItem menuItem;
-            menuItem = new MenuItem(R._("元に戻す(&Z)"));
+            ContextMenuStrip contextMenu = new ContextMenuStrip(); // Updated to ContextMenuStrip
+            ToolStripMenuItem menuItem;
+
+            menuItem = new ToolStripMenuItem(R._("元に戻す(&Z)"));
             menuItem.Click += new EventHandler(UndoAction);
-            contextMenu.MenuItems.Add(menuItem);
+            contextMenu.Items.Add(menuItem);
 
-            menuItem = new MenuItem("-");
-            contextMenu.MenuItems.Add(menuItem);
+            contextMenu.Items.Add(new ToolStripSeparator()); // Updated to ToolStripSeparator
 
-            menuItem = new MenuItem(R._("切り取り(&X)"));
+            menuItem = new ToolStripMenuItem(R._("切り取り(&X)"));
             menuItem.Click += new EventHandler(CutAction);
-            contextMenu.MenuItems.Add(menuItem);
-            menuItem = new MenuItem(R._("コピー(&C)"));
+            contextMenu.Items.Add(menuItem);
+
+            menuItem = new ToolStripMenuItem(R._("コピー(&C)"));
             menuItem.Click += new EventHandler(CopyAction);
-            contextMenu.MenuItems.Add(menuItem);
-            menuItem = new MenuItem(R._("貼り付け(&V)"));
+            contextMenu.Items.Add(menuItem);
+
+            menuItem = new ToolStripMenuItem(R._("貼り付け(&V)"));
             menuItem.Click += new EventHandler(PasteAction);
-            contextMenu.MenuItems.Add(menuItem);
+            contextMenu.Items.Add(menuItem);
 
-            menuItem = new MenuItem("-");
-            contextMenu.MenuItems.Add(menuItem);
+            contextMenu.Items.Add(new ToolStripSeparator()); // Updated to ToolStripSeparator
 
-            menuItem = new MenuItem(R._("すべて選択(&A)"));
+            menuItem = new ToolStripMenuItem(R._("すべて選択(&A)"));
             menuItem.Click += new EventHandler(SelectAllAction);
-            contextMenu.MenuItems.Add(menuItem);
+            contextMenu.Items.Add(menuItem);
 
-            this.ContextMenu = contextMenu;        
+            this.ContextMenuStrip = contextMenu; // Updated to ContextMenuStrip
         }
-        public void AppendContentMenu(string name,EventHandler clickHandler)
+        public void AppendContentMenu(string name, EventHandler clickHandler)
         {
-            MenuItem menuItem = new MenuItem(name);
+            ToolStripMenuItem menuItem = new ToolStripMenuItem(name); // Updated to ToolStripMenuItem
             menuItem.Click += new EventHandler(clickHandler);
 
-            this.ContextMenu.MenuItems.Add(menuItem);
+            this.ContextMenuStrip.Items.Add(menuItem); // Updated to ContextMenuStrip
         }
         public void AppendContentMenuBar()
         {
-            MenuItem menuItem = new MenuItem("-");
+            ToolStripSeparator separator = new ToolStripSeparator(); // Updated to ToolStripSeparator
 
-            this.ContextMenu.MenuItems.Add(menuItem);
+            this.ContextMenuStrip.Items.Add(separator); // Updated to ContextMenuStrip
         }
 
         protected override void OnMouseLeave(EventArgs e)
@@ -401,21 +405,32 @@ namespace FEBuilderGBA
         public EventHandler CutCallback;
         public EventHandler PasteCallback;
 
-        bool convertClipBoardText()
+        internal static bool HasUsableClipboardText(string text)
         {
-            if (!Clipboard.ContainsText())
+            return !string.IsNullOrEmpty(text);
+        }
+
+        internal static bool TryGetClipboardText(out string text)
+        {
+            text = null;
+            if (!Clipboard.TryGetData<string>(out text))
             {//テキストデータなければダメ
                 return false;
             }
 
-            //ContainsTextが完全に信用できないので、明確にテキストデータに変換してから渡します
-            string text = (string)Clipboard.GetData("Text");
-            if (text == "")
+            //GetData("Text") の代わりに型安全な API で読み込みます。
+            if (!HasUsableClipboardText(text))
             {//空テキストは拒否
                 return false;
             }
-            Clipboard.SetText(text, TextDataFormat.Text);
+            //Remove encoding conversion when copy & paste: https://github.com/laqieer/FEBuilderGBA/discussions/19 & https://github.com/FEBuilderGBA/FEBuilderGBA/issues/42
+            //Clipboard.SetText(text, TextDataFormat.Text);
             return true;
+        }
+
+        bool convertClipBoardText()
+        {
+            return TryGetClipboardText(out _);
         }
     }
 }

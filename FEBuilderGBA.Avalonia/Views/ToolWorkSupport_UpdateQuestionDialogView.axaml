@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="FEBuilderGBA.Avalonia.Views.ToolWorkSupport_UpdateQuestionDialogView">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+  <Grid ColumnDefinitions="76,*" RowDefinitions="Auto,Auto" Margin="12,8,12,12">
+    <!-- Question icon -->
+    <TextBlock Grid.Row="0" Grid.Column="0" Text="❓" FontSize="40"
+               HorizontalAlignment="Center" VerticalAlignment="Top"
+               Width="64" Height="64" />
+    <!-- Version message -->
+    <TextBlock Grid.Row="0" Grid.Column="1" TextWrapping="Wrap"
+               FontWeight="Bold" FontSize="14"
+               VerticalAlignment="Top" Margin="6,1,0,0"
+               Text="{Binding VersionInfo}" />
+    <!-- Buttons -->
+    <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                Orientation="Horizontal" Margin="0,8,0,0">
+      <Button AutomationProperties.AutomationId="ToolWorkSupport_UpdateQuestionDialog_Cancel_Button" Content="Close" Width="317" Height="42"
+              Click="Cancel_Click" />
+      <Button AutomationProperties.AutomationId="ToolWorkSupport_UpdateQuestionDialog_ForceUpdate_Button" Content="Force Update" Width="450" Height="42"
+              Margin="20,0,0,0" Click="ForceUpdate_Click" />
+    </StackPanel>
+  </Grid>
+  </ScrollViewer>
+</UserControl>

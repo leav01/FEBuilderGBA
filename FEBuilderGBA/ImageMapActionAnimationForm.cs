@@ -7,6 +7,7 @@ using System.IO;
 using System.Diagnostics;
 using System.Text;
 using System.Windows.Forms;
+using static FEBuilderGBA.EmulatorMemoryUtil;
 
 namespace FEBuilderGBA
 {
@@ -193,6 +194,18 @@ namespace FEBuilderGBA
                 AnimationPanel.Hide();
                 AnimationExportButton.Hide();
             }
+
+            string filename = Program.ResourceCache.At("MapActionAnimation_" + U.ToHexString((uint)AddressList.SelectedIndex), "");
+            if (filename.Length > 0 && File.Exists(filename))
+            {
+                this.OpenSourceButton.Show();
+                this.SelectSourceButton.Show();
+            }
+            else
+            {
+                this.OpenSourceButton.Hide();
+                this.SelectSourceButton.Hide();
+            }
         }
 
         //全データの取得
@@ -207,7 +220,7 @@ namespace FEBuilderGBA
 
             InputFormRef InputFormRef;
             InputFormRef = Init(null, AnimeP);
-            FEBuilderGBA.Address.AddAddress(list, InputFormRef, "MapActionAnimation", new uint[] {0});
+            FEBuilderGBA.AddressWinForms.AddAddress(list, InputFormRef, "MapActionAnimation", new uint[] {0});
 
             animeBaseAddress += InputFormRef.BlockSize; //skip empty 00
             for (uint i = 1; i < InputFormRef.DataCount; i++, animeBaseAddress += InputFormRef.BlockSize)
@@ -423,6 +436,10 @@ namespace FEBuilderGBA
             //書き込み通知
             InputFormRef.ShowWriteNotifyAnimation(this, 0);
 
+            Program.ResourceCache.Update("MapActionAnimation_" + U.ToHexString(id), filename);
+            this.OpenSourceButton.Show();
+            this.SelectSourceButton.Show();
+
             return "";
         }
 
@@ -464,8 +481,48 @@ namespace FEBuilderGBA
             if (AnimeP == U.NOT_FOUND)
             {
                 R.ShowStopError("攻撃モーションの、アニメーションテーブルを取得できません。\r\nパッチがインストールされていない可能性があります。");
-                this.Close();
+                // #747/#748/#751/#752: skip Close() in --screenshot-all/CLI
+                // mode so DrawToBitmap can still render an empty form.
+                if (!Program.IsCommandLine)
+                {
+                    this.Close();
+                }
                 return;
+            }
+        }
+
+        private void OpenSourceButton_Click(object sender, EventArgs e)
+        {
+            string filename = "";
+            if (Program.ResourceCache.TryGetValue("MapActionAnimation_" + U.ToHexString((uint)AddressList.SelectedIndex), out filename))
+            {
+                if (!U.CanReadFileRetry(filename))
+                {
+                    return;
+                }
+                U.OpenURLOrFile(filename);
+            }
+            else
+            {
+                R.ShowStopError("ソースファイルが記録されません");
+            }
+        }
+
+        private void SelectSourceButton_Click(object sender, EventArgs e)
+        {
+            string filename = "";
+            if (Program.ResourceCache.TryGetValue("MapActionAnimation_" + U.ToHexString((uint)AddressList.SelectedIndex), out filename))
+            {
+                if (!File.Exists(filename))
+                {
+                    R.ShowStopError("ファイルが見つかりません");
+                    return;
+                }
+                U.SelectFileByExplorer(filename);
+            }
+            else
+            {
+                R.ShowStopError("ソースファイルが記録されません");
             }
         }
     }

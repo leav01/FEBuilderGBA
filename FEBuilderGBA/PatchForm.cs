@@ -20,12 +20,48 @@ namespace FEBuilderGBA
         {
             InitializeComponent();
 
+            AddPatch2InitUpdateButton(); // #1812
             fixDocsBugs = new U.FixDocsBugs(this);
 //            InputFormRef.TabControlHideTabOption(this.TAB);
             ClearCheckIF();
             ReScan();
             this.PatchList.OwnerDraw(ListBoxEx.DrawTextOnly, DrawMode.Normal);
             InputFormRef.markupJumpLabel(this.FilterExLabel);
+        }
+
+        // #1812: one-click in-app patch2 Initialize/Update surfaced directly in the Patch Manager, next
+        // to Open/Reload, so when the #1811 empty-patch2 notice appears the user can fix it in one click.
+        // Added programmatically (widening the existing right-docked button panel) to avoid Designer churn.
+        void AddPatch2InitUpdateButton()
+        {
+            var btn = new Button
+            {
+                Name = "PatchFormPatch2InitUpdateButton",
+                Text = R._("Init/Update Patch2"),
+                Location = new Point(426, -2),
+                Size = new Size(195, 41),
+                Margin = new Padding(2),
+                UseVisualStyleBackColor = true,
+            };
+            btn.Click += Patch2InitUpdateButton_Click;
+            this.panel5.Size = new Size(625, this.panel5.Size.Height);
+            this.panel5.Controls.Add(btn);
+        }
+
+        void Patch2InitUpdateButton_Click(object sender, EventArgs e)
+        {
+            Control btn = sender as Control;
+            if (btn != null) btn.Enabled = false;
+            try
+            {
+                Patch2GitResult r = Patch2GitWinForms.RunInitUpdate(this, null);
+                if (r.Success)
+                    ReScan(); // patches were just fetched → rescan so they appear without a restart
+            }
+            finally
+            {
+                if (btn != null) btn.Enabled = true;
+            }
         }
 
         U.FixDocsBugs fixDocsBugs;
@@ -117,6 +153,14 @@ namespace FEBuilderGBA
         {
             List<PatchSt> patchs = new List<PatchSt>();
             if (Program.ROM.RomInfo.version == 0)
+            {
+                return patchs;
+            }
+
+            // #1811: config/patch2/<version> is delivered via git (since #1766) and is missing on a
+            // fresh install. Treat a missing patch directory as "no patches" rather than raising the
+            // generic "パッチ探索中にエラー" dialog from the DirectoryNotFoundException below.
+            if (!Directory.Exists(path))
             {
                 return patchs;
             }
@@ -1461,7 +1505,7 @@ namespace FEBuilderGBA
 
             ImageFormRef ifr = new ImageFormRef(this, "", (int)width, (int)height, (int)palette_index, image_pointer_base, tsa_pointer_base, palette_pointer_base);
             ifr.UpdateAllWriteButton(writeButton);
-            ifr.RegistAllWriteEvent(patch.Name);
+            ifr.RegistAllWriteEvent(patch.Name, Path.GetFileNameWithoutExtension(patch.PatchFileName), U.at(patch.Param, "AUTHOR"));
 
             ifr.UpdateNumericUpDown(image.ImageNup, image.ImageTypeName);
             if (image.HasPalette())
@@ -1977,6 +2021,7 @@ namespace FEBuilderGBA
                 }
 
                 R.Notify("パッチ({0})を適応しました。{1} PATCH APPLY", patch.Name, Path.GetFileNameWithoutExtension(patch.PatchFileName));
+                Program.ResourceCache.Update(Path.GetFileNameWithoutExtension(patch.PatchFileName), U.at(patch.Param, "AUTHOR"));
                 ClearCheckIF();
                 Program.Undo.Push(undodata);
                 InputFormRef.ShowWriteNotifyAnimation(this, 0);
@@ -2438,6 +2483,7 @@ namespace FEBuilderGBA
                     }
                 }
                 R.Notify("パッチ({0})を適応しました。{1} PATCH APPLY", patch.Name, Path.GetFileNameWithoutExtension(patch.PatchFileName));
+                Program.ResourceCache.Update(Path.GetFileNameWithoutExtension(patch.PatchFileName), U.at(patch.Param, "AUTHOR"));
                 ClearCheckIF();
                 Program.Undo.Push(undodata);
                 InputFormRef.ShowWriteNotifyAnimation(this, addr_address);
@@ -2628,6 +2674,7 @@ namespace FEBuilderGBA
                 }
 
                 R.Notify("パッチ({0})を適応しました。{1} PATCH APPLY", patch.Name, Path.GetFileNameWithoutExtension(patch.PatchFileName));
+                Program.ResourceCache.Update(Path.GetFileNameWithoutExtension(patch.PatchFileName), U.at(patch.Param, "AUTHOR"));
                 ClearCheckIF();
                 Program.Undo.Push(undodata);
                 InputFormRef.ShowWriteNotifyAnimation(this, addr_address);
@@ -2972,7 +3019,7 @@ namespace FEBuilderGBA
             InfoAndAuthor(parent, patch);
 
             ImageFormRef ifr = new ImageFormRef(self, "", (int)width, (int)height, (int)palette_index, image_pointer, tsa_pointer, palette_pointer, forceSeparationAddress.ToArray(), image_pointer2);
-            ifr.RegistAllWriteEvent(patch.Name);
+            ifr.RegistAllWriteEvent(patch.Name, Path.GetFileNameWithoutExtension(patch.PatchFileName), U.at(patch.Param, "AUTHOR"));
 
             image.Tag = ifr;
         }
@@ -3548,6 +3595,7 @@ namespace FEBuilderGBA
                     throw; //再送
                 }
                 R.Notify("パッチ({0})をインストールしました。{1} PATCH INSTALL", patch.Name, Path.GetFileNameWithoutExtension(patch.PatchFileName));
+                Program.ResourceCache.Update(Path.GetFileNameWithoutExtension(patch.PatchFileName), U.at(patch.Param, "AUTHOR"));
                 ClearCheckIF();
                 Program.Undo.Push(undodata);
                 InputFormRef.ShowWriteNotifyAnimation(this, 0);
@@ -3741,6 +3789,7 @@ namespace FEBuilderGBA
                     }
 
                     R.Notify("パッチ({0})をインストールしました。{1} PATCH INSTALL", patch.Name, Path.GetFileNameWithoutExtension(patch.PatchFileName));
+                    Program.ResourceCache.Update(Path.GetFileNameWithoutExtension(patch.PatchFileName), U.at(patch.Param, "AUTHOR"));
                     ClearCheckIF();
                     Program.Undo.Push(undodata);
                     InputFormRef.ShowWriteNotifyAnimation(this, 0);
@@ -4566,7 +4615,7 @@ namespace FEBuilderGBA
             string type = U.at(patch.Param, "TYPE");
             if (type == "EA")
             {
-                string event_assembler = Program.Config.at("event_assembler", "");
+                string event_assembler = ToolPathResolver.ResolveEventAssembler() ?? "";
                 if (event_assembler == "")
                 {
                     return R.Error("{0}の設定がありません。 設定->オプションから、{0}を設定してください。", "event_assembler");
@@ -5590,7 +5639,7 @@ namespace FEBuilderGBA
         //メニューを追加している場合、追加したメニューの場所を追跡する
         static void AppendMenuPatch(PatchSt patch, List<BinMapping> binMappings)
         {
-            List<U.AddrResult> list;
+            List<AddrResult> list;
             foreach (var pair in patch.Param)
             {
                 string[] sp = pair.Key.Split(':');
@@ -5613,7 +5662,7 @@ namespace FEBuilderGBA
                     continue;
                 }
 
-                foreach(U.AddrResult ar in list)
+                foreach(AddrResult ar in list)
                 {
                     uint f = MenuCommandForm.GetEffectAddrByAddr(ar.addr);
                     if (f != U.NOT_FOUND)
@@ -5869,6 +5918,22 @@ namespace FEBuilderGBA
 
         private void PatchOpenButton_Click(object sender, EventArgs e)
         {
+            if (string.IsNullOrEmpty(PatchFilename.Text))
+            {
+                // #1811: on a fresh install config/patch2 is empty (delivered via git since
+                // #1766), so no patch is selected and PatchFilename.Text is "". Calling
+                // U.OpenURLOrFile("") -> Process.Start("") throws and dumps a raw exception.
+                // Show a friendly, actionable notice instead.
+                if (PatchMetadataCore.IsPatchLibraryEmpty(GetPatchDirectory()))
+                {
+                    R.ShowOK(PatchMetadataCore.NotInitializedMessage);
+                }
+                else
+                {
+                    R.ShowOK("パッチを選択してください。\r\nPlease select a patch first.");
+                }
+                return;
+            }
             U.OpenURLOrFile(PatchFilename.Text);
         }
 
@@ -6628,7 +6693,7 @@ namespace FEBuilderGBA
                         uint a = Program.ROM.p32(p);
                         if (U.isSafetyOffset(a))
                         {
-                            FEBuilderGBA.Address.AddHeaderTSAPointer(list, p
+                            FEBuilderGBA.AddressWinForms.AddHeaderTSAPointer(list, p
                                 , patchname + " HEADERTSA " + n, false);
                         }
                     }
@@ -6667,7 +6732,7 @@ namespace FEBuilderGBA
                         uint a = Program.ROM.p32(p);
                         if (U.isSafetyOffset(a))
                         {
-                            FEBuilderGBA.Address.AddAPPointer(list
+                            FEBuilderGBA.AddressWinForms.AddAPPointer(list
                                 , p
                                 , patchname + " AP " + n
                                 , isPointerOnly);
@@ -6678,7 +6743,7 @@ namespace FEBuilderGBA
                         uint a = Program.ROM.p32(p);
                         if (U.isSafetyOffset(a))
                         {
-                            FEBuilderGBA.Address.AddROMTCSPointer(list
+                            FEBuilderGBA.AddressWinForms.AddROMTCSPointer(list
                                 , p
                                 , patchname + " ROMTCS " + n
                                 , isPointerOnly);
@@ -6689,7 +6754,7 @@ namespace FEBuilderGBA
                         uint a = Program.ROM.p32(p);
                         if (U.isSafetyOffset(a))
                         {
-                            FEBuilderGBA.Address.AddProcsPointer(list
+                            FEBuilderGBA.AddressWinForms.AddProcsPointer(list
                                 , p
                                 , patchname + " PROCS " + n
                                 , isPointerOnly);
@@ -6822,7 +6887,7 @@ namespace FEBuilderGBA
                 uint a = Program.ROM.u32(p);
                 if (U.isSafetyPointer(a))
                 {
-                    FEBuilderGBA.Address.AddHeaderTSAPointer(list, p, patch.Name + "@HEADERTSA_POINTER", false);
+                    FEBuilderGBA.AddressWinForms.AddHeaderTSAPointer(list, p, patch.Name + "@HEADERTSA_POINTER", false);
                 }
             }
             p = atOffset(patch.Param, "ZHEADERTSA_POINTER", basedir: basedir);
@@ -8042,6 +8107,7 @@ namespace FEBuilderGBA
                 }
 
                 R.Notify("パッチ({0})をアンインストールしました。{1} PATCH UNINSTALL", patch.Name, Path.GetFileNameWithoutExtension(patch.PatchFileName));
+                Program.ResourceCache.Remove(Path.GetFileNameWithoutExtension(patch.PatchFileName));
                 ClearCheckIF();
                 Program.Undo.Push(undodata);
                 Program.ReLoadSetting();
@@ -8091,7 +8157,7 @@ namespace FEBuilderGBA
                     Program.CommentCache.Remove(addr);
                     if (addr >= current_rom_length)
                     {
-//                        Log.Error("OutOfRange: {0}/{1}", U.ToHexString8(addr), U.ToHexString8(current_rom_length));
+//                        Log.ErrorF("OutOfRange: {0}/{1}", U.ToHexString8(addr), U.ToHexString8(current_rom_length));
                         continue;
                     }
 
@@ -8975,6 +9041,7 @@ namespace FEBuilderGBA
                     UpdateEmbedFunction(mappingSRCEmbedFunction, mappingDESTEmbedFunction, pleaseWait);
                 }
                 R.Notify("パッチ({0})を更新しました。{1} PATCH UPDATE", patch.Name, Path.GetFileNameWithoutExtension(patch.PatchFileName));
+                Program.ResourceCache.Update(Path.GetFileNameWithoutExtension(patch.PatchFileName), U.at(patch.Param, "AUTHOR"));
             }
 
             

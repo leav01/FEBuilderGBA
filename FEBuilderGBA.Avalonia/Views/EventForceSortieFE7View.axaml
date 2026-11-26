@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FEBuilderGBA.Avalonia.Controls"
+             x:Class="FEBuilderGBA.Avalonia.Views.EventForceSortieFE7View">
+  <Grid ColumnDefinitions="250,250,*">
+    <controls:AddressListControl AutomationProperties.AutomationId="EventForceSortieFE7_Entry_List" Grid.Column="0" Name="EntryList" Margin="4" />
+
+    <controls:AddressListControl AutomationProperties.AutomationId="EventForceSortieFE7_SubEntry_List" Grid.Column="1" Name="SubEntryList" Margin="4" />
+
+    <ScrollViewer Grid.Column="2" Margin="4">
+      <StackPanel Spacing="8" Margin="8">
+        <TextBlock Text="Force Sortie (FE7)" FontSize="18" FontWeight="Bold" />
+
+        <Grid ColumnDefinitions="200,200" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+          <TextBlock Grid.Row="0" Grid.Column="0" Text="Address:" VerticalAlignment="Center" />
+          <TextBlock AutomationProperties.AutomationId="EventForceSortieFE7_Addr_Label" Grid.Row="0" Grid.Column="1" Name="AddrLabel" VerticalAlignment="Center" />
+
+          <TextBlock Grid.Row="1" Grid.Column="0" Text="Unit List Pointer:" VerticalAlignment="Center" Margin="0,4" />
+          <NumericUpDown AutomationProperties.AutomationId="EventForceSortieFE7_UnitListPointerUpDown_Input" FormatString="0" Grid.Row="1" Grid.Column="1" Name="UnitListPointerUpDown" Minimum="0" Maximum="4294967295"
+                         Margin="0,4" />
+
+          <TextBlock Grid.Row="2" Grid.Column="0" Text="Unit ID:" VerticalAlignment="Center" Margin="0,4" />
+          <NumericUpDown AutomationProperties.AutomationId="EventForceSortieFE7_UnitIdUpDown_Input" FormatString="0" Grid.Row="2" Grid.Column="1" Name="UnitIdUpDown" Minimum="0" Maximum="255"
+                         Margin="0,4" />
+
+          <TextBlock Grid.Row="3" Grid.Column="0" Text="Unknown 1:" VerticalAlignment="Center" Margin="0,4" />
+          <NumericUpDown AutomationProperties.AutomationId="EventForceSortieFE7_Unknown1UpDown_Input" FormatString="0" Grid.Row="3" Grid.Column="1" Name="Unknown1UpDown" Minimum="0" Maximum="255"
+                         Margin="0,4" />
+
+          <TextBlock Grid.Row="4" Grid.Column="0" Text="Unknown 2:" VerticalAlignment="Center" Margin="0,4" />
+          <NumericUpDown AutomationProperties.AutomationId="EventForceSortieFE7_Unknown2UpDown_Input" FormatString="0" Grid.Row="4" Grid.Column="1" Name="Unknown2UpDown" Minimum="0" Maximum="255"
+                         Margin="0,4" />
+
+          <TextBlock Grid.Row="5" Grid.Column="0" Text="Unknown 3:" VerticalAlignment="Center" Margin="0,4" />
+          <NumericUpDown AutomationProperties.AutomationId="EventForceSortieFE7_Unknown3UpDown_Input" FormatString="0" Grid.Row="5" Grid.Column="1" Name="Unknown3UpDown" Minimum="0" Maximum="255"
+                         Margin="0,4" />
+        </Grid>
+
+        <Button AutomationProperties.AutomationId="EventForceSortieFE7_Write_Button" Name="WriteButton" Content="Write" HorizontalAlignment="Left" Margin="0,8" />
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

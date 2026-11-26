@@ -59,12 +59,12 @@ namespace FEBuilderGBA
             }
         }
 
-        public List<U.AddrResult> MakeList()
+        public List<AddrResult> MakeList()
         {
-            List<U.AddrResult> list = new List<U.AddrResult>();
+            List<AddrResult> list = new List<AddrResult>();
             foreach (var pair in this.Flag)
             {
-                U.AddrResult ar = new U.AddrResult(
+                AddrResult ar = new AddrResult(
                      pair.Key
                     , pair.Value
                     );

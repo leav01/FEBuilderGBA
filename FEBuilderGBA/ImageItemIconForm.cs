@@ -3,9 +3,10 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
-
+using System.IO;
 using System.Text;
 using System.Windows.Forms;
+using static FEBuilderGBA.EmulatorMemoryUtil;
 
 namespace FEBuilderGBA
 {
@@ -39,6 +40,11 @@ namespace FEBuilderGBA
 
             U.SetIcon(ExportButton, Properties.Resources.icon_arrow);
             U.SetIcon(ImportButton, Properties.Resources.icon_upload);
+
+            // #1380 Part B — FE-Repo browse button on the SAME ROW as Import/
+            // Export (to the right of Export), so it is not clipped by the short
+            // DragTargetPanel2 (Copilot review #1394).
+            FERepoResourceBrowserForm.AddBrowseButton(ImportButton, ExportButton, FERepoButton_Click);
 
             U.AllowDropFilename(this, ImageFormRef.IMAGE_FILE_FILTER, (string filename) =>
             {
@@ -111,6 +117,18 @@ namespace FEBuilderGBA
 
             U.ConvertListBox(ItemForm.MakeItemListByUseIcon((uint)this.AddressList.SelectedIndex),
                 ref this.X_ICON_REF_ITEM);
+
+            string filename = Program.ResourceCache.At("ItemIcon_" + U.ToHexString(this.AddressList.SelectedIndex), "");
+            if (filename.Length > 0 && File.Exists(filename))
+            {
+                this.OpenSourceButton.Show();
+                this.SelectSourceButton.Show();
+            }
+            else
+            {
+                this.OpenSourceButton.Hide();
+                this.SelectSourceButton.Hide();
+            }
         }
 
         public static Bitmap DrawIcon(uint addr, uint customPalette = 0)
@@ -190,7 +208,30 @@ namespace FEBuilderGBA
             {
                 return;
             }
+            ImportBitmap(bitmap);
+        }
 
+        // #1380 Part B — FE-Repo button: same as Import, sourced from the
+        // FE-Repo "Item Icons" folder. Routes through the SAME ImportBitmap
+        // body; a non-16x16 asset is rejected with the existing size error.
+        private void FERepoButton_Click(object sender, EventArgs e)
+        {
+            var folder = FERepoResourceBrowser.GetFERepoFolderForEditor(
+                FERepoResourceBrowser.FERepoEditorKind.ItemIcon);
+            using (var browser = new FERepoResourceBrowserForm(folder.Category, folder.SubCategory))
+            {
+                if (browser.ShowDialog(this) != DialogResult.OK || string.IsNullOrEmpty(browser.SelectedFilePath))
+                    return;
+
+                Bitmap bitmap = ImageUtil.OpenLowBitmap(browser.SelectedFilePath);
+                if (bitmap == null) return;
+                bitmap.Tag = browser.SelectedFilePath;
+                ImportBitmap(bitmap);
+            }
+        }
+
+        private void ImportBitmap(Bitmap bitmap)
+        {
             int width = 2 * 8;
             int height = 2 * 8;
             if (bitmap.Width != width || bitmap.Height != height)
@@ -237,6 +278,10 @@ namespace FEBuilderGBA
             Program.ROM.write_range(U.toOffset(addr), image, undodata);
             Program.Undo.Push(undodata);
 
+            Program.ResourceCache.Update("ItemIcon_" + U.ToHexString(this.AddressList.SelectedIndex), bitmap.Tag.ToString());
+            this.OpenSourceButton.Show();
+            this.SelectSourceButton.Show();
+
             InputFormRef.ReloadAddressList();
             InputFormRef.ShowWriteNotifyAnimation(this, addr);
         }
@@ -247,7 +292,7 @@ namespace FEBuilderGBA
             string name = "ItemIcon";
             {
                 InputFormRef InputFormRef = Init(null);
-                FEBuilderGBA.Address.AddAddress(list,InputFormRef, name, new uint[] {  });
+                FEBuilderGBA.AddressWinForms.AddAddress(list,InputFormRef, name, new uint[] {  });
             }
         }
 
@@ -327,6 +372,39 @@ namespace FEBuilderGBA
 
         }
 
+        private void OpenSourceButton_Click(object sender, EventArgs e)
+        {
+            string filename = "";
+            if (Program.ResourceCache.TryGetValue("ItemIcon_" + U.ToHexString(this.AddressList.SelectedIndex), out filename))
+            {
+                if (!U.CanReadFileRetry(filename))
+                {
+                    return;
+                }
+                U.OpenURLOrFile(filename);
+            }
+            else
+            {
+                R.ShowStopError("ソースファイルが記録されません");
+            }
+        }
 
+        private void SelectSourceButton_Click(object sender, EventArgs e)
+        {
+            string filename = "";
+            if (Program.ResourceCache.TryGetValue("ItemIcon_" + U.ToHexString(this.AddressList.SelectedIndex), out filename))
+            {
+                if (!File.Exists(filename))
+                {
+                    R.ShowStopError("ファイルが見つかりません");
+                    return;
+                }
+                U.SelectFileByExplorer(filename);
+            }
+            else
+            {
+                R.ShowStopError("ソースファイルが記録されません");
+            }
+        }
     }
 }

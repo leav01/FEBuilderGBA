@@ -96,7 +96,7 @@ namespace FEBuilderGBA
                 return;
             }
 
-            List<U.AddrResult> list = EventCondForm.MakeUnitPointer(mapid);
+            List<AddrResult> list = EventCondForm.MakeUnitPointer(mapid);
             //未記帳の拡張した領域があれば追加する.
             EventUnitForm.AppendNoWriteNewData(list, mapid);
 
@@ -117,7 +117,7 @@ namespace FEBuilderGBA
             //ディフォルトは別
             PosSyncUpdateComboBox.SelectedIndex = 1;
 
-            U.AddrResult ar = InputFormRef.SelectToAddrResult(this.EVENT_LISTBOX);
+            AddrResult ar = InputFormRef.SelectToAddrResult(this.EVENT_LISTBOX);
             if (!U.isSafetyOffset(ar.addr))
             {
                 this.MapPictureBox.ClearAllPoint();
@@ -167,7 +167,7 @@ namespace FEBuilderGBA
         {
             for (uint i = starti; i < endi; i++)
             {
-                List<U.AddrResult> eventlist = EventCondForm.MakeUnitPointer(i);
+                List<AddrResult> eventlist = EventCondForm.MakeUnitPointer(i);
                 for (int n = 0; n < eventlist.Count; n++)
                 {
                     if (eventlist[n].addr == addr)
@@ -285,7 +285,7 @@ namespace FEBuilderGBA
             this.EVENTUNIT_AFTER_COORD.SetToolTipEx(this.X_Tooltip);
             MapPictureBox.SetDefaultIcon(ImageSystemIconForm.Blank16());
         }
-        public static List<U.AddrResult> MakeList(uint addr)
+        public static List<AddrResult> MakeList(uint addr)
         {
             InputFormRef InputFormRef = Init(null);
             InputFormRef.ReInit(addr);
@@ -295,7 +295,7 @@ namespace FEBuilderGBA
         public void DrawAllUnits()
         {
             MapPictureBox.ClearStaticItem();
-            List<U.AddrResult> list = InputFormRef.MakeList();
+            List<AddrResult> list = InputFormRef.MakeList();
             for (int i = 0; i < list.Count; i++)
             {
                 if (AddressList.SelectedIndex == i)
@@ -479,7 +479,7 @@ namespace FEBuilderGBA
             {
                 if (addr + 2 > rom_length)
                 {
-                    Log.Error("ROM Broken! Address after allocation is out of range. {0}+2/{1}", U.ToHexString8(addr), U.ToHexString8(rom_length));
+                    Log.ErrorF("ROM Broken! Address after allocation is out of range. {0}+2/{1}", U.ToHexString8(addr), U.ToHexString8(rom_length));
                     break;
                 }
                 if (Program.ROM.u8(addr + 0) == 0)
@@ -642,8 +642,8 @@ namespace FEBuilderGBA
         private void EventUnitForm_CheckDuplicatePlayerUnits(object sender, EventArgs e)
         {
             uint mapid = (uint)MAP_LISTBOX.SelectedIndex;
-            U.AddrResult selectEventAR = InputFormRef.SelectToAddrResult(this.EVENT_LISTBOX);
-            U.AddrResult selectUnitAR = InputFormRef.SelectToAddrResult(this.AddressList);
+            AddrResult selectEventAR = InputFormRef.SelectToAddrResult(this.EVENT_LISTBOX);
+            AddrResult selectUnitAR = InputFormRef.SelectToAddrResult(this.AddressList);
 
             uint unitID = (uint)B0.Value;
             uint unitGrow = (uint)B3.Value;

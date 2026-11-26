@@ -56,7 +56,12 @@ namespace FEBuilderGBA
             if (assignLevelUpP == U.NOT_FOUND)
             {
                 R.ShowStopError("FE8SpellMagic: GaidenStyleパッチがインストールされていません。");
-                this.Close();
+                // #747/#748/#751/#752: skip Close() in --screenshot-all/CLI
+                // mode so DrawToBitmap can still render an empty form.
+                if (!Program.IsCommandLine)
+                {
+                    this.Close();
+                }
                 return;
             }
         }
@@ -78,7 +83,7 @@ namespace FEBuilderGBA
             InputFormRef InputFormRef;
             {
                 InputFormRef = Init(null, assignLevelUpP);
-                FEBuilderGBA.Address.AddAddress(list, InputFormRef, "SkillAssignmentUnitSkillSystem", new uint[] { });
+                FEBuilderGBA.AddressWinForms.AddAddress(list, InputFormRef, "SkillAssignmentUnitSkillSystem", new uint[] { });
 
                 Dictionary<uint, string> skillNames = new Dictionary<uint, string>();
                 InputFormRef N1_InputFormRef = N1_Init(null);
@@ -97,7 +102,7 @@ namespace FEBuilderGBA
                     }
 
                     N1_InputFormRef.ReInitPointer(assignLevelUpAddr);
-                    FEBuilderGBA.Address.AddAddress(list, N1_InputFormRef, "SkillAssignmentUnitSkillSystem.Levelup" + i, new uint[] { });
+                    FEBuilderGBA.AddressWinForms.AddAddress(list, N1_InputFormRef, "SkillAssignmentUnitSkillSystem.Levelup" + i, new uint[] { });
                 }
             }
         }

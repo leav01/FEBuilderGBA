@@ -6,15 +6,8 @@ using System.Text;
 
 namespace FEBuilderGBA
 {
-    public interface SystemTextEncoderTBLEncodeInterface
-    {
-        string Decode(byte[] str);
-        string Decode(byte[] str, int start, int len);
-        byte[] Encode(string str);
-
-        Dictionary<string, uint> GetEncodeDicLow();
-    }
-    public class SystemTextEncoder
+    // SystemTextEncoderTBLEncodeInterface moved to FEBuilderGBA.Core
+    public class SystemTextEncoder : ISystemTextEncoder
     {
         Encoding Encoder;
         SystemTextEncoderTBLEncodeInterface TBLEncode;
@@ -85,7 +78,7 @@ namespace FEBuilderGBA
                 string resoucefilename = System.IO.Path.Combine(Program.BaseDirectory, "config", "translate", "zh_tbl", rom.RomInfo.TitleToFilename + ".tbl");
                 if (! File.Exists(resoucefilename))
                 {
-                    Log.Error("tbl not found. filename:{0}", resoucefilename);
+                    Log.ErrorF("tbl not found. filename:{0}", resoucefilename);
                     return false;
                 }
                 this.TBLEncode = new SystemTextEncoderTBLEncode(resoucefilename);
@@ -97,7 +90,19 @@ namespace FEBuilderGBA
                 string resoucefilename = System.IO.Path.Combine(Program.BaseDirectory, "config", "translate", "en_tbl", rom.RomInfo.TitleToFilename + ".tbl");
                 if (! File.Exists(resoucefilename))
                 {
-                    Log.Error("tbl not found. filename:{0}", resoucefilename);
+                    Log.ErrorF("tbl not found. filename:{0}", resoucefilename);
+                    return false;
+                }
+                this.TBLEncode = new SystemTextEncoderTBLEncode(resoucefilename);
+                this.Encoder = null;
+                return true;
+            }
+            else if (textencoding == OptionForm.textencoding_enum.KO_TBL)
+            {
+                string resoucefilename = System.IO.Path.Combine(Program.BaseDirectory, "config", "translate", "ko_tbl", rom.RomInfo.TitleToFilename + ".tbl");
+                if (!File.Exists(resoucefilename))
+                {
+                    Log.ErrorF("tbl not found. filename:{0}", resoucefilename);
                     return false;
                 }
                 this.TBLEncode = new SystemTextEncoderTBLEncode(resoucefilename);
@@ -109,7 +114,7 @@ namespace FEBuilderGBA
                 string resoucefilename = System.IO.Path.Combine(Program.BaseDirectory, "config", "translate", "ar_tbl", rom.RomInfo.TitleToFilename + ".arabic_tbl");
                 if (! File.Exists(resoucefilename))
                 {
-                    Log.Error("tbl not found. filename:{0}", resoucefilename);
+                    Log.ErrorF("tbl not found. filename:{0}", resoucefilename);
                     return false;
                 }
                 SystemTextEncoderTBLEncode inner = null;
@@ -131,7 +136,7 @@ namespace FEBuilderGBA
                 string resoucefilename = System.IO.Path.Combine(Program.BaseDirectory, "config", "translate", "kr_tbl", rom.RomInfo.TitleToFilename + ".tbl");
                 if (!File.Exists(resoucefilename))
                 {
-                    Log.Error("tbl not found. filename:{0}", resoucefilename);
+                    Log.ErrorF("tbl not found. filename:{0}", resoucefilename);
                     return false;
                 }
                 this.TBLEncode = new SystemTextEncoderTBLEncode(resoucefilename);

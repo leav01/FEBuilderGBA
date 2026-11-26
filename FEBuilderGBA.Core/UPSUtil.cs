@@ -1,0 +1,275 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+
+namespace FEBuilderGBA
+{
+    /// <summary>
+    /// Core UPS patch creation/validation logic (cross-platform, no WinForms dependency).
+    /// WinForms UPSUtil delegates to this for shared computation.
+    /// </summary>
+    public static class UPSUtilCore
+    {
+        /// <summary>
+        /// CRC32 calculator. Re-uses the canonical implementation from
+        /// `U.CRC32` to avoid divergent maintenance of two copies (PR #631
+        /// Copilot bot review #4 thread, addressing #536).
+        /// </summary>
+        public class CRC32
+        {
+            readonly U.CRC32 _impl = new U.CRC32();
+            public uint Calc(byte[] buf) => _impl.Calc(buf);
+        }
+
+        /// <summary>
+        /// Read the source CRC32 from a UPS file.
+        /// </summary>
+        public static uint GetUPSSrcCRC32(string upsFilename)
+        {
+            byte[] patch = File.ReadAllBytes(upsFilename);
+            if (patch.Length < 16)
+            {
+                return U.NOT_FOUND;
+            }
+            uint src_crc32 = U.u32(patch, (uint)(patch.Length - 12));
+            return src_crc32;
+        }
+
+        /// <summary>
+        /// Check if a file is a valid UPS file by reading its header.
+        /// </summary>
+        public static bool IsUPSFile(string filename)
+        {
+            byte[] bin = File.ReadAllBytes(filename);
+            return IsUPSData(bin);
+        }
+
+        /// <summary>
+        /// Check if byte data has a valid UPS header.
+        /// </summary>
+        public static bool IsUPSData(byte[]? data)
+        {
+            if (data == null || data.Length <= 4)
+                return false;
+            return data[0] == 'U' &&
+                   data[1] == 'P' &&
+                   data[2] == 'S' &&
+                   data[3] == '1';
+        }
+
+        /// <summary>
+        /// Create a UPS patch from source and destination byte arrays.
+        /// Writes the result to the specified file.
+        /// </summary>
+        public static void MakeUPS(byte[] src, byte[] dst, string upsFilename)
+        {
+            byte[] upsData = MakeUPSData(src, dst);
+            U.WriteAllBytes(upsFilename, upsData);
+        }
+
+        /// <summary>
+        /// Create UPS patch data from source and destination byte arrays.
+        /// Returns the raw UPS patch bytes.
+        /// </summary>
+        public static byte[] MakeUPSData(byte[] src, byte[] dst)
+        {
+            List<byte> ups = new List<byte>();
+            ups.Add((byte)'U');
+            ups.Add((byte)'P');
+            ups.Add((byte)'S');
+            ups.Add((byte)'1');
+            AppendValCode(ups, (uint)src.Length);
+            AppendValCode(ups, (uint)dst.Length);
+
+            uint length = (uint)Math.Max(src.Length, dst.Length);
+            uint lastPoint = 0;
+            for (uint i = 0; i < length; i++)
+            {
+                int ss = i < src.Length ? src[i] : 0;
+                int dd = i < dst.Length ? dst[i] : 0;
+
+                if (ss == dd)
+                    continue;
+
+                AppendValCode(ups, (uint)(i - lastPoint));
+
+                List<byte> diff = new List<byte>();
+                diff.Add((byte)(ss ^ dd));
+
+                uint n;
+                for (n = i + 1; n < length; n++)
+                {
+                    ss = n < src.Length ? src[n] : 0;
+                    dd = n < dst.Length ? dst[n] : 0;
+                    if (ss == dd)
+                        break;
+                    diff.Add((byte)(ss ^ dd));
+                }
+                ups.AddRange(diff.ToArray());
+                ups.Add(0);
+
+                i = n;
+                lastPoint = n + 1;
+            }
+            CRC32 crc32 = new CRC32();
+            U.append_u32(ups, crc32.Calc(src));
+            U.append_u32(ups, crc32.Calc(dst));
+            U.append_u32(ups, crc32.Calc(ups.ToArray()));
+
+            return ups.ToArray();
+        }
+
+        /// <summary>
+        /// Apply a UPS patch to source data. Returns patched data or null on failure.
+        /// errorMessage is set on failure.
+        /// </summary>
+        public static byte[]? ApplyUPS(byte[] sourceData, byte[] patchData, out string? errorMessage)
+        {
+            errorMessage = null;
+
+            if (patchData.Length < 18)
+            {
+                errorMessage = "UPS file is corrupted: below minimum size.";
+                return null;
+            }
+
+            if (!IsUPSData(patchData))
+            {
+                errorMessage = "UPS file is corrupted: missing UPS1 header.";
+                return null;
+            }
+
+            CRC32 crc32 = new CRC32();
+
+            // Verify patch CRC
+            uint patchCalcCrc32 = crc32.Calc(U.subrange(patchData, 0, (uint)(patchData.Length - 4)));
+            uint patchCrc32 = U.u32(patchData, (uint)(patchData.Length - 4));
+            if (patchCalcCrc32 != patchCrc32)
+            {
+                errorMessage = "UPS file CRC mismatch (patch may be corrupted).";
+                // Continue anyway — some tools produce bad CRCs
+            }
+
+            // Verify source CRC
+            uint srcCalcCrc32 = crc32.Calc(sourceData);
+            uint srcCrc32 = U.u32(patchData, (uint)(patchData.Length - 12));
+            if (srcCalcCrc32 != srcCrc32)
+            {
+                errorMessage = $"Source ROM CRC mismatch. Expected: 0x{srcCrc32:X8}, Got: 0x{srcCalcCrc32:X8}";
+                return null;
+            }
+
+            uint i = 4; // skip UPS1 header
+            uint end = (uint)patchData.Length - 12;
+            if (!ReadValue(patchData, ref i, end, out uint sourceSize) ||
+                !ReadValue(patchData, ref i, end, out uint destSize) ||
+                sourceSize != sourceData.Length || destSize > RomAddressSpace.LinearSize)
+            {
+                errorMessage = "Invalid UPS source or target size.";
+                return null;
+            }
+            bool linear = Math.Max(sourceSize, destSize) > RomAddressSpace.StandardSize;
+            if (linear && patchCalcCrc32 != patchCrc32) return null;
+            byte[] result = new byte[destSize];
+            Array.Copy(sourceData, result, Math.Min(sourceSize, destSize));
+            if (!ApplyChanges(patchData, i, end, Math.Max(sourceSize, destSize), result))
+            {
+                errorMessage = "Invalid UPS change range.";
+                return null;
+            }
+
+            // Verify dest CRC
+            uint destCalcCrc32 = crc32.Calc(result);
+            uint destCrc32 = U.u32(patchData, (uint)(patchData.Length - 8));
+            if (destCalcCrc32 != destCrc32)
+            {
+                errorMessage = "Result CRC mismatch after applying UPS patch.";
+                if (linear) return null;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Encode a variable-length integer in UPS format and append to list.
+        /// </summary>
+        static bool ReadValue(byte[] data, ref uint cursor, uint end, out uint result)
+        {
+            ulong shift = 1, value = 0;
+            result = 0;
+            while (cursor < end && shift <= uint.MaxValue)
+            {
+                byte b = data[cursor++];
+                value += (uint)(b & 0x7f) * shift;
+                if (value > uint.MaxValue) return false;
+                if ((b & 0x80) != 0)
+                {
+                    result = (uint)value;
+                    return true;
+                }
+                shift <<= 7;
+                value += shift;
+            }
+            return false;
+        }
+
+        static bool ApplyChanges(byte[] patch, uint cursor, uint end, uint extent, byte[] target)
+        {
+            uint offset = 0;
+            while (cursor < end)
+            {
+                uint skip;
+                if (!ReadValue(patch, ref cursor, end, out skip) || !RomAddressSpace.Contains(extent, offset, skip))
+                    return false;
+                offset += skip;
+                while (cursor < end && patch[cursor] != 0)
+                {
+                    if (offset >= extent) return false;
+                    if (offset < target.Length) target[offset] ^= patch[cursor];
+                    offset++;
+                    cursor++;
+                }
+                if (cursor == end) return false;
+                cursor++;
+                offset++;
+            }
+            return true;
+        }
+
+        internal static void AppendValCode(List<byte> data, uint v)
+        {
+            byte x = (byte)(v & 0x7f);
+            v = v >> 7;
+
+            while (v != 0x0)
+            {
+                data.Add(x);
+                v--;
+                x = (byte)(v & 0x7f);
+                v = v >> 7;
+            }
+            data.Add((byte)(x | 0x80));
+        }
+
+        /// <summary>
+        /// Decode a variable-length integer from UPS format.
+        /// </summary>
+        internal static uint ReadValCode(byte[] data, uint i, out uint nextI)
+        {
+            uint shift = 1;
+            uint value = 0;
+            while (true)
+            {
+                byte b = data[i];
+                i++;
+                value += ((uint)(b & 0x7f)) * shift;
+                if ((b & 0x80) == 0x80)
+                    break;
+                shift <<= 7;
+                value += shift;
+            }
+            nextI = i;
+            return value;
+        }
+    }
+}

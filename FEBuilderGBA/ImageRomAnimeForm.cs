@@ -7,6 +7,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Windows.Forms;
+using static FEBuilderGBA.EmulatorMemoryUtil;
 
 namespace FEBuilderGBA
 {
@@ -90,6 +91,18 @@ namespace FEBuilderGBA
             X_INFO.Text = DumpInfo();
             this.ShowFrameUpDown.Value = 0;
             Draw(0);
+
+            string filename = Program.ResourceCache.At("VanillaAnime_" + U.ToHexString(this.AddressList.SelectedIndex), "");
+            if (filename.Length > 0 && File.Exists(filename))
+            {
+                this.OpenSourceButton.Show();
+                this.SelectSourceButton.Show();
+            }
+            else
+            {
+                this.OpenSourceButton.Hide();
+                this.SelectSourceButton.Hide();
+            }
         }
 
         static List<uint> GetPointerListCount(uint p)
@@ -953,14 +966,14 @@ namespace FEBuilderGBA
             U.WriteAllLinesInError(filename, lines);
         }
 
-        class anime
+        class Anime
         {
             public byte[] tsa;
             public byte[] image;
             public byte[] pal;
             public string filename;
         }
-        static uint FindImage(List<anime> anime_list,string image)
+        static uint FindImage(List<Anime> anime_list,string image)
         {
             for (int i = 0; i < anime_list.Count; i++)
             {
@@ -981,7 +994,7 @@ namespace FEBuilderGBA
             string basedir = Path.GetDirectoryName(filename);
 
             //同じアニメを何度も入力しないように記録する.
-            List<anime> anime_list = new List<anime>();
+            List<Anime> anime_list = new List<Anime>();
             int imageWidth = this.ImageWidth * 8;
             int imageHeight = 8*16;
             List<byte> frames = new List<byte>();
@@ -1031,7 +1044,7 @@ namespace FEBuilderGBA
                         bitmap = ImageUtil.Copy(bitmap, 0, 0, imageWidth, imageHeight);
                     }
 
-                    anime a = new anime();
+                    Anime a = new Anime();
                     string error = ImageUtil.ImageToBytePackedTSA(bitmap, imageWidth, imageHeight, 0, out a.image, out a.tsa);
                     if (error != "")
                     {
@@ -1237,7 +1250,46 @@ namespace FEBuilderGBA
                 return;
             }
 
+            Program.ResourceCache.Update("VanillaAnime_" + U.ToHexString(this.AddressList.SelectedIndex), filename);
+            this.OpenSourceButton.Show();
+            this.SelectSourceButton.Show();
+
             U.ReSelectList(this.AddressList);
+        }
+
+        private void OpenSourceButton_Click(object sender, EventArgs e)
+        {
+            string filename = "";
+            if (Program.ResourceCache.TryGetValue("VanillaAnime_" + U.ToHexString(this.AddressList.SelectedIndex), out filename))
+            {
+                if (!U.CanReadFileRetry(filename))
+                {
+                    return;
+                }
+                U.OpenURLOrFile(filename);
+            }
+            else
+            {
+                R.ShowStopError("ソースファイルが記録されません");
+            }
+        }
+
+        private void SelectSourceButton_Click(object sender, EventArgs e)
+        {
+            string filename = "";
+            if (Program.ResourceCache.TryGetValue("VanillaAnime_" + U.ToHexString(this.AddressList.SelectedIndex), out filename))
+            {
+                if (!File.Exists(filename))
+                {
+                    R.ShowStopError("ファイルが見つかりません");
+                    return;
+                }
+                U.SelectFileByExplorer(filename);
+            }
+            else
+            {
+                R.ShowStopError("ソースファイルが記録されません");
+            }
         }
     }
 }

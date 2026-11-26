@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>FEBuilderGBA</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>annotations</Nullable>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Deterministic>false</Deterministic>
+    <!-- Suppress platform-specific warnings — Core is cross-platform but some
+         shared source files contain guarded Windows-only code paths -->
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+  <!-- InternalsVisibleTo is in Properties/AssemblyInfo.cs (GenerateAssemblyInfo=false) -->
+  <ItemGroup>
+    <PackageReference Include="SharpCompress" Version="0.48.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../FEBuilderGBA/LinearRomFile.cs" Link="LinearRomFile.cs" />
+    <Compile Include="../FEBuilderGBA/RomAddressSpace.cs" Link="RomAddressSpace.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="FEBuilderGBA.Avalonia.Views.ErrorLongMessageDialogView">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+  <DockPanel>
+    <!-- Top panel: Red title + Close button (WinForms panel1 1104x43) -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Height="43"
+          Background="{DynamicResource ErrorDialogBackgroundBrush}" Margin="0,0,0,0">
+      <TextBlock Grid.Column="0" Text="The following error has occurred."
+                 Foreground="Red" FontWeight="Bold" FontSize="14"
+                 VerticalAlignment="Center" Margin="12,0,0,0" />
+      <Button AutomationProperties.AutomationId="ErrorLongMessageDialog_Close_Button" Grid.Column="1" Name="MyCloseButton" Content="Close" Width="123" Height="43"
+              Click="Close_Click" />
+    </Grid>
+    <!-- Error message (WinForms ErrorMessage RichTextBoxEx Fill) -->
+    <TextBox AutomationProperties.AutomationId="ErrorLongMessageDialog_ErrorText_Input" Name="ErrorMessage" AcceptsReturn="True" IsReadOnly="True"
+             TextWrapping="Wrap" FontFamily="Consolas, Courier New, monospace"
+             Text="{Binding LongMessage}" />
+  </DockPanel>
+  </ScrollViewer>
+</UserControl>

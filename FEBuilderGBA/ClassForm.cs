@@ -5,7 +5,6 @@ using System.Data;
 using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
-using System.Diagnostics;
 
 namespace FEBuilderGBA
 {
@@ -43,6 +42,13 @@ namespace FEBuilderGBA
 
             X_SIM.ValueChanged += X_SIM_ValueChanged;
             InputFormRef.markupJumpLabel(HardCodingWarningLabel);
+
+            // Import/Export Setup
+            U.SetIcon(ExportAllBtn, Properties.Resources.icon_arrow);
+            U.SetIcon(ExportSelectedBtn, Properties.Resources.icon_arrow);
+
+            U.SetIcon(ImportAllBtn, Properties.Resources.icon_upload);
+            U.SetIcon(ImportSelectedStatsBtn, Properties.Resources.icon_upload);
         }
 
         public InputFormRef InputFormRef;
@@ -355,14 +361,14 @@ namespace FEBuilderGBA
         }
 
         //クラスリストを得る
-        public static List<U.AddrResult> MakeClassList()
+        public static List<AddrResult> MakeClassList()
         {
             InputFormRef InputFormRef = Init(null);
             return InputFormRef.MakeList();
         }
 
         //クラスリストを得る
-        public static List<U.AddrResult> MakeClassList(Func<uint, bool> condCallback)
+        public static List<AddrResult> MakeClassList(Func<uint, bool> condCallback)
         {
             InputFormRef InputFormRef = Init(null);
             return InputFormRef.MakeList(condCallback);
@@ -389,33 +395,10 @@ namespace FEBuilderGBA
             CheckHardCodingWarning();
         }
 
-        public static void SetSimClass(ref GrowSimulator sim,uint cid)
+        // Delegate to Core helper so Avalonia + WinForms share one source of truth (#428).
+        public static void SetSimClass(ref GrowSimulator sim, uint cid)
         {
-            InputFormRef InputFormRef = Init(null);
-            uint addr = InputFormRef.IDToAddr(cid);
-            if (!U.isSafetyOffset(addr))
-            {
-                return;
-            }
-            sim.SetClassBase(
-                  (int)(sbyte)Program.ROM.u8(addr + 11) //hp
-                , (int)(sbyte)Program.ROM.u8(addr + 12) //str
-                , (int)(sbyte)Program.ROM.u8(addr + 13) //skill
-                , (int)(sbyte)Program.ROM.u8(addr + 14) //spd
-                , (int)(sbyte)Program.ROM.u8(addr + 15) //def
-                , (int)(sbyte)Program.ROM.u8(addr + 16) //res
-                , (int)(sbyte)MagicSplitUtil.GetClassBaseMagicExtends(cid, addr) //ext_magic
-                );
-            sim.SetClassGrow(
-                  (int)Program.ROM.u8(addr + 27) //hp
-                , (int)Program.ROM.u8(addr + 28) //str
-                , (int)Program.ROM.u8(addr + 29) //skill
-                , (int)Program.ROM.u8(addr + 30) //spd
-                , (int)Program.ROM.u8(addr + 31) //def
-                , (int)Program.ROM.u8(addr + 32) //res
-                , (int)Program.ROM.u8(addr + 33) //luck
-                , (int)MagicSplitUtil.GetClassGrowMagicExtends(cid, addr) //ext_magic
-                );
+            FEBuilderGBA.Core.ClassFormCore.SetSimClass(ref sim, cid, Program.ROM);
         }
         public GrowSimulator BuildSim()
         {
@@ -638,35 +621,14 @@ namespace FEBuilderGBA
             return GetBattleAnimeAddrWhereID(cid, out pointer);
         }
         //戦闘アニメの設定アドレスから、クラスIDの逆変換
+        // Delegates to the cross-platform Core port (#1377). The Core helper
+        // resolves the class table via RomInfo.class_pointer / class_datasize and
+        // counts rows with the same read-max rule (u8(addr+4)!=0, capped 0xFF) as
+        // Init's callback, so behavior is identical to the original InputFormRef
+        // scan — now shared with the Avalonia Battle Animation Editor's jump.
         public static uint GetIDWhereBattleAnimeAddr(uint find_address)
         {
-            find_address = U.toOffset(find_address);
-            if (!U.isSafetyOffset(find_address))
-            {
-                return U.NOT_FOUND;
-            }
-
-            InputFormRef InputFormRef = Init(null);
-            uint addr = InputFormRef.BaseAddress;
-            for (int i = 0; i < InputFormRef.DataCount; i++, addr += InputFormRef.BlockSize)
-            {
-                uint p;
-                if (Program.ROM.RomInfo.version == 6)
-                {//FE6
-                    p = Program.ROM.p32(addr + 48);
-                }
-                else
-                {//FE7 FE8
-                    p = Program.ROM.p32(addr + 52);
-                }
-
-                if (p == find_address)
-                {
-                    return (uint)i;
-                }
-            }
-
-            return U.NOT_FOUND;
+            return FEBuilderGBA.Core.ClassFormCore.GetIDWhereBattleAnimeAddr(Program.ROM, find_address);
         }
 
         public static uint DataCount()
@@ -680,7 +642,7 @@ namespace FEBuilderGBA
             string name = "Class";
 
             InputFormRef InputFormRef = Init(null);
-            FEBuilderGBA.Address.AddAddress(list, InputFormRef, name, new uint[] { 52 , 56, 60, 64 , 68, 72, 76});
+            FEBuilderGBA.AddressWinForms.AddAddress(list, InputFormRef, name, new uint[] { 52 , 56, 60, 64 , 68, 72, 76});
 
             //移動コスト
             uint addr = InputFormRef.BaseAddress;
@@ -1175,6 +1137,73 @@ namespace FEBuilderGBA
                 return;
             }
             P52.Value = U.toROMPointer(newAddr);
+        }
+
+        private void ExportAllBtn_Click(object sender, EventArgs e)
+        {
+            InputFormRef InputFormRef = Init(null);
+            CsvManager csv = new CsvManager(
+                ChkUseClipboard.Checked,
+                ChkIncludeUID.Checked,
+                ChkIncludeHeader.Checked,
+                ChkIncludeName.Checked,
+                ChkExportStats.Checked,
+                ChkExportGrowths.Checked,
+                ChkExportWLevel.Checked,
+                ChkGrowthsAsDecimal.Checked,
+                true);
+            csv.ExportList(InputFormRef, AddressList.Items.Count);
+        }
+
+        private void ExportSelectedBtn_Click(object sender, EventArgs e)
+        {
+            InputFormRef InputFormRef = Init(null);
+            CsvManager csv = new CsvManager(
+                ChkUseClipboard.Checked,
+                ChkIncludeUID.Checked,
+                ChkIncludeHeader.Checked,
+                ChkIncludeName.Checked,
+                ChkExportStats.Checked,
+                ChkExportGrowths.Checked,
+                ChkExportWLevel.Checked,
+                ChkGrowthsAsDecimal.Checked,
+                true);
+            csv.ExportSingle(InputFormRef, AddressList.SelectedIndex);
+
+        }
+
+        private void ImportAllBtn_Click(object sender, EventArgs e)
+        {
+            InputFormRef InputFormRef = Init(null);
+            CsvManager csv = new CsvManager(
+               ChkUseClipboard.Checked,
+               ChkIncludeUID.Checked,
+               ChkIncludeHeader.Checked,
+               ChkIncludeName.Checked,
+               ChkExportStats.Checked,
+               ChkExportGrowths.Checked,
+               ChkExportWLevel.Checked,
+               ChkGrowthsAsDecimal.Checked,
+               true);
+            csv.ImportList(InputFormRef);
+            ReloadListButton.PerformClick();
+        }
+
+        private void ImportSelectedStatsBtn_Click(object sender, EventArgs e)
+        {
+            InputFormRef InputFormRef = Init(null);
+            CsvManager csv = new CsvManager(
+                ChkUseClipboard.Checked,
+                ChkIncludeUID.Checked,
+                ChkIncludeHeader.Checked,
+                ChkIncludeName.Checked,
+                ChkExportStats.Checked,
+                ChkExportGrowths.Checked,
+                ChkExportWLevel.Checked,
+                ChkGrowthsAsDecimal.Checked,
+                true);
+            csv.ImportSingle(InputFormRef, AddressList.SelectedIndex);
+            ReloadListButton.PerformClick();
         }
     }
 }

@@ -131,18 +131,18 @@ namespace FEBuilderGBA
             string name = "EventFunctionPointer";
             InputFormRef InputFormRef = Init(null);
             InputFormRef.ReInitPointer((Program.ROM.RomInfo.event_function_pointer_table_pointer));
-            FEBuilderGBA.Address.AddAddress(list
+            FEBuilderGBA.AddressWinForms.AddAddress(list
                 , InputFormRef
                 , name
                 , new uint[] { 0 }
                 , FEBuilderGBA.Address.DataTypeEnum.InputFormRef_ASM);
 
-            List<U.AddrResult> arlist = InputFormRef.MakeList();
+            List<AddrResult> arlist = InputFormRef.MakeList();
             FEBuilderGBA.Address.AddFunctions(list, arlist, 0, name);
 
             name = "EventFunctionPointer Worldmap";
             InputFormRef.ReInitPointer((Program.ROM.RomInfo.event_function_pointer_table2_pointer));
-            FEBuilderGBA.Address.AddAddress(list
+            FEBuilderGBA.AddressWinForms.AddAddress(list
                 , InputFormRef
                 , name
                 , new uint[] { 0 }

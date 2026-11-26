@@ -368,6 +368,7 @@ namespace FEBuilderGBA
             Program.FlagCache.Save(Program.ROM.Filename);
             Program.LintCache.Save(Program.ROM.Filename);
             Program.UseTextIDCache.Save(Program.ROM.Filename);
+            Program.ResourceCache.Save(Program.ROM.Filename);
         }
 
         public static void SaveAs(Form self)
@@ -400,6 +401,7 @@ namespace FEBuilderGBA
             Program.FlagCache.Save(save.FileName);
             Program.LintCache.Save(save.FileName);
             Program.UseTextIDCache.Save(Program.ROM.Filename);
+            Program.ResourceCache.Save(Program.ROM.Filename);
         }
 
         public static void Quit(Form self)
@@ -1052,8 +1054,9 @@ namespace FEBuilderGBA
         }
         static bool ConvertLYN_O_to_Event(string target_filename, out string output)
         {
-            string EACoreEXE = Program.Config.at("event_assembler", "");
-            string lynEXE = Path.Combine(Path.GetDirectoryName(EACoreEXE), "Tools/lyn.exe");
+            string EACoreEXE = ToolPathResolver.ResolveEventAssembler() ?? "";
+            string lynEXE = ToolPathResolver.ResolveLynExe(EACoreEXE)
+                ?? Path.Combine(Path.GetDirectoryName(EACoreEXE) ?? "", "Tools", "lyn.exe");
             if (!File.Exists(lynEXE))
             {
                 output = R.Error("lyn.exeが見つかりません。\r\n{0}",lynEXE);
@@ -1201,9 +1204,11 @@ namespace FEBuilderGBA
         internal static string GetEventAssembler()
         {
             string configured = Program.Config.at("event_assembler", "");
-            if (configured.Length != 0 || !(Program.ROM.IsLinear64 || Program.ArgsDic.ContainsKey("--allow-linear64")))
+            if (configured.Length != 0)
                 return configured;
-            return Path.Combine(Program.BaseDirectory, "tools", "EventAssembler64", "ColorzCore.exe");
+            if (Program.ROM?.IsLinear64 == true || Program.ArgsDic.ContainsKey("--allow-linear64"))
+                return Path.Combine(Program.BaseDirectory, "tools", "EventAssembler64", "ColorzCore.exe");
+            return ToolPathResolver.ResolveEventAssembler() ?? "";
         }
 
         //EventAssemblerで対象物をコンパイル
@@ -1218,7 +1223,7 @@ namespace FEBuilderGBA
                 output = R._("{0}の設定がありません。 設定->オプションから、{0}を設定してください。", "event_assembler core.exe");
                 return false;
             }
-            bool isColorzCore = MainFormUtil.IsColorzCore(compiler_exe);
+            bool isColorzCore = ToolPathResolver.IsColorzCore(compiler_exe);
 
             string autoDef = EAUtil.MakeEAAutoDef(target_filename, freearea, org_sp,org_data, isColorzCore);
 
@@ -1747,7 +1752,7 @@ namespace FEBuilderGBA
         {
             output = "";
 
-            string compiler_exe = Program.Config.at("event_assembler", "");
+            string compiler_exe = ToolPathResolver.ResolveEventAssembler() ?? "";
             if (compiler_exe == "" || !File.Exists(compiler_exe))
             {
                 output = R._("{0}の設定がありません。 設定->オプションから、{0}を設定してください。", "event_assembler core.exe");
@@ -3002,6 +3007,72 @@ namespace FEBuilderGBA
             }
             while (true);
         }
+        public static void RunContentRepoSetupWizard(Form owner = null)
+        {
+            using (ContentRepoSetupWizardForm f = new ContentRepoSetupWizardForm())
+            {
+                if (owner == null)
+                    f.ShowDialog();
+                else
+                    f.ShowDialog(owner);
+            }
+        }
+
+        static bool _contentRepoWizardAutoShownThisSession = false;
+        public static void TryAutoShowContentRepoSetupWizard(Form owner)
+        {
+            // Show the first-run wizard at most ONCE per process. This hook fires from the main
+            // form's Shown event, which re-fires every time the main form is recreated (File ->
+            // Open ROM, .7z/UPS open, ROM rebuild, project rename all set Program.DoReOpen). Skip
+            // deliberately does NOT set a persisted opt-out, so without this in-memory session
+            // guard the modal would re-pop on every ROM reopen. It still re-evaluates next launch
+            // (fresh process => fresh flag) while repos remain incomplete. (#1851 review)
+            if (_contentRepoWizardAutoShownThisSession)
+                return;
+            if (Program.ShouldAutoShowContentRepoSetupWizard())
+            {
+                _contentRepoWizardAutoShownThisSession = true;
+                RunContentRepoSetupWizard(owner);
+            }
+        }
+
+        public static void InstallContentRepoSetupMenuItem(Form form)
+        {
+            if (form == null) return;
+            foreach (Control control in form.Controls)
+            {
+                if (control is MenuStrip menuStrip)
+                    InstallContentRepoSetupMenuItem(menuStrip.Items);
+            }
+        }
+
+        static bool InstallContentRepoSetupMenuItem(ToolStripItemCollection items)
+        {
+            for (int i = 0; i < items.Count; i++)
+            {
+                if (items[i] is ToolStripMenuItem existing && existing.Name == "ContentRepoSetupToolStripMenuItem")
+                    return true;
+                if (items[i] is ToolStripMenuItem item)
+                {
+                    if (item.Name == "InitWizardToolStripMenuItem")
+                    {
+                        var contentItem = new ToolStripMenuItem
+                        {
+                            Name = "ContentRepoSetupToolStripMenuItem",
+                            Text = R._("Content Repositories…"),
+                            Size = item.Size,
+                        };
+                        contentItem.Click += (sender, e) => RunContentRepoSetupWizard(item.GetCurrentParent()?.FindForm());
+                        items.Insert(i + 1, contentItem);
+                        return true;
+                    }
+                    if (item.DropDownItems.Count > 0 && InstallContentRepoSetupMenuItem(item.DropDownItems))
+                        return true;
+                }
+            }
+            return false;
+        }
+
         public static void RunToolWelcomeDialog()
         {
             do

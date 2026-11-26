@@ -125,7 +125,7 @@ namespace FEBuilderGBA
 
 
                 InputFormRef = Init(null, assignUnitP);
-                FEBuilderGBA.Address.AddAddress(list, InputFormRef, "SkillAssignmentUnitSkillSystem", new uint[] { });
+                FEBuilderGBA.AddressWinForms.AddAddress(list, InputFormRef, "SkillAssignmentUnitSkillSystem", new uint[] { });
 
                 uint assignLevelUpP = SkillConfigSkillSystemForm.FindAssignUnitLevelUpSkillPointer();
                 if (assignLevelUpP == U.NOT_FOUND)
@@ -154,7 +154,7 @@ namespace FEBuilderGBA
 
                     N1_InputFormRef.ReInitPointer(assignLevelUpAddr);
                     string name = "SkillAssignmentUnitSkillSystem.Levelup" + i;
-                    FEBuilderGBA.Address.AddAddress(list, N1_InputFormRef, name, new uint[] { });
+                    FEBuilderGBA.AddressWinForms.AddAddress(list, N1_InputFormRef, name, new uint[] { });
                 }
             }
         }
@@ -408,7 +408,7 @@ namespace FEBuilderGBA
 
 
             InputFormRef InputFormRef = Init(null, assignUnitP);
-            List<U.AddrResult> list = InputFormRef.MakeList();
+            List<AddrResult> list = InputFormRef.MakeList();
             if (uid < 0 || uid >= list.Count)
             {
                 return 0;
@@ -696,7 +696,7 @@ namespace FEBuilderGBA
 
         private void X_LEARNINFO_Click(object sender, EventArgs e)
         {
-            string url = "https://dw.ngmansion.xyz/doku.php?id=en:guide_febuildergba_learnskillinfo";
+            string url = "https://laqieer.github.io/dw.ngmansion.xyz/wiki/en/guide_febuildergba_learnskillinfo.html";
             U.OpenURLOrFile(url);
         }
 

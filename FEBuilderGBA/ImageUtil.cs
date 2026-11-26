@@ -73,10 +73,6 @@ namespace FEBuilderGBA
             //BITMAP生成.
             Bitmap pic = new Bitmap(width, height, PixelFormat.Format8bppIndexed);
             //パレット
-            if (bgColor == null)
-            {
-                bgColor = Color.FromArgb(255, 255, 255);
-            }
             ColorPalette palette = pic.Palette; //一度、値をとってからいじらないと無視される・・ C#むずかしい
             //日本語、英語版は以下のルールで統一
             palette.Entries[0] = bgColor;
@@ -134,10 +130,6 @@ namespace FEBuilderGBA
             //BITMAP生成.
             Bitmap pic = new Bitmap(width, height, PixelFormat.Format8bppIndexed);
             //パレット
-            if (bgColor == null)
-            {
-                bgColor = Color.FromArgb(255, 255, 255);
-            }
             ColorPalette palette = pic.Palette; //一度、値をとってからいじらないと無視される・・ C#むずかしい
 
             //中国語版はパレットが少し違う.
@@ -527,7 +519,7 @@ namespace FEBuilderGBA
                 {
                     continue;
                 }
-                //TSA see https://dw.ngmansion.xyz/doku.php?id=column:tsa
+                //TSA see https://laqieer.github.io/dw.ngmansion.xyz/wiki/column/tsa.html
                 UInt16 tileNumber = (UInt16)(tsatile & 0x03FF);
 
                 //TSAのtileNumberの場所にソースデータがある.
@@ -732,7 +724,7 @@ namespace FEBuilderGBA
                 {
                     continue;
                 }
-                //TSA see https://dw.ngmansion.xyz/doku.php?id=column:tsa
+                //TSA see https://laqieer.github.io/dw.ngmansion.xyz/wiki/column/tsa.html
                 UInt16 tileNumber = (UInt16)(tsatile & 0x03FF);
 
                 //TSAのtileNumberの場所にソースデータがある.
@@ -1140,7 +1132,7 @@ namespace FEBuilderGBA
                 {
                     continue;
                 }
-                //TSA see https://dw.ngmansion.xyz/doku.php?id=column:tsa
+                //TSA see https://laqieer.github.io/dw.ngmansion.xyz/wiki/column/tsa.html
                 UInt16 tileNumber = (UInt16)(tsatile & 0x03FF);
 
                 //TSAのtileNumberの場所にソースデータがある.
@@ -1945,7 +1937,7 @@ namespace FEBuilderGBA
                 {
                     continue;
                 }
-                //TSA see https://dw.ngmansion.xyz/doku.php?id=column:tsa
+                //TSA see https://laqieer.github.io/dw.ngmansion.xyz/wiki/column/tsa.html
                 UInt16 tileNumber = (UInt16)(tsatile & 0x03FF);
 
                 //TSAのtileNumberの場所にソースデータがある.
@@ -2749,6 +2741,7 @@ namespace FEBuilderGBA
                 errormessage += "\r\n"+R._("ファイル名:{0}",filename)+"\r\n";
                 return null;
             }
+            ret.Tag = filename;
             return ret;
         }
         static bool IsDouplicateColorFEditorImage(Bitmap bitmap, ColorPalette newpal)
@@ -2971,6 +2964,7 @@ namespace FEBuilderGBA
             }
 
             retbitmap.UnlockBits(destbmpData);
+            retbitmap.Tag = bitmap.Tag;
             return retbitmap;
 
         }
@@ -3007,6 +3001,7 @@ namespace FEBuilderGBA
 
             retbitmap.UnlockBits(destbmpData);
             bitmap.UnlockBits(srcbmpData);
+            retbitmap.Tag = bitmap.Tag;
             return retbitmap;
         }
 
@@ -3068,6 +3063,7 @@ namespace FEBuilderGBA
             }
             bitmap.UnlockBits(bmpData);
             retbitmap.UnlockBits(destbmpData);
+            retbitmap.Tag = bitmap.Tag;
             return retbitmap;
         }
         static Bitmap ConvertIndexedBitmap4Color(Bitmap bitmap, Bitmap paletteHint, out string errormessage)
@@ -3119,6 +3115,7 @@ namespace FEBuilderGBA
 
             bitmap.UnlockBits(bmpData);
             retbitmap.UnlockBits(destbmpData);
+            retbitmap.Tag = bitmap.Tag;
             return retbitmap;
         }
 
@@ -3192,6 +3189,7 @@ namespace FEBuilderGBA
             retbitmap.UnlockBits(destbmpData);
 
             retbitmap.Palette = newpal;
+            retbitmap.Tag = bitmap.Tag;
             return retbitmap;
         }
 
@@ -3255,6 +3253,7 @@ namespace FEBuilderGBA
             retbitmap.UnlockBits(destbmpData);
 
             retbitmap.Palette = newpal;
+            retbitmap.Tag = bitmap.Tag;
             return retbitmap;
         }
  
@@ -3302,6 +3301,7 @@ namespace FEBuilderGBA
         unsafe static Bitmap ImageConvert24biTo8bit(Bitmap bmpSource)
         {
             Bitmap dstBmp = bmpSource.Clone(new Rectangle(0, 0, bmpSource.Width, bmpSource.Height), PixelFormat.Format8bppIndexed);
+            dstBmp.Tag = bmpSource.Tag;
             return dstBmp;
         }
 
@@ -3618,10 +3618,6 @@ namespace FEBuilderGBA
         public static void SettingFontPalette(Bitmap pic,Color bgColor)
         {
             //パレット
-            if (bgColor == null)
-            {
-                bgColor = Color.FromArgb(255, 255, 255);
-            }
             ColorPalette palette = pic.Palette; //一度、値をとってからいじらないと無視される・・ C#むずかしい
             palette.Entries[0] = bgColor;
             palette.Entries[1] = Color.FromArgb(0xA8, 0xA8, 0xA7); //グレー
@@ -3637,17 +3633,36 @@ namespace FEBuilderGBA
         //足りないフォントの生成.
         public static Bitmap AutoGenerateFont(string moji, Font font, bool isItemFont, bool isSquareFont, out int out_width)
         {
+            return AutoGenerateFont(moji, font, isItemFont, isSquareFont, 0, out out_width);
+        }
+
+        public static Bitmap AutoGenerateFont(string moji, Font font, bool isItemFont, bool isSquareFont, int verticalOffset, out int out_width)
+        {
             if (isItemFont)
             {
-                return AutoGenerateItemFont(moji, font, out out_width);
+                return AutoGenerateItemFont(moji, font, verticalOffset, out out_width);
             }
             else
             {
-                return AutoGenerateTextFont(moji, font, out out_width);
+                return AutoGenerateTextFont(moji, font, verticalOffset, out out_width);
             }
         }
 
-        static Bitmap AutoGenerateTextFont(string moji, Font font, out int out_width)
+        // Keep PrivateFontCollection alive so the Font remains valid and the file isn't locked indefinitely
+        static System.Drawing.Text.PrivateFontCollection _loadedFontCollection;
+
+        /// <summary>
+        /// Load a font from a .ttf or .otf file for use with AutoGenerateFont.
+        /// </summary>
+        public static Font LoadFontFromFile(string fontFilePath, float size)
+        {
+            _loadedFontCollection?.Dispose();
+            _loadedFontCollection = new System.Drawing.Text.PrivateFontCollection();
+            _loadedFontCollection.AddFontFile(fontFilePath);
+            return new Font(_loadedFontCollection.Families[0], size);
+        }
+
+        static Bitmap AutoGenerateTextFont(string moji, Font font, int verticalOffset, out int out_width)
         {
             Bitmap baseBitmap = new Bitmap(16,16);
             using (Graphics g = Graphics.FromImage(baseBitmap))
@@ -3671,7 +3686,7 @@ namespace FEBuilderGBA
             using (Graphics g = Graphics.FromImage(fontBitmap))
             {
                 g.FillRectangle(Brushes.White, new Rectangle(0, 0, 16, 16));
-                g.DrawImage(scaleBitmap, -2, 0);
+                g.DrawImage(scaleBitmap, -2, verticalOffset);
             }
 
             Bitmap destBitmap = ImageUtil.BlankDummy(16);
@@ -3715,14 +3730,10 @@ namespace FEBuilderGBA
 
         static bool IsFontColorFore(Color c)
         {
-            if (c == null)
-            {
-                return false;
-            }
             return c.R < 0xa0 ;
         }
 
-        static Bitmap AutoGenerateItemFont(string moji, Font font, out int out_width)
+        static Bitmap AutoGenerateItemFont(string moji, Font font, int verticalOffset, out int out_width)
         {
             Bitmap baseBitmap = new Bitmap(16, 16);
             using (Graphics g = Graphics.FromImage(baseBitmap))
@@ -3746,7 +3757,7 @@ namespace FEBuilderGBA
             using (Graphics g = Graphics.FromImage(fontBitmap))
             {
                 g.FillRectangle(Brushes.White, new Rectangle(0, 0, 16, 16));
-                g.DrawImage(scaleBitmap, -1, 2);
+                g.DrawImage(scaleBitmap, -1, 2 + verticalOffset);
             }
 
             Bitmap destBitmap = ImageUtil.BlankDummy(16);
@@ -4389,6 +4400,7 @@ namespace FEBuilderGBA
                 R.ShowStopError(R._("ファイルがありません。\r\nファイル名:{0}"), imagefilename);
                 return null;
             }
+            bitmap.Tag = imagefilename;
             return bitmap;
         }
 
@@ -4588,26 +4600,14 @@ namespace FEBuilderGBA
 
         const int BG224StartPaletteIndex = 2;
 
+        // Single source of truth: the 255->224 index remap lives in
+        // FEBuilderGBA.Core (ImageBG256ColorCore) so the Avalonia/CLI BG255
+        // import and the WinForms ImageBGForm.ImportButton255 path stay
+        // byte-identical (#799). This forwards to the Core port; behavior is
+        // unchanged (keep <32; >=224 -> 0; else += 32).
         public static void Convert255ColorTo224Color(byte[] image)
         {
-            for (int i = 0; i < image.Length; i += 1)
-            {
-                byte a = image[i];
-                if (a < BG224StartPaletteIndex * 16)
-                {
-                    continue;
-                }
-
-                if (a >= (16 - 2) * 16)
-                {
-                    a = 0;
-                }
-                else
-                {
-                    a += 16 * 2;
-                }
-                image[i] = a;
-            }
+            FEBuilderGBA.ImageBG256ColorCore.Convert255ColorTo224Color(image);
         }
 
     }

@@ -1,0 +1,21 @@
+name: "E2E: FE8J"
+
+on:
+  schedule:
+    - cron: '3 22 * * *'   # Daily UTC 22:03 (Beijing 06:03)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: write
+  issues: write
+
+jobs:
+  e2e:
+    uses: ./.github/workflows/e2e-run.yml
+    with:
+      rom-name: FE8J
+      job-name: "E2E FE8J"
+      timeout: 30
+      caller-event: ${{ github.event_name }}
+    secrets: inherit

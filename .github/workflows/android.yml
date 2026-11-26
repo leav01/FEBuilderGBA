@@ -1,0 +1,209 @@
+# Advisory Android build + APK artifact workflow (#1126), the capstone of the
+# native-Android epic #1070.
+#
+# The FEBuilderGBA.Android head is INTENTIONALLY excluded from FEBuilderGBA.sln
+# because check.yml builds the whole solution on windows-latest with NO android
+# workload (see docs/ANDROID.md §7). This dedicated workflow builds the Android
+# APK on a workload-capable ubuntu-latest runner WITHOUT touching the required
+# `build` check.
+#
+# ADVISORY / non-blocking by construction:
+#   * It is a SEPARATE workflow (not the required `build` job in check.yml).
+#   * The job/check context is `android-build` (NOT `build`) so it can never
+#     collide with the required build contexts.
+# So a slow/flaky Android build can NOT block PR merges (the required checks
+# live in check.yml / crossplatform.yml and are unaffected). Once the Android
+# build has been stable for a while the maintainer can flip it to required via a
+# follow-up PR / branch-ruleset change.
+#
+# NOTE on continue-on-error: deliberately NOT set at the job level. With
+# continue-on-error a failed build/upload step would still report the check as
+# success, which would silently mask a real regression and defeat the
+# `if-no-files-found: error` guard below. The job is already non-blocking by
+# being a separate, non-required workflow, so we let genuine failures surface as
+# a (still non-blocking) RED check rather than a misleading green one.
+#
+# Release signing is CONDITIONAL on a maintainer-provided keystore secret
+# (ANDROID_KEYSTORE_BASE64). When that secret is present the job decodes the
+# keystore and publishes a release-signed APK + AAB (-p:AndroidKeyStore=true +
+# the AndroidSigning* props). When it is ABSENT — the state on this fork's CI,
+# which has no secret — the job falls back to the original debug-keystore
+# *-Signed.apk build, so the existing (non-required) CI keeps passing unchanged.
+# The four secrets (ANDROID_KEYSTORE_BASE64 / ANDROID_KEY_ALIAS /
+# ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_PASSWORD) are documented in
+# docs/ANDROID.md §7. Attaching the signed artifact to a GitHub release is the
+# separate tag-triggered release workflow (#1629); this workflow only produces
+# the signed build. Closes #1631 (the #1126 signing-key deferral).
+#
+# NOTE: `secrets.*` cannot be referenced in a step-level `if:` (GitHub Actions
+# forbids it), so presence is computed once into a step output (haskeystore)
+# and the signing / fallback steps gate on that output. Passwords are passed via
+# `env:` (never interpolated into a logged command line).
+#
+# The on-device / emulator SkiaSharp byte-parity run — running
+# SkiaRenderByteParityTests on the Android native — is NOT included here: this is
+# the build+artifact workflow only. That run lives in its own dedicated workflow
+# (.github/workflows/android-emulator-parity.yml), which already CLOSED #1125
+# (and completed the #1070 epic). Both #1125 and #1070 are CLOSED. See
+# docs/ANDROID.md §7-8.
+#
+# Actions are pinned to @v4 tags to stay consistent with the repo's other
+# workflows (check.yml / crossplatform.yml); a repo-wide move to commit-SHA
+# pinning is a separate hardening task, not scoped to this PR.
+
+name: Android
+
+on:
+  push:
+    branches: [ "master" ]
+  pull_request:
+    branches: [ "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-build:
+    name: Android APK (advisory)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Init build-required submodules
+        # Same submodule set as check.yml / crossplatform.yml. config/patch2
+        # must exist (config/** is globbed as AndroidAsset, with patch2
+        # excluded, in FEBuilderGBA.Android.csproj — but the submodule dir still
+        # needs to resolve); the Avalonia -> Core chain expects the tool
+        # submodules present like the desktop builds.
+        run: git submodule update --init config/patch2 tools/Event-Assembler tools/ColorzCore resources/fe-info
+
+      - name: Setup .NET 10.0
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Cache NuGet packages
+        # Speeds up restore + reduces network flakiness on repeated PR runs
+        # (the android workload pulls a large set of packages). Keyed on the
+        # project/props files so a dependency bump busts the cache.
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-android-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/*.props', '**/*.targets') }}
+          restore-keys: |
+            nuget-android-${{ runner.os }}-
+
+      - name: Install android workload
+        # Installs the net10.0-android TFM toolchain. ubuntu-latest ships the
+        # Android SDK + a JDK that the workload build consumes.
+        run: dotnet workload install android
+
+      - name: Detect release keystore secret
+        # `secrets.*` is NOT allowed in a step-level `if:`, so classify presence
+        # once here into a step output the later steps can gate on. Only the
+        # boolean is emitted — secret values are never printed. The detector
+        # reads from `env:` (NOT `${{ secrets.* }}` inline) to stay aligned with
+        # GitHub's limitation. All four secrets must be set together: all empty
+        # => debug fallback (the fork's current CI); all set => release signing;
+        # a PARTIAL set fails fast so a half-configured maintainer doesn't get a
+        # confusing publish failure or a silent accidental debug fallback.
+        id: haskeystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set_count=0
+          missing=""
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEY_ALIAS ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_PASSWORD; do
+            # Safe bash indirect expansion (NOT eval — never re-evaluates a secret
+            # value, so shell metacharacters in a secret can't be executed).
+            val="${!name}"
+            if [ -n "$val" ]; then
+              set_count=$((set_count + 1))
+            else
+              missing="$missing $name"
+            fi
+          done
+          if [ "$set_count" -eq 4 ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+            echo "All Android signing secrets detected — building a release-signed APK + AAB."
+          elif [ "$set_count" -eq 0 ]; then
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "No Android signing secrets — falling back to the debug-keystore APK build."
+          else
+            echo "::error::Partial Android signing secrets configured. Set ALL of ANDROID_KEYSTORE_BASE64, ANDROID_KEY_ALIAS, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_PASSWORD (or none). Missing:$missing"
+            exit 1
+          fi
+
+      - name: Decode release keystore
+        # Base64-decode the maintainer-provided keystore to a runner-temp file.
+        # Runs ONLY when the secrets are present. The decoded keystore lives under
+        # $RUNNER_TEMP (cleaned up automatically at job end), is chmod 600, and is
+        # never logged. `printf '%s'` avoids any echo-added trailing newline.
+        if: steps.haskeystore.outputs.present == 'true'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+          chmod 600 "$RUNNER_TEMP/release.keystore"
+
+      - name: Build release-signed APK + AAB
+        # Release-signing path (secret present). Publishes BOTH an APK and an AAB
+        # (AndroidPackageFormats=apk;aab) signed with the release keystore.
+        # Passwords come from `env:` so they never appear in the logged command
+        # line. -p:EnableAndroidTarget=true is REQUIRED as a GLOBAL property
+        # (#1121): a bare build fails restore with NETSDK1005 because NuGet
+        # restore's static graph ignores the per-reference AdditionalProperties
+        # that activates the net10.0-android TFM on FEBuilderGBA.Avalonia.
+        if: steps.haskeystore.outputs.present == 'true'
+        env:
+          ANDROID_SIGNING_STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_SIGNING_KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_SIGNING_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          dotnet publish FEBuilderGBA.Android/FEBuilderGBA.Android.csproj \
+            -c Release \
+            -warnaserror \
+            -p:EnableAndroidTarget=true \
+            -p:AndroidPackageFormats='apk;aab' \
+            -p:AndroidKeyStore=true \
+            -p:AndroidSigningKeyStore="$RUNNER_TEMP/release.keystore" \
+            -p:AndroidSigningKeyAlias="$ANDROID_SIGNING_KEY_ALIAS" \
+            -p:AndroidSigningStorePass="$ANDROID_SIGNING_STORE_PASS" \
+            -p:AndroidSigningKeyPass="$ANDROID_SIGNING_KEY_PASS"
+
+      - name: Build debug-keystore APK (fallback)
+        # Fallback path (secret ABSENT) — the original #1126 behaviour. This is
+        # what runs on the fork's CI today, so the existing (non-required) check
+        # is unchanged. Produces the debug-keystore *-Signed.apk.
+        if: steps.haskeystore.outputs.present != 'true'
+        run: dotnet build FEBuilderGBA.Android/FEBuilderGBA.Android.csproj -c Release -warnaserror -p:EnableAndroidTarget=true
+
+      - name: Upload APK / AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: febuildergba-android-apk
+          # Cover BOTH output layouts:
+          #   * debug fallback (`dotnet build`) writes the *-Signed.apk to
+          #     bin/Release/net10.0-android/.
+          #   * release signing (`dotnet publish`) writes the signed *-Signed.apk
+          #     AND the .aab to bin/Release/net10.0-android/publish/.
+          # Globbing both directories means the upload captures the right
+          # artifact for whichever path ran (and never an empty set).
+          # if-no-files-found: error so a run that produced NO apk (a path /
+          # packaging regression) fails VISIBLY rather than passing green with
+          # an empty artifact — meaningful precisely because the job is NOT
+          # continue-on-error. It still can't block merges: the workflow is
+          # separate + non-required (context android-build, not the required
+          # `build`).
+          path: |
+            FEBuilderGBA.Android/bin/Release/net10.0-android/*-Signed.apk
+            FEBuilderGBA.Android/bin/Release/net10.0-android/*.aab
+            FEBuilderGBA.Android/bin/Release/net10.0-android/publish/*-Signed.apk
+            FEBuilderGBA.Android/bin/Release/net10.0-android/publish/*.aab
+          if-no-files-found: error

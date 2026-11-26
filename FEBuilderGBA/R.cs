@@ -87,6 +87,8 @@ namespace FEBuilderGBA
             try
             {
                 string title = R._("エラー");
+                // Copy error message to clipboard before showing dialog
+                U.SetClipboardText(message);
                 MessageBox.Show(message
                     , title
                     , MessageBoxButtons.OK
@@ -125,6 +127,8 @@ namespace FEBuilderGBA
             try
             {
                 string title = R._("エラー");
+                // Copy error message to clipboard before showing dialog
+                U.SetClipboardText(message);
                 MessageBox.Show(message
                     , title
                     , MessageBoxButtons.OK
@@ -146,7 +150,7 @@ namespace FEBuilderGBA
         }
         public static void ShowStopError(string str,Exception ex)
         {
-            ShowStopError("{0}\r\n\r\n{1}:\r\n{2}", ex.GetType().ToString(), ex.ToString());
+            ShowStopError("{0}\r\n\r\n{1}:\r\n{2}", str, ex.GetType().ToString(), ex.ToString());
         }
 
         //警告メッセージ OKだけ

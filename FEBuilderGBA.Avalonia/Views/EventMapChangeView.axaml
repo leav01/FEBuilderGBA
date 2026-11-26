@@ -1,0 +1,183 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FEBuilderGBA.Avalonia.Controls"
+             x:Class="FEBuilderGBA.Avalonia.Views.EventMapChangeView">
+  <Grid ColumnDefinitions="220,*,220" RowDefinitions="Auto,Auto,*,Auto">
+
+    <!-- Row 0: Top read-config bar (mirrors WF panel1: Top Address /
+         Read Count / Reload List). Spans all 3 columns.
+         #668: migrated to unified EditorTopBar control. -->
+    <controls:EditorTopBar Grid.Row="0" Grid.ColumnSpan="3" Margin="4"
+                           Name="TopBar"
+                           AutomationProperties.AutomationId="EventMapChange_TopBar"
+                           ShowSize="False"
+                           StartAddressLabel="Top Address:"
+                           ReadCountLabel="Read Count:"
+                           StartAddressAutomationId="EventMapChange_ReadStart_Label"
+                           ReadCountAutomationId="EventMapChange_ReadCount_Label"
+                           ReloadAutomationId="EventMapChange_ReloadList_Button"
+                           ReloadRequested="OnTopBarReloadRequested" />
+
+    <!-- Row 1: AddressPanel (mirrors WF AddressPanel: Address / Size /
+         Selected Address / Write button). Stretches across columns 1+2. -->
+    <Border Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" BorderBrush="Gray" BorderThickness="1" Margin="4">
+      <WrapPanel Orientation="Horizontal" Margin="4">
+        <Label Content="Address" VerticalAlignment="Center" Margin="0,0,6,4" />
+        <NumericUpDown AutomationProperties.AutomationId="EventMapChange_Address_Input"
+                       FormatString="0" Name="AddressBox" Width="110"
+                       Minimum="0" Maximum="65535999"
+                       IsEnabled="False" VerticalAlignment="Center" Margin="0,0,6,4" />
+        <Label Content="Size:" VerticalAlignment="Center" Margin="0,0,6,4" />
+        <TextBox AutomationProperties.AutomationId="EventMapChange_BlockSize_Input"
+                 Name="BlockSizeBox" Width="60"
+                 IsReadOnly="True" VerticalAlignment="Center" Margin="0,0,6,4" />
+        <Label Content="Selected Address:" VerticalAlignment="Center" Margin="0,0,6,4" />
+        <TextBox AutomationProperties.AutomationId="EventMapChange_SelectedAddr_Input"
+                 Name="SelectedAddressBox" Width="130"
+                 IsReadOnly="True" VerticalAlignment="Center" Margin="0,0,6,4" />
+        <Button AutomationProperties.AutomationId="EventMapChange_Write_Button"
+                Name="WriteButton" Content="Write" Click="Write_Click" Margin="8,0,0,4" />
+      </WrapPanel>
+    </Border>
+
+    <!-- Row 2 Column 0: Map list (mirrors WF panel5 + MAP_LISTBOX) -->
+    <Border Grid.Row="2" Grid.Column="0" BorderBrush="Gray" BorderThickness="1" Margin="4">
+      <Grid RowDefinitions="Auto,*">
+        <Label Grid.Row="0" Content="Map Names" FontWeight="Bold" Padding="4" />
+        <ListBox AutomationProperties.AutomationId="EventMapChange_MapList_List"
+                 Grid.Row="1" Name="MapListBox" />
+      </Grid>
+    </Border>
+
+    <!-- Row 2 Column 1: Detail panel (mirrors WF panel2). -->
+    <ScrollViewer Grid.Row="2" Grid.Column="1" Margin="4">
+      <StackPanel Spacing="6" Margin="4">
+        <TextBlock Text="Map Change Event Editor" FontSize="18" FontWeight="Bold" />
+
+        <!-- Address label (kept for backward compatibility with existing
+             scripts that look up EventMapChange_Addr_Label). -->
+        <Grid ColumnDefinitions="140,*" RowDefinitions="Auto">
+          <TextBlock Grid.Column="0" Text="Address:" VerticalAlignment="Center" />
+          <TextBlock AutomationProperties.AutomationId="EventMapChange_Addr_Label"
+                     Grid.Column="1" Name="AddrLabel" VerticalAlignment="Center" />
+        </Grid>
+
+        <!-- B0: Number — WF NumericUpDown is Hexadecimal=true (per Designer.cs).
+             Avalonia NumericUpDown.Value is decimal? and decimal.ToString("X*")
+             throws FormatException, so we use FormatString="0" (decimal) until a
+             hex-capable NUD ships (gap-sweep follow-up). The other unknown-byte
+             fields below use the same decimal format for consistency. -->
+        <Grid ColumnDefinitions="120,*" RowDefinitions="Auto">
+          <Label Grid.Column="0" Content="Number:" VerticalAlignment="Center" />
+          <NumericUpDown AutomationProperties.AutomationId="EventMapChange_B0_Input"
+                         Grid.Column="1" Name="B0Box" FormatString="0" Width="80"
+                         Minimum="0" Maximum="255" HorizontalAlignment="Left" />
+        </Grid>
+
+        <!-- B1 (X), B2 (Y): Coordinates -->
+        <Grid ColumnDefinitions="120,Auto,Auto,Auto,Auto" RowDefinitions="Auto">
+          <Label Grid.Column="0" Content="Coordinates:" VerticalAlignment="Center" />
+          <Label Grid.Column="1" Content="X:" VerticalAlignment="Center" Margin="4,0,4,0" />
+          <NumericUpDown AutomationProperties.AutomationId="EventMapChange_B1_Input"
+                         Grid.Column="2" Name="B1Box" FormatString="0"
+                         Minimum="0" Maximum="255" />
+          <Label Grid.Column="3" Content="Y:" VerticalAlignment="Center" Margin="4,0,4,0" />
+          <NumericUpDown AutomationProperties.AutomationId="EventMapChange_B2_Input"
+                         Grid.Column="4" Name="B2Box" FormatString="0"
+                         Minimum="0" Maximum="255" />
+        </Grid>
+
+        <!-- B3 (W), B4 (H): Size -->
+        <Grid ColumnDefinitions="120,Auto,Auto,Auto,Auto" RowDefinitions="Auto">
+          <Label Grid.Column="0" Content="Size:" VerticalAlignment="Center" />
+          <Label Grid.Column="1" Content="W:" VerticalAlignment="Center" Margin="4,0,4,0" />
+          <NumericUpDown AutomationProperties.AutomationId="EventMapChange_B3_Input"
+                         Grid.Column="2" Name="B3Box" FormatString="0"
+                         Minimum="0" Maximum="255" />
+          <Label Grid.Column="3" Content="H:" VerticalAlignment="Center" Margin="4,0,4,0" />
+          <NumericUpDown AutomationProperties.AutomationId="EventMapChange_B4_Input"
+                         Grid.Column="4" Name="B4Box" FormatString="0"
+                         Minimum="0" Maximum="255" />
+        </Grid>
+
+        <!-- B5, B6, B7: unknown bytes (WF labels them "??" — preserve) -->
+        <Grid ColumnDefinitions="120,*" RowDefinitions="Auto">
+          <Label Grid.Column="0" Content="??" VerticalAlignment="Center" />
+          <NumericUpDown AutomationProperties.AutomationId="EventMapChange_B5_Input"
+                         Grid.Column="1" Name="B5Box" FormatString="0" Width="80"
+                         Minimum="0" Maximum="255" HorizontalAlignment="Left" />
+        </Grid>
+        <Grid ColumnDefinitions="120,*" RowDefinitions="Auto">
+          <Label Grid.Column="0" Content="??" VerticalAlignment="Center" />
+          <NumericUpDown AutomationProperties.AutomationId="EventMapChange_B6_Input"
+                         Grid.Column="1" Name="B6Box" FormatString="0" Width="80"
+                         Minimum="0" Maximum="255" HorizontalAlignment="Left" />
+        </Grid>
+        <Grid ColumnDefinitions="120,*" RowDefinitions="Auto">
+          <Label Grid.Column="0" Content="??" VerticalAlignment="Center" />
+          <NumericUpDown AutomationProperties.AutomationId="EventMapChange_B7_Input"
+                         Grid.Column="1" Name="B7Box" FormatString="0" Width="80"
+                         Minimum="0" Maximum="255" HorizontalAlignment="Left" />
+        </Grid>
+
+        <!-- P8: Change Data Pointer (GBA pointer) -->
+        <Grid ColumnDefinitions="120,*" RowDefinitions="Auto">
+          <Label Grid.Column="0" Content="Change Data Pointer" VerticalAlignment="Center" />
+          <TextBox AutomationProperties.AutomationId="EventMapChange_P8_Input"
+                   Grid.Column="1" Name="P8Box" Width="140" HorizontalAlignment="Left" />
+        </Grid>
+
+        <!-- Comment -->
+        <Grid ColumnDefinitions="120,*" RowDefinitions="Auto">
+          <Label Grid.Column="0" Content="Comment" VerticalAlignment="Center" />
+          <TextBox AutomationProperties.AutomationId="EventMapChange_Comment_Input"
+                   Grid.Column="1" Name="CommentBox" Width="260" HorizontalAlignment="Left" />
+        </Grid>
+
+        <!-- Map Picture: live change-overlay preview (#857, NV6-PR2).
+             GbaImageControl carries the rendered IImage and supports
+             the read-only Export PNG action. The AutomationId is kept
+             identical to the previous placeholder so the parity scanner
+             and automation scripts are unaffected. -->
+        <Border BorderBrush="Gray" BorderThickness="1" Margin="0,8,0,0"
+                MinHeight="180" MinWidth="320">
+          <controls:GbaImageControl AutomationProperties.AutomationId="EventMapChange_MapPicture_Image"
+                                    Name="MapPictureImage" />
+        </Border>
+
+        <!-- Export PNG: read-only export of the change-overlay preview.
+             Gated on CanExportChange (non-null render). -->
+        <Button AutomationProperties.AutomationId="EventMapChange_ExportPng_Button"
+                Name="ExportPngButton"
+                Content="Export PNG"
+                IsEnabled="{Binding CanExportChange}"
+                Click="ExportPng_Click"
+                Margin="0,4,0,0" />
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- Row 2 Column 2: AddressList (kept for backward compat) +
+         Expand-List stub button. -->
+    <Border Grid.Row="2" Grid.Column="2" BorderBrush="Gray" BorderThickness="1" Margin="4">
+      <Grid RowDefinitions="Auto,*,Auto">
+        <Label Grid.Row="0" Content="Names" FontWeight="Bold" Padding="4" />
+        <controls:AddressListControl
+            AutomationProperties.AutomationId="EventMapChange_Entry_List"
+            Grid.Row="1" Name="EntryList" />
+        <Button AutomationProperties.AutomationId="EventMapChange_ListExpands_Button"
+                Grid.Row="2" Name="ListExpandsButton"
+                HorizontalAlignment="Stretch" Margin="0,4,0,0"
+                Content="Expand List (+1 slot)" Click="ListExpands_Click" />
+      </Grid>
+    </Border>
+
+    <!-- Row 3: Bottom button bar (mirrors WF panel3 — pointer-import
+         action). -->
+    <Border Grid.Row="3" Grid.ColumnSpan="3" BorderBrush="Gray" BorderThickness="1" Margin="4">
+      <StackPanel Orientation="Horizontal" Spacing="8" Margin="4">
+        <Button AutomationProperties.AutomationId="EventMapChange_PointerImport_Button"
+                Content="Pointer Import" Click="PointerImport_Click" />
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

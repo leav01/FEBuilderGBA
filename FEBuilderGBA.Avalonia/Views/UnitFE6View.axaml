@@ -1,0 +1,287 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FEBuilderGBA.Avalonia.Controls"
+             x:Class="FEBuilderGBA.Avalonia.Views.UnitFE6View">
+  <Grid ColumnDefinitions="250,*" RowDefinitions="Auto,*">
+    <!-- #407 address-bar infrastructure (top of left column) — matches WF
+         UnitFE6Form "Read Start Address / Read Count / Reload" trio.
+         #649: migrated to unified EditorTopBar control. -->
+    <controls:EditorTopBar Grid.Row="0" Grid.Column="0" Margin="4,4,4,0"
+                           Name="TopBar"
+                           AutomationProperties.AutomationId="UnitFE6_TopBar"
+                           StartAddressLabel="Read Start Address:"
+                           ShowSize="False"
+                           StartAddressAutomationId="UnitFE6_ReadStartAddress_Label"
+                           ReadCountAutomationId="UnitFE6_ReadCount_Label"
+                           ReloadAutomationId="UnitFE6_Reload_Button"
+                           ReloadRequested="OnTopBarReloadRequested" />
+
+    <!-- Address List -->
+    <controls:AddressListControl AutomationProperties.AutomationId="UnitFE6_Entry_List" Grid.Row="1" Grid.Column="0" Name="EntryList" Margin="4" />
+
+    <!-- Editor Panel -->
+    <ScrollViewer Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" Margin="4">
+      <StackPanel Spacing="6" Margin="8">
+        <TextBlock Text="Unit Editor (FE6)" FontSize="18" FontWeight="Bold" />
+
+        <!-- Selected Address + Size + HardCoding warning (#407) -->
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBlock Text="Selected Address:" VerticalAlignment="Center" FontWeight="SemiBold"
+                     AutomationProperties.AutomationId="UnitFE6_SelectedAddress_PrefixLabel" />
+          <TextBlock AutomationProperties.AutomationId="UnitFE6_Addr_Label" Name="AddrLabel" VerticalAlignment="Center" />
+          <TextBlock Text="Size:" VerticalAlignment="Center" Margin="12,0,0,0" />
+          <TextBlock AutomationProperties.AutomationId="UnitFE6_Size_Label" Name="SizeLabel" VerticalAlignment="Center" />
+          <TextBlock AutomationProperties.AutomationId="UnitFE6_HardCoding_Warning_Label"
+                     Name="HardCodingWarningLabel"
+                     Text="[HardCoding]"
+                     Classes="Hyperlink"
+                     Foreground="OrangeRed"
+                     FontWeight="Bold"
+                     IsVisible="False"
+                     VerticalAlignment="Center"
+                     PointerPressed="HardCodingWarning_Click"
+                     ToolTip.Tip="This unit is referenced by hardcoded ASM. Click to view related patches." />
+        </StackPanel>
+
+        <!-- Identity Section with Portrait -->
+        <TextBlock Text="Identity" FontWeight="Bold" Margin="0,8,0,2" />
+        <Border BorderBrush="Gray" BorderThickness="1" Padding="8" CornerRadius="4">
+          <Grid ColumnDefinitions="*,Auto">
+            <!-- Fields -->
+            <Grid Grid.Column="0" ColumnDefinitions="Auto,120,16,Auto,120,16,Auto,120" RowDefinitions="Auto,Auto,Auto">
+              <TextBlock Grid.Row="0" Grid.Column="0" Text="Name ID:" VerticalAlignment="Center" Margin="0,2" />
+              <NumericUpDown AutomationProperties.AutomationId="UnitFE6_NameId_Input" FormatString="0" Grid.Row="0" Grid.Column="1" Name="NameIdBox" Minimum="0" Maximum="65535" Margin="0,2" />
+              <TextBlock Grid.Row="0" Grid.Column="3" Text="Name:" VerticalAlignment="Center" Margin="0,2" />
+              <TextBlock AutomationProperties.AutomationId="UnitFE6_Name_Label" Grid.Row="0" Grid.Column="4" Name="NameLabel" VerticalAlignment="Center" Margin="0,2" />
+              <TextBlock Grid.Row="0" Grid.Column="6" Text="Desc ID:" VerticalAlignment="Center" Margin="0,2"
+                         ToolTip.Tip="Text ID for the unit's description" />
+              <StackPanel Grid.Row="0" Grid.Column="7" Orientation="Horizontal" Spacing="4">
+                <NumericUpDown AutomationProperties.AutomationId="UnitFE6_DescId_Input" FormatString="0" Name="DescIdBox" Minimum="0" Maximum="65535" Margin="0,2" Width="100" />
+                <TextBlock AutomationProperties.AutomationId="UnitFE6_DescText_Label" Name="DescTextLabel" VerticalAlignment="Center" Foreground="Gray"
+                           MaxWidth="200" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                           ToolTip.Tip="{Binding #DescTextLabel.Text}" />
+                <Button AutomationProperties.AutomationId="UnitFE6_JumpToDesc_Button" Content="Desc" Click="JumpToDesc_Click" FontSize="11" Padding="4,2" VerticalAlignment="Center"
+                        ToolTip.Tip="Open text viewer for this description" />
+              </StackPanel>
+
+              <TextBlock Grid.Row="1" Grid.Column="0" Text="Unit ID:" VerticalAlignment="Center" Margin="0,2" />
+              <NumericUpDown AutomationProperties.AutomationId="UnitFE6_UnitId_Input" FormatString="0" Grid.Row="1" Grid.Column="1" Name="UnitIdBox" Minimum="0" Maximum="255" Margin="0,2" />
+              <!-- Class ID — reusable IdFieldControl (#366).
+                   Spans columns 3+4 since the IdFieldControl bundles its own
+                   label + value box + name preview + Jump + Pick. The inner
+                   ClassIdBox name is preserved on the IdFieldControl host so
+                   FindControl<>("ClassIdBox") still resolves. -->
+              <controls:IdFieldControl AutomationProperties.AutomationId="UnitFE6_ClassId_Input"
+                                       Grid.Row="1" Grid.Column="3" Grid.ColumnSpan="2"
+                                       Name="ClassIdBox"
+                                       Label="Class ID:"
+                                       Maximum="255"
+                                       Margin="0,2"
+                                       JumpRequested="ClassId_Jump"
+                                       PickRequested="ClassId_Pick"
+                                       ValueChanged="ClassId_ValueChanged" />
+              <TextBlock Grid.Row="1" Grid.Column="6" Text="Portrait:" VerticalAlignment="Center" Margin="0,2"
+                         AutomationProperties.AutomationId="UnitFE6_Portrait_Link"
+                         Classes="Hyperlink" Name="Portrait_Link" PointerPressed="OnPortraitLinkClick"
+                         ToolTip.Tip="Click to open Portrait Viewer" />
+              <NumericUpDown AutomationProperties.AutomationId="UnitFE6_PortraitId_Input" FormatString="0" Grid.Row="1" Grid.Column="7" Name="PortraitIdBox" Minimum="0" Maximum="65535" Margin="0,2" />
+
+              <TextBlock Grid.Row="2" Grid.Column="0" Text="Map Face:" VerticalAlignment="Center" Margin="0,2" />
+              <NumericUpDown AutomationProperties.AutomationId="UnitFE6_MapFace_Input" FormatString="0" Grid.Row="2" Grid.Column="1" Name="MapFaceBox" Minimum="0" Maximum="255" Margin="0,2" />
+              <TextBlock Grid.Row="2" Grid.Column="3" Text="Affinity:" VerticalAlignment="Center" Margin="0,2" />
+              <NumericUpDown AutomationProperties.AutomationId="UnitFE6_Affinity_Input" FormatString="0" Grid.Row="2" Grid.Column="4" Name="AffinityBox" Minimum="0" Maximum="255" Margin="0,2" />
+              <TextBlock Grid.Row="2" Grid.Column="6" Text="Sort:" VerticalAlignment="Center" Margin="0,2" />
+              <NumericUpDown AutomationProperties.AutomationId="UnitFE6_SortOrder_Input" FormatString="0" Grid.Row="2" Grid.Column="7" Name="SortOrderBox" Minimum="0" Maximum="255" Margin="0,2" />
+            </Grid>
+            <!-- Portrait Image -->
+            <Border Grid.Column="1" Name="PortraitViewport"
+                    Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
+                    Margin="8,0,0,0" VerticalAlignment="Top" HorizontalAlignment="Left"
+                    MaxWidth="256" MaxHeight="272">
+              <controls:GbaImageControl AutomationProperties.AutomationId="UnitFE6_Portrait_Image" Name="PortraitImage" />
+            </Border>
+          </Grid>
+        </Border>
+
+        <!-- Base Stats Section -->
+        <TextBlock Text="Base Stats" FontWeight="Bold" Margin="0,8,0,2" />
+        <Border BorderBrush="Gray" BorderThickness="1" Padding="8" CornerRadius="4">
+          <Grid ColumnDefinitions="Auto,120,16,Auto,120,16,Auto,120" RowDefinitions="Auto,Auto,Auto">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="LV:" VerticalAlignment="Center" Margin="0,2" />
+            <NumericUpDown AutomationProperties.AutomationId="UnitFE6_Level_Input" FormatString="0" Grid.Row="0" Grid.Column="1" Name="LevelBox" Minimum="0" Maximum="255" Margin="0,2" />
+            <TextBlock Grid.Row="0" Grid.Column="3" Text="HP:" VerticalAlignment="Center" Margin="0,2" />
+            <NumericUpDown AutomationProperties.AutomationId="UnitFE6_HP_Input" FormatString="0" Grid.Row="0" Grid.Column="4" Name="HPBox" Minimum="-128" Maximum="127" Margin="0,2" />
+            <TextBlock Grid.Row="0" Grid.Column="6" Text="Str:" VerticalAlignment="Center" Margin="0,2" />
+            <NumericUpDown AutomationProperties.AutomationId="UnitFE6_Str_Input" FormatString="0" Grid.Row="0" Grid.Column="7" Name="StrBox" Minimum="-128" Maximum="127" Margin="0,2" />
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Skl:" VerticalAlignment="Center" Margin="0,2" />
+            <NumericUpDown AutomationProperties.AutomationId="UnitFE6_Skl_Input" FormatString="0" Grid.Row="1" Grid.Column="1" Name="SklBox" Minimum="-128" Maximum="127" Margin="0,2" />
+            <TextBlock Grid.Row="1" Grid.Column="3" Text="Spd:" VerticalAlignment="Center" Margin="0,2" />
+            <NumericUpDown AutomationProperties.AutomationId="UnitFE6_Spd_Input" FormatString="0" Grid.Row="1" Grid.Column="4" Name="SpdBox" Minimum="-128" Maximum="127" Margin="0,2" />
+            <TextBlock Grid.Row="1" Grid.Column="6" Text="Def:" VerticalAlignment="Center" Margin="0,2" />
+            <NumericUpDown AutomationProperties.AutomationId="UnitFE6_Def_Input" FormatString="0" Grid.Row="1" Grid.Column="7" Name="DefBox" Minimum="-128" Maximum="127" Margin="0,2" />
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="Res:" VerticalAlignment="Center" Margin="0,2" />
+            <NumericUpDown AutomationProperties.AutomationId="UnitFE6_Res_Input" FormatString="0" Grid.Row="2" Grid.Column="1" Name="ResBox" Minimum="-128" Maximum="127" Margin="0,2" />
+            <TextBlock Grid.Row="2" Grid.Column="3" Text="Lck:" VerticalAlignment="Center" Margin="0,2" />
+            <NumericUpDown AutomationProperties.AutomationId="UnitFE6_Lck_Input" FormatString="0" Grid.Row="2" Grid.Column="4" Name="LckBox" Minimum="-128" Maximum="127" Margin="0,2" />
+            <TextBlock Grid.Row="2" Grid.Column="6" Text="Con:" VerticalAlignment="Center" Margin="0,2" />
+            <NumericUpDown AutomationProperties.AutomationId="UnitFE6_Con_Input" FormatString="0" Grid.Row="2" Grid.Column="7" Name="ConBox" Minimum="-128" Maximum="127" Margin="0,2" />
+          </Grid>
+        </Border>
+
+        <!-- Weapon Levels Section — each box has letter label (#407) -->
+        <TextBlock Text="Weapon Levels" FontWeight="Bold" Margin="0,8,0,2" />
+        <Border BorderBrush="Gray" BorderThickness="1" Padding="8" CornerRadius="4">
+          <Grid ColumnDefinitions="Auto,160,16,Auto,160,16,Auto,160" RowDefinitions="Auto,Auto,Auto">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Sword:" VerticalAlignment="Center" Margin="0,2" />
+            <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="4">
+              <NumericUpDown AutomationProperties.AutomationId="UnitFE6_WepSword_Input" FormatString="0" Name="WepSwordBox" Minimum="0" Maximum="255" Width="120" Margin="0,2" />
+              <TextBlock AutomationProperties.AutomationId="UnitFE6_WepSwordLetter_Label" Name="WepSwordLetterLabel" Text="-" Width="32" FontWeight="Bold" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Grid.Row="0" Grid.Column="3" Text="Lance:" VerticalAlignment="Center" Margin="0,2" />
+            <StackPanel Grid.Row="0" Grid.Column="4" Orientation="Horizontal" Spacing="4">
+              <NumericUpDown AutomationProperties.AutomationId="UnitFE6_WepLance_Input" FormatString="0" Name="WepLanceBox" Minimum="0" Maximum="255" Width="120" Margin="0,2" />
+              <TextBlock AutomationProperties.AutomationId="UnitFE6_WepLanceLetter_Label" Name="WepLanceLetterLabel" Text="-" Width="32" FontWeight="Bold" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Grid.Row="0" Grid.Column="6" Text="Axe:" VerticalAlignment="Center" Margin="0,2" />
+            <StackPanel Grid.Row="0" Grid.Column="7" Orientation="Horizontal" Spacing="4">
+              <NumericUpDown AutomationProperties.AutomationId="UnitFE6_WepAxe_Input" FormatString="0" Name="WepAxeBox" Minimum="0" Maximum="255" Width="120" Margin="0,2" />
+              <TextBlock AutomationProperties.AutomationId="UnitFE6_WepAxeLetter_Label" Name="WepAxeLetterLabel" Text="-" Width="32" FontWeight="Bold" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Bow:" VerticalAlignment="Center" Margin="0,2" />
+            <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="4">
+              <NumericUpDown AutomationProperties.AutomationId="UnitFE6_WepBow_Input" FormatString="0" Name="WepBowBox" Minimum="0" Maximum="255" Width="120" Margin="0,2" />
+              <TextBlock AutomationProperties.AutomationId="UnitFE6_WepBowLetter_Label" Name="WepBowLetterLabel" Text="-" Width="32" FontWeight="Bold" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Grid.Row="1" Grid.Column="3" Text="Staff:" VerticalAlignment="Center" Margin="0,2" />
+            <StackPanel Grid.Row="1" Grid.Column="4" Orientation="Horizontal" Spacing="4">
+              <NumericUpDown AutomationProperties.AutomationId="UnitFE6_WepStaff_Input" FormatString="0" Name="WepStaffBox" Minimum="0" Maximum="255" Width="120" Margin="0,2" />
+              <TextBlock AutomationProperties.AutomationId="UnitFE6_WepStaffLetter_Label" Name="WepStaffLetterLabel" Text="-" Width="32" FontWeight="Bold" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Grid.Row="1" Grid.Column="6" Text="Anima:" VerticalAlignment="Center" Margin="0,2" />
+            <StackPanel Grid.Row="1" Grid.Column="7" Orientation="Horizontal" Spacing="4">
+              <NumericUpDown AutomationProperties.AutomationId="UnitFE6_WepAnima_Input" FormatString="0" Name="WepAnimaBox" Minimum="0" Maximum="255" Width="120" Margin="0,2" />
+              <TextBlock AutomationProperties.AutomationId="UnitFE6_WepAnimaLetter_Label" Name="WepAnimaLetterLabel" Text="-" Width="32" FontWeight="Bold" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="Light:" VerticalAlignment="Center" Margin="0,2" />
+            <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="4">
+              <NumericUpDown AutomationProperties.AutomationId="UnitFE6_WepLight_Input" FormatString="0" Name="WepLightBox" Minimum="0" Maximum="255" Width="120" Margin="0,2" />
+              <TextBlock AutomationProperties.AutomationId="UnitFE6_WepLightLetter_Label" Name="WepLightLetterLabel" Text="-" Width="32" FontWeight="Bold" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Grid.Row="2" Grid.Column="3" Text="Dark:" VerticalAlignment="Center" Margin="0,2" />
+            <StackPanel Grid.Row="2" Grid.Column="4" Orientation="Horizontal" Spacing="4">
+              <NumericUpDown AutomationProperties.AutomationId="UnitFE6_WepDark_Input" FormatString="0" Name="WepDarkBox" Minimum="0" Maximum="255" Width="120" Margin="0,2" />
+              <TextBlock AutomationProperties.AutomationId="UnitFE6_WepDarkLetter_Label" Name="WepDarkLetterLabel" Text="-" Width="32" FontWeight="Bold" VerticalAlignment="Center" />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <!-- Growth Rates Section -->
+        <TextBlock Text="Growth Rates (%)" FontWeight="Bold" Margin="0,8,0,2" />
+        <Border BorderBrush="Gray" BorderThickness="1" Padding="8" CornerRadius="4">
+          <Grid ColumnDefinitions="Auto,120,16,Auto,120,16,Auto,120" RowDefinitions="Auto,Auto,Auto">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="HP:" VerticalAlignment="Center" Margin="0,2" />
+            <NumericUpDown AutomationProperties.AutomationId="UnitFE6_GrowHP_Input" FormatString="0" Grid.Row="0" Grid.Column="1" Name="GrowHPBox" Minimum="0" Maximum="255" Margin="0,2" />
+            <TextBlock Grid.Row="0" Grid.Column="3" Text="Str:" VerticalAlignment="Center" Margin="0,2" />
+            <NumericUpDown AutomationProperties.AutomationId="UnitFE6_GrowStr_Input" FormatString="0" Grid.Row="0" Grid.Column="4" Name="GrowStrBox" Minimum="0" Maximum="255" Margin="0,2" />
+            <TextBlock Grid.Row="0" Grid.Column="6" Text="Skl:" VerticalAlignment="Center" Margin="0,2" />
+            <NumericUpDown AutomationProperties.AutomationId="UnitFE6_GrowSkl_Input" FormatString="0" Grid.Row="0" Grid.Column="7" Name="GrowSklBox" Minimum="0" Maximum="255" Margin="0,2" />
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Spd:" VerticalAlignment="Center" Margin="0,2" />
+            <NumericUpDown AutomationProperties.AutomationId="UnitFE6_GrowSpd_Input" FormatString="0" Grid.Row="1" Grid.Column="1" Name="GrowSpdBox" Minimum="0" Maximum="255" Margin="0,2" />
+            <TextBlock Grid.Row="1" Grid.Column="3" Text="Def:" VerticalAlignment="Center" Margin="0,2" />
+            <NumericUpDown AutomationProperties.AutomationId="UnitFE6_GrowDef_Input" FormatString="0" Grid.Row="1" Grid.Column="4" Name="GrowDefBox" Minimum="0" Maximum="255" Margin="0,2" />
+            <TextBlock Grid.Row="1" Grid.Column="6" Text="Res:" VerticalAlignment="Center" Margin="0,2" />
+            <NumericUpDown AutomationProperties.AutomationId="UnitFE6_GrowRes_Input" FormatString="0" Grid.Row="1" Grid.Column="7" Name="GrowResBox" Minimum="0" Maximum="255" Margin="0,2" />
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="Lck:" VerticalAlignment="Center" Margin="0,2" />
+            <NumericUpDown AutomationProperties.AutomationId="UnitFE6_GrowLck_Input" FormatString="0" Grid.Row="2" Grid.Column="1" Name="GrowLckBox" Minimum="0" Maximum="255" Margin="0,2" />
+          </Grid>
+        </Border>
+
+        <!-- Ability Flags Section -->
+        <TextBlock Text="Ability Flags" FontWeight="Bold" Margin="0,8,0,2" />
+        <Border BorderBrush="Gray" BorderThickness="1" Padding="8" CornerRadius="4">
+          <Grid ColumnDefinitions="Auto,120,16,Auto,120" RowDefinitions="Auto,Auto">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Byte1:" VerticalAlignment="Center" Margin="0,2" />
+            <NumericUpDown AutomationProperties.AutomationId="UnitFE6_Ability1_Input" FormatString="0" Grid.Row="0" Grid.Column="1" Name="Ability1Box" Minimum="0" Maximum="255" Margin="0,2" />
+            <TextBlock Grid.Row="0" Grid.Column="3" Text="Byte2:" VerticalAlignment="Center" Margin="0,2" />
+            <NumericUpDown AutomationProperties.AutomationId="UnitFE6_Ability2_Input" FormatString="0" Grid.Row="0" Grid.Column="4" Name="Ability2Box" Minimum="0" Maximum="255" Margin="0,2" />
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Byte3:" VerticalAlignment="Center" Margin="0,2" />
+            <NumericUpDown AutomationProperties.AutomationId="UnitFE6_Ability3_Input" FormatString="0" Grid.Row="1" Grid.Column="1" Name="Ability3Box" Minimum="0" Maximum="255" Margin="0,2" />
+            <TextBlock Grid.Row="1" Grid.Column="3" Text="Byte4:" VerticalAlignment="Center" Margin="0,2" />
+            <NumericUpDown AutomationProperties.AutomationId="UnitFE6_Ability4_Input" FormatString="0" Grid.Row="1" Grid.Column="4" Name="Ability4Box" Minimum="0" Maximum="255" Margin="0,2" />
+          </Grid>
+        </Border>
+
+        <!-- Support &amp; Other Section -->
+        <TextBlock Text="Support &amp; Other" FontWeight="Bold" Margin="0,8,0,2" />
+        <Border BorderBrush="Gray" BorderThickness="1" Padding="8" CornerRadius="4">
+          <StackPanel Spacing="4">
+            <Grid ColumnDefinitions="Auto,180,Auto" RowDefinitions="Auto">
+              <TextBlock Grid.Row="0" Grid.Column="0" Text="Support Ptr:" VerticalAlignment="Center" Margin="0,2,8,2" />
+              <TextBox AutomationProperties.AutomationId="UnitFE6_SupportPtr_Input" Grid.Row="0" Grid.Column="1" Name="SupportPtrBox" Margin="0,2" />
+              <!-- #358: jump to Support Unit Editor for this unit's support row -->
+              <Button AutomationProperties.AutomationId="UnitFE6_JumpToSupportUnit_Button" Grid.Row="0" Grid.Column="2" Name="JumpToSupportUnitButton" Content="Open Support" Margin="8,2,0,2" />
+            </Grid>
+
+            <!-- Unknown bytes 35-39 -->
+            <Grid ColumnDefinitions="Auto,120,16,Auto,120,16,Auto,120" RowDefinitions="Auto,Auto">
+              <TextBlock Grid.Row="0" Grid.Column="0" Text="Lower Class Anim Color" VerticalAlignment="Center" Margin="0,2" />
+              <NumericUpDown AutomationProperties.AutomationId="UnitFE6_Unk35_Input" FormatString="0" Grid.Row="0" Grid.Column="1" Name="Unk35Box" Minimum="0" Maximum="255" Margin="0,2" />
+              <TextBlock Grid.Row="0" Grid.Column="3" Text="Upper Class Anim Color" VerticalAlignment="Center" Margin="0,2" />
+              <NumericUpDown AutomationProperties.AutomationId="UnitFE6_Unk36_Input" FormatString="0" Grid.Row="0" Grid.Column="4" Name="Unk36Box" Minimum="0" Maximum="255" Margin="0,2" />
+              <TextBlock Grid.Row="0" Grid.Column="6" Text="??" VerticalAlignment="Center" Margin="0,2" />
+              <NumericUpDown AutomationProperties.AutomationId="UnitFE6_Unk37_Input" FormatString="0" Grid.Row="0" Grid.Column="7" Name="Unk37Box" Minimum="0" Maximum="255" Margin="0,2" />
+
+              <TextBlock Grid.Row="1" Grid.Column="0" Text="??" VerticalAlignment="Center" Margin="0,2" />
+              <NumericUpDown AutomationProperties.AutomationId="UnitFE6_Unk38_Input" FormatString="0" Grid.Row="1" Grid.Column="1" Name="Unk38Box" Minimum="0" Maximum="255" Margin="0,2" />
+              <TextBlock Grid.Row="1" Grid.Column="3" Text="??" VerticalAlignment="Center" Margin="0,2" />
+              <NumericUpDown AutomationProperties.AutomationId="UnitFE6_Unk39_Input" FormatString="0" Grid.Row="1" Grid.Column="4" Name="Unk39Box" Minimum="0" Maximum="255" Margin="0,2" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <!-- Growth Simulator panel (#407 — parity with WF X_SIM_LABEL + X_SIM_*).
+             Sim Level + 7 stat read-outs + Total Growth.
+             No Magic Ext row — FE6 has no magic-split patch. -->
+        <TextBlock Text="Growth Simulation" FontWeight="Bold" Margin="0,8,0,2" />
+        <Border BorderBrush="Gray" BorderThickness="1" Padding="8" CornerRadius="4">
+          <Grid ColumnDefinitions="Auto,120,16,Auto,120,16,Auto,120" RowDefinitions="Auto,Auto,Auto,Auto">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Sim Level:" VerticalAlignment="Center" Margin="0,2" />
+            <NumericUpDown AutomationProperties.AutomationId="UnitFE6_SimLevel_Input" FormatString="0" Grid.Row="0" Grid.Column="1" Name="SimLevelBox" Minimum="1" Maximum="40" Margin="0,2" />
+            <TextBlock Grid.Row="0" Grid.Column="3" Text="Total Growth %:" VerticalAlignment="Center" Margin="0,2" />
+            <TextBlock AutomationProperties.AutomationId="UnitFE6_SimTotal_Label" Grid.Row="0" Grid.Column="4" Name="SimTotalLabel" VerticalAlignment="Center" Margin="0,2" />
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Sim HP:" VerticalAlignment="Center" Margin="0,2" />
+            <TextBlock AutomationProperties.AutomationId="UnitFE6_SimHP_Label" Grid.Row="1" Grid.Column="1" Name="SimHPLabel" VerticalAlignment="Center" Margin="0,2" />
+            <TextBlock Grid.Row="1" Grid.Column="3" Text="Sim STR:" VerticalAlignment="Center" Margin="0,2" />
+            <TextBlock AutomationProperties.AutomationId="UnitFE6_SimSTR_Label" Grid.Row="1" Grid.Column="4" Name="SimSTRLabel" VerticalAlignment="Center" Margin="0,2" />
+            <TextBlock Grid.Row="1" Grid.Column="6" Text="Sim SKL:" VerticalAlignment="Center" Margin="0,2" />
+            <TextBlock AutomationProperties.AutomationId="UnitFE6_SimSKL_Label" Grid.Row="1" Grid.Column="7" Name="SimSKLLabel" VerticalAlignment="Center" Margin="0,2" />
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="Sim SPD:" VerticalAlignment="Center" Margin="0,2" />
+            <TextBlock AutomationProperties.AutomationId="UnitFE6_SimSPD_Label" Grid.Row="2" Grid.Column="1" Name="SimSPDLabel" VerticalAlignment="Center" Margin="0,2" />
+            <TextBlock Grid.Row="2" Grid.Column="3" Text="Sim DEF:" VerticalAlignment="Center" Margin="0,2" />
+            <TextBlock AutomationProperties.AutomationId="UnitFE6_SimDEF_Label" Grid.Row="2" Grid.Column="4" Name="SimDEFLabel" VerticalAlignment="Center" Margin="0,2" />
+            <TextBlock Grid.Row="2" Grid.Column="6" Text="Sim RES:" VerticalAlignment="Center" Margin="0,2" />
+            <TextBlock AutomationProperties.AutomationId="UnitFE6_SimRES_Label" Grid.Row="2" Grid.Column="7" Name="SimRESLabel" VerticalAlignment="Center" Margin="0,2" />
+
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="Sim LCK:" VerticalAlignment="Center" Margin="0,2" />
+            <TextBlock AutomationProperties.AutomationId="UnitFE6_SimLCK_Label" Grid.Row="3" Grid.Column="1" Name="SimLCKLabel" VerticalAlignment="Center" Margin="0,2" />
+          </Grid>
+        </Border>
+
+        <!-- Buttons -->
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,12,0,0">
+          <Button AutomationProperties.AutomationId="UnitFE6_Write_Button" Content="Write" Click="Write_Click" Name="WriteButton" />
+          <Button AutomationProperties.AutomationId="UnitFE6_Undo_Button" Content="Undo" Click="Undo_Click" Name="UndoButton" />
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

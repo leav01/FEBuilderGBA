@@ -41,13 +41,13 @@ namespace FEBuilderGBA
                 }
                 , (int i, uint addr) =>
                 {
-                    return new U.AddrResult(addr, (addr).ToString("X08"));
+                    return new AddrResult(addr, (addr).ToString("X08"));
                 }
             );
                 
         }
 
-        public static List<U.AddrResult> MakeList()
+        public static List<AddrResult> MakeList()
         {
             InputFormRef InputFormRef = Init(null);
             return InputFormRef.MakeList();
@@ -107,7 +107,7 @@ namespace FEBuilderGBA
 
             InputFormRef InputFormRef = Init(null);
             InputFormRef.ReInit(script_addr);
-            FEBuilderGBA.Address.AddAddress(recycle
+            FEBuilderGBA.AddressWinForms.AddAddress(recycle
                 , InputFormRef
                 , "FE7MoveData"
                 , new uint[] { });

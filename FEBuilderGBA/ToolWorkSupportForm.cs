@@ -159,11 +159,11 @@ namespace FEBuilderGBA
             string url;
             if (lang == "ja")
             {
-                url = "https://dw.ngmansion.xyz/doku.php?id=guide:febuildergba:%E4%BD%9C%E5%93%81%E6%94%AF%E6%8F%B4";
+                url = "https://laqieer.github.io/dw.ngmansion.xyz/wiki/guide/febuildergba/%E4%BD%9C%E5%93%81%E6%94%AF%E6%8F%B4.html";
             }
             else
             {
-                url = "https://dw.ngmansion.xyz/doku.php?id=en:guid:febuildergba:work_support";
+                url = "https://laqieer.github.io/dw.ngmansion.xyz/wiki/en/guid/febuildergba/work_support.html";
             }
             return url;
         }
@@ -515,7 +515,28 @@ namespace FEBuilderGBA
                 {
                     using (U.MakeTempDirectory t = new U.MakeTempDirectory())
                     {
-                        string r = ArchSevenZip.Extract(tempfile, t.Dir, isHide: true);
+                        string r = ArchSevenZip.Extract(tempfile, t.Dir, isHide: true,
+                            (current, total, file, elapsed, remaining) =>
+                            {
+                                string progress;
+                                if (total > 0)
+                                {
+                                    progress = string.Format("Extract... ({0}/{1}) {2:0.0}% - {3}\r\nElapsed: {4:mm\\:ss} / Remaining: {5:mm\\:ss}",
+                                        current, total,
+                                        (double)current / total * 100,
+                                        file,
+                                        elapsed,
+                                        remaining);
+                                }
+                                else
+                                {
+                                    progress = string.Format("Extract... ({0} files) - {1}\r\nElapsed: {2:mm\\:ss}",
+                                        current,
+                                        file,
+                                        elapsed);
+                                }
+                                pleaseWait.DoEvents(progress);
+                            });
                         if (r != "")
                         {
                             BrokenDownload(R._("ダウンロードしたファイルを解凍できませんでした。") + "\r\n" + r);
@@ -732,7 +753,7 @@ namespace FEBuilderGBA
             }
 
             DateTime romDatetime = GetROMDateTime(romfilename);
-            Log.Notify("romDatetime:{0} vs datetime:{1}", romDatetime.ToString(), datetime.ToString());
+            Log.NotifyF("romDatetime:{0} vs datetime:{1}", romDatetime.ToString(), datetime.ToString());
             if (romDatetime < datetime)
             {//更新する必要あり!
                 return UPDATE_RESULT.UPDATEABLE;
@@ -939,7 +960,7 @@ namespace FEBuilderGBA
             FEVersion = Program.ROM.RomInfo.VersionToFilename;
             FEVersion += " @ROMSize: " + Program.ROM.Data.Length;
 
-            sb.AppendLine(typeof(U).Assembly.GetName().Name + ":" + U.getVersion());
+            sb.AppendLine(typeof(U).Assembly.GetName().Name + ":" + U.getAppVersion());
             sb.AppendLine("FEVersion:" + FEVersion);
             sb.AppendLine("Emu:" + OptionForm.GetEmulatorName() + " Ver:" + OptionForm.GetEmulatorVersion());
 

@@ -3,9 +3,10 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
-
+using System.IO;
 using System.Text;
 using System.Windows.Forms;
+using static FEBuilderGBA.EmulatorMemoryUtil;
 
 namespace FEBuilderGBA
 {
@@ -46,6 +47,18 @@ namespace FEBuilderGBA
             WMPoint2 = new ImageFormRef(this, "WMPoint2", 12 * 8, 4 * 8, 1, Program.ROM.RomInfo.worldmap_icon2_pointer, 0, Program.ROM.RomInfo.worldmap_icon_palette_pointer);
 
             WMRoad = new ImageFormRef(this, "WMRoad", 8, 120, 1, Program.ROM.RomInfo.worldmap_road_tile_pointer, 0, Program.ROM.RomInfo.worldmap_icon_palette_pointer);
+
+            string filename = Program.ResourceCache.At("WorldMap_", "");
+            if (filename.Length > 0 && File.Exists(filename))
+            {
+                this.OpenSourceButton.Show();
+                this.SelectSourceButton.Show();
+            }
+            else
+            {
+                this.OpenSourceButton.Hide();
+                this.SelectSourceButton.Hide();
+            }
         }
 
         InputFormRef Border_InputFormRef;
@@ -175,6 +188,10 @@ namespace FEBuilderGBA
             }
             //ポインタの書き込み
             this.AllWriteButton.PerformClick();
+
+            Program.ResourceCache.Update("WorldMap_", bitmap.Tag.ToString());
+            this.OpenSourceButton.Show();
+            this.SelectSourceButton.Show();
 
             WMPictureBox.Image = DrawWorldMap();
         }
@@ -423,7 +440,7 @@ namespace FEBuilderGBA
             }
             {
                 InputFormRef ifr = Border_Init(null);
-                FEBuilderGBA.Address.AddAddress(list, ifr, "WorldmapCountyBorder", new uint[] { 0, 4 });
+                FEBuilderGBA.AddressWinForms.AddAddress(list, ifr, "WorldmapCountyBorder", new uint[] { 0, 4 });
 
                 uint addr = ifr.BaseAddress;
                 for (int i = 0; i < ifr.DataCount; i++, addr += ifr.BlockSize)
@@ -433,7 +450,7 @@ namespace FEBuilderGBA
                         , name + " IMAGE"
                         , isPointerOnly
                         , FEBuilderGBA.Address.DataTypeEnum.POINTER);
-                    FEBuilderGBA.Address.AddROMTCSPointer(list, 0 + addr
+                    FEBuilderGBA.AddressWinForms.AddROMTCSPointer(list, 0 + addr
                         , name + " ROMTCS"
                         , isPointerOnly
                         );
@@ -442,7 +459,7 @@ namespace FEBuilderGBA
             {
                 string name = "WorldMapIconData";
                 InputFormRef InputFormRef = ICON_Init(null);
-                FEBuilderGBA.Address.AddAddress(list, InputFormRef, name, new uint[] { 4 });
+                FEBuilderGBA.AddressWinForms.AddAddress(list, InputFormRef, name, new uint[] { 4 });
             }
         }
 
@@ -554,5 +571,40 @@ namespace FEBuilderGBA
             DrawBorderImages();
         }
 
+        private void OpenSourceButton_Click(object sender, EventArgs e)
+        {
+            string filename = "";
+            if (Program.ResourceCache.TryGetValue("WorldMap_", out filename))
+            {
+                if (!U.CanReadFileRetry(filename))
+                {
+                    return;
+                }
+                U.OpenURLOrFile(filename);
+            }
+            else
+            {
+                R.ShowStopError("ソースファイルが記録されません");
+            }
+        }
+
+        private void SelectSourceButton_Click(object sender, EventArgs e)
+        {
+            string filename = "";
+            if (Program.ResourceCache.TryGetValue("WorldMap_", out filename))
+            {
+                if (!File.Exists(filename))
+                {
+                    R.ShowStopError("ファイルが見つかりません");
+                    return;
+                }
+                U.SelectFileByExplorer(filename);
+            }
+            else
+            {
+                R.ShowStopError("ソースファイルが記録されません");
+            }
+
+        }
     }
 }

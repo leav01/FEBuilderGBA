@@ -287,7 +287,7 @@ namespace FEBuilderGBA
             string name = "ChapterTitleImage";
             {
                 InputFormRef InputFormRef = Init(null);
-                FEBuilderGBA.Address.AddAddress(list, InputFormRef, name, new uint[] { 0 ,4, 8});
+                FEBuilderGBA.AddressWinForms.AddAddress(list, InputFormRef, name, new uint[] { 0 ,4, 8});
 
                 uint addr = InputFormRef.BaseAddress;
                 for (int i = 0; i < InputFormRef.DataCount; i++, addr += InputFormRef.BlockSize)
@@ -310,7 +310,7 @@ namespace FEBuilderGBA
                 }
             }
         }
-        public static List<U.AddrResult> MakeList()
+        public static List<AddrResult> MakeList()
         {
             if (Program.ROM.RomInfo.version == 7
                 && !Program.ROM.RomInfo.is_multibyte)

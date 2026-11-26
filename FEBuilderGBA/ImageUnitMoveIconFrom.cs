@@ -8,6 +8,7 @@ using System.IO;
 
 using System.Text;
 using System.Windows.Forms;
+using static FEBuilderGBA.EmulatorMemoryUtil;
 
 namespace FEBuilderGBA
 {
@@ -26,6 +27,11 @@ namespace FEBuilderGBA
             U.SetIcon(ImportButton, Properties.Resources.icon_upload);
             U.SetIcon(ExportAPButton, Properties.Resources.icon_arrow);
             U.SetIcon(ImportAPButton, Properties.Resources.icon_upload);
+
+            // #1380 Part B — FE-Repo browse button on the SAME ROW as Import/
+            // Export (to the right of Export), avoiding overlap with the AP
+            // button row below (Copilot review #1394).
+            FERepoResourceBrowserForm.AddBrowseButton(ImportButton, ExportButton, FERepoButton_Click);
 
             if (Program.ROM.RomInfo.version == 8)
             {
@@ -134,6 +140,18 @@ namespace FEBuilderGBA
             X_ONE_PIC.Image = DrawMoveUnitIcon(pic_address, palette_type, 0);
 
             SelectAPComboFromAPAddresss((uint)P4.Value);
+
+            string filename = Program.ResourceCache.At("UnitMoveIcon_" + U.ToHexString(this.AddressList.SelectedIndex + 1), "");
+            if (filename.Length > 0 && File.Exists(filename))
+            {
+                this.OpenSourceButton.Show();
+                this.SelectSourceButton.Show();
+            }
+            else
+            {
+                this.OpenSourceButton.Hide();
+                this.SelectSourceButton.Hide();
+            }
         }
 
 
@@ -284,6 +302,30 @@ namespace FEBuilderGBA
             {
                 return;
             }
+            ImportBitmap(bitmap);
+        }
+
+        // #1380 Part B — FE-Repo button: same as Import, sourced from the
+        // FE-Repo "Map Sprites" folder. Routes through the SAME ImportBitmap
+        // body; a wrong-size asset is reflowed/rejected as before.
+        private void FERepoButton_Click(object sender, EventArgs e)
+        {
+            var folder = FERepoResourceBrowser.GetFERepoFolderForEditor(
+                FERepoResourceBrowser.FERepoEditorKind.UnitMoveIcon);
+            using (var browser = new FERepoResourceBrowserForm(folder.Category, folder.SubCategory))
+            {
+                if (browser.ShowDialog(this) != DialogResult.OK || string.IsNullOrEmpty(browser.SelectedFilePath))
+                    return;
+
+                Bitmap bitmap = ImageUtil.OpenLowBitmap(browser.SelectedFilePath);
+                if (bitmap == null) return;
+                bitmap.Tag = browser.SelectedFilePath;
+                ImportBitmap(bitmap);
+            }
+        }
+
+        private void ImportBitmap(Bitmap bitmap)
+        {
             int width = 4 * 8;
             int height = 60 * 8;
             if (width != bitmap.Width || height > bitmap.Height )
@@ -335,6 +377,10 @@ namespace FEBuilderGBA
             //ポインタの書き込み
             this.WriteButton.PerformClick();
 
+            Program.ResourceCache.Update("UnitMoveIcon_" + U.ToHexString(this.AddressList.SelectedIndex + 1), bitmap.Tag.ToString());
+            this.OpenSourceButton.Show();
+            this.SelectSourceButton.Show();
+
         }
 
         private void X_JUMP_WAITICON_Click(object sender, EventArgs e)
@@ -354,7 +400,7 @@ namespace FEBuilderGBA
         {
             string name = "MoveUnitIcon";
             InputFormRef InputFormRef = Init(null);
-            FEBuilderGBA.Address.AddAddress(list, InputFormRef, name, new uint[] { 0 , 4});
+            FEBuilderGBA.AddressWinForms.AddAddress(list, InputFormRef, name, new uint[] { 0 , 4});
 
             uint addr = InputFormRef.BaseAddress;
             for (int i = 0; i < InputFormRef.DataCount; i++, addr += InputFormRef.BlockSize)
@@ -367,7 +413,7 @@ namespace FEBuilderGBA
                     , isPointerOnly
                     , FEBuilderGBA.Address.DataTypeEnum.LZ77IMG);
 
-                FEBuilderGBA.Address.AddAPPointer(list
+                FEBuilderGBA.AddressWinForms.AddAPPointer(list
                     , addr + 4
                     , name + " AP"
                     , isPointerOnly);
@@ -683,6 +729,39 @@ namespace FEBuilderGBA
             InputFormRef.JumpForm<SoundFootStepsForm>(cid);
         }
 
+        private void OpenSourceButton_Click(object sender, EventArgs e)
+        {
+            string filename = "";
+            if (Program.ResourceCache.TryGetValue("UnitMoveIcon_" + U.ToHexString(this.AddressList.SelectedIndex + 1), out filename))
+            {
+                if (!U.CanReadFileRetry(filename))
+                {
+                    return;
+                }
+                U.OpenURLOrFile(filename);
+            }
+            else
+            {
+                R.ShowStopError("ソースファイルが記録されません");
+            }
+        }
 
+        private void SelectSourceButton_Click(object sender, EventArgs e)
+        {
+            string filename = "";
+            if (Program.ResourceCache.TryGetValue("UnitMoveIcon_" + U.ToHexString(this.AddressList.SelectedIndex + 1), out filename))
+            {
+                if (!File.Exists(filename))
+                {
+                    R.ShowStopError("ファイルが見つかりません");
+                    return;
+                }
+                U.SelectFileByExplorer(filename);
+            }
+            else
+            {
+                R.ShowStopError("ソースファイルが記録されません");
+            }
+        }
     }
 }

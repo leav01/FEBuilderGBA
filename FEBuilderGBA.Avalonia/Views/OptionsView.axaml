@@ -1,0 +1,276 @@
+﻿<UserControl
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="FEBuilderGBA.Avalonia.Views.OptionsView">
+  <Grid RowDefinitions="*,Auto" Margin="16">
+    <TabControl AutomationProperties.AutomationId="Options_TabControl1_TabControl" Name="OptionsTabControl" Grid.Row="0">
+      <!-- General Tab -->
+      <TabItem AutomationProperties.AutomationId="Options_General_Tab" Header="General">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
+          <StackPanel Spacing="12">
+            <!-- Language -->
+            <StackPanel Spacing="4">
+              <TextBlock Text="Language" FontWeight="SemiBold" />
+              <ComboBox AutomationProperties.AutomationId="Options_Language_Combo" Name="LanguageCombo" HorizontalAlignment="Stretch" />
+            </StackPanel>
+
+            <!-- Git Path -->
+            <StackPanel Spacing="4">
+              <TextBlock Text="Git Executable Path" FontWeight="SemiBold" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBox AutomationProperties.AutomationId="Options_GitPathText_Input" Name="GitPathTextBox" Grid.Column="0" Margin="0,0,8,0" />
+                <Button AutomationProperties.AutomationId="Options_BrowseFile_Button" Grid.Column="1" Content="Browse..." Click="BrowseFile_Click" Tag="GitPathTextBox" Padding="12,6" />
+              </Grid>
+            </StackPanel>
+
+            <!-- Auto-Backup -->
+            <CheckBox AutomationProperties.AutomationId="Options_AutoBackupCheck_Check" Name="AutoBackupCheckBox" Content="Auto-backup ROM before saving" Margin="0,8,0,0" />
+            <CheckBox AutomationProperties.AutomationId="Options_AutoUpdateCheck_Check" Name="AutoUpdateCheckBox" Content="Automatically check for updates" Margin="0,4,0,0" />
+
+            <!-- Submodule Remote URLs -->
+            <Expander AutomationProperties.AutomationId="Options_SubmoduleRemoteURLsadvanced_Expander" Header="Submodule Remote URLs (advanced)" Margin="0,12,0,0" IsExpanded="False">
+              <StackPanel Spacing="4" Margin="8,4,0,0">
+                <TextBlock Text="Leave blank for defaults. Set custom URLs for forks/mirrors." FontSize="11" Foreground="Gray" />
+                <TextBlock Text="Patch2 Remote URL" Margin="0,4,0,0" />
+                <TextBox AutomationProperties.AutomationId="Options_Patch2UrlText_Input" Name="Patch2UrlTextBox" Watermark="https://github.com/laqieer/FEBuilderGBA-patch2.git" />
+                <!-- #1817: in-app Initialize/Update of the patch2 database, next to its URL field. -->
+                <Button AutomationProperties.AutomationId="Options_InitUpdatePatch2_Button" Name="InitUpdatePatch2Button"
+                        Content="Initialize / Update Patch Database Now" Click="InitUpdatePatch2_Click"
+                        HorizontalAlignment="Left" Margin="0,4,0,0" />
+                <TextBlock Text="FE-Repo Remote URL" Margin="0,4,0,0" />
+                <TextBox AutomationProperties.AutomationId="Options_FERepoUrlText_Input" Name="FERepoUrlTextBox" Watermark="https://github.com/Klokinator/FE-Repo" />
+                <!-- #1813: in-app Initialize/Update of the FE-Repo resource repository, next to its URL. -->
+                <Button AutomationProperties.AutomationId="Options_InitUpdateFERepo_Button" Name="InitUpdateFERepoButton"
+                        Content="Initialize / Update FE-Repo Now" Click="InitUpdateFERepo_Click"
+                        HorizontalAlignment="Left" Margin="0,4,0,0" />
+                <TextBlock Text="FE-Repo-Music Remote URL" Margin="0,4,0,0" />
+                <TextBox AutomationProperties.AutomationId="Options_FERepoMusicUrlText_Input" Name="FERepoMusicUrlTextBox" Watermark="https://github.com/laqieer/FE-Repo-Music-No-Preview" />
+                <!-- #1813: in-app Initialize/Update of the FE-Repo-Music (music) repository, next to its URL. -->
+                <Button AutomationProperties.AutomationId="Options_InitUpdateFERepoMusic_Button" Name="InitUpdateFERepoMusicButton"
+                        Content="Initialize / Update FE-Repo-Music Now" Click="InitUpdateFERepoMusic_Click"
+                        HorizontalAlignment="Left" Margin="0,4,0,0" />
+              </StackPanel>
+            </Expander>
+
+            <!-- Auto-Save -->
+            <CheckBox AutomationProperties.AutomationId="Options_AutoSaveCheck_Check" Name="AutoSaveCheckBox" Content="Enable auto-save (saves to .autosave.gba sidecar file)" Margin="0,8,0,0" />
+            <StackPanel Orientation="Horizontal" Margin="24,4,0,0">
+              <TextBlock Text="Interval (minutes):" VerticalAlignment="Center" Margin="0,0,8,0" />
+              <NumericUpDown AutomationProperties.AutomationId="Options_AutoSaveInterval_Input" Name="AutoSaveIntervalBox" Minimum="1" Maximum="60" Value="5" Width="100" />
+            </StackPanel>
+
+            <Expander AutomationProperties.AutomationId="Options_AdvancedRomEditing_Expander"
+                      Header="Advanced ROM Editing" Margin="0,12,0,0" IsExpanded="False">
+              <StackPanel Spacing="4" Margin="8,4,0,0">
+                <CheckBox AutomationProperties.AutomationId="Options_ShowSongTableExpansion_Check"
+                          Name="ShowSongTableExpansionCheckBox"
+                          Content="Show Song Table Data Expansion" />
+                <TextBlock AutomationProperties.AutomationId="Options_ShowSongTableExpansionHelp_Label"
+                           Text="Shows Data Expansion in Song Table. Repointing the Song Table may stop Sappy from finding it, and vanilla ROMs usually have spare entries."
+                           TextWrapping="Wrap" FontSize="11" Foreground="Gray" />
+              </StackPanel>
+            </Expander>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- External Tools Tab -->
+      <TabItem AutomationProperties.AutomationId="Options_ExternalTools_Tab" Name="ExternalToolsTabItem" Header="External Tools">
+        <ScrollViewer Name="ExternalToolsScrollViewer" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
+          <StackPanel Spacing="16">
+
+            <!-- Emulation -->
+            <StackPanel Spacing="4">
+              <TextBlock Text="Emulation" FontWeight="Bold" Margin="0,0,0,4" />
+              <TextBlock Text="Emulator" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBox AutomationProperties.AutomationId="Options_EmulatorText_Input" Name="EmulatorTextBox" Grid.Column="0" Margin="0,0,8,0" />
+                <Button AutomationProperties.AutomationId="Options_BrowseFile2_Button" Grid.Column="1" Content="Browse..." Click="BrowseFile_Click" Tag="EmulatorTextBox" Padding="12,6" />
+              </Grid>
+              <TextBlock Text="Emulator 2" Margin="0,4,0,0" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBox AutomationProperties.AutomationId="Options_Emulator2Text_Input" Name="Emulator2TextBox" Grid.Column="0" Margin="0,0,8,0" />
+                <Button AutomationProperties.AutomationId="Options_BrowseFile3_Button" Grid.Column="1" Content="Browse..." Click="BrowseFile_Click" Tag="Emulator2TextBox" Padding="12,6" />
+              </Grid>
+            </StackPanel>
+
+            <!-- Editors -->
+            <StackPanel Spacing="4">
+              <TextBlock Text="Editors" FontWeight="Bold" Margin="0,0,0,4" />
+              <TextBlock Text="Binary Editor" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBox AutomationProperties.AutomationId="Options_BinaryEditorText_Input" Name="BinaryEditorTextBox" Grid.Column="0" Margin="0,0,8,0" />
+                <Button AutomationProperties.AutomationId="Options_BrowseFile4_Button" Grid.Column="1" Content="Browse..." Click="BrowseFile_Click" Tag="BinaryEditorTextBox" Padding="12,6" />
+              </Grid>
+            </StackPanel>
+
+            <!-- Custom Programs -->
+            <StackPanel Spacing="4">
+              <TextBlock Text="Custom Programs" FontWeight="Bold" Margin="0,0,0,4" />
+              <TextBlock Text="Program 1" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBox AutomationProperties.AutomationId="Options_Program1Text_Input" Name="Program1TextBox" Grid.Column="0" Margin="0,0,8,0" />
+                <Button AutomationProperties.AutomationId="Options_BrowseFile5_Button" Grid.Column="1" Content="Browse..." Click="BrowseFile_Click" Tag="Program1TextBox" Padding="12,6" />
+              </Grid>
+              <TextBlock Text="Program 2" Margin="0,4,0,0" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBox AutomationProperties.AutomationId="Options_Program2Text_Input" Name="Program2TextBox" Grid.Column="0" Margin="0,0,8,0" />
+                <Button AutomationProperties.AutomationId="Options_BrowseFile6_Button" Grid.Column="1" Content="Browse..." Click="BrowseFile_Click" Tag="Program2TextBox" Padding="12,6" />
+              </Grid>
+              <TextBlock Text="Program 3" Margin="0,4,0,0" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBox AutomationProperties.AutomationId="Options_Program3Text_Input" Name="Program3TextBox" Grid.Column="0" Margin="0,0,8,0" />
+                <Button AutomationProperties.AutomationId="Options_BrowseFile7_Button" Grid.Column="1" Content="Browse..." Click="BrowseFile_Click" Tag="Program3TextBox" Padding="12,6" />
+              </Grid>
+            </StackPanel>
+
+            <!-- Audio Tools -->
+            <StackPanel Spacing="4">
+              <TextBlock Text="Audio Tools" FontWeight="Bold" Margin="0,0,0,4" />
+              <TextBlock Text="Sappy (Sound Editor)" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBox AutomationProperties.AutomationId="Options_SappyText_Input" Name="SappyTextBox" Grid.Column="0" Margin="0,0,8,0" />
+                <Button AutomationProperties.AutomationId="Options_BrowseFile8_Button" Grid.Column="1" Content="Browse..." Click="BrowseFile_Click" Tag="SappyTextBox" Padding="12,6" />
+              </Grid>
+              <TextBlock Text="mid2agb" Margin="0,4,0,0" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBox AutomationProperties.AutomationId="Options_Mid2agbText_Input" Name="Mid2agbTextBox" Grid.Column="0" Margin="0,0,8,0" />
+                <Button AutomationProperties.AutomationId="Options_BrowseFile9_Button" Grid.Column="1" Content="Browse..." Click="BrowseFile_Click" Tag="Mid2agbTextBox" Padding="12,6" />
+              </Grid>
+              <TextBlock Text="gba_mus_riper" Margin="0,4,0,0" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBox AutomationProperties.AutomationId="Options_GbaMusRiperText_Input" Name="GbaMusRiperTextBox" Grid.Column="0" Margin="0,0,8,0" />
+                <Button AutomationProperties.AutomationId="Options_BrowseFile10_Button" Grid.Column="1" Content="Browse..." Click="BrowseFile_Click" Tag="GbaMusRiperTextBox" Padding="12,6" />
+              </Grid>
+              <TextBlock Text="SoX (Sound eXchange)" Margin="0,4,0,0" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBox AutomationProperties.AutomationId="Options_SoxText_Input" Name="SoxTextBox" Grid.Column="0" Margin="0,0,8,0" />
+                <Button AutomationProperties.AutomationId="Options_BrowseFile11_Button" Grid.Column="1" Content="Browse..." Click="BrowseFile_Click" Tag="SoxTextBox" Padding="12,6" />
+              </Grid>
+              <TextBlock Text="midfix4agb" Margin="0,4,0,0" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBox AutomationProperties.AutomationId="Options_Midfix4agbText_Input" Name="Midfix4agbTextBox" Grid.Column="0" Margin="0,0,8,0" />
+                <Button AutomationProperties.AutomationId="Options_BrowseFile12_Button" Grid.Column="1" Content="Browse..." Click="BrowseFile_Click" Tag="Midfix4agbTextBox" Padding="12,6" />
+              </Grid>
+            </StackPanel>
+
+            <!-- Development Tools -->
+            <StackPanel Spacing="4">
+              <TextBlock Text="Development Tools" FontWeight="Bold" Margin="0,0,0,4" />
+              <TextBlock Text="Event Assembler" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBox AutomationProperties.AutomationId="Options_EventAssemblerText_Input" Name="EventAssemblerTextBox" Grid.Column="0" Margin="0,0,8,0" />
+                <Button AutomationProperties.AutomationId="Options_BrowseFile13_Button" Grid.Column="1" Content="Browse..." Click="BrowseFile_Click" Tag="EventAssemblerTextBox" Padding="12,6" />
+              </Grid>
+              <TextBlock Text="DevkitPro ARM EABI" Margin="0,4,0,0" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBox AutomationProperties.AutomationId="Options_DevkitproEabiText_Input" Name="DevkitproEabiTextBox" Grid.Column="0" Margin="0,0,8,0" />
+                <Button AutomationProperties.AutomationId="Options_BrowseFile14_Button" Grid.Column="1" Content="Browse..." Click="BrowseFile_Click" Tag="DevkitproEabiTextBox" Padding="12,6" />
+              </Grid>
+              <TextBlock Text="GoldRoad ASM" Margin="0,4,0,0" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBox AutomationProperties.AutomationId="Options_GoldroadAsmText_Input" Name="GoldroadAsmTextBox" Grid.Column="0" Margin="0,0,8,0" />
+                <Button AutomationProperties.AutomationId="Options_BrowseFile15_Button" Grid.Column="1" Content="Browse..." Click="BrowseFile_Click" Tag="GoldroadAsmTextBox" Padding="12,6" />
+              </Grid>
+              <TextBlock Text="CFLAGS" Margin="0,4,0,0" />
+              <TextBox AutomationProperties.AutomationId="Options_CflagsText_Input" Name="CflagsTextBox" />
+              <TextBlock Text="RetDec Decompiler" Margin="0,4,0,0" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBox AutomationProperties.AutomationId="Options_RetdecText_Input" Name="RetdecTextBox" Grid.Column="0" Margin="0,0,8,0" />
+                <Button AutomationProperties.AutomationId="Options_BrowseFile16_Button" Grid.Column="1" Content="Browse..." Click="BrowseFile_Click" Tag="RetdecTextBox" Padding="12,6" />
+              </Grid>
+              <TextBlock Text="Python 3" Margin="0,4,0,0" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBox AutomationProperties.AutomationId="Options_Python3Text_Input" Name="Python3TextBox" Grid.Column="0" Margin="0,0,8,0" />
+                <Button AutomationProperties.AutomationId="Options_BrowseFile17_Button" Grid.Column="1" Content="Browse..." Click="BrowseFile_Click" Tag="Python3TextBox" Padding="12,6" />
+              </Grid>
+              <TextBlock Text="FECLIB" Margin="0,4,0,0" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBox AutomationProperties.AutomationId="Options_FeclibText_Input" Name="FeclibTextBox" Grid.Column="0" Margin="0,0,8,0" />
+                <Button AutomationProperties.AutomationId="Options_BrowseFile18_Button" Grid.Column="1" Content="Browse..." Click="BrowseFile_Click" Tag="FeclibTextBox" Padding="12,6" />
+              </Grid>
+            </StackPanel>
+
+            <!-- Source Code -->
+            <StackPanel Spacing="4">
+              <TextBlock Text="Source Code" FontWeight="Bold" Margin="0,0,0,4" />
+              <TextBlock Text="Text Editor" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBox AutomationProperties.AutomationId="Options_SrccodeTexteditorText_Input" Name="SrccodeTexteditorTextBox" Grid.Column="0" Margin="0,0,8,0" />
+                <Button AutomationProperties.AutomationId="Options_BrowseFile19_Button" Grid.Column="1" Content="Browse..." Click="BrowseFile_Click" Tag="SrccodeTexteditorTextBox" Padding="12,6" />
+              </Grid>
+              <TextBlock Text="Source Directory" Margin="0,4,0,0" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBox AutomationProperties.AutomationId="Options_SrccodeDirectoryText_Input" Name="SrccodeDirectoryTextBox" Grid.Column="0" Margin="0,0,8,0" />
+                <Button AutomationProperties.AutomationId="Options_BrowseFolder_Button" Grid.Column="1" Content="Browse..." Click="BrowseFolder_Click" Tag="SrccodeDirectoryTextBox" Padding="12,6" />
+              </Grid>
+            </StackPanel>
+
+            <!-- FEMapCreator (external random-map-generation tool) setup — #1978 Slice 2 -->
+            <StackPanel Name="FEMapCreatorSectionPanel" Spacing="4">
+              <TextBlock Text="FEMapCreator (Optional, External Tool)" FontWeight="Bold" Margin="0,0,0,4" />
+              <TextBlock Text="FEMapCreator is an independent utility credited to bwdyeti; FEBuilderGBA does not bundle, host, license, or guarantee it." TextWrapping="Wrap" FontSize="11" Foreground="Gray" />
+              <Label AutomationProperties.AutomationId="Options_FEMapCreatorPath_Label"
+                     Name="FEMapCreatorPathLabel"
+                     Content="Executable Path"
+                     Target="{Binding #FEMapCreatorPathTextBox}"
+                     Padding="0"
+                     Margin="0,4,0,0" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBox AutomationProperties.AutomationId="Options_FEMapCreatorPathText_Input" Name="FEMapCreatorPathTextBox" Grid.Column="0" Margin="0,0,8,0" TextChanged="FEMapCreatorField_TextChanged" />
+                <Button AutomationProperties.AutomationId="Options_BrowseFile20_Button" Grid.Column="1" Content="Browse..." Click="BrowseFile_Click" Tag="FEMapCreatorPathTextBox" Padding="12,6" />
+              </Grid>
+              <Label AutomationProperties.AutomationId="Options_FEMapCreatorAssetsRoot_Label"
+                     Name="FEMapCreatorAssetsRootLabel"
+                     Content="Assets Root (optional)"
+                     Target="{Binding #FEMapCreatorAssetsRootTextBox}"
+                     Padding="0"
+                     Margin="0,4,0,0" />
+              <Grid ColumnDefinitions="*,Auto,Auto">
+                <TextBox AutomationProperties.AutomationId="Options_FEMapCreatorAssetsRootText_Input" Name="FEMapCreatorAssetsRootTextBox" Grid.Column="0" Margin="0,0,8,0" TextChanged="FEMapCreatorField_TextChanged" />
+                <Button AutomationProperties.AutomationId="Options_BrowseFolder2_Button" Grid.Column="1" Content="Browse..." Click="BrowseFolder_Click" Tag="FEMapCreatorAssetsRootTextBox" Padding="12,6" Margin="0,0,8,0" />
+                <Button AutomationProperties.AutomationId="Options_ClearFEMapCreatorAssetsRoot_Button" Grid.Column="2" Name="ClearFEMapCreatorAssetsRootButton" Content="Clear" Click="ClearFEMapCreatorAssetsRoot_Click" Padding="12,6" />
+              </Grid>
+              <TextBlock AutomationProperties.AutomationId="Options_FEMapCreatorStatusText_Label" AutomationProperties.LiveSetting="Polite" Name="FEMapCreatorStatusText" Margin="0,4,0,0" FontStyle="Italic" />
+            </StackPanel>
+
+            <!-- Per-current-map-tileset mapping (#1978 Slice 3 review finding #5): relocated here
+                 (from the retired standalone Map Editor "Map Tileset…" dialog) so all FEMapCreator
+                 setup — executable/assets AND discovered per-fingerprint mapping — lives in one
+                 place. A Map Editor shortcut may navigate here with a fingerprint context; without
+                 one, only Discover is available (Save requires an active map context). -->
+            <StackPanel Spacing="4">
+              <TextBlock Text="Random-Map Tileset Mapping (Optional)" FontWeight="Bold" Margin="0,8,0,0" />
+              <TextBlock AutomationProperties.AutomationId="Options_BuiltInExperimentalDisclaimer_Label"
+                         Name="BuiltInExperimentalDisclaimerText"
+                         Text="Built-in Experimental creates visually coherent layouts only; gameplay and objective validity are not guaranteed."
+                         TextWrapping="Wrap" FontSize="11" Foreground="Gray" />
+              <TextBlock AutomationProperties.AutomationId="Options_TilesetMappingContextText_Label" Name="TilesetMappingContextText" TextWrapping="Wrap" FontSize="11" Foreground="Gray" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button AutomationProperties.AutomationId="Options_DiscoverTilesets_Button" Name="DiscoverTilesetsButton" Content="Discover Tilesets" Click="DiscoverTilesets_Click" Padding="12,6" />
+                <Button AutomationProperties.AutomationId="Options_CancelDiscoverTilesets_Button" Name="CancelDiscoverTilesetsButton" Content="Cancel" Click="CancelDiscoverTilesets_Click" Padding="12,6" IsEnabled="False" />
+                <Button AutomationProperties.AutomationId="Options_SaveTilesetMapping_Button" Name="SaveTilesetMappingButton" Content="Save Mapping" Click="SaveTilesetMapping_Click" Padding="12,6" />
+              </StackPanel>
+              <Label AutomationProperties.AutomationId="Options_TilesetOptions_Label"
+                     Name="TilesetOptionsLabel"
+                     Content="Discovered Tilesets"
+                     Target="{Binding #TilesetOptionsListBox}"
+                     Padding="0"
+                     Margin="0,4,0,0" />
+              <ListBox AutomationProperties.AutomationId="Options_TilesetOptions_List" Name="TilesetOptionsListBox" MaxHeight="120" SelectionChanged="TilesetOptionsListBox_SelectionChanged" />
+              <TextBlock AutomationProperties.AutomationId="Options_TilesetMappingStatusText_Label" AutomationProperties.LiveSetting="Polite" Name="TilesetMappingStatusText" Margin="0,4,0,0" FontStyle="Italic" />
+              <TextBlock AutomationProperties.AutomationId="Options_TilesetMappingErrorText_Label" AutomationProperties.LiveSetting="Polite" Name="TilesetMappingErrorText" Margin="0,2,0,0" FontStyle="Italic" Foreground="Red" />
+            </StackPanel>
+
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+
+    <!-- OK / Cancel -->
+    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
+      <Button AutomationProperties.AutomationId="Options_Ok_Button" Name="OkButton" Content="OK" Width="80" Click="OkButton_Click" />
+      <Button AutomationProperties.AutomationId="Options_Cancel_Button" Name="CancelButton" Content="Cancel" Width="80" Click="CancelButton_Click" />
+    </StackPanel>
+  </Grid>
+</UserControl>

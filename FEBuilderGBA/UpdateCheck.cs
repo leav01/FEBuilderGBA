@@ -2,6 +2,8 @@
 using System.Diagnostics;
 using System.Windows.Forms;
 using System.IO;
+using System.Text.Json;
+using System.Linq;
 
 namespace FEBuilderGBA
 {
@@ -9,21 +11,83 @@ namespace FEBuilderGBA
     {
         public static void CheckUpdateUI()
         {
+            CheckUpdateUI(enableSplitPackages: true);
+        }
+
+        public static void CheckUpdateUI(bool enableSplitPackages)
+        {
+            int func_update_source = OptionForm.update_source();
+
+            if (enableSplitPackages)
+            {
+                // Try split package detection first.
+                // Nightly source  → nightly.link artifacts (.zip)
+                // Release source  → GitHub Releases assets (.7z / .zip)
+                try
+                {
+                    UpdateInfo updateInfo;
+                    string error = func_update_source == 1
+                        ? UpdateCheckSplitPackage.CheckSplitPackageUpdateByNightlyLink(out updateInfo)
+                        : UpdateCheckSplitPackage.CheckSplitPackageUpdateByGitHub(out updateInfo);
+
+                    if (error == "")
+                    {
+                        OverradeLastUpdateTime();
+                        ToolUpdateDialogForm f = (ToolUpdateDialogForm)InputFormRef.JumpFormLow<ToolUpdateDialogForm>();
+                        f.InitSplitPackage(updateInfo);
+                        f.ShowDialog();
+                        return;
+                    }
+                    else if (error.Contains("最新です"))
+                    {
+                        OverradeLastUpdateTime();
+                        // #1816: the core app is up-to-date, but a fresh install can still have an
+                        // empty config/patch2 (git-delivered since #1766). Open the split-package
+                        // dialog so the patch2 Initialize/Update (Git Patch2) button is reachable,
+                        // instead of the dead-end "you're on the latest" message. Checks the patch2
+                        // ROOT recursively so it works from the Welcome Update Check with no ROM.
+                        string patch2Root = System.IO.Path.Combine(Program.BaseDirectory, "config", "patch2");
+                        if (PatchMetadataCore.IsPatchLibraryEmpty(patch2Root))
+                        {
+                            ToolUpdateDialogForm f = (ToolUpdateDialogForm)InputFormRef.JumpFormLow<ToolUpdateDialogForm>();
+                            f.InitSplitPackage(updateInfo, patch2Only: true); // core is current — only offer patch2 init
+                            f.ShowDialog();
+                        }
+                        else
+                        {
+                            R.ShowOK(error);
+                        }
+                        return;
+                    }
+                    // Otherwise fall through to legacy check
+                }
+                catch (Exception e)
+                {
+                    Log.Error($"Split package check failed, falling back to legacy: {e}");
+                }
+            }
+
+            // Legacy single-package check (backward compatibility)
             string download_url;
             string net_version;
+            string error_legacy;
 
-            string error = CheckUpdateURLByGitHub(out download_url, out net_version);
-            if (error != "")
+            if (func_update_source == 1)
+                error_legacy = CheckUpdateURLByNightlyLink(out download_url, out net_version);
+            else
+                error_legacy = CheckUpdateURLByRelease(out download_url, out net_version);
+
+            if (error_legacy != "")
             {
                 if (net_version != "")
                 {//バージョンが取れたということは、現在のが最新
                     OverradeLastUpdateTime();
-                    R.ShowOK(error);
+                    R.ShowOK(error_legacy);
                     return;
                 }
                 else
                 {//何かエラーが発生
-                    R.ShowStopError(error);
+                    R.ShowStopError(error_legacy);
                     return;
                 }
             }
@@ -114,7 +178,7 @@ namespace FEBuilderGBA
                 {
                     string download_url;
                     string net_version;
-                    string error = CheckUpdateURLByGitHub(out download_url, out net_version);
+                    string error = CheckUpdateURLByRelease(out download_url, out net_version);
 
                     UpdateEventArgs args = new UpdateEventArgs();
                     args.error = error;
@@ -146,10 +210,10 @@ namespace FEBuilderGBA
             out_url = "";
             out_version = "";
 
-            string versionString = U.getVersion();
-            double version = U.atof(versionString);
+            string versionString = U.getAppVersion();
+            double version = UpdateInfo.ParseVersion(versionString);
 
-            string url = "https://api.github.com/repos/FEBuilderGBA/FEBuilderGBA/releases/latest";
+            string url = "https://api.github.com/repos/laqieer/FEBuilderGBA/releases/latest";
             string contents;
             try
             {
@@ -166,19 +230,12 @@ namespace FEBuilderGBA
             }
 
 
-            string downloadurl;
+            string downloadurl = UpdateCheckSplitPackage.SelectCoreAssetUrl(contents);
+            if (string.IsNullOrEmpty(downloadurl))
             {
-                System.Text.RegularExpressions.Match match = RegexCache.Match(contents
-                , "\"browser_download_url\": \"(.+)\""
-                );
-                if (match.Groups.Count < 2)
-                {
-                    return R._("サイトの結果が期待外でした。\r\n{0}", url) + "\r\n\r\n" 
-                        + "browser_download_url not found" + "\r\n"
-                        + "contents:\r\n" +  contents + "\r\n"
-                        + "match.Groups:\r\n" +  U.var_dump(match.Groups);
-                }
-                downloadurl = match.Groups[1].Value;
+                return R._("サイトの結果が期待外でした。\r\n{0}", url) + "\r\n\r\n"
+                    + "FEBuilderGBA desktop asset not found" + "\r\n"
+                    + "contents:\r\n" + contents;
             }
 
             {
@@ -212,13 +269,73 @@ namespace FEBuilderGBA
             return "";
         }
 
+        static string CheckUpdateURLByRelease(out string out_url, out string out_version)
+        {
+            return CheckUpdateURLByGitHub(out out_url, out out_version);
+        }
+
+        static string CheckUpdateURLByNightlyLink(out string out_url, out string out_version)
+        {
+            out_url = "";
+            out_version = "";
+
+            string versionString = U.getAppVersion();
+            double version = UpdateInfo.ParseVersion(versionString);
+
+            string url = "https://nightly.link/laqieer/FEBuilderGBA/workflows/msbuild/master";
+            string contents;
+            try
+            {
+                contents = U.HttpGet(url);
+            }
+            catch (Exception e)
+            {
+#if DEBUG
+                R.Error("Webサイトにアクセスできません。 URL:{0} Message:{1}", url, e.ToString());
+                throw;
+#else
+                return R.Error("Webサイトにアクセスできません。 URL:{0} Message:{1}", url, e.ToString());
+#endif
+            }
+
+            {
+                System.Text.RegularExpressions.Match match = RegexCache.Match(contents
+                , url + "/FEBuilderGBA_([0-9.]+).zip"
+                );
+                if (match.Groups.Count < 2)
+                {
+                    return R._("サイトの結果が期待外でした。\r\n{0}", url) + "\r\n\r\n"
+                        + "nightly build not found" + "\r\n"
+                        + "contents:\r\n" + contents + "\r\n"
+                        + "match.Groups:\r\n" + U.var_dump(match.Groups);
+                }
+                out_version = match.Groups[1].Value;
+
+                double net_version = U.atof(out_version);
+                if (version >= net_version)
+                {
+                    if (net_version == 0)
+                    {
+                        return R._("サイトの結果が期待外でした。\r\n{0}", url) + "\r\n\r\n"
+                            + "version can not parse" + "\r\n"
+                            + "contents:\r\n" + contents + "\r\n"
+                            + "match.Groups:\r\n" + U.var_dump(match.Groups);
+                    }
+                    return R._("現在のバージョンが最新です。version:{0}", version);
+                }
+            }
+
+            out_url = url + "/FEBuilderGBA_" + out_version + ".zip";
+            return "";
+        }
+
         static string CheckUpdateURLByGetUploader(out string out_url, out string out_version)
         {
             out_url = "";
             out_version = "";
 
-            string versionString = U.getVersion();
-            double version = U.atof(versionString);
+            string versionString = U.getAppVersion();
+            double version = UpdateInfo.ParseVersion(versionString);
 
             string url = "https://ux.getuploader.com/FE4/";
             string contents;

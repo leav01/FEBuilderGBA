@@ -7,6 +7,7 @@ using System.Diagnostics;
 using System.Text;
 using System.Windows.Forms;
 using System.IO;
+using static FEBuilderGBA.EmulatorMemoryUtil;
 
 namespace FEBuilderGBA
 {
@@ -85,11 +86,11 @@ namespace FEBuilderGBA
                     {
                         if (i < Program.ROM.RomInfo.magic_effect_original_data_count)
                         {//もともとのデータ
-                            return new U.AddrResult();
+                            return new AddrResult();
                         }
                         else
                         {
-                            return new U.AddrResult(csaaddress, name + " EMPTY", addr);
+                            return new AddrResult(csaaddress, name + " EMPTY", addr);
                         }
                     }
                     
@@ -97,10 +98,10 @@ namespace FEBuilderGBA
                         dataaddr == dimAddr
                      || dataaddr == no_dimAddr)
                     {
-                        return new U.AddrResult(csaaddress, name, addr);
+                        return new AddrResult(csaaddress, name, addr);
                     }
                     //もともとのデータ
-                    return new U.AddrResult();
+                    return new AddrResult();
                 }
                 );
         }
@@ -109,10 +110,16 @@ namespace FEBuilderGBA
         {
             if (ImageUtilMagic.SearchMagicSystem() != ImageUtilMagic.magic_system_enum.CSA_CREATOR)
             {
-                this.Close();
+                // #747/#748/#751/#752: see ImageMagicFEditorForm. Skip Close()
+                // in --screenshot-all/CLI mode so DrawToBitmap can still render.
+                if (!Program.IsCommandLine)
+                {
+                    this.Close();
+                }
+                return;
             }
 
-            uint csaSpellTable = ImageUtilMagic.GetCSASpellTableAddr(); 
+            uint csaSpellTable = ImageUtilMagic.GetCSASpellTableAddr();
             if (csaSpellTable == U.NOT_FOUND)
             {
                 this.MagicListExpandsButton.PerformClick();
@@ -136,7 +143,7 @@ namespace FEBuilderGBA
         {
             ShowFrameUpDown.Value = 0;
 
-            U.AddrResult ar = InputFormRef.SelectToAddrResult(this.AddressList);
+            AddrResult ar = InputFormRef.SelectToAddrResult(this.AddressList);
             uint dim = Program.ROM.p32(ar.tag);
             if ( dim == this.DimAddr )
             {
@@ -153,6 +160,18 @@ namespace FEBuilderGBA
 
             this.MagicComment.Text = Program.CommentCache.At(ar.addr);
             DrawSelectedAnime();
+
+            string filename = Program.ResourceCache.At("MagicAnimation_" + U.ToHexString((uint)AddressList.SelectedIndex + 1), "");
+            if (filename.Length > 0 && File.Exists(filename))
+            {
+                this.OpenSourceButton.Show();
+                this.SelectSourceButton.Show();
+            }
+            else
+            {
+                this.OpenSourceButton.Hide();
+                this.SelectSourceButton.Hide();
+            }
         }
         private void ShowFrameUpDown_ValueChanged(object sender, EventArgs e)
         {
@@ -284,6 +303,10 @@ namespace FEBuilderGBA
                 return error;
             }
 
+            Program.ResourceCache.Update("MagicAnimation_" + U.ToHexString(id), filename);
+            this.OpenSourceButton.Show();
+            this.SelectSourceButton.Show();
+
             if (DimComboBox.SelectedIndex >= 2)
             {//EMPTYになっている場合は、dim_pcを選択.
                 DimComboBox.SelectedIndex = 0;
@@ -321,7 +344,7 @@ namespace FEBuilderGBA
                 return;
             }
 
-            U.AddrResult ar = InputFormRef.SelectToAddrResult(this.AddressList);
+            AddrResult ar = InputFormRef.SelectToAddrResult(this.AddressList);
             Debug.Assert(ar.tag != 0);
             if (!U.CheckZeroAddressWriteHigh(ar.tag))
             {
@@ -366,10 +389,10 @@ namespace FEBuilderGBA
             uint csaSpellTable = ImageUtilMagic.GetCSASpellTableAddr();
 
             InputFormRef = Init(from, dimaddr, no_dimaddr, spellDataCount, csaSpellTable, effectDic);
-            List<U.AddrResult> ret = InputFormRef.MakeList();
+            List<AddrResult> ret = InputFormRef.MakeList();
             for (int i = 0; i < ret.Count; i++)
             {
-                U.AddrResult ar = ret[i];
+                AddrResult ar = ret[i];
                 if (ar.name.IndexOf(" EMPTY") >= 0)
                 {
                     continue;
@@ -413,7 +436,7 @@ namespace FEBuilderGBA
                 InputFormRef = Init(null,dimaddr,no_dimaddr, spellDataCount, csaSpellTable, effectDic);
 
                 name = "Magic";
-                FEBuilderGBA.Address.AddAddress(list
+                FEBuilderGBA.AddressWinForms.AddAddress(list
                     , InputFormRef
                     , name,new uint[]{0}
                     );
@@ -579,6 +602,41 @@ namespace FEBuilderGBA
 
             //開きなおす.
             InputFormRef.ReOpenForm<ImageMagicCSACreatorForm>();
+        }
+
+        private void OpenSourceButton_Click(object sender, EventArgs e)
+        {
+            string filename = "";
+            if (Program.ResourceCache.TryGetValue("MagicAnimation_" + U.ToHexString((uint)AddressList.SelectedIndex + 1), out filename))
+            {
+                if (!U.CanReadFileRetry(filename))
+                {
+                    return;
+                }
+                U.OpenURLOrFile(filename);
+            }
+            else
+            {
+                R.ShowStopError("ソースファイルが記録されません");
+            }
+        }
+
+        private void SelectSourceButton_Click(object sender, EventArgs e)
+        {
+            string filename = "";
+            if (Program.ResourceCache.TryGetValue("MagicAnimation_" + U.ToHexString((uint)AddressList.SelectedIndex + 1), out filename))
+            {
+                if (!File.Exists(filename))
+                {
+                    R.ShowStopError("ファイルが見つかりません");
+                    return;
+                }
+                U.SelectFileByExplorer(filename);
+            }
+            else
+            {
+                R.ShowStopError("ソースファイルが記録されません");
+            }
         }
 
         private void X_N_JumpEditor_Click(object sender, EventArgs e)

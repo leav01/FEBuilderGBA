@@ -54,8 +54,8 @@ namespace FEBuilderGBA
             InputFormRef InputFormRef = Init(null);
             InputFormRef.ReInit(addr);
 
-            List<U.AddrResult> list = InputFormRef.MakeList();
-            foreach(U.AddrResult ar in list)
+            List<AddrResult> list = InputFormRef.MakeList();
+            foreach(AddrResult ar in list)
             {
                 sb.Append(',');
                 sb.Append(ar.name);
@@ -66,7 +66,7 @@ namespace FEBuilderGBA
         {
             InputFormRef InputFormRef = Init(null);
             InputFormRef.ReInitPointer(pointer);
-            FEBuilderGBA.Address.AddAddress(list, InputFormRef, strname, new uint[] { });
+            FEBuilderGBA.AddressWinForms.AddAddress(list, InputFormRef, strname, new uint[] { });
         }
 
         private void SomeClassListForm_Load(object sender, EventArgs e)

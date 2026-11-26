@@ -8,6 +8,7 @@ using System.Diagnostics;
 using System.Text;
 using System.Windows.Forms;
 using System.IO;
+using static FEBuilderGBA.EmulatorMemoryUtil;
 
 namespace FEBuilderGBA
 {
@@ -31,7 +32,7 @@ namespace FEBuilderGBA
             U.SetIcon(LoadButton, Properties.Resources.icon_upload);
         }
 
-        public static List<MapEditConfst> MakeMapStyleList(List<U.AddrResult> maplist)
+        public static List<MapEditConfst> MakeMapStyleList(List<AddrResult> maplist)
         {
             //マップエディタのマップスタイル
             List < MapEditConfst >  mapeditconf = PreLoadResource(U.ConfigDataFilename("mapstyle_"));
@@ -112,7 +113,7 @@ namespace FEBuilderGBA
         }
 
         //マップリスト
-        List<U.AddrResult> MapList;
+        List<AddrResult> MapList;
         List<MapChangeForm.ChangeSt> ChangeList;
 
         //マップチップ
@@ -221,6 +222,18 @@ namespace FEBuilderGBA
             //変更マークをクリア
             ClearModifiedFlag();
             this.PrevSelectMAPCOMBO = mapid;
+
+            string filename = Program.ResourceCache.At("Map_" + U.ToHexString(this.MAPCOMBO.SelectedIndex), "");
+            if (filename.Length > 0 && File.Exists(filename))
+            {
+                this.OpenSourceButton.Show();
+                this.SelectSourceButton.Show();
+            }
+            else
+            {
+                this.OpenSourceButton.Hide();
+                this.SelectSourceButton.Hide();
+            }
         }
         void ReloadMapChange(uint mapid,MapSettingForm.PLists plists, int selected)
         {
@@ -458,7 +471,7 @@ namespace FEBuilderGBA
                 uint p = addr + (uint)i;
                 if (p + 2 > rom_length)
                 {
-                    Log.Error("ROM Broken! MappChange[{2}] is out of range. {0}+2/{1}", U.ToHexString8(addr), U.ToHexString8(rom_length), n.ToString());
+                    Log.ErrorF("ROM Broken! MapChange[{2}] is out of range. {0}+2/{1}", U.ToHexString8(addr), U.ToHexString8(rom_length), n.ToString());
                     break;
                 }
 
@@ -986,7 +999,8 @@ this.MapObjImage);
                 , (int)bottom);
         }
 
-        void IfMapChangeMouseDown(int mapChangeIndex,MouseEventArgs e)
+        // Replace the usage of ContextMenu with ContextMenuStrip
+        void IfMapChangeMouseDown(int mapChangeIndex, MouseEventArgs e)
         {
             if (mapChangeIndex <= 0)
             {//マップ変更ではない
@@ -1002,59 +1016,57 @@ this.MapObjImage);
             int x = (e.X / chipsize);
             int y = (e.Y / chipsize);
 
-            ContextMenu contextMenu = new System.Windows.Forms.ContextMenu();
-            MenuItem menuItem;
+            // Use ContextMenuStrip instead of ContextMenu
+            ContextMenuStrip contextMenu = new ContextMenuStrip();
+            ToolStripMenuItem menuItem;
 
-            menuItem = new MenuItem(R._("タイルを選択する"));
+            // Add menu items
+            menuItem = new ToolStripMenuItem(R._("タイルを選択する"));
             menuItem.Click += new EventHandler((sender, ee) =>
             {
                 Spoit_MainMapTile(x, y);
             });
-            contextMenu.MenuItems.Add(menuItem);
+            contextMenu.Items.Add(menuItem);
 
-            contextMenu.MenuItems.Add(new MenuItem("-"));
- 
-            menuItem = new MenuItem(R._("この位置に移動する"));
-            menuItem.Click += new EventHandler((sender, ee) => {
+            contextMenu.Items.Add(new ToolStripSeparator());
+
+            menuItem = new ToolStripMenuItem(R._("この位置に移動する"));
+            menuItem.Click += new EventHandler((sender, ee) =>
+            {
                 MoveMapChangeMenuAction((uint)x, (uint)y);
             });
-            contextMenu.MenuItems.Add(menuItem);
+            contextMenu.Items.Add(menuItem);
 
-//            menuItem = new MenuItem(R._("この位置までサイズを拡張する"));
-//            menuItem.Click += new EventHandler((sender, ee) =>
-//            {
-//                ResizeMapChangeMenuAction((uint)x, (uint)y);
-//            });
-//            contextMenu.MenuItems.Add(menuItem);
-            contextMenu.MenuItems.Add(new MenuItem("-"));
+            contextMenu.Items.Add(new ToolStripSeparator());
 
             int w = (int)this.ChangeList[mapChangeIndex].width;
             int h = (int)this.ChangeList[mapChangeIndex].height;
 
-            menuItem = new MenuItem(R._("サイズ変更 1*1"));
+            menuItem = new ToolStripMenuItem(R._("サイズ変更 1*1"));
             menuItem.Click += new EventHandler((sender, ee) =>
             {
                 ResizeDirectMapChangeMenuAction(1, 1);
             });
-            menuItem.Enabled = (! (w == 1 && w == 1) );
-            contextMenu.MenuItems.Add(menuItem);
+            menuItem.Enabled = (!(w == 1 && h == 1));
+            contextMenu.Items.Add(menuItem);
 
-            menuItem = new MenuItem(R._("サイズ変更 2*2"));
+            menuItem = new ToolStripMenuItem(R._("サイズ変更 2*2"));
             menuItem.Click += new EventHandler((sender, ee) =>
             {
                 ResizeDirectMapChangeMenuAction(2, 2);
             });
-            menuItem.Enabled = (!(w == 2 && w == 2));
-            contextMenu.MenuItems.Add(menuItem);
+            menuItem.Enabled = (!(w == 2 && h == 2));
+            contextMenu.Items.Add(menuItem);
 
-            menuItem = new MenuItem(R._("サイズ変更 3*3"));
+            menuItem = new ToolStripMenuItem(R._("サイズ変更 3*3"));
             menuItem.Click += new EventHandler((sender, ee) =>
             {
                 ResizeDirectMapChangeMenuAction(3, 3);
             });
-            menuItem.Enabled = (!(w == 3 && w == 3));
-            contextMenu.MenuItems.Add(menuItem);
+            menuItem.Enabled = (!(w == 3 && h == 3));
+            contextMenu.Items.Add(menuItem);
 
+            // Show the context menu
             contextMenu.Show(MAP, new Point(e.X, e.Y));
         }
 
@@ -1287,6 +1299,15 @@ this.MapObjImage);
             if (errormessage != "")
             {
                 R.ShowStopError(errormessage);
+            }
+            else
+            {
+                if (ext != "*.png")
+                {
+                    Program.ResourceCache.Update("Map_" + U.ToHexString(this.MAPCOMBO.SelectedIndex), mapfilename);
+                    this.OpenSourceButton.Show();
+                    this.SelectSourceButton.Show();
+                }
             }
         }
 
@@ -3187,5 +3208,40 @@ this.MapObjImage);
             return true;
         }
 
+        private void OpenSourceButton_Click(object sender, EventArgs e)
+        {
+            string filename = "";
+            if (Program.ResourceCache.TryGetValue("Map_" + U.ToHexString(this.MAPCOMBO.SelectedIndex), out filename))
+            {
+                if (!U.CanReadFileRetry(filename))
+                {
+                    return;
+                }
+                U.OpenURLOrFile(filename);
+            }
+            else
+            {
+                R.ShowStopError("ソースファイルが記録されません");
+            }
+        }
+
+        private void SelectSourceButton_Click(object sender, EventArgs e)
+        {
+            string filename = "";
+            if (Program.ResourceCache.TryGetValue("Map_" + U.ToHexString(this.MAPCOMBO.SelectedIndex), out filename))
+            {
+                if (!File.Exists(filename))
+                {
+                    R.ShowStopError("ファイルが見つかりません");
+                    return;
+                }
+                U.SelectFileByExplorer(filename);
+            }
+            else
+            {
+                R.ShowStopError("ソースファイルが記録されません");
+            }
+
+        }
     }
 }

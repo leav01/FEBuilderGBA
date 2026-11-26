@@ -13,6 +13,7 @@ namespace FEBuilderGBA
         public MainFE7Form()
         {
             InitializeComponent();
+            MainFormUtil.InstallContentRepoSetupMenuItem(this);
             FixedButton();
             ToolRunHintMessageForm.RemoveRunTestMenuIfUserWant(this.menuStrip1, this.TestRunStripMenuItem);
             InputFormRef.RecolorMenuStrip(this.menuStrip1);
@@ -868,6 +869,11 @@ namespace FEBuilderGBA
         private void TestRunStripMenuItem_Click(object sender, EventArgs e)
         {
             ToolRunHintMessageForm.Run();
+        }
+
+        private void ResourceToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            InputFormRef.JumpForm<ResourceForm>();
         }
 
         private void MapMiniMapTerrainImageButton_Click(object sender, EventArgs e)

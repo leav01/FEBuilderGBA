@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FEBuilderGBA.Avalonia.Controls"
+             x:Class="FEBuilderGBA.Avalonia.Views.WorldMapEventPointerFE6View">
+  <Grid ColumnDefinitions="250,*">
+    <controls:AddressListControl AutomationProperties.AutomationId="WorldMapEventPointerFE6_Entry_List" Grid.Column="0" Name="EntryList" Margin="4" />
+
+    <ScrollViewer Grid.Column="1" Margin="4">
+      <StackPanel Spacing="8" Margin="8">
+        <TextBlock Text="Event Pointer (FE6)" FontSize="18" FontWeight="Bold" />
+
+        <Grid ColumnDefinitions="140,*" RowDefinitions="Auto">
+          <TextBlock Grid.Row="0" Grid.Column="0" Text="Address:" VerticalAlignment="Center" />
+          <TextBlock AutomationProperties.AutomationId="WorldMapEventPointerFE6_Addr_Label" Grid.Row="0" Grid.Column="1" Name="AddrLabel" VerticalAlignment="Center" />
+        </Grid>
+
+        <TextBlock Text="Each row is a map whose world-map event PLIST is set. The address points to the map-pointer table slot the PLIST indexes." TextWrapping="Wrap" Foreground="Gray" Margin="0,4" />
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

@@ -210,7 +210,7 @@ namespace FEBuilderGBA
             //楽器リスト本体
             InputFormRef InputFormRef = Init(null);
             InputFormRef.ReInitPointer(voca_basepointer);
-            FEBuilderGBA.Address.AddAddress(recycle
+            FEBuilderGBA.AddressWinForms.AddAddress(recycle
                 , InputFormRef
                 , basename
                 , new uint[] { 4, 8 }
@@ -462,16 +462,7 @@ namespace FEBuilderGBA
             byte[] wavedata = Program.ROM.getBinaryData(songdata_addr + 12, length);
             data.AddRange(wavedata);
 
-            System.Security.Cryptography.MD5CryptoServiceProvider md5 = new System.Security.Cryptography.MD5CryptoServiceProvider();
-            byte[] bs = md5.ComputeHash(data.ToArray());
-            md5.Clear();
-
-            System.Text.StringBuilder result = new System.Text.StringBuilder();
-            foreach (byte b in bs)
-            {
-                result.Append(b.ToString("x2"));
-            }
-            return result.ToString();
+            return global::FEBuilderGBA.Core.ManagedMd5.ComputeHex(data.ToArray());
         }
 
         //WaveMemory +P4 のソングデータを使って比較用のフィンガプリントを作ります.
@@ -508,16 +499,7 @@ namespace FEBuilderGBA
             byte[] fixeddata = Program.ROM.getBinaryData(songdata_addr + 0, 12);
             data.AddRange(fixeddata);
 
-            System.Security.Cryptography.MD5CryptoServiceProvider md5 = new System.Security.Cryptography.MD5CryptoServiceProvider();
-            byte[] bs = md5.ComputeHash(data.ToArray());
-            md5.Clear();
-
-            System.Text.StringBuilder result = new System.Text.StringBuilder();
-            foreach (byte b in bs)
-            {
-                result.Append(b.ToString("x2"));
-            }
-            return result.ToString();
+            return global::FEBuilderGBA.Core.ManagedMd5.ComputeHex(data.ToArray());
         }
 
         //SquareWaveのデータ使って比較用のフィンガプリントを作ります.
@@ -527,16 +509,7 @@ namespace FEBuilderGBA
 
             byte[] data = Program.ROM.getBinaryData(vocaaddr + 1, 11);
 
-            System.Security.Cryptography.MD5CryptoServiceProvider md5 = new System.Security.Cryptography.MD5CryptoServiceProvider();
-            byte[] bs = md5.ComputeHash(data);
-            md5.Clear();
-
-            System.Text.StringBuilder result = new System.Text.StringBuilder();
-            foreach (byte b in bs)
-            {
-                result.Append(b.ToString("x2"));
-            }
-            return result.ToString();
+            return global::FEBuilderGBA.Core.ManagedMd5.ComputeHex(data);
         }
 
         private void AddressList_SelectedIndexChanged(object sender, EventArgs e)
@@ -897,7 +870,7 @@ namespace FEBuilderGBA
             ImportGBAWave(N18_P4);
         }
 
-        public static List<U.AddrResult> MakeList(uint addr)
+        public static List<AddrResult> MakeList(uint addr)
         {
             InputFormRef InputFormRef = Init(null);
             InputFormRef.ReInit(addr);
@@ -909,7 +882,7 @@ namespace FEBuilderGBA
                 || instrumentCode == 0x0B
                 )
             {
-                Log.Debug("This is WaveMemory({0})", U.To0xHexString(instrumentCode));
+                Log.DebugF("This is WaveMemory({0})", U.To0xHexString(instrumentCode));
                 return true;
             }
             return false;
@@ -922,7 +895,7 @@ namespace FEBuilderGBA
                 || instrumentCode == 0x18
                 )
             {
-                Log.Debug("This is DirectSound({0})", U.To0xHexString(instrumentCode));
+                Log.DebugF("This is DirectSound({0})", U.To0xHexString(instrumentCode));
                 return true;
             }
             return false;
@@ -1092,7 +1065,7 @@ namespace FEBuilderGBA
                 sb.Append(U.ToHexString(Program.ROM.u8(addr + 11)));
             }
 
-            U.AddrResult ar = ifr.LoopCallback(index, addr);
+            AddrResult ar = ifr.LoopCallback(index, addr);
             if (!ar.isNULL())
             {
                 sb.Append("\t//");

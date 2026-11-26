@@ -70,13 +70,13 @@ namespace FEBuilderGBA
             string name = "MapMiniMapTerrain";
 
             InputFormRef ifr = Init(null);
-            FEBuilderGBA.Address.AddAddress(list
+            FEBuilderGBA.AddressWinForms.AddAddress(list
                 , ifr
                 , name
                 , new uint[] { 0 }
                 , FEBuilderGBA.Address.DataTypeEnum.InputFormRef_ASM);
 
-            List<U.AddrResult> arlist = ifr.MakeList();
+            List<AddrResult> arlist = ifr.MakeList();
             FEBuilderGBA.Address.AddFunctions(list, arlist, 0, name);
         }
 

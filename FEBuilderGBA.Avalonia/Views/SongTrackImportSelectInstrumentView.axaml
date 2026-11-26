@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FEBuilderGBA.Avalonia.Controls"
+             x:Class="FEBuilderGBA.Avalonia.Views.SongTrackImportSelectInstrumentView">
+  <Grid ColumnDefinitions="250,*">
+    <controls:AddressListControl AutomationProperties.AutomationId="SongTrackImportSelectInstrument_Entry_List" Grid.Column="0" Name="EntryList" Margin="4" />
+
+    <ScrollViewer Grid.Column="1" Margin="4">
+      <StackPanel Spacing="8" Margin="8">
+        <TextBlock Text="Instrument Selection" FontSize="18" FontWeight="Bold" />
+
+        <Grid ColumnDefinitions="140,*" RowDefinitions="Auto">
+          <TextBlock Grid.Row="0" Grid.Column="0" Text="Address:" VerticalAlignment="Center" />
+          <TextBlock AutomationProperties.AutomationId="SongTrackImportSelectInstrument_Addr_Label" Grid.Row="0" Grid.Column="1" Name="AddrLabel" VerticalAlignment="Center" />
+        </Grid>
+
+        <!-- Instrument set info -->
+        <Border Background="{DynamicResource InfoBannerBackgroundBrush}" BorderBrush="{DynamicResource InfoBannerBorderBrush}" BorderThickness="1"
+                CornerRadius="4" Padding="12" Margin="0,8,0,0">
+          <StackPanel Spacing="4">
+            <TextBlock Text="About Instrument Selection" FontWeight="Bold" Foreground="{DynamicResource InfoBannerTextBrush}" />
+            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource InfoBannerTextBrush}"
+                       Text="This view allows selecting the instrument set (voicegroup) used when importing MIDI or .s files into the ROM. The instrument set determines which GBA sound samples are mapped to MIDI program changes." />
+          </StackPanel>
+        </Border>
+
+        <!-- Selected instrument-set display -->
+        <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="4" Padding="12" Margin="0,8,0,0">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Selected Instrument Set" FontSize="14" FontWeight="SemiBold" />
+            <TextBlock AutomationProperties.AutomationId="SongTrackImportSelectInstrument_InstrumentInfo_Label" Name="InstrumentInfoLabel" Text="No instrument set selected" FontFamily="Consolas,Courier New,monospace" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

@@ -67,7 +67,7 @@ namespace FEBuilderGBA
         }
 
         //リストを作る.
-        public static List<U.AddrResult> MakeList()
+        public static List<AddrResult> MakeList()
         {
             if (!Program.ROM.RomInfo.is_multibyte)
             {
@@ -132,7 +132,7 @@ namespace FEBuilderGBA
             string name = "OPClassAlphaName";
 
             InputFormRef InputFormRef = Init(null);
-            FEBuilderGBA.Address.AddAddress(list, InputFormRef, name, new uint[] { 0 });
+            FEBuilderGBA.AddressWinForms.AddAddress(list, InputFormRef, name, new uint[] { 0 });
 
             uint p = InputFormRef.BaseAddress;
             for (int i = 0; i < InputFormRef.DataCount; i++, p += InputFormRef.BlockSize)

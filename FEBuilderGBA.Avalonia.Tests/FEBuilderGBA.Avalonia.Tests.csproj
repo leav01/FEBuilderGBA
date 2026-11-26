@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.18" />
+    <PackageReference Include="Avalonia.Headless" Version="11.3.18" />
+    <PackageReference Include="Avalonia.Headless.XUnit" Version="11.3.18" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.18" />
+    <PackageReference Include="coverlet.collector" Version="6.0.2">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.SkippableFact" Version="1.4.13" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FEBuilderGBA.Avalonia\FEBuilderGBA.Avalonia.csproj" />
+    <Compile Include="..\scripts\SyntheticProofFixtures\SyntheticFe8URom.cs"
+             Link="Fixtures\SyntheticFe8URom.cs" />
+  </ItemGroup>
+  <!-- Bundle the license-clean Tuffy font (SIL OFL 1.1) + its license for the
+       SkiaFontRasterizer determinism / golden-byte tests (#796). Loaded via
+       FontSpec.FontFileData so glyphs render identically across CI OSes. -->
+  <ItemGroup>
+    <None Include="Fonts\Tuffy-Regular.ttf" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Fonts\OFL.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- Copy config/ directory to output for ROM-based tests -->
+  <ItemGroup>
+    <Content Include="..\config\**\*.*"
+             Exclude="..\config\patch2\**"
+             LinkBase="config"
+             CopyToOutputDirectory="PreserveNewest" />
+    <Content Remove="..\config\**\*.gba;..\config\**\*.bin;..\config\**\*.iso" />
+    <Content Remove="..\config\**\*.zip;..\config\**\*.7z;..\config\**\*.rar" />
+  </ItemGroup>
+</Project>

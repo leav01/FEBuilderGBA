@@ -37,7 +37,7 @@ namespace FEBuilderGBA
                 );
         }
 
-        public static List<U.AddrResult> MakeList()
+        public static List<AddrResult> MakeList()
         {
             InputFormRef InputFormRef = Init(null);
             return InputFormRef.MakeList();
@@ -97,7 +97,7 @@ namespace FEBuilderGBA
 
             InputFormRef InputFormRef = Init(null);
             InputFormRef.ReInitPointer(script_pointer);
-            FEBuilderGBA.Address.AddAddress(recycle
+            FEBuilderGBA.AddressWinForms.AddAddress(recycle
                 , InputFormRef
                 , ""
                 , new uint[] {} 

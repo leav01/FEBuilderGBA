@@ -695,7 +695,7 @@ namespace FEBuilderGBA
 
             InputFormRef InputFormRef = Init(null);
 
-            List<U.AddrResult> list = InputFormRef.MakeList();
+            List<AddrResult> list = InputFormRef.MakeList();
             for (int n = 0; n < list.Count; n++)
             {
                 uint addr = list[n].addr;
@@ -732,7 +732,7 @@ namespace FEBuilderGBA
             InputFormRef N2_InputFormRef = N2_Init(null);
 
             int skillCount = 0;
-            List<U.AddrResult> list = InputFormRef.MakeList();
+            List<AddrResult> list = InputFormRef.MakeList();
             for (int i = 1; i < list.Count; i++)
             {
                 uint classAddr = Program.ROM.p32(list[i].addr + 8);
@@ -743,7 +743,7 @@ namespace FEBuilderGBA
 
                 bool found = false;
                 N2_InputFormRef.ReInit(classAddr);
-                List<U.AddrResult> classList = N2_InputFormRef.MakeList();
+                List<AddrResult> classList = N2_InputFormRef.MakeList();
                 for (int n = 0; n < classList.Count; n++)
                 {
                     uint classID = Program.ROM.u8(classList[n].addr);
@@ -803,7 +803,7 @@ namespace FEBuilderGBA
             InputFormRef N1_InputFormRef = N1_Init(null);
 
             int skillCount = 0;
-            List<U.AddrResult> list = InputFormRef.MakeList();
+            List<AddrResult> list = InputFormRef.MakeList();
             for (int i = 1; i < list.Count; i++)
             {
                 if (b38 == i || b39 == i || b49 == i)
@@ -1049,7 +1049,7 @@ namespace FEBuilderGBA
             }
 
             ifr = Init(null);
-            FEBuilderGBA.Address.AddAddress(list, ifr, "SkillConfigFE8NVer3", new uint[] { 4, 8, 12 , 16 , 20});
+            FEBuilderGBA.AddressWinForms.AddAddress(list, ifr, "SkillConfigFE8NVer3", new uint[] { 4, 8, 12 , 16 , 20});
 
             if (g_AnimeBaseAddress != 0)
             {
@@ -1100,19 +1100,19 @@ namespace FEBuilderGBA
                     ifr_n4.ReInitPointer(addr + 16);
                     ifr_n5.ReInitPointer(addr + 20);
 
-                    FEBuilderGBA.Address.AddAddress(list,ifr_n1 
+                    FEBuilderGBA.AddressWinForms.AddAddress(list,ifr_n1 
                         ,  "SkillUnit:" + U.To0xHexString(i)
                         , new uint[] {} );
-                    FEBuilderGBA.Address.AddAddress(list, ifr_n2
+                    FEBuilderGBA.AddressWinForms.AddAddress(list, ifr_n2
                         , "SkillClass:" + U.To0xHexString(i)
                         , new uint[] { });
-                    FEBuilderGBA.Address.AddAddress(list, ifr_n3
+                    FEBuilderGBA.AddressWinForms.AddAddress(list, ifr_n3
                         , "SkillItem:" + U.To0xHexString(i)
                         , new uint[] { });
-                    FEBuilderGBA.Address.AddAddress(list, ifr_n4
+                    FEBuilderGBA.AddressWinForms.AddAddress(list, ifr_n4
                         , "SkillItem2:" + U.To0xHexString(i)
                         , new uint[] { });
-                    FEBuilderGBA.Address.AddAddress(list, ifr_n5
+                    FEBuilderGBA.AddressWinForms.AddAddress(list, ifr_n5
                         , "SkillComplex:" + U.To0xHexString(i)
                         , new uint[] { });
 

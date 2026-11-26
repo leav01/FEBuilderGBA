@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
 using System.Text;
@@ -109,7 +109,7 @@ namespace FEBuilderGBA
         }
         //名前長いから短い奴に
         [MethodImpl(256)]
-        public static bool IsEmpty(string str)
+        public static bool IsEmpty(string? str)
         {
             return string.IsNullOrEmpty(str);
         }
@@ -801,37 +801,13 @@ namespace FEBuilderGBA
             return "???";
         }
 
-        public class AddrResult
-        {
-            public uint addr;
-            public string name;
-            public uint tag;
+        // AddrResult is now a top-level public class (AddrResult.cs in Core).
 
-            public bool isNULL()
-            {
-                return addr == 0 || name == null;
-            }
-            public AddrResult(uint addr, string name)
-            {
-                this.addr = addr;
-                this.name = name;
-            }
-            public AddrResult(uint addr, string name,uint tag)
-            {
-                this.addr = addr;
-                this.name = name;
-                this.tag = tag;
-            }
-            public AddrResult()
-            {
-            }
-        };
-
-        public static void ConvertListBox(List<U.AddrResult> list, ref ListBoxEx listbox)
+        public static void ConvertListBox(List<AddrResult> list, ref ListBoxEx listbox)
         {
             listbox.BeginUpdate();
             listbox.Items.Clear();
-            foreach (U.AddrResult ar in list)
+            foreach (AddrResult ar in list)
             {
                 if (!ar.isNULL())
                 {
@@ -841,11 +817,11 @@ namespace FEBuilderGBA
             listbox.Tag = list;
             listbox.EndUpdate();
         }
-        public static void ConvertComboBox(List<U.AddrResult> list,ref ComboBox listbox)
+        public static void ConvertComboBox(List<AddrResult> list,ref ComboBox listbox)
         {
             listbox.BeginUpdate();
             listbox.Items.Clear();
-            foreach (U.AddrResult ar in list)
+            foreach (AddrResult ar in list)
             {
                 if (!ar.isNULL())
                 {
@@ -876,7 +852,7 @@ namespace FEBuilderGBA
 
             listbox.EndUpdate();
         }
-        public static uint FindList(List<U.AddrResult> list, uint addr)
+        public static uint FindList(List<AddrResult> list, uint addr)
         {
             int max = list.Count;
             for (int i = 0; i < max; i++)
@@ -888,7 +864,7 @@ namespace FEBuilderGBA
             }
             return U.NOT_FOUND;
         }
-        public static uint FindList(List<U.AddrResult> list, string name)
+        public static uint FindList(List<AddrResult> list, string name)
         {
             int max = list.Count;
             for (int i = 0; i < max; i++)
@@ -2435,8 +2411,19 @@ namespace FEBuilderGBA
             }
             return ret;
         }
+        // #781: GrepPointerAllOnLDR was also ported to FEBuilderGBA.Core/U.cs so
+        // the cross-platform DataExpansionCore.RepointAllReferences helper can
+        // reuse it. This WinForms shadow copy is RETAINED (matching the
+        // GrepPointerAll / GrepEnablePointer duplication pattern) because the
+        // CS0436 U shadow does NOT fall back to Core's U for missing members —
+        // the WinForms caller (MoveToFreeSapceForm.SearchPointer) resolves to
+        // THIS method. Both wrappers are thin and delegate to the single
+        // source of truth for the scan + EOF guards:
+        // DisassemblerTrumb.GrepLDRData (Core-only — FEBuilderGBA\DisASMTrumb.cs
+        // is <Compile Remove>'d from this project).
         public static List<uint> GrepPointerAllOnLDR(byte[] romdata, uint needaddr)
         {
+            if (romdata == null) return new List<uint>();
             return DisassemblerTrumb.GrepLDRData(romdata, needaddr);
         }
         public static List<Address> MakeAllStructPointersList(bool isPointerOnly)
@@ -2652,7 +2639,7 @@ namespace FEBuilderGBA
                 ProcsScriptForm.MakeAllDataLength(structlist, ldrmap);
 
                 if (InputFormRef.DoEvents(null, "AppendAllASMStructPointersList EventScript")) return;
-                EventScript.MakeEventASMMAPList(structlist); //イベントから呼び出される特殊指定の領域を調べます.
+                EventScriptWinForms.MakeEventASMMAPList(structlist); //イベントから呼び出される特殊指定の領域を調べます.
 
                 if (InputFormRef.DoEvents(null, "AppendAllASMStructPointersList EventFunctionPointerForm")) return;
                 EventFunctionPointerForm.MakeAllDataLength(structlist);
@@ -3432,7 +3419,36 @@ namespace FEBuilderGBA
             {
                 R.ShowStopError("ファイルに書き込めません。\r\n{0}\r\n{1}", fullfilename, e.ToString());
             }
-            
+
+        }
+
+        public static void SaveTSVResourcePair2(string fullfilename, Dictionary<string, string> data)
+        {
+            string dir = Path.GetDirectoryName(fullfilename);
+            if (!Directory.Exists(dir))
+            {
+                U.mkdir(dir);
+            }
+            if (!U.CanWriteFileRetry(fullfilename))
+            {
+                return;
+            }
+            try
+            {
+                using (StreamWriter w = new StreamWriter(fullfilename))
+                {
+                    foreach (var pair in data)
+                    {
+                        string line = pair.Key + "\t" + pair.Value;
+                        w.WriteLine(line);
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                R.ShowStopError("ファイルに書き込めません。\r\n{0}\r\n{1}", fullfilename, e.ToString());
+            }
+
         }
 
         public static Dictionary<uint, string[]> LoadTSVResource(string fullfilename, bool isRequired = true)
@@ -3581,6 +3597,20 @@ namespace FEBuilderGBA
             U.SaveTSVResource1(fullfilename, dic);
         }
 
+        public static void SaveConfigEtcTSVPair(string type, Dictionary<string, string> dic, string romBaseFilename)
+        {
+            string fullfilename = U.ConfigEtcFilename(type, romBaseFilename);
+            if (dic.Count <= 0)
+            {//0件なら消す.
+                if (File.Exists(fullfilename))
+                {
+                    File.Delete(fullfilename);
+                }
+                return;
+            }
+            U.SaveTSVResourcePair2(fullfilename, dic);
+        }
+
         //オプション引数 --mode=foo とかを、dic["--mode"]="foo" みたいに変換します. 
         public static Dictionary<string,string> OptionMap(string[] args,string defautFilenameOption)
         {
@@ -3638,7 +3668,7 @@ namespace FEBuilderGBA
             CallingConvention = CallingConvention.Cdecl)]
         public static extern int memcmp(IntPtr b1, IntPtr b2, IntPtr size);
 
-        [DllImport("kernel32.dll", EntryPoint = "CopyMemory", SetLastError = false)]
+        [DllImport("ntdll.dll", EntryPoint = "RtlMoveMemory", SetLastError = false)]
         public static extern void CopyMemory(IntPtr dest, IntPtr src, uint count);
 
         //一時的にカレントディレクトリを移動する.
@@ -4102,6 +4132,32 @@ namespace FEBuilderGBA
 
             return baseDate.AddDays(build).AddSeconds(revision * 2).ToString("yyyyMMdd.HH");
         }
+
+        /// <summary>
+        /// The user-facing application version. For release builds this is the exact
+        /// <c>ver_YYYYMMDD.NN</c> tag stamped into the entry assembly's
+        /// <c>AssemblyInformationalVersion</c> by <c>release.yml</c>; for local/dev
+        /// builds (no such stamp) it falls back to <see cref="getVersion"/>. This is
+        /// what should be shown to users, because <see cref="getVersion"/> reflects the
+        /// Core assembly's per-build wildcard timestamp, which does not match the
+        /// release the user downloaded (#1805).
+        /// </summary>
+        public static string getAppVersion()
+        {
+            string fallback = getVersion();
+            try
+            {
+                var entry = System.Reflection.Assembly.GetEntryAssembly();
+                if (entry == null) return fallback;
+                var attr = (System.Reflection.AssemblyInformationalVersionAttribute?)
+                    System.Attribute.GetCustomAttribute(entry, typeof(System.Reflection.AssemblyInformationalVersionAttribute));
+                return BugReportCore.SelectVersion(attr?.InformationalVersion, fallback);
+            }
+            catch
+            {
+                return fallback;
+            }
+        }
         //NumUpDownControlの範囲を安全に再設定します
         public static void SelectedIndexSafety(NumericUpDown nud, int value)
         {
@@ -4418,12 +4474,14 @@ namespace FEBuilderGBA
 
         static HttpWebRequest HttpMakeRequest(string url, string referer, System.Net.CookieContainer cookie = null)
         {
+#pragma warning disable SYSLIB0014 // ServicePointManager and WebRequest are obsolete but required for legacy HttpWebRequest functionality
             ServicePointManager.ServerCertificateValidationCallback = OnRemoteCertificateValidationCallback;
-            ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072; //TLS 1.2 
+            ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072; //TLS 1.2
 
             string UserAgent = GenUserAgent(); //"Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/61.0.3163.100 Safari/537.36";
 
             HttpWebRequest request = (HttpWebRequest)WebRequest.Create(url);
+#pragma warning restore SYSLIB0014
 
             if (OptionForm.proxy_server_when_connecting() == OptionForm.proxy_server_when_connecting_enum.None)
             {//自動プロキシ検出を利用しない.
@@ -4581,9 +4639,9 @@ namespace FEBuilderGBA
                 {
                     sb.Append('&');
                 }
-                sb.Append(Uri.EscapeUriString(a.Key));
+                sb.Append(Uri.EscapeDataString(a.Key));
                 sb.Append('=');
-                sb.Append(Uri.EscapeUriString(a.Value));
+                sb.Append(Uri.EscapeDataString(a.Value));
                 isFirst = false;
             }
 
@@ -4628,9 +4686,9 @@ namespace FEBuilderGBA
             foreach (var a in args)
             {
                 sb.Append("--" + boundary + "\r\n");
-                sb.Append(Uri.EscapeUriString(a.Key));
+                sb.Append(Uri.EscapeDataString(a.Key));
                 sb.Append('=');
-                sb.Append(Uri.EscapeUriString(a.Value));
+                sb.Append(Uri.EscapeDataString(a.Value));
             }
             sb.Append("--" + boundary + "\r\n");
             sb.Append("Content-Disposition: form-data; name=\"" + fileid  + "\"; filename=\"" + Path.GetExtension(filename) + "\"\r\n");
@@ -4678,9 +4736,9 @@ namespace FEBuilderGBA
             foreach (var a in args)
             {
                 sb.Append("--" + boundary + "\r\n");
-                sb.Append(Uri.EscapeUriString(a.Key));
+                sb.Append(Uri.EscapeDataString(a.Key));
                 sb.Append('=');
-                sb.Append(Uri.EscapeUriString(a.Value));
+                sb.Append(Uri.EscapeDataString(a.Value));
             }
 
             sb.Append("--" + boundary + "\r\n");
@@ -4876,7 +4934,7 @@ namespace FEBuilderGBA
         {
             string url = download_url;
             string contents = U.HttpGet(url);
-            Log.Debug("front page:{0}", contents);
+            Log.DebugF("front page:{0}", contents);
             contents = U.skip(contents, "name=\"token\"");
             string token = U.cut(contents, "value=\"", "\"");
             token = Uri.UnescapeDataString(token);
@@ -4890,18 +4948,18 @@ namespace FEBuilderGBA
             Dictionary<string, string> args = new Dictionary<string, string>();
             args["token"] = token;
             contents = U.HttpPost(download_url, args, download_url);
-            Log.Debug("download page:{0}", contents);
+            Log.DebugF("download page:{0}", contents);
             contents = U.skip(contents, "http-equiv=\"refresh\"");
             string durl = U.cut(contents, "URL=", "\"");
             durl = Uri.UnescapeDataString(durl);
             durl = U.unhtmlspecialchars(durl);
             if (durl == "" && durl.IndexOf("http") < 0)
             {
-                Log.Error("download url NOT FOUND:{0}", durl);
+                Log.ErrorF("download url NOT FOUND:{0}", durl);
                 return;
             }
 
-            Log.Notify("download url:{0}", durl);
+            Log.NotifyF("download url:{0}", durl);
             U.HttpDownload(save_filename, durl, download_url, pleaseWait);
         }
 
@@ -5096,6 +5154,48 @@ namespace FEBuilderGBA
                 System.Threading.Thread.Sleep(500);
             }
             return false;
+        }
+
+        /// <summary>
+        /// Recursively copies a directory and all its contents
+        /// </summary>
+        /// <param name="sourceDirName">Source directory path</param>
+        /// <param name="destDirName">Destination directory path</param>
+        /// <param name="copySubDirs">Whether to copy subdirectories</param>
+        public static void DirectoryCopy(string sourceDirName, string destDirName, bool copySubDirs)
+        {
+            // Get the subdirectories for the specified directory.
+            DirectoryInfo dir = new DirectoryInfo(sourceDirName);
+
+            if (!dir.Exists)
+            {
+                throw new DirectoryNotFoundException(
+                    "Source directory does not exist or could not be found: "
+                    + sourceDirName);
+            }
+
+            DirectoryInfo[] dirs = dir.GetDirectories();
+
+            // If the destination directory doesn't exist, create it.
+            Directory.CreateDirectory(destDirName);
+
+            // Get the files in the directory and copy them to the new location.
+            FileInfo[] files = dir.GetFiles();
+            foreach (FileInfo file in files)
+            {
+                string tempPath = Path.Combine(destDirName, file.Name);
+                file.CopyTo(tempPath, true);
+            }
+
+            // If copying subdirectories, copy them and their contents to new location.
+            if (copySubDirs)
+            {
+                foreach (DirectoryInfo subdir in dirs)
+                {
+                    string tempPath = Path.Combine(destDirName, subdir.Name);
+                    DirectoryCopy(subdir.FullName, tempPath, copySubDirs);
+                }
+            }
         }
 
         //Nビットで表現される マイナスありの数字にキャストします。
@@ -6056,12 +6156,22 @@ namespace FEBuilderGBA
         {
             return a.ToString("X02");
         }
-        public static Dictionary<string, string> LoadTSVResourcePair(string fullfilename)
+        public static Dictionary<string, string> LoadTSVResourcePair(string fullfilename, bool isRequired = true)
         {
             Dictionary<string, string> dic = new Dictionary<string, string>();
-            if (!U.IsRequiredFileExist(fullfilename))
+            if (isRequired)
             {
-                return dic;
+                if (!U.IsRequiredFileExist(fullfilename))
+                {
+                    return dic;
+                }
+            }
+            else
+            {
+                if (!File.Exists(fullfilename))
+                {
+                    return dic;
+                }
             }
 
             try
@@ -6095,6 +6205,56 @@ namespace FEBuilderGBA
             }
             return dic;
         }
+        public static Dictionary<string, string> LoadTSVResourcePair2(string fullfilename, bool isRequired = true)
+        {
+            Dictionary<string, string> dic = new Dictionary<string, string>();
+            if (isRequired)
+            {
+                if (!U.IsRequiredFileExist(fullfilename))
+                {
+                    return dic;
+                }
+            }
+            else
+            {
+                if (!File.Exists(fullfilename))
+                {
+                    return dic;
+                }
+            }
+
+            try
+            {
+                using (StreamReader reader = File.OpenText(fullfilename))
+                {
+                    string line;
+                    while ((line = reader.ReadLine()) != null)
+                    {
+                        if (U.IsComment(line) || U.OtherLangLine(line))
+                        {
+                            continue;
+                        }
+                        line = U.ClipComment(line);
+                        if (line == "")
+                        {
+                            continue;
+                        }
+                        string[] sp = line.Split('\t');
+                        if (sp.Length < 2)
+                        {
+                            continue;
+                        }
+                        dic[sp[0]] = sp[1];
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                R.ShowStopError("必須となる設定ファイルを読みこめません。\r\n設定ファイルが壊れている可能性があります。\r\n再ダウンロードしなおしてください。\r\n{0}\r\n{1}", fullfilename, e.ToString());
+            }
+            return dic;
+        }
+
         public static void AddCancelButton(Form f)
         {
             if (f.CancelButton != null)
@@ -6259,21 +6419,12 @@ namespace FEBuilderGBA
 
         public static string md5(string filename)
         {
-            return md5(File.ReadAllBytes(filename));
+            return global::FEBuilderGBA.Core.ManagedMd5.ComputeFileHex(filename);
         }
 
         public static string md5(byte[] bin)
         {
-            System.Security.Cryptography.MD5CryptoServiceProvider md5 = new System.Security.Cryptography.MD5CryptoServiceProvider();
-            byte[] bs = md5.ComputeHash(bin);
-            md5.Clear();
-
-            System.Text.StringBuilder result = new System.Text.StringBuilder();
-            foreach (byte b in bs)
-            {
-                result.Append(b.ToString("x2"));
-            }
-            return result.ToString();
+            return global::FEBuilderGBA.Core.ManagedMd5.ComputeHex(bin);
         }
 
         public static void AllowDropFilename(Form self
@@ -6842,7 +6993,7 @@ namespace FEBuilderGBA
         {
             try
             {
-                Process.Start(url);
+                Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
             }
             catch (Exception ee)
             {
@@ -7369,7 +7520,7 @@ namespace FEBuilderGBA
                 }
                 catch (Exception e)
                 {
-                    Log.Error("ディレクトリを作成できませんでした。\r\n{0}\r\n\r\n{1}", destDirName, R.ExceptionToString(e));
+                    Log.ErrorF("ディレクトリを作成できませんでした。\r\n{0}\r\n\r\n{1}", destDirName, R.ExceptionToString(e));
                 }
             }
 
@@ -7393,7 +7544,7 @@ namespace FEBuilderGBA
                 }
                 catch (Exception e)
                 {
-                    Log.Error("ファイルをコピーできませんでした。\r\nSrc:{0}\r\nDest:{1}\r\n\r\n{2}", file, destfilename,R.ExceptionToString(e));
+                    Log.ErrorF("ファイルをコピーできませんでした。\r\nSrc:{0}\r\nDest:{1}\r\n\r\n{2}", file, destfilename,R.ExceptionToString(e));
                 }
             }
 
@@ -7882,4 +8033,3 @@ namespace FEBuilderGBA
 
     }
 }
-

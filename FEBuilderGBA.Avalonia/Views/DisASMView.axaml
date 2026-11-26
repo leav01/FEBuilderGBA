@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="FEBuilderGBA.Avalonia.Views.DisASMView">
+  <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+  <DockPanel Margin="8">
+    <TextBlock Text="Disassembler" FontSize="18" FontWeight="Bold" DockPanel.Dock="Top" Margin="0,0,0,8" />
+
+    <StackPanel Orientation="Horizontal" Spacing="8" DockPanel.Dock="Top" Margin="0,0,0,8">
+      <TextBlock Text="Address:" VerticalAlignment="Center" />
+      <TextBox AutomationProperties.AutomationId="DisASM_Address_Input" x:Name="AddressBox" Width="160" Watermark="0x08000000" Text="{Binding AddressInput}" />
+      <TextBlock Text="Length:" VerticalAlignment="Center" />
+      <TextBox AutomationProperties.AutomationId="DisASM_Length_Input" x:Name="LengthBox" Width="120" Watermark="0x200" Text="{Binding LengthInput}" />
+      <Button AutomationProperties.AutomationId="DisASM_Disassemble_Button" Content="Disassemble" Click="Disassemble_Click" MinWidth="100" />
+      <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center" Margin="12,0,0,0" Foreground="Gray" />
+    </StackPanel>
+
+    <TextBox AutomationProperties.AutomationId="DisASM_Output_Input" x:Name="OutputBox" IsReadOnly="True" AcceptsReturn="True"
+             FontFamily="Consolas, Courier New, monospace" FontSize="12"
+             TextWrapping="NoWrap" />
+  </DockPanel>
+  </ScrollViewer>
+</UserControl>

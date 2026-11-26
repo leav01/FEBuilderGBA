@@ -7,6 +7,7 @@ using System.IO;
 using System.Text;
 using System.Diagnostics;
 using System.Windows.Forms;
+using static FEBuilderGBA.EmulatorMemoryUtil;
 
 namespace FEBuilderGBA
 {
@@ -57,6 +58,37 @@ namespace FEBuilderGBA
                     ImportButton_Click(null, null);
                 }
             });
+
+            // #1815: "FE-Repo-Music" import button — ALWAYS shown (like the
+            // graphics FE-Repo button), so it is discoverable even before the
+            // FE-Repo-Music submodule is checked out; its browser
+            // (FERepoMusicBrowserForm) then shows the actionable "not found /
+            // clone" empty-state. Imports the chosen file via the same path as
+            // ImportButton (AutoDrag -> ImportButton_Click). The existing action
+            // row (Y=23) is full, so the button goes on a new row directly under
+            // Import; panel5 is Dock=Top, so growing its height pushes the content
+            // below down instead of clipping the button.
+            {
+                System.Windows.Forms.Control row = this.ImportButton.Parent;
+                int newY = this.ImportButton.Location.Y + this.ImportButton.Height + 2;
+                Button feRepoMusicButton = new Button
+                {
+                    Text = R._("FE-Repo-Music"),
+                    Name = "FERepoMusicButton",
+                    Location = new System.Drawing.Point(this.ImportButton.Location.X, newY),
+                    Size = this.ImportButton.Size
+                };
+                feRepoMusicButton.Click += FERepoMusicButton_Click;
+                // Make sure the (Dock=Top) host panel is tall enough to show the
+                // whole button row — otherwise it would be clipped (#1383 review).
+                int needed = newY + feRepoMusicButton.Height + 2;
+                if (row.Height < needed)
+                {
+                    row.Height = needed;
+                }
+                row.Controls.Add(feRepoMusicButton);
+                feRepoMusicButton.BringToFront();
+            }
         }
         Size DrawTrack(ListBox lb, int index, Graphics g, Rectangle listbounds, bool isWithDraw)
         {
@@ -96,7 +128,7 @@ namespace FEBuilderGBA
                 {
                     uint   songheader = Program.ROM.p32(addr+0);
                     string name = U.ToHexString(i) + " " + SongTableForm.GetSongName((uint)i);
-                    return new U.AddrResult(songheader, name);
+                    return new AddrResult(songheader, name);
                 }
                 );
         }
@@ -132,8 +164,20 @@ namespace FEBuilderGBA
                     HowDoYouLikePatchForm.CheckAndShowPopupDialog(HowDoYouLikePatchForm.TYPE.Track12_Over_By_SongTrack);
                 }
             }
+
+            string filename = Program.ResourceCache.At("Song_" + U.ToHexString((uint)AddressList.SelectedIndex), "");
+            if (filename.Length > 0 && File.Exists(filename))
+            {
+                this.OpenSourceButton.Show();
+                this.SelectSourceButton.Show();
+            }
+            else
+            {
+                this.OpenSourceButton.Hide();
+                this.SelectSourceButton.Hide();
+            }
         }
-        
+
         private void SongExchangeButton_Click(object sender, EventArgs e)
         {
             InputFormRef.JumpForm<SongExchangeForm>((uint)this.AddressList.SelectedIndex);
@@ -182,9 +226,61 @@ namespace FEBuilderGBA
             uint song_id = (uint)AddressList.SelectedIndex;
             uint songtable_address = InputFormRef.BaseAddress + (InputFormRef.BlockSize * song_id);
 
-            string error = "";
+            string ext;
+            // #1383: the WAV/MID/INSTRUMENT/.s dispatch lives in ONE reusable
+            // helper so both this form and SongExchangeForm share the exact same
+            // music-import path. A null error means the user cancelled an inner
+            // dialog (no write, no notify).
+            string error = ImportMusicFileToSong(this, (uint)P4.Value, songtable_address, ref filename, out ext);
+            if (error == null)
+            {
+                return;
+            }
 
+            if (error != "")
+            {
+                R.ShowStopError(error);
+                return;
+            }
+            R.Notify("{0}, SongID: {1} ,Ext: {2} ,Filename: {3}", this.Text, song_id, ext, filename);
+
+            // ext carries the leading dot (e.g. ".INSTRUMENT"); an instrument-set
+            // import has no playable source file to remember, so skip recording
+            // it under the per-song source cache (#1383 review — the old
+            // dot-less "INSTRUMENT" comparison never matched).
+            if (ext != ".INSTRUMENT")
+            {
+                Program.ResourceCache.Update("Song_" + U.ToHexString(song_id), filename);
+                this.OpenSourceButton.Show();
+                this.SelectSourceButton.Show();
+            }
+
+            int selectedIndex = AddressList.SelectedIndex;
+            ReloadListButton.PerformClick();
+            AddressList.SelectedIndex = selectedIndex;
+
+            SongTableForm.ReloadList();
+            InputFormRef.ShowWriteNotifyAnimation(this, 0);
+        }
+
+        // #1383: the single music-import dispatcher. Routes a music file by
+        // extension (.wav/.mid/.midi/.instrument/.s) into the song at
+        // songtable_address, popping the same inner dialogs as the Song Track
+        // Editor import. Shared by SongTrackForm.ImportButton_Click and by
+        // SongExchangeForm's "FE-Repo-Music" button so there is exactly ONE
+        // music-import code path.
+        //
+        // Returns:
+        //   null    -> the user cancelled an inner dialog (no write performed).
+        //   ""      -> import succeeded.
+        //   message -> import failed with that error message.
+        // filename may be rewritten (midfix4agb) so it is passed by ref; the
+        // resolved extension (e.g. ".S") is returned via outExt.
+        public static string ImportMusicFileToSong(Form owner, uint instrumentAddr, uint songtable_address, ref string filename, out string outExt)
+        {
             string ext = U.GetFilenameExt(filename);
+            outExt = ext;
+
             if (ext == ".WAV" || ext == ".WAVE")
             {
                 SongTrackImportWaveForm f = (SongTrackImportWaveForm)InputFormRef.JumpFormLow<SongTrackImportWaveForm>();
@@ -193,10 +289,11 @@ namespace FEBuilderGBA
                 if (dr != System.Windows.Forms.DialogResult.OK)
                 {
                     f.Dettach();
-                    return;
+                    return null;
                 }
-                error = SongUtil.ImportWave(f.GetFilename(), songtable_address, f.UseLoop(), f.GetFromFilename());
+                string e1 = SongUtil.ImportWave(f.GetFilename(), songtable_address, f.UseLoop(), f.GetFromFilename());
                 f.Dettach();
+                return e1;
             }
             else if (ext == ".MID" || ext == ".MIDI")
             {
@@ -205,28 +302,28 @@ namespace FEBuilderGBA
 
                 //楽器セットとオプションを選択してもらう.
                 SongTrackImportMidiForm f = (SongTrackImportMidiForm)InputFormRef.JumpFormLow<SongTrackImportMidiForm>();
-                f.Init((uint)P4.Value);
+                f.Init(instrumentAddr);
                 DialogResult dr = f.ShowDialog();
                 if (dr != System.Windows.Forms.DialogResult.OK)
                 {
-                    return;
+                    return null;
                 }
 
                 //少し時間がかかるので、しばらくお待ちください表示.
-                using (InputFormRef.AutoPleaseWait pleaseWait = new InputFormRef.AutoPleaseWait(this))
+                using (InputFormRef.AutoPleaseWait pleaseWait = new InputFormRef.AutoPleaseWait(owner))
                 {
                     if (f.UseMidfix4agb())
                     {
                         filename = SongUtil.ConvertMidfix4agb(filename);
                         if (filename == "")
                         {
-                            return;
+                            return null;
                         }
                     }
 
                     if (f.GetUseMID2AGB() == SongTrackImportMidiForm.ImportMethod.FEBuilderGBA)
                     {//FEBuilderGBAでimport
-                        error = SongUtil.ImportMidiFile(filename, songtable_address
+                        return SongUtil.ImportMidiFile(filename, songtable_address
                             , f.GetInstrumentAddr()
                             , f.GetIgnoreMOD()
                             , f.GetIgnoreBEND()
@@ -237,7 +334,7 @@ namespace FEBuilderGBA
                     }
                     else
                     {//mid2agbでimport
-                        error = SongUtil.ImportMidiFileMID2AGB(filename, songtable_address
+                        return SongUtil.ImportMidiFileMID2AGB(filename, songtable_address
                             , f.GetInstrumentAddr()
                             , f.GetMID2AGB_V()
                             , f.GetMIDI2AGB_MODSC()
@@ -251,9 +348,9 @@ namespace FEBuilderGBA
             else if (ext == ".INSTRUMENT")
             {
                 //少し時間がかかるので、しばらくお待ちください表示.
-                using (InputFormRef.AutoPleaseWait pleaseWait = new InputFormRef.AutoPleaseWait(this))
+                using (InputFormRef.AutoPleaseWait pleaseWait = new InputFormRef.AutoPleaseWait(owner))
                 {
-                    error = SongUtil.ImportInstrument(filename, songtable_address);
+                    return SongUtil.ImportInstrument(filename, songtable_address);
                 }
             }
             else
@@ -263,35 +360,45 @@ namespace FEBuilderGBA
 
                 //楽器セットを選択してもらう.
                 SongTrackImportSelectInstrumentForm f = (SongTrackImportSelectInstrumentForm)InputFormRef.JumpFormLow<SongTrackImportSelectInstrumentForm>();
-                f.Init((uint)P4.Value);
+                f.Init(instrumentAddr);
                 DialogResult dr = f.ShowDialog();
                 if (dr != System.Windows.Forms.DialogResult.OK)
                 {
-                    return;
+                    return null;
                 }
 
                 //少し時間がかかるので、しばらくお待ちください表示.
-                using (InputFormRef.AutoPleaseWait pleaseWait = new InputFormRef.AutoPleaseWait(this))
+                using (InputFormRef.AutoPleaseWait pleaseWait = new InputFormRef.AutoPleaseWait(owner))
                 {
-                    error = SongUtil.ImportS(filename, songtable_address, f.GetInstrumentAddr());
+                    return SongUtil.ImportS(filename, songtable_address, f.GetInstrumentAddr());
                 }
             }
-            
+        }
 
-            if (error != "")
+        // #1383: open the FE-Repo-Music browser and import the selection into the
+        // currently selected song via the SAME path as ImportButton_Click — by
+        // re-using the AutoDrag mechanism that the drag-and-drop handler already
+        // uses. No second import code path.
+        private void FERepoMusicButton_Click(object sender, EventArgs e)
+        {
+            if (AddressList.SelectedIndex < 0)
             {
-                R.ShowStopError(error);
                 return;
             }
-            R.Notify("{0}, SongID: {1} ,Ext: {2} ,Filename: {3}", this.Text, song_id, ext, filename);
-
-            int selectedIndex = AddressList.SelectedIndex;
-            ReloadListButton.PerformClick();
-            AddressList.SelectedIndex = selectedIndex;
-
-            SongTableForm.ReloadList();
-            InputFormRef.ShowWriteNotifyAnimation(this, 0);
+            using (FERepoMusicBrowserForm browser = new FERepoMusicBrowserForm())
+            {
+                if (browser.ShowDialog(this) != DialogResult.OK
+                    || string.IsNullOrEmpty(browser.SelectedFilePath))
+                {
+                    return;
+                }
+                using (ImageFormRef.AutoDrag ad = new ImageFormRef.AutoDrag(browser.SelectedFilePath))
+                {
+                    ImportButton_Click(null, null);
+                }
+            }
         }
+
         private void SONGPLAY_Click(object sender, EventArgs e)
         {
             MainFormUtil.RunAsSappy((uint)AddressList.SelectedIndex);
@@ -537,6 +644,39 @@ namespace FEBuilderGBA
             }
         }
 
+        private void OpenSourceButton_Click(object sender, EventArgs e)
+        {
+            string filename = "";
+            if (Program.ResourceCache.TryGetValue("Song_" + U.ToHexString((uint)AddressList.SelectedIndex), out filename))
+            {
+                if (!U.CanReadFileRetry(filename))
+                {
+                    return;
+                }
+                U.OpenURLOrFile(filename);
+            }
+            else
+            {
+                R.ShowStopError("ソースファイルが記録されません");
+            }
+        }
 
+        private void SelectSourceButton_Click(object sender, EventArgs e)
+        {
+            string filename = "";
+            if (Program.ResourceCache.TryGetValue("Song_" + U.ToHexString((uint)AddressList.SelectedIndex), out filename))
+            {
+                if (!File.Exists(filename))
+                {
+                    R.ShowStopError("ファイルが見つかりません");
+                    return;
+                }
+                U.SelectFileByExplorer(filename);
+            }
+            else
+            {
+                R.ShowStopError("ソースファイルが記録されません");
+            }
+        }
     }
 }

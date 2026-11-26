@@ -16,6 +16,7 @@ namespace FEBuilderGBA
         public MainFE8Form()
         {
             InitializeComponent();
+            MainFormUtil.InstallContentRepoSetupMenuItem(this);
 
             FixedButton();
             ToolRunHintMessageForm.RemoveRunTestMenuIfUserWant(this.menuStrip1, this.TestRunStripMenuItem);
@@ -643,6 +644,14 @@ namespace FEBuilderGBA
             else if (skill == PatchUtil.skill_system_enum.FE8N_ver3)
             {
             }
+            else if (skill == PatchUtil.skill_system_enum.CSkillSys09x)
+            {
+                InputFormRef.JumpForm<SkillConfigCSkillSystem09xForm>();
+            }
+            else if (skill == PatchUtil.skill_system_enum.CSkillSys300)
+            {
+                InputFormRef.JumpForm<SkillConfigCSkillSystem09xForm>();
+            }
             else
             {
                 R.ShowStopError(R._("スキル拡張がありません。\r\nスキル拡張パッチをインストールしてから利用してください。"));
@@ -662,10 +671,15 @@ namespace FEBuilderGBA
             {
                 InputFormRef.JumpForm<SkillAssignmentUnitSkillSystemForm>();
             }
+            else if (skill == PatchUtil.skill_system_enum.CSkillSys300)
+            {
+                InputFormRef.JumpForm<SkillAssignmentUnitCSkillSysForm>();
+            }
             else if (skill == PatchUtil.skill_system_enum.FE8N 
                 || skill == PatchUtil.skill_system_enum.FE8N_ver2
                 || skill == PatchUtil.skill_system_enum.FE8N_ver3
                 || skill == PatchUtil.skill_system_enum.yugudora
+                || skill == PatchUtil.skill_system_enum.CSkillSys09x
                 )
             {
                 //NOP
@@ -697,8 +711,14 @@ namespace FEBuilderGBA
             {
                 InputFormRef.JumpForm<SkillConfigFE8NVer2SkillForm>();
             }
+            else if (skill == PatchUtil.skill_system_enum.CSkillSys300)
+            {
+                InputFormRef.JumpForm<SkillAssignmentClassCSkillSysForm>();
+            }
             else if (skill == PatchUtil.skill_system_enum.FE8N
-                || skill == PatchUtil.skill_system_enum.yugudora)
+                || skill == PatchUtil.skill_system_enum.yugudora
+                || skill == PatchUtil.skill_system_enum.CSkillSys09x
+            )
             {
                 //NOP
                 R.ShowStopError(R._("この機能は、FE8NVer2からのみ利用できます。"));
@@ -1110,11 +1130,15 @@ namespace FEBuilderGBA
             InputFormRef.JumpForm<ImageMapActionAnimationForm>();
         }
 
+        private void ResourceToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            InputFormRef.JumpForm<ResourceForm>();
+        }
+
         private void MapMiniMapTerrainImageButton_Click(object sender, EventArgs e)
         {
             InputFormRef.JumpForm<MapMiniMapTerrainImageForm>();
         }
-
     }
 
 }

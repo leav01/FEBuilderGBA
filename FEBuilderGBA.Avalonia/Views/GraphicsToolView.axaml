@@ -1,0 +1,81 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:FEBuilderGBA.Avalonia.Controls"
+             x:Class="FEBuilderGBA.Avalonia.Views.GraphicsToolView">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+  <DockPanel Margin="16">
+    <TextBlock DockPanel.Dock="Top" Text="Graphics Tool" FontSize="18" FontWeight="Bold" Margin="0,0,0,8" />
+    <TextBlock DockPanel.Dock="Top" Text="View tile graphics from ROM. Enter addresses and click Draw."
+               TextWrapping="Wrap" Margin="0,0,0,12" />
+
+    <!-- Address inputs -->
+    <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="150" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="150" />
+      </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+
+      <TextBlock Grid.Row="0" Grid.Column="0" Text="Image Address:" VerticalAlignment="Center" Margin="0,0,8,4" />
+      <TextBox AutomationProperties.AutomationId="GraphicsTool_ImageAddr_Input" Grid.Row="0" Grid.Column="1" x:Name="ImageAddrBox" Watermark="0x08000000"
+               Text="{Binding ImageAddressText}" Margin="0,0,16,4" />
+      <TextBlock Grid.Row="0" Grid.Column="2" Text="Palette Address:" VerticalAlignment="Center" Margin="0,0,8,4" />
+      <TextBox AutomationProperties.AutomationId="GraphicsTool_PaletteAddr_Input" Grid.Row="0" Grid.Column="3" x:Name="PaletteAddrBox" Watermark="0x08000000"
+               Text="{Binding PaletteAddressText}" Margin="0,0,0,4" />
+
+      <TextBlock Grid.Row="1" Grid.Column="0" Text="TSA Address:" VerticalAlignment="Center" Margin="0,0,8,4" />
+      <TextBox AutomationProperties.AutomationId="GraphicsTool_TsaAddr_Input" Grid.Row="1" Grid.Column="1" x:Name="TsaAddrBox" Watermark="0x08000000"
+               Text="{Binding TsaAddressText}" Margin="0,0,16,4" />
+      <TextBlock Grid.Row="1" Grid.Column="2" Text="TSA Type:" VerticalAlignment="Center" Margin="0,0,8,4" />
+      <ComboBox AutomationProperties.AutomationId="GraphicsTool_TsaType_Combo" Grid.Row="1" Grid.Column="3" x:Name="TsaTypeCombo"
+                SelectedIndex="{Binding TsaTypeIndex}" Margin="0,0,0,4" HorizontalAlignment="Stretch" />
+
+      <TextBlock Grid.Row="2" Grid.Column="0" Text="Tiles X:" VerticalAlignment="Center" Margin="0,0,8,4" />
+      <NumericUpDown AutomationProperties.AutomationId="GraphicsTool_TilesX_Input" Grid.Row="2" Grid.Column="1" x:Name="TilesXBox" Value="{Binding TileCountX}"
+                     Minimum="1" Maximum="64" FormatString="0" Margin="0,0,16,4" />
+      <TextBlock Grid.Row="2" Grid.Column="2" Text="Tiles Y:" VerticalAlignment="Center" Margin="0,0,8,4" />
+      <NumericUpDown AutomationProperties.AutomationId="GraphicsTool_TilesY_Input" Grid.Row="2" Grid.Column="3" x:Name="TilesYBox" Value="{Binding TileCountY}"
+                     Minimum="1" Maximum="64" FormatString="0" Margin="0,0,0,4" />
+
+      <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="4" Orientation="Horizontal" Spacing="16" Margin="0,4,0,0">
+        <!-- Is4bpp/LZ77 are DISABLED in TSA mode: the TSA-composited path is
+             fixed 4bpp + LZ77 image (#1030). The inline note appears in TSA mode. -->
+        <CheckBox AutomationProperties.AutomationId="GraphicsTool_Is4bpp_Check" x:Name="Is4bppCheck" Content="4bpp" IsChecked="{Binding Is4bpp}" IsEnabled="{Binding !TsaModeActive}" />
+        <CheckBox AutomationProperties.AutomationId="GraphicsTool_Compressed_Check" x:Name="CompressedCheck" Content="LZ77 Compressed" IsChecked="{Binding IsCompressed}" IsEnabled="{Binding !TsaModeActive}" />
+        <TextBlock Text="(4bpp + LZ77 image)" VerticalAlignment="Center" Foreground="Gray" IsVisible="{Binding TsaModeActive}" />
+        <TextBlock Text="Zoom:" VerticalAlignment="Center" />
+        <NumericUpDown AutomationProperties.AutomationId="GraphicsTool_Zoom_Input" x:Name="ZoomBox" Value="{Binding Zoom}" Minimum="1" Maximum="8"
+                       FormatString="0" Width="80" />
+      </StackPanel>
+    </Grid>
+
+    <!-- Buttons -->
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
+      <Button AutomationProperties.AutomationId="GraphicsTool_Draw_Button" Content="Draw" Width="80" Click="Draw_Click" />
+      <!-- IsEnabled="False" is the correct initial state (no TSA context yet).
+           Jump() in the code-behind sets TSAEditorButton.IsEnabled=true once a
+           valid image/TSA/palette context is loaded. Do NOT change to True here.
+           See #860 regression tests in GraphicsToolViewJumpTests.cs. -->
+      <Button AutomationProperties.AutomationId="GraphicsTool_TSAEditor_Button" x:Name="TSAEditorButton" Content="TSA Editor" Width="100" Click="TSAEditor_Click" IsEnabled="False" />
+      <Button AutomationProperties.AutomationId="GraphicsTool_Close_Button" Content="Close" Width="80" Click="Close_Click" />
+      <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center" Margin="12,0,0,0" Foreground="Gray" />
+    </StackPanel>
+
+    <!-- Image info -->
+    <TextBlock DockPanel.Dock="Top" Text="{Binding ImageInfo}" Margin="0,0,0,4" Foreground="{DynamicResource SubtleTextForegroundBrush}" />
+
+    <!-- Image display -->
+    <Border Background="{DynamicResource SubtlePanelBackgroundBrush}" BorderBrush="{DynamicResource SubtlePanelBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="4"
+            MinHeight="128" MinWidth="128">
+      <controls:GbaImageControl AutomationProperties.AutomationId="GraphicsTool_Image_Image" x:Name="ImageDisplay" />
+    </Border>
+  </DockPanel>
+  </ScrollViewer>
+</UserControl>

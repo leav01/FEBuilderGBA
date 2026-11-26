@@ -16,6 +16,8 @@ namespace FEBuilderGBA
     {
         static public void ClearCache()
         {
+            // Also clear caches in Core's PatchDetection (used by FETextEncode/FETextDecode).
+            PatchDetection.ClearAllCaches();
             g_Cache_portrait_extends = portrait_extends.NoCache;
             g_Cache_skill_system_enum = skill_system_enum.NoCache;
             g_Cache_draw_font_enum = draw_font_enum.NoCache;
@@ -41,6 +43,8 @@ namespace FEBuilderGBA
             g_Cache_TextEngineRework_enum = TextEngineRework_enum.NoCache;
             g_Cache_HPBar_enum = HPBar_enum.NoCache;
             g_Cache_ExtendsBattleBG = ExtendsBattleBG_extends.NoCache;
+            // PatchDetection.ClearAllCaches() above already invalidates the
+            // Core-side ExtendsBattleBG cache — no second call needed here.
             g_Cache_m4a_hq_mixer = Cache_m4a_hq_mixer.NoCache;
             g_Cache_SoundRoomExpands = Cache_SoundRoomExpands.NoCache;
             g_Cache_NullifyMovPatch = NullifyMovPatch.NoCache;
@@ -57,7 +61,7 @@ namespace FEBuilderGBA
             g_Cache_FixGenerateBestMovementScriptPatch = FixGenerateBestMovementScriptENUN.NoCache;
             g_Cache_IconReworkPatch = ICONReworkENUN.NoCache;
             g_WeaponLockArrayTableAddr = U.NOT_FOUND;
-            g_InstrumentSet = null;
+            InstrumentSetCore.ClearCache(); // #787 — instrument-set memo now lives in Core
         }
 
         public const uint NO_CACHE = 0xFF;
@@ -71,6 +75,14 @@ namespace FEBuilderGBA
                 if (PatchUtil.SearchSkillSystem() == PatchUtil.skill_system_enum.SkillSystem)
                 {//不明なので31とする
                     g_LevelMaxCaps = 31;
+                }
+                if (PatchUtil.SearchSkillSystem() == PatchUtil.skill_system_enum.CSkillSys09x)
+                {// UNIT_LEVEL_MAX_RE
+                    g_LevelMaxCaps = 25;
+                }
+                if (PatchUtil.SearchSkillSystem() == PatchUtil.skill_system_enum.CSkillSys300)
+                {// UNIT_LEVEL_MAX_RE
+                    g_LevelMaxCaps = 25;
                 }
                 if (PatchUtil.SearchGrowsMod() == PatchUtil.growth_mod_enum.Vennou)
                 {//不明なので31とする
@@ -166,6 +178,8 @@ namespace FEBuilderGBA
             yugudora,       //for FE8J   FE8Nのカスタマイズ
             midori,         //for FE8J   初期から独自スキルを実装していた拡張
             SkillSystem,    //for FE8U
+            CSkillSys09x,   //for FE8U
+            CSkillSys300,   //for FE8U
             NoCache = (int)NO_CACHE
         };
         static skill_system_enum g_Cache_skill_system_enum = skill_system_enum.NoCache;
@@ -177,6 +191,19 @@ namespace FEBuilderGBA
             }
             return g_Cache_skill_system_enum;
         }
+
+        public static bool CheckIsCSkillSys()
+        {
+            PatchUtil.skill_system_enum skillsys = SearchSkillSystem();
+
+            if (skillsys == PatchUtil.skill_system_enum.CSkillSys09x
+             || skillsys == PatchUtil.skill_system_enum.CSkillSys300)
+            {
+                return true;
+            }
+            return false;
+        }
+
         static skill_system_enum SearchSkillSystemLow()
         {
             PatchTableSt[] table = new PatchTableSt[] { 
@@ -184,6 +211,9 @@ namespace FEBuilderGBA
                 new PatchTableSt{ name="FE8N",	ver = "FE8J", addr = 0x89268,data = new byte[]{0x00 ,0x4B ,0x9F ,0x46}},
                 new PatchTableSt{ name="midori",	ver = "FE8J", addr = 0xFE58E0,data = new byte[]{0x05 ,0x1C ,0x00 ,0xF0 ,0x25 ,0xF8 ,0x01 ,0x29 ,0x04 ,0xD0 ,0x28 ,0x1C ,0x00 ,0xF0 ,0x28 ,0xF8}},
                 new PatchTableSt{ name="SkillSystem",	ver = "FE8U", addr = 0x2ACF8,data = new byte[]{0x70 ,0x47}},
+                new PatchTableSt{ name="CSkillSys09x",	ver = "FE8U", addr = 0xB2A604,data = new byte[]{0x43, 0x53, 0x4B, 0x49, 0x4C, 0x4C, 0x53, 0x59, 0x53, 0x5F, 0x4B, 0x2D, 0x30, 0x39, 0x78, 0x00}},
+                new PatchTableSt{ name="CSkillSys100",	ver = "FE8U", addr = 0xB2A604,data = new byte[]{0x43, 0x53, 0x4B, 0x49, 0x4C, 0x4C, 0x53, 0x59, 0x53, 0x5F, 0x4B, 0x2D, 0x31, 0x30, 0x30, 0x00}},
+                new PatchTableSt{ name="CSkillSys300",	ver = "FE8U", addr = 0xB2A604,data = new byte[]{0x43, 0x53, 0x4B, 0x49, 0x4C, 0x4C, 0x53, 0x59, 0x53, 0x5F, 0x4B, 0x2D, 0x33}},
             };
 
             string version = Program.ROM.RomInfo.VersionToFilename;
@@ -222,6 +252,18 @@ namespace FEBuilderGBA
                 if (t.name == "SkillSystem")
                 {
                     return skill_system_enum.SkillSystem;
+                }
+                if (t.name == "CSkillSys09x")
+                {
+                    return skill_system_enum.CSkillSys09x;
+                }
+                if (t.name == "CSkillSys100")
+                {
+                    return skill_system_enum.CSkillSys09x;
+                }
+                if (t.name == "CSkillSys300")
+                {
+                    return skill_system_enum.CSkillSys300;
                 }
             }
             return skill_system_enum.NO;
@@ -369,57 +411,31 @@ namespace FEBuilderGBA
             return draw_font_enum.NO;
         }
 
+        // PRIORITY_CODE values (LAT1 / SJIS / UTF8) - layout matches the
+        // namespace-level FEBuilderGBA.PRIORITY_CODE enum in Core (#536). We
+        // keep the nested enum here for back-compat with 60+ WinForms call
+        // sites that already use `PatchUtil.PRIORITY_CODE.SJIS` syntax; the
+        // actual logic lives in Core `PriorityCodeUtil` and we convert at the
+        // boundary via the integer cast (values intentionally aligned).
         public enum PRIORITY_CODE
         {
-            LAT1,
-            SJIS,
-            UTF8,
+            LAT1 = 0,
+            SJIS = 1,
+            UTF8 = 2,
         };
         //文字コードエンコードがパディングしてしまったときの優先変換方法.
         public static PRIORITY_CODE SearchPriorityCode()
         {
-            if (Program.ROM.RomInfo.is_multibyte)
-            {
-                return PRIORITY_CODE.SJIS;
-            }
-
-            draw_font_enum dfe = SearchDrawFontPatch();
-            if (dfe == draw_font_enum.DrawMultiByte)
-            {
-                return PRIORITY_CODE.SJIS;
-            }
-            if (dfe == draw_font_enum.DrawUTF8)
-            {
-                return PRIORITY_CODE.UTF8;
-            }
-            return PRIORITY_CODE.LAT1;
+            return ToWinForms(PriorityCodeUtil.SearchPriorityCode(Program.ROM));
         }
 
         public static PRIORITY_CODE SearchPriorityCode(ROM rom)
         {
-            if (rom == null)
-            {
-                return PRIORITY_CODE.SJIS;
-            }
-
-            if (rom.RomInfo.is_multibyte)
-            {
-                return PRIORITY_CODE.SJIS;
-            }
-            else
-            {
-                draw_font_enum dfe = SearchDrawFontPatch(rom);
-                if (dfe == draw_font_enum.DrawMultiByte)
-                {
-                    return PRIORITY_CODE.SJIS;
-                }
-                if (dfe == draw_font_enum.DrawUTF8)
-                {
-                    return PRIORITY_CODE.UTF8;
-                }
-                return PRIORITY_CODE.LAT1;
-            }
+            return ToWinForms(PriorityCodeUtil.SearchPriorityCode(rom));
         }
+
+        static PRIORITY_CODE ToWinForms(FEBuilderGBA.PRIORITY_CODE core) => (PRIORITY_CODE)(int)core;
+        public static FEBuilderGBA.PRIORITY_CODE ToCore(PRIORITY_CODE wf) => (FEBuilderGBA.PRIORITY_CODE)(int)wf;
 
         //C01Hack(マント)
         public static bool SearchC01HackPatch()
@@ -639,7 +655,7 @@ namespace FEBuilderGBA
         }
         static NIMAP_enum SearchNIMAPLow()
         {
-            List<U.AddrResult> iset = PatchUtil.SearchInstrumentSet(100);
+            List<AddrResult> iset = PatchUtil.SearchInstrumentSet(100);
             for (int i = 0; i < iset.Count; i++)
             {
                 string name = iset[i].name;
@@ -1349,37 +1365,18 @@ namespace FEBuilderGBA
         }
         static MapSecondPalette_extends SearchFlag0x28ToMapSecondPalettePatchLow()
         {
-            PatchTableSt[] table = new PatchTableSt[] { 
-                new PatchTableSt{ name="Flag0x28_146",	ver = "FE8J", addr = 0x19628,data = new byte[]{0x00, 0x4A}},
-                new PatchTableSt{ name="Flag0x28_45",	ver = "FE8J", addr = 0x19628,data = new byte[]{0x00, 0x49}},
-                new PatchTableSt{ name="Flag0x28_146",	ver = "FE8U", addr = 0x19950,data = new byte[]{0x00, 0x4A}},
-                new PatchTableSt{ name="Flag0x28_45",	ver = "FE8U", addr = 0x19950,data = new byte[]{0x00, 0x49}},
-            };
-
-            string version = Program.ROM.RomInfo.VersionToFilename;
-            foreach (PatchTableSt t in table)
+            //Coreの検出器に委譲する(単一のソースに統一 #952)
+            PatchDetection.MapSecondPalette_extends core =
+                PatchDetection.SearchFlag0x28ToMapSecondPalettePatch(Program.ROM);
+            switch (core)
             {
-                if (t.ver != version)
-                {
-                    continue;
-                }
-
-                //チェック開始アドレス
-                byte[] data = Program.ROM.getBinaryData(t.addr, t.data.Length);
-                if (U.memcmp(t.data, data) != 0)
-                {
-                    continue;
-                }
-                if (t.name == "Flag0x28_146")
-                {
+                case PatchDetection.MapSecondPalette_extends.Flag0x28_146:
                     return MapSecondPalette_extends.Flag0x28_146;
-                }
-                if (t.name == "Flag0x28_45")
-                {
+                case PatchDetection.MapSecondPalette_extends.Flag0x28_45:
                     return MapSecondPalette_extends.Flag0x28_45;
-                }
+                default:
+                    return MapSecondPalette_extends.NO;
             }
-            return MapSecondPalette_extends.NO;
         }
 
         //手斧の汎用モーション化
@@ -1507,31 +1504,16 @@ namespace FEBuilderGBA
             return addr;
         }
 
+        // WinForms thin delegators — gap-sweep #440. The actual byte-pattern
+        // detection + ROM mutation now lives in `ItemUsagePointerCore` so the
+        // Avalonia `ItemUsagePointerViewerView` can call the same logic
+        // without forking. The WinForms host wires
+        // `CoreState.AppendBinaryData = InputFormRef.AppendBinaryData` at
+        // startup (see Program.cs) — these delegators thereby keep the same
+        // behavior as the original inline implementation.
         public static bool IsSwitch2Enable(uint array_switch2_address)
         {
-            //こういうのを探す
-            //sub r0, #0x19
-            //cmp r0, #0x37
-            uint extraByte = 0;
-            if (Program.ROM.u16(array_switch2_address + 2) == 0x9A00)
-            {//古いコンパイラは、 9A00   ldr r2,[sp, #0x0] を挟むときがあるらしい.
-                //sub r0, #0x19
-                //ldr r2,[sp, #0x0]
-                //cmp r0, #0x37
-                extraByte = 2;
-            }
-
-            uint op = Program.ROM.u8(array_switch2_address + 1);
-            if (op < 0x38 || op > 0x3D)
-            {//SUB以外無視
-                return false;
-            }
-            op = Program.ROM.u8(array_switch2_address + 3 + extraByte);
-            if (op < 0x28 || op > 0x2d)
-            {//CMP以外無視
-                return false;
-            }
-            return true;
+            return ItemUsagePointerCore.IsSwitch2Enable(Program.ROM, array_switch2_address);
         }
 
         //switch文の拡張
@@ -1541,74 +1523,26 @@ namespace FEBuilderGBA
                         , uint defaultJumpAddr
                         , Undo.UndoData undodata)
         {
-            uint pointeraddr = Program.ROM.p32(array_pointer);
-
-            uint extraByte = 0;
-            if (Program.ROM.u16(array_switch2_address + 2) == 0x9A00)
-            {//古いコンパイラは、 9A00   ldr r2,[sp, #0x0] を挟むときがあるらしい.
-                //sub r0, #0x19
-                //ldr r2,[sp, #0x0]
-                //cmp r0, #0x37
-                extraByte = 2;
-            }
-
-            //384b     	sub	r0, #4b //ライブ 利用した時の効果
-            //2876     	cmp	r0, #76
-            uint start = Program.ROM.u8(array_switch2_address + 0);
-            uint count = Program.ROM.u8(array_switch2_address + 2 + extraByte) + 1;
-            if (newCount <= start + count)
-            {
-                R.ShowStopError("既に十分な数を確保しています。\r\nあなたの要求:{0} 既存サイズ:{1}+{2}={3}"
-                    , U.To0xHexString(newCount), U.To0xHexString(start), U.To0xHexString(count), U.To0xHexString(start + count));
-                return U.NOT_FOUND;
-            }
-
-            //オペコードの確認
-            uint op = Program.ROM.u8(array_switch2_address + 1);
-            if (op < 0x38 || op > 0x3D)
-            {
-                R.ShowStopError("別のパッチでオペコードを書き換えられているので、拡張できません\r\nアドレス:{0} オペコード:{1}"
-                    , U.To0xHexString(array_switch2_address + 1), U.To0xHexString(op));
-                return U.NOT_FOUND;
-            }
-            op = Program.ROM.u8(array_switch2_address + 3 + extraByte);
-            if (op < 0x28 || op > 0x2d)
-            {
-                R.ShowStopError("別のパッチでオペコードを書き換えられているので、拡張できません\r\nアドレス:{0} オペコード:{1}"
-                    , U.To0xHexString(array_switch2_address + 3), U.To0xHexString(op));
-                return U.NOT_FOUND;
-            }
-            //ユーザに確認を求める.
+            // Preserve the WinForms confirmation prompt. CoreState.Services
+            // defaults to HeadlessAppServices (which returns false from
+            // ShowYesNo), so the Core path would otherwise silently abort
+            // after the user already confirmed via WinForms' R.ShowYesNo.
+            // We show the legacy WF dialog here and pass `alreadyConfirmed:
+            // true` to the Core overload so its own prompt is skipped.
             DialogResult dr = R.ShowYesNo("配列を {0}まで拡張してもよろしいですか？"
                 , U.To0xHexString(newCount));
             if (dr != DialogResult.Yes)
             {
                 return U.NOT_FOUND;
             }
-
-            byte[] dd = Program.ROM.getBinaryData(pointeraddr, count * 4);
-            byte[] d = new byte[(newCount + 1) * 4];
-            for (uint i = 0; i < start; i++)
-            {
-                U.write_p32(d, i * 4, defaultJumpAddr);
-            }
-            Array.Copy(dd, 0, d, start * 4, count * 4);
-            for (uint i = start + count; i < newCount; i++)
-            {
-                U.write_p32(d, i * 4, defaultJumpAddr);
-            }
-
-            uint newaddr = InputFormRef.AppendBinaryData(d, undodata);
-            if (newaddr == U.NOT_FOUND)
-            {
-                return U.NOT_FOUND;
-            }
-
-            Program.ROM.write_p32(array_pointer, newaddr, undodata);
-            Program.ROM.write_u8(array_switch2_address + 0, 0, undodata);
-            Program.ROM.write_u8(array_switch2_address + 2 + extraByte, newCount - 1, undodata);
-
-            return newaddr;
+            return ItemUsagePointerCore.Switch2Expands(
+                Program.ROM,
+                array_pointer,
+                array_switch2_address,
+                newCount,
+                defaultJumpAddr,
+                undodata,
+                alreadyConfirmed: true);
         }
         public static bool IsSwitch1Enable(uint array_switch1_address)
         {
@@ -1742,83 +1676,13 @@ namespace FEBuilderGBA
             return addr;
         }
 
-        static List<U.AddrResult> g_InstrumentSet = null;
-        public static List<U.AddrResult> SearchInstrumentSet(uint currentData)
+        // Delegates to the cross-platform InstrumentSetCore so there is a
+        // single source of truth shared with the Avalonia SongTrack
+        // instrument-set browser. The memoised cache lives in
+        // InstrumentSetCore; ClearCache() above invalidates it. (#787)
+        public static List<AddrResult> SearchInstrumentSet(uint currentData)
         {
-            if (g_InstrumentSet == null)
-            {
-                g_InstrumentSet = SearchInstrumentSetLow(U.ConfigDataFilename("song_instrumentset_"), currentData);
-            }
-            return g_InstrumentSet;
-        }
-
-        static List<U.AddrResult> SearchInstrumentSetLow(string filename, uint currentData)
-        {
-            List<U.AddrResult> iset = new List<U.AddrResult>();
-            iset.Add(new U.AddrResult(currentData, U.ToHexString(U.toPointer(currentData)) + "=Current"));
-
-            bool hasNimap2 = false;
-
-            string[] lines = File.ReadAllLines(filename);
-            string version = Program.ROM.RomInfo.VersionToFilename;
-            for (int i = 0; i < lines.Length; i++)
-            {
-                if (U.IsComment(lines[i]))
-                {
-                    continue;
-                }
-                string line = U.ClipComment(lines[i]);
-                string[] sp = line.Split('\t');
-                if (sp.Length < 3)
-                {
-                    continue;
-                }
-                if (sp[1] != version)
-                {
-                    if (sp[1] != "ALL")
-                    {
-                        continue;
-                    }
-                }
-                string[] hexStrings = sp[2].Split(' ');
-                byte[] need = new byte[hexStrings.Length];
-                for (int n = 0; n < hexStrings.Length; n++)
-                {
-                    need[n] = (byte)U.atoh(hexStrings[n]);
-                }
-
-                //Grepして調べる 結構重い.
-                uint v = U.Grep(Program.ROM.Data, need, Program.ROM.RomInfo.compress_image_borderline_address, 0, 4);
-                if (v == U.NOT_FOUND)
-                {
-                    continue;
-                }
-
-                if (sp[0] == "AllInstrument")
-                {//All Instrumentは、マルチトラックしかないので、データのポインタでサンプルを取ります。
-                    v = U.GrepPointer(Program.ROM.Data, v, Program.ROM.RomInfo.compress_image_borderline_address);
-                    if (v == U.NOT_FOUND)
-                    {
-                        continue;
-                    }
-                    v -= 8;
-                }
-                else if (sp[0] == "NatveInstrumentMap2")
-                {
-                    hasNimap2 = true;
-                }
-                else if (sp[0] == "NatveInstrumentMap")
-                {
-                    if (hasNimap2)
-                    {
-                        continue;
-                    }
-                }
-
-                v = U.toPointer(v);
-                iset.Add(new U.AddrResult(v, U.ToHexString(v) + "=" + sp[0]));
-            }
-            return iset;
+            return InstrumentSetCore.SearchInstrumentSet(Program.ROM, currentData);
         }
 
         //VennouWeaponLockArray
@@ -1988,11 +1852,8 @@ namespace FEBuilderGBA
         }
         static Cache_SoundRoomExpands Search_SoundRoomExpandsLow()
         {
-            PatchTableSt[] table = new PatchTableSt[] { 
-                new PatchTableSt{ name="soundroom_over255",	ver = "FE8J", addr = 0xb449c,data = new byte[]{0x68, 0x34, 0x21, 0x88}},
-                new PatchTableSt{ name="soundroom_over255",	ver = "FE8U", addr = 0xAF87C,data = new byte[]{0x68, 0x34, 0x21, 0x88}},
-            };
-            if (SearchPatchBool(table))
+            // Single source of truth — delegate to the Core detector (#1450).
+            if (PatchDetection.SearchSoundRoomExpandsPatch(Program.ROM))
             {
                 return Cache_SoundRoomExpands.soundroom_over255;
             }
@@ -2017,15 +1878,19 @@ namespace FEBuilderGBA
         }
         static ExtendsBattleBG_extends SearchExtendsBattleBGLow()
         {
-            PatchTableSt[] table = new PatchTableSt[] { 
-                new PatchTableSt{ name="Extends",	ver = "FE8J", addr = 0x58D1C,data = new byte[]{0x00, 0xB5, 0x05, 0x4B, 0xC9, 0x00}},
-                new PatchTableSt{ name="Extends",	ver = "FE8U", addr = 0x57ED0,data = new byte[]{0x00, 0xB5, 0x05, 0x4B, 0xC9, 0x00}},
-            };
-            if (SearchPatchBool(table))
+            // Delegated to Core (PatchDetection.SearchExtendsBattleBG) so the
+            // Avalonia view models call the same byte-pattern detector and
+            // never drift from the WinForms behaviour. The local enum is
+            // kept for source compatibility with existing WinForms callers;
+            // mapping between Core's enum and PatchUtil's enum stays 1:1.
+            // (#442 — Copilot CLI review point 3.)
+            switch (PatchDetection.SearchExtendsBattleBG(Program.ROM))
             {
-                return ExtendsBattleBG_extends.Extends;
+                case PatchDetection.ExtendsBattleBG_extends.Extends:
+                    return ExtendsBattleBG_extends.Extends;
+                default:
+                    return ExtendsBattleBG_extends.NO;
             }
-            return ExtendsBattleBG_extends.NO;
         }
 
         //ボスの移動しないことを示すAI
@@ -2103,11 +1968,9 @@ namespace FEBuilderGBA
         }
         static OPClassReelSortExtends OPClassReelSortPatchLow()
         {
-            PatchTableSt[] table = new PatchTableSt[] { 
-                new PatchTableSt{ name="OPClassReelSort",	ver = "FE8J", addr = 0xB8C80,data = new byte[]{0x04, 0x4B, 0x1B, 0x68}},
-                new PatchTableSt{ name="OPClassReelSort",	ver = "FE8U", addr = 0xB40EC,data = new byte[]{0x04, 0x4B, 0x1B, 0x68}},
-            };
-            if (SearchPatchBool(table))
+            // Delegates to Core PatchDetection.OPClassReelSortPatchDetect
+            // (single source of truth for both WinForms and Avalonia — #419).
+            if (PatchDetection.OPClassReelSortPatchDetect(Program.ROM))
             {
                 return OPClassReelSortExtends.OPClassReelSort;
             }
@@ -2132,10 +1995,9 @@ namespace FEBuilderGBA
         }
         static OPClassReelAnimationIDOver255Patch OPClassReelAnimationIDOver255Low()
         {
-            PatchTableSt[] table = new PatchTableSt[] { 
-                new PatchTableSt{ name="Over255",	ver = "FE8J", addr = 0xB86B0,data = new byte[]{0x59, 0x8A}},
-            };
-            if (SearchPatchBool(table))
+            // Delegates to Core PatchDetection.OPClassReelAnimationIDOver255Detect
+            // (single source of truth for both WinForms and Avalonia — #419).
+            if (PatchDetection.OPClassReelAnimationIDOver255Detect(Program.ROM))
             {
                 return OPClassReelAnimationIDOver255Patch.Over255;
             }

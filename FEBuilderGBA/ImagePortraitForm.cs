@@ -3,9 +3,10 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
-
+using System.IO;
 using System.Text;
 using System.Windows.Forms;
+using static FEBuilderGBA.EmulatorMemoryUtil;
 
 namespace FEBuilderGBA
 {
@@ -47,6 +48,12 @@ namespace FEBuilderGBA
 
             U.SetIcon(ExportButton, Properties.Resources.icon_arrow);
             U.SetIcon(ImportButton, Properties.Resources.icon_upload);
+
+            // #1806 — use the shared FE-Repo browse-button helper (#1397), which places the button
+            // below the bottom-most control in the panel AND grows the panel's Height/MinimumSize so
+            // it can't fall out of the display range. The previous manual placement put the button at
+            // ImportButton.Bottom+2 without growing the fixed-size panel, so it was clipped (#1806).
+            FERepoResourceBrowserForm.AddBrowseButton(ImportButton, ExportButton, FERepoButton_Click);
 
             U.AllowDropFilename(this, ImageFormRef.IMAGE_FILE_FILTER, (string filename) =>
             {
@@ -181,6 +188,18 @@ namespace FEBuilderGBA
             }
 
             X_MAP_PIC.Image = DrawPortraitMap(map_face, palette);
+
+            string filename = Program.ResourceCache.At("Portrait_" + U.ToHexString(this.AddressList.SelectedIndex), "");
+            if (filename.Length > 0 && File.Exists(filename))
+            {
+                this.OpenSourceButton.Show();
+                this.SelectSourceButton.Show();
+            }
+            else
+            {
+                this.OpenSourceButton.Hide();
+                this.SelectSourceButton.Hide();
+            }
         }
 
 
@@ -584,14 +603,14 @@ namespace FEBuilderGBA
             }
         }
         //顔画像リストを得る
-        public static List<U.AddrResult> MakePortraitList()
+        public static List<AddrResult> MakePortraitList()
         {
             InputFormRef InputFormRef = Init(null);
             return InputFormRef.MakeList();
         }
 
         //顔画像リストを得る
-        public static List<U.AddrResult> MakePortraitList(Func<uint, bool> condCallback)
+        public static List<AddrResult> MakePortraitList(Func<uint, bool> condCallback)
         {
             InputFormRef InputFormRef = Init(null);
             return InputFormRef.MakeList(condCallback);
@@ -1241,6 +1260,10 @@ namespace FEBuilderGBA
 
             //ポインタの書き込み
             this.WriteButton.PerformClick();
+
+            Program.ResourceCache.Update("Portrait_" + U.ToHexString(this.AddressList.SelectedIndex), imagefilename);
+            this.OpenSourceButton.Show();
+            this.SelectSourceButton.Show();
         }
 
         static bool IsHalfBodyFlag(uint unit_face)
@@ -1316,6 +1339,10 @@ namespace FEBuilderGBA
 
             //ポインタの書き込み
             this.WriteButton.PerformClick();
+
+            Program.ResourceCache.Update("Portrait_" + U.ToHexString(this.AddressList.SelectedIndex), imagefilename);
+            this.OpenSourceButton.Show();
+            this.SelectSourceButton.Show();
         }
         void ImportClassCard(Bitmap fullColor, string imagefilename)
         {
@@ -1351,6 +1378,44 @@ namespace FEBuilderGBA
 
             //ポインタの書き込み
             this.WriteButton.PerformClick();
+
+            Program.ResourceCache.Update("Portrait_" + U.ToHexString(this.AddressList.SelectedIndex), imagefilename);
+            this.OpenSourceButton.Show();
+            this.SelectSourceButton.Show();
+        }
+
+        private void FERepoButton_Click(object sender, EventArgs e)
+        {
+            using (var browser = new FERepoResourceBrowserForm())
+            {
+                if (browser.ShowDialog(this) == DialogResult.OK && !string.IsNullOrEmpty(browser.SelectedFilePath))
+                {
+                    if (!InputFormRef.CheckWriteProtectionID00()) return;
+
+                    Bitmap fullColor = ImageUtil.OpenLowBitmap(browser.SelectedFilePath);
+                    if (fullColor == null) return;
+
+                    try
+                    {
+                        if (fullColor.Width == 128 && fullColor.Height == 112)
+                        {
+                            using (InputFormRef.AutoPleaseWait pleaseWait = new InputFormRef.AutoPleaseWait(this))
+                            {
+                                ImportFaceImage(fullColor, browser.SelectedFilePath);
+                            }
+                        }
+                        else
+                        {
+                            R.ShowStopError(R._("Selected image dimensions ({0}x{1}) are not a valid portrait size (128x112)."),
+                                fullColor.Width.ToString(), fullColor.Height.ToString());
+                        }
+                    }
+                    finally
+                    {
+                        fullColor.Dispose();
+                    }
+                }
+            }
         }
 
         private void ImportButton_Click(object sender, EventArgs e)
@@ -1495,7 +1560,7 @@ namespace FEBuilderGBA
         public static void MakeAllDataLength(List<Address> list,bool isPointerOnly)
         {
             InputFormRef InputFormRef = Init(null);
-            FEBuilderGBA.Address.AddAddress(list, InputFormRef, "Portrait", new uint[] { 0 , 4, 8, 12, 16});
+            FEBuilderGBA.AddressWinForms.AddAddress(list, InputFormRef, "Portrait", new uint[] { 0 , 4, 8, 12, 16});
 
             uint addr = InputFormRef.BaseAddress;
             for (int i = 0; i < InputFormRef.DataCount; i++, addr += InputFormRef.BlockSize)
@@ -1681,7 +1746,7 @@ namespace FEBuilderGBA
             AddressList_SelectedIndexChanged(sender, e);
         }
 
-        public static List<U.AddrResult> MakeList()
+        public static List<AddrResult> MakeList()
         {
             if (Program.ROM.RomInfo.version == 6)
             {//FE6
@@ -1811,5 +1876,39 @@ namespace FEBuilderGBA
             InputFormRef.JumpForm<UnitIncreaseHeightForm>(portraitID);
         }
 
+        private void OpenSourceButton_Click(object sender, EventArgs e)
+        {
+            string filename = "";
+            if (Program.ResourceCache.TryGetValue("Portrait_" + U.ToHexString(this.AddressList.SelectedIndex), out filename))
+            {
+                if (!U.CanReadFileRetry(filename))
+                {
+                    return;
+                }
+                U.OpenURLOrFile(filename);
+            }
+            else
+            {
+                R.ShowStopError("ソースファイルが記録されません");
+            }
+        }
+
+        private void SelectSourceButton_Click(object sender, EventArgs e)
+        {
+            string filename = "";
+            if (Program.ResourceCache.TryGetValue("Portrait_" + U.ToHexString(this.AddressList.SelectedIndex), out filename))
+            {
+                if (!File.Exists(filename))
+                {
+                    R.ShowStopError("ファイルが見つかりません");
+                    return;
+                }
+                U.SelectFileByExplorer(filename);
+            }
+            else
+            {
+                R.ShowStopError("ソースファイルが記録されません");
+            }
+        }
     }
 }

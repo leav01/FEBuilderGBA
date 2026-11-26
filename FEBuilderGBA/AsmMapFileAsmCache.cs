@@ -4,10 +4,11 @@ using System.Diagnostics;
 using System.Windows.Forms;
 using System.IO;
 using System.Text;
+using System.Threading;
 
 namespace FEBuilderGBA
 {
-    class AsmMapFileAsmCache
+    class AsmMapFileAsmCache : IAsmMapCache
     {
         AsmMapFile CachedFullMAP = null; //全シンボルが入った構造体 作るのに時間がかかるのでキャッシュしている
                                          //スレッドで作られて、完成したらここにストアされる
@@ -32,7 +33,7 @@ namespace FEBuilderGBA
                 for (uint mapid = 0; mapid < maxcount; mapid++)
                 {
                     //イベント命令　一覧の取得(開始イベントと終了イベントのみ)
-                    List<U.AddrResult> eventlist = EventCondForm.MakeEventScriptPointerStartAndEndEventOnly(mapid);
+                    List<AddrResult> eventlist = EventCondForm.MakeEventScriptPointerStartAndEndEventOnly(mapid);
                     for (int i = 0; i < eventlist.Count; i++)
                     {
                         if (!U.isSafetyOffset(eventlist[i].addr))
@@ -44,7 +45,7 @@ namespace FEBuilderGBA
                             , eventlist[i].addr
                             , 4
                             , U.NOT_FOUND
-                            , eventlist[i].name 
+                            , eventlist[i].name
                             , Address.DataTypeEnum.EVENTSCRIPT);
                     }
                 }
@@ -53,13 +54,13 @@ namespace FEBuilderGBA
             //イベント命令にあるASM命令
             {
                 List<Address> list = new List<Address>(0x40);
-                EventScript.MakeEventASMMAPList(list, false, "", true);
+                EventScriptWinForms.MakeEventASMMAPList(list, false, "", true);
                 map.AppendMAP(list);
             }
             //イベント命令にあるEVENT命令
             {
                 List<Address> list = new List<Address>(0x40);
-                EventScript.MakeEventASMMAPList(list, true, "", true);
+                EventScriptWinForms.MakeEventASMMAPList(list, true, "", true);
                 map.AppendMAP(list, "EVENT");
             }
             map.MakeNearSearchSortedList();
@@ -99,7 +100,7 @@ namespace FEBuilderGBA
             }
             catch (Exception e)
             {
-                Log.Error(e.ToString() );
+                Log.Error(e.ToString());
                 Debug.Assert(false);
                 return map;
             }
@@ -111,7 +112,7 @@ namespace FEBuilderGBA
             }
             catch (Exception e)
             {
-                Log.Error(e.ToString() );
+                Log.Error(e.ToString());
                 Debug.Assert(false);
             }
 
@@ -122,7 +123,7 @@ namespace FEBuilderGBA
             }
             catch (Exception e)
             {
-                Log.Error(e.ToString() );
+                Log.Error(e.ToString());
                 Debug.Assert(false);
                 return map;
             }
@@ -136,19 +137,19 @@ namespace FEBuilderGBA
             }
             catch (Exception e)
             {
-                Log.Error(e.ToString() );
+                Log.Error(e.ToString());
                 Debug.Assert(false);
                 return map;
             }
 
             try
             {
-                PatchForm.MakePatchStructDataList(structlist,true,true,false); //パッチが知っている領域.
+                PatchForm.MakePatchStructDataList(structlist, true, true, false); //パッチが知っている領域.
                 if (IsStopFlag) return map;
             }
             catch (Exception e)
             {
-                Log.Error(e.ToString() );
+                Log.Error(e.ToString());
                 Debug.Assert(false);
             }
 
@@ -160,7 +161,7 @@ namespace FEBuilderGBA
             }
             catch (Exception e)
             {
-                Log.Error(e.ToString() );
+                Log.Error(e.ToString());
                 Debug.Assert(false);
             }
 
@@ -171,7 +172,7 @@ namespace FEBuilderGBA
             }
             catch (Exception e)
             {
-                Log.Error(e.ToString() );
+                Log.Error(e.ToString());
                 Debug.Assert(false);
             }
 
@@ -182,7 +183,7 @@ namespace FEBuilderGBA
             }
             catch (Exception e)
             {
-                Log.Error(e.ToString() );
+                Log.Error(e.ToString());
                 Debug.Assert(false);
             }
 
@@ -193,7 +194,7 @@ namespace FEBuilderGBA
             }
             catch (Exception e)
             {
-                Log.Error(e.ToString() );
+                Log.Error(e.ToString());
                 Debug.Assert(false);
             }
 
@@ -205,7 +206,7 @@ namespace FEBuilderGBA
             }
             catch (Exception e)
             {
-                Log.Error(e.ToString() );
+                Log.Error(e.ToString());
                 Debug.Assert(false);
             }
 
@@ -216,7 +217,7 @@ namespace FEBuilderGBA
             }
             catch (Exception e)
             {
-                Log.Error(e.ToString() );
+                Log.Error(e.ToString());
                 Debug.Assert(false);
             }
 
@@ -227,7 +228,7 @@ namespace FEBuilderGBA
             }
             catch (Exception e)
             {
-                Log.Error(e.ToString() );
+                Log.Error(e.ToString());
                 Debug.Assert(false);
             }
 
@@ -239,7 +240,7 @@ namespace FEBuilderGBA
             }
             catch (Exception e)
             {
-                Log.Error(e.ToString() );
+                Log.Error(e.ToString());
                 Debug.Assert(false);
             }
 
@@ -250,7 +251,7 @@ namespace FEBuilderGBA
             }
             catch (Exception e)
             {
-                Log.Error(e.ToString() );
+                Log.Error(e.ToString());
                 Debug.Assert(false);
             }
 
@@ -272,6 +273,12 @@ namespace FEBuilderGBA
             GetAsmMapFile(true);
 
         }
+
+        // Explicit IAsmMapCache.GetAsmMapFile() (#1026) — routes the Core
+        // interface call to the real WF AsmMapFile (the full symbol pipeline),
+        // not the interface default null. WF AsmMapFile already implements
+        // IAsmMapFile (TryGetValue + SearchNear), so the cast is implicit.
+        IAsmMapFile IAsmMapCache.GetAsmMapFile() => this.GetAsmMapFile();
 
         public AsmMapFile GetAsmMapFile(bool rebuild = false)
         {
@@ -297,107 +304,69 @@ namespace FEBuilderGBA
         volatile bool IsStopFlag = false;
 
         //時間のかかるフルマップはスレッドで生成する.
-        delegate AsmMapFile AsyncMethodCaller();
-        AsyncMethodCaller Caller = null;
-        IAsyncResult AsyncResult = null;
+        private Thread workerThread = null;
+        private bool isThreadRunning = false;
         public bool IsBusyThread()
         {
-            return Caller != null && AsyncResult != null;
+            return isThreadRunning;
         }
         public void BuildThread()
         {
-            if (IsStopFlag)
+            if (IsStopFlag || IsBusyThread())
             {
                 return;
             }
-            if (IsBusyThread())
-            {//今忙しいから無理
-                return;
-            }
-            Caller = new AsyncMethodCaller(MakeFull);
-            AsyncResult = Caller.BeginInvoke(new AsyncCallback(MakeFullEndCallback), Caller);
+
+            isThreadRunning = true;
+            workerThread = new Thread(() =>
+            {
+                try
+                {
+                    AsmMapFile map = MakeFull();
+                    OnThreadComplete(map);
+                }
+                catch (Exception e)
+                {
+                    Log.Error("BuildThread Exception");
+                    Log.Error(e.ToString());
+                }
+                finally
+                {
+                    isThreadRunning = false;
+                }
+            });
+
+            // set worker thread to background
+            workerThread.IsBackground = true;
+            workerThread.Start();
         }
-        void MakeFullEndCallback(IAsyncResult ar)
+        private void OnThreadComplete(AsmMapFile map)
         {
-            AsyncMethodCaller caller;
-            AsmMapFile map;
-            try
-            {
-                caller = (AsyncMethodCaller)ar.AsyncState;
-                map = caller.EndInvoke(ar);
-            }
-            catch (Exception e)
-            {
-                Log.Error("MakeFullEndCallback");
-                Log.Error(e.ToString());
-
-                Caller = null;
-                AsyncResult = null;
-                IsStopFlag = false;
-
-                Debug.Assert(false);
-                return;
-            }
-
             if (IsStopFlag)
             {
-                Caller = null;
-                AsyncResult = null;
                 IsStopFlag = false;
                 return;
             }
 
             CachedFullMAP = map;
-            Caller = null;
-            AsyncResult = null;
-            IsStopFlag = false;
         }
         public void Join()
         {
-            if (!IsBusyThread())
-            {//スレッドは動作していない.
-                return;
-            }
-            //停止命令を発動する
-            IsStopFlag = true;
-
-            try
+            if (workerThread != null && workerThread.IsAlive)
             {
-                //停止するまで待機
-                while (!AsyncResult.IsCompleted)
-                {
-                    if (AsyncResult.AsyncWaitHandle.WaitOne(1000))
-                    {
-                        break;
-                    }
-                    if (this.IsFELintInvoke)
-                    {
-                        Application.DoEvents();
-                    }
-                    if (AsyncResult == null)
-                    {
-                        break;
-                    }
-                }
+                IsStopFlag = true;
+                workerThread.Join();
+                IsStopFlag = false;
             }
-            catch (Exception e)
-            {
-                Log.Error(e.ToString());
-            }
-           
-            //停止したので、停止フラグを下す.
-            IsStopFlag = false;
         }
         //停止リクエストを送る. 
         //送るだけですぐに停止するわけではない. 確実に停止したい場合はJoinを呼ぶこと.
         public void StopRequest()
         {
-            if (!IsBusyThread())
-            {//スレッドは動作していない.
-                return;
+            if (workerThread != null && workerThread.IsAlive)
+            {
+                IsStopFlag = true;
             }
-            //停止命令を発動する
-            IsStopFlag = true;
         }
         public string GetName(uint num)
         {
@@ -429,9 +398,9 @@ namespace FEBuilderGBA
 
         public enum ASMTYPE
         {
-             THUMB
-            ,SWITCH
-            ,NONE
+            THUMB
+            , SWITCH
+            , NONE
         };
 
         public string GetASMName(uint num, ASMTYPE asmtype, out string errorMessage)
@@ -461,7 +430,7 @@ namespace FEBuilderGBA
             }
             if (!U.isSafetyPointer(num))
             {
-                if (! U.is_RAMPointer(num))
+                if (!U.is_RAMPointer(num))
                 {
                     errorMessage = R._("無効なポインタです。\r\nこの設定は危険です。");
                     return R._("無効なポインタ");
@@ -476,7 +445,7 @@ namespace FEBuilderGBA
             }
 
             AsmMapFile map = GetAsmMapFile();
-            AsmMapFile.AsmMapSt a;
+            AsmMapSt a;
             if (!map.TryGetValue(U.toPointer(plainAddr), out a))
             {
                 return "";
@@ -502,7 +471,7 @@ namespace FEBuilderGBA
                 errorMessage = "";
                 return R._("ダミーイベント");
             }
-            if (! U.isSafetyPointer(num))
+            if (!U.isSafetyPointer(num))
             {
                 errorMessage = R._("無効なポインタです。\r\nこの設定は危険です。");
                 return R._("無効なポインタ");
@@ -523,7 +492,7 @@ namespace FEBuilderGBA
 
             AsmMapFile map = GetAsmMapFile();
 
-            AsmMapFile.AsmMapSt a;
+            AsmMapSt a;
             if (!map.TryGetValue(U.toPointer(plainAddr), out a))
             {
                 return "";
@@ -548,7 +517,7 @@ namespace FEBuilderGBA
             uint plainAddr = DisassemblerTrumb.ProgramAddrToPlain(num);
 
             AsmMapFile map = GetAsmMapFile();
-            AsmMapFile.AsmMapSt a;
+            AsmMapSt a;
             if (!map.TryGetValue(U.toPointer(plainAddr), out a))
             {
                 return false;
@@ -588,7 +557,7 @@ namespace FEBuilderGBA
         }
 
         //FELintも重くなったのでスレッド実行しましょう
-        Dictionary<uint, List<FELint.ErrorSt>> FELintCache = new Dictionary<uint,List<FELint.ErrorSt>>();
+        Dictionary<uint, List<FELint.ErrorSt>> FELintCache = new Dictionary<uint, List<FELint.ErrorSt>>();
         //キャッシュしているLint結果を取得します。
         //準備中などで、データがない場合はnullを返す。
         public List<FELint.ErrorSt> GetFELintCache(uint mapid)
@@ -631,13 +600,15 @@ namespace FEBuilderGBA
             finally { this.IsFELintInvoke = false; }
         }
         //FELintの結果をInvokeしたときに、Joinで終了待ちすると、デッドロックするので、回避するプロセスを入れる.
+#pragma warning disable CS0414 // Field is assigned but its value is never used - kept for potential future deadlock avoidance logic
         bool IsFELintInvoke = false;
+#pragma warning restore CS0414
 
         public enum HasError_Enum
         {
-             NO_ERROR     //エラーはない
-            ,NOT_PREP     //準備できていない
-            ,HAS_ERROR    //エラーがある
+            NO_ERROR     //エラーはない
+            , NOT_PREP     //準備できていない
+            , HAS_ERROR    //エラーがある
         };
 
         object FELintLock = new object();
@@ -673,7 +644,7 @@ namespace FEBuilderGBA
         //FELintスキャン(スレッドで実行する)
         void ScanFELintByThread(List<DisassemblerTrumb.LDRPointer> ldrmap)
         {
-            Dictionary<uint, List<FELint.ErrorSt>> newFELintCache = new Dictionary<uint,List<FELint.ErrorSt>>();
+            Dictionary<uint, List<FELint.ErrorSt>> newFELintCache = new Dictionary<uint, List<FELint.ErrorSt>>();
             //システム全体の問題
             {
                 List<FELint.ErrorSt> errorList = FELint.ScanMAP(FELint.SYSTEM_MAP_ID, ldrmap);
@@ -682,11 +653,11 @@ namespace FEBuilderGBA
             }
 
             uint mapCount = MapSettingForm.GetDataCount();
-            for (int i = 0; i < mapCount ; i++)
+            for (int i = 0; i < mapCount; i++)
             {
                 if (IsStopFlag)
                 {
-                    return ;
+                    return;
                 }
 
                 uint mapid = (uint)i;

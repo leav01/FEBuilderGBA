@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FEBuilderGBA.Avalonia.Controls"
+             x:Class="FEBuilderGBA.Avalonia.Views.ToolUndoView">
+  <Grid ColumnDefinitions="300,*">
+    <controls:AddressListControl AutomationProperties.AutomationId="ToolUndo_Entry_List" Grid.Column="0" Name="EntryList" Margin="4" />
+
+    <ScrollViewer Grid.Column="1" Margin="4">
+      <StackPanel Spacing="10" Margin="8">
+        <TextBlock Text="Undo History" FontSize="18" FontWeight="Bold" />
+        <TextBlock TextWrapping="Wrap" Opacity="0.8"
+                   Text="Select a snapshot, then roll the ROM back to it." />
+
+        <Border BorderBrush="#888888" BorderThickness="1" CornerRadius="3" Padding="10" MinHeight="120">
+          <TextBlock AutomationProperties.AutomationId="ToolUndo_Detail_Label" Name="DetailText"
+                     Text="(no snapshot selected)" TextWrapping="Wrap"
+                     FontFamily="Consolas,Courier New,monospace" />
+        </Border>
+
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button AutomationProperties.AutomationId="ToolUndo_Rollback_Button" Name="RollbackButton"
+                  Content="Roll back to this version" Click="Rollback_Click" IsEnabled="False" />
+          <Button AutomationProperties.AutomationId="ToolUndo_TestPlay_Button" Name="TestPlayButton"
+                  Content="Test-play this version" Click="TestPlay_Click" IsEnabled="False" />
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

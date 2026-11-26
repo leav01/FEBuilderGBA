@@ -21,6 +21,84 @@ namespace FEBuilderGBA
 
             this.SongTable.OwnerDraw(ListBoxEx.DrawTextOnly, DrawMode.OwnerDrawFixed);
             this.OtherROMSongTable.OwnerDraw(ListBoxEx.DrawTextOnly, DrawMode.OwnerDrawFixed);
+
+            // #1815: "FE-Repo-Music" import button — ALWAYS shown (like the
+            // graphics FE-Repo button), so it is discoverable even before the
+            // FE-Repo-Music submodule is checked out; its browser then shows the
+            // actionable "not found / clone" empty-state. Imports the selected
+            // music file into the currently-selected song, reusing the SAME
+            // music-import dispatcher as the Song Track Editor
+            // (SongTrackForm.ImportMusicFileToSong). Placed inside panel2 (the
+            // content host) in the clear gap just right of the sound-table label
+            // and left of the "Open other ROM" button, positioned RELATIVE to
+            // label3 (not hard-coded) so it stays correct across DPI/designer
+            // changes — rather than hidden behind the panel at the old form
+            // origin (0,0).
+            {
+                var feRepoMusicButton = new Button
+                {
+                    Text = R._("FE-Repo-Music"),
+                    Name = "FERepoMusicButton",
+                    Size = new System.Drawing.Size(120, 25),
+                    Location = new System.Drawing.Point(this.label3.Right + 6, this.label3.Top)
+                };
+                feRepoMusicButton.Click += FERepoMusicButton_Click;
+                this.panel2.Controls.Add(feRepoMusicButton);
+                feRepoMusicButton.BringToFront();
+            }
+        }
+
+        void FERepoMusicButton_Click(object sender, EventArgs e)
+        {
+            // Import the chosen music file into the selected song on the left
+            // ("my ROM") list, via the SAME dispatcher as the Song Track Editor.
+            if (this.MySongList == null
+                || this.SongTable.SelectedIndex < 0
+                || this.SongTable.SelectedIndex >= this.MySongList.Count)
+            {
+                R.ShowStopError(R._("インポートする曲がリストから選択されていません."));
+                return;
+            }
+            if (this.SongTable.SelectedIndex == 0)
+            {
+                R.ShowStopError(R._("SongID: 0x0に書き込むことはできません"));
+                return;
+            }
+
+            using (var browser = new FERepoMusicBrowserForm())
+            {
+                if (browser.ShowDialog(this) != DialogResult.OK
+                    || string.IsNullOrEmpty(browser.SelectedFilePath))
+                {
+                    return;
+                }
+
+                SongSt destsong = this.MySongList[this.SongTable.SelectedIndex];
+                string filename = browser.SelectedFilePath;
+                // destsong.table = the songtable entry address (offset);
+                // destsong.voices = the current voicegroup pointer (= P4 / instrument set).
+                string error = SongTrackForm.ImportMusicFileToSong(
+                    this, destsong.voices, destsong.table, ref filename, out string ext);
+                if (error == null)
+                {
+                    return; // user cancelled an inner dialog — no write.
+                }
+                if (error != "")
+                {
+                    R.ShowStopError(error);
+                    return;
+                }
+                R.Notify("{0}, SongID: {1} ,Ext: {2} ,Filename: {3}", this.Text, this.SongTable.SelectedIndex, ext, filename);
+
+                // Refresh the left song list so the imported song reflects.
+                int nowselect = this.SongTable.SelectedIndex;
+                this.MySongList = SongTableToSongList(Program.ROM.Data);
+                SongListToListBox(this.MySongList, this.SongTable, true);
+                U.SelectedIndexSafety(this.SongTable, nowselect);
+
+                SongTableForm.ReloadList();
+                InputFormRef.ShowWriteNotifyAnimation(this, 0);
+            }
         }
         public class SongSt
         {

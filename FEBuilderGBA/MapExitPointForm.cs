@@ -241,7 +241,7 @@ namespace FEBuilderGBA
 
         public static void MakeCheckError(uint mapid, List<FELint.ErrorSt> errors)
         {
-            List<U.AddrResult> list = MakeList(mapid);//効率は悪いが理解しやすさからマップ単位で見ましょう.
+            List<AddrResult> list = MakeList(mapid);//効率は悪いが理解しやすさからマップ単位で見ましょう.
             if (list.Count >= 0x12)
             {
                 errors.Add(new FELint.ErrorSt(FELint.Type.MAPEXIT, U.NOT_FOUND
@@ -249,29 +249,29 @@ namespace FEBuilderGBA
             }
         }
 
-        public static List<U.AddrResult> MakeList(uint mapid)
+        public static List<AddrResult> MakeList(uint mapid)
         {
             InputFormRef InputFormRef = Init(null);
-            List<U.AddrResult> map_arlist = InputFormRef.MakeList();
+            List<AddrResult> map_arlist = InputFormRef.MakeList();
             if (map_arlist.Count <= mapid)
             {
-                return new List<U.AddrResult>();
+                return new List<AddrResult>();
             }
 
             uint addr = map_arlist[(int)mapid].addr;
             if (! U.isSafetyOffset(addr))
             {
-                return new List<U.AddrResult>();
+                return new List<AddrResult>();
             }
             addr = Program.ROM.p32(addr);
             if (!U.isSafetyOffset(addr))
             {
-                return new List<U.AddrResult>();
+                return new List<AddrResult>();
             }
 
             InputFormRef N_InputFormRef = N_Init(null);
             N_InputFormRef.ReInit(addr);
-            List<U.AddrResult> arlist = N_InputFormRef.MakeList();
+            List<AddrResult> arlist = N_InputFormRef.MakeList();
 
             return arlist;
         }
@@ -285,7 +285,7 @@ namespace FEBuilderGBA
         public static void MakeAllDataLength(List<Address> list)
         {
             InputFormRef InputFormRef = Init(null);
-            FEBuilderGBA.Address.AddAddress(list, InputFormRef, "MapExit", new uint[] { 0 });
+            FEBuilderGBA.AddressWinForms.AddAddress(list, InputFormRef, "MapExit", new uint[] { 0 });
             
             uint mapmax = MapSettingForm.GetDataCount();
             for (uint mapid = 0; mapid < mapmax; mapid++)
@@ -307,14 +307,14 @@ namespace FEBuilderGBA
                     N_InputFormRef.ReInitPointer(exit_addr);
 
                     string name = "MapExit map:" + U.To0xHexString(mapid);
-                    FEBuilderGBA.Address.AddAddress(list, N_InputFormRef, name, new uint[] {  });
+                    FEBuilderGBA.AddressWinForms.AddAddress(list, N_InputFormRef, name, new uint[] {  });
                 }
             }
 
             //NPC離脱
             InputFormRef.ReInit(
                 Program.ROM.p32(Program.ROM.RomInfo.map_exit_point_pointer) + (4 * Program.ROM.RomInfo.map_exit_point_npc_blockadd));
-            FEBuilderGBA.Address.AddAddressButIgnorePointer(list, InputFormRef, "MapExit NPC", new uint[] { 0 });
+            FEBuilderGBA.AddressWinForms.AddAddressButIgnorePointer(list, InputFormRef, "MapExit NPC", new uint[] { 0 });
 
             mapmax = MapSettingForm.GetDataCount();
             for (uint mapid = 0; mapid < mapmax; mapid++)
@@ -336,7 +336,7 @@ namespace FEBuilderGBA
                     N_InputFormRef.ReInitPointer(exit_addr);
 
                     string name = "MapExit map:" + U.To0xHexString(mapid) + " NPC";
-                    FEBuilderGBA.Address.AddAddress(list, N_InputFormRef, name, new uint[] {  });
+                    FEBuilderGBA.AddressWinForms.AddAddress(list, N_InputFormRef, name, new uint[] {  });
                 }
             }
         }

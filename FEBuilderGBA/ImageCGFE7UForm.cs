@@ -3,9 +3,10 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
-
+using System.IO;
 using System.Text;
 using System.Windows.Forms;
+using static FEBuilderGBA.EmulatorMemoryUtil;
 
 namespace FEBuilderGBA
 {
@@ -20,6 +21,9 @@ namespace FEBuilderGBA
             this.InputFormRef.MakeGeneralAddressListContextMenu(true);
             U.SetIcon(ExportButton, Properties.Resources.icon_arrow);
             U.SetIcon(ImportButton, Properties.Resources.icon_upload);
+
+            // #1397 — FE-Repo browse button on the SAME ROW as Import/Export.
+            FERepoResourceBrowserForm.AddBrowseButton(ImportButton, ExportButton, FERepoButton_Click);
 
             U.AllowDropFilename(this, ImageFormRef.IMAGE_FILE_FILTER, (string filename) =>
             {
@@ -117,6 +121,18 @@ namespace FEBuilderGBA
             {//10分割
                 X_PIC.Image = ImageCGForm.DrawImage(table, tsa, palette);
             }
+
+            string filename = Program.ResourceCache.At("CG_" + U.ToHexString(this.AddressList.SelectedIndex), "");
+            if (filename.Length > 0 && File.Exists(filename))
+            {
+                this.OpenSourceButton.Show();
+                this.SelectSourceButton.Show();
+            }
+            else
+            {
+                this.OpenSourceButton.Hide();
+                this.SelectSourceButton.Hide();
+            }
         }
 
         private void ImageCGFE7UForm_Load(object sender, EventArgs e)
@@ -130,6 +146,28 @@ namespace FEBuilderGBA
             {
                 return;
             }
+            ImportBitmap(bitmap);
+        }
+
+        // #1397 — FE-Repo button: import a 256x160 CG from the FE-Repo
+        // "Background CGs" folder, routed through the SAME ImportBitmap body.
+        private void FERepoButton_Click(object sender, EventArgs e)
+        {
+            var folder = FERepoResourceBrowser.GetFERepoFolderForEditor(
+                FERepoResourceBrowser.FERepoEditorKind.CGImage);
+            using (var browser = new FERepoResourceBrowserForm(folder.Category, folder.SubCategory))
+            {
+                if (browser.ShowDialog(this) != DialogResult.OK || string.IsNullOrEmpty(browser.SelectedFilePath))
+                    return;
+                Bitmap bitmap = ImageUtil.OpenLowBitmap(browser.SelectedFilePath);
+                if (bitmap == null) return;
+                bitmap.Tag = browser.SelectedFilePath;
+                ImportBitmap(bitmap);
+            }
+        }
+
+        private void ImportBitmap(Bitmap bitmap)
+        {
             int width = 32 * 8;
             int height = 20 * 8;
             int palette_count = 8;
@@ -173,6 +211,10 @@ namespace FEBuilderGBA
 
                 //ポインタの書き込み
                 this.WriteButton.PerformClick();
+
+                Program.ResourceCache.Update("CG_" + U.ToHexString(this.AddressList.SelectedIndex), bitmap.Tag.ToString());
+                this.OpenSourceButton.Show();
+                this.SelectSourceButton.Show();
             }
             else if (bitmap_palette_count <= 8)
             {//16色*8種類カラー
@@ -207,6 +249,10 @@ namespace FEBuilderGBA
 
                 //ポインタの書き込み
                 this.WriteButton.PerformClick();
+
+                Program.ResourceCache.Update("CG_" + U.ToHexString(this.AddressList.SelectedIndex), bitmap.Tag.ToString());
+                this.OpenSourceButton.Show();
+                this.SelectSourceButton.Show();
             }
             else 
             {
@@ -262,7 +308,7 @@ namespace FEBuilderGBA
         public static void MakeAllDataLength(List<Address> list, bool isPointerOnly)
         {
             InputFormRef InputFormRef = Init(null);
-            FEBuilderGBA.Address.AddAddress(list, InputFormRef, "CG", new uint[] { 4, 8,12 });
+            FEBuilderGBA.AddressWinForms.AddAddress(list, InputFormRef, "CG", new uint[] { 4, 8,12 });
 
             uint addr = InputFormRef.BaseAddress;
             for (int i = 0; i < InputFormRef.DataCount; i++, addr += InputFormRef.BlockSize)
@@ -279,7 +325,7 @@ namespace FEBuilderGBA
                         , isPointerOnly
                         , FEBuilderGBA.Address.DataTypeEnum.LZ77IMG);
 
-                    FEBuilderGBA.Address.AddHeaderTSAPointer(list
+                    FEBuilderGBA.AddressWinForms.AddHeaderTSAPointer(list
                         , addr + 8
                         , name + " TSA"
                         , isPointerOnly);
@@ -309,7 +355,7 @@ namespace FEBuilderGBA
                         , name + " IMAGE_HEADER"
                         , FEBuilderGBA.Address.DataTypeEnum.POINTER);
 
-                    FEBuilderGBA.Address.AddHeaderTSAPointer(list
+                    FEBuilderGBA.AddressWinForms.AddHeaderTSAPointer(list
                         , addr + 8
                         , name + " TSA"
                         , isPointerOnly);
@@ -322,11 +368,45 @@ namespace FEBuilderGBA
                 }
             }
         }
-        public static List<U.AddrResult> MakeList()
+        public static List<AddrResult> MakeList()
         {
             InputFormRef InputFormRef = Init(null);
             return InputFormRef.MakeList();
         }
 
+        private void OpenSourceButton_Click(object sender, EventArgs e)
+        {
+            string filename = "";
+            if (Program.ResourceCache.TryGetValue("CG_" + U.ToHexString(this.AddressList.SelectedIndex), out filename))
+            {
+                if (!U.CanReadFileRetry(filename))
+                {
+                    return;
+                }
+                U.OpenURLOrFile(filename);
+            }
+            else
+            {
+                R.ShowStopError("ソースファイルが記録されません");
+            }
+        }
+
+        private void SelectSourceButton_Click(object sender, EventArgs e)
+        {
+            string filename = "";
+            if (Program.ResourceCache.TryGetValue("CG_" + U.ToHexString(this.AddressList.SelectedIndex), out filename))
+            {
+                if (!File.Exists(filename))
+                {
+                    R.ShowStopError("ファイルが見つかりません");
+                    return;
+                }
+                U.SelectFileByExplorer(filename);
+            }
+            else
+            {
+                R.ShowStopError("ソースファイルが記録されません");
+            }
+        }
     }
 }

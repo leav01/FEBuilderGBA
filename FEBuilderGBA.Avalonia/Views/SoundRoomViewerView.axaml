@@ -1,0 +1,60 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FEBuilderGBA.Avalonia.Controls"
+             x:Class="FEBuilderGBA.Avalonia.Views.SoundRoomViewerView">
+  <Grid ColumnDefinitions="250,*">
+    <DockPanel Grid.Column="0" Margin="4">
+      <Button DockPanel.Dock="Bottom"
+              AutomationProperties.AutomationId="SoundRoomViewer_ListExpand_Button"
+              Name="ListExpandButton" Content="List Expansion"
+              Click="ListExpand_Click"
+              ToolTip.Tip="Expand the sound room list to a specified entry count (max 255, or 1000 with the soundroom_over255 patch)."
+              Margin="0,4,0,0"
+              HorizontalAlignment="Stretch" />
+      <controls:AddressListControl AutomationProperties.AutomationId="SoundRoomViewer_Entry_List" Name="EntryList" />
+    </DockPanel>
+
+    <ScrollViewer Grid.Column="1" Margin="4">
+      <StackPanel Spacing="8" Margin="8">
+        <TextBlock Text="Sound Room Editor" FontSize="18" FontWeight="Bold" />
+
+        <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+          <TextBlock Grid.Row="0" Grid.Column="0" Text="Address:" VerticalAlignment="Center" />
+          <TextBlock AutomationProperties.AutomationId="SoundRoomViewer_Addr_Label" Grid.Row="0" Grid.Column="1" Name="AddrLabel" VerticalAlignment="Center" />
+
+          <!-- #360 final: hyperlink TextBlock + NumericUpDown + Jump button → IdFieldControl.
+               Original AutomationId SoundRoomViewer_SongId_Input is preserved and
+               forwarded by IdFieldControl.PropagateInnerAutomationIds. Pick targets
+               SongTableView which IS IPickableEditor. -->
+          <controls:IdFieldControl AutomationProperties.AutomationId="SoundRoomViewer_SongId_Input"
+                                   Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                                   Name="SongIdBox"
+                                   Label="Song ID:"
+                                   Maximum="2147483647"
+                                   JumpRequested="SongId_Jump"
+                                   PickRequested="SongId_Pick"
+                                   ValueChanged="SongId_ValueChanged" />
+
+          <TextBlock Grid.Row="2" Grid.Column="0" Text="Song Length:" VerticalAlignment="Center" />
+          <NumericUpDown AutomationProperties.AutomationId="SoundRoomViewer_Raw4_Input" FormatString="0" Grid.Row="2" Grid.Column="1" Name="Raw4Box" Minimum="0" Maximum="4294967295" VerticalAlignment="Center" />
+
+          <TextBlock Grid.Row="3" Grid.Column="0" Text="Display Cond ASM:" VerticalAlignment="Center" />
+          <NumericUpDown AutomationProperties.AutomationId="SoundRoomViewer_Raw8_Input" FormatString="0" Grid.Row="3" Grid.Column="1" Name="Raw8Box" Minimum="0" Maximum="4294967295" VerticalAlignment="Center" />
+
+          <TextBlock Grid.Row="4" Grid.Column="0" Text="Text ID:" VerticalAlignment="Center" />
+          <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal" Spacing="4">
+            <NumericUpDown AutomationProperties.AutomationId="SoundRoomViewer_TextId_Input" FormatString="0" Name="TextIdBox" Minimum="0" Maximum="4294967295" VerticalAlignment="Center" />
+            <TextBlock AutomationProperties.AutomationId="SoundRoomViewer_TextId_Label" Name="TextIdPreview" Foreground="Gray" FontSize="11"
+                       VerticalAlignment="Center" Margin="4,0,0,0"
+                       TextTrimming="CharacterEllipsis" MaxWidth="200"
+                       ToolTip.Tip="{Binding #TextIdPreview.Text}" />
+          </StackPanel>
+        </Grid>
+
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,16,0,0">
+          <Button AutomationProperties.AutomationId="SoundRoomViewer_Write_Button" Content="Write" Click="Write_Click" />
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

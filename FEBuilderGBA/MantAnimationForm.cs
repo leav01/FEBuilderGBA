@@ -66,7 +66,7 @@ namespace FEBuilderGBA
 
         private void JUMP_TO_BATTLEANIME_Click(object sender, EventArgs e)
         {
-            U.AddrResult ar = InputFormRef.SelectToAddrResult(this.AddressList);
+            AddrResult ar = InputFormRef.SelectToAddrResult(this.AddressList);
             uint id = U.atoh(ar.name) - 1;
 
             InputFormRef.JumpTo(null, id, "BATTLEANIME", new string[] { "ANIMEID"});
@@ -76,7 +76,7 @@ namespace FEBuilderGBA
         public static void MakeAllDataLength(List<Address> list)
         {
             InputFormRef InputFormRef = Init(null);
-            FEBuilderGBA.Address.AddAddress(list, InputFormRef, "Mant", new uint[] { 0 });
+            FEBuilderGBA.AddressWinForms.AddAddress(list, InputFormRef, "Mant", new uint[] { 0 });
 
             uint p = InputFormRef.BaseAddress;
             for (int i = 0; i < InputFormRef.DataCount; i++, p += InputFormRef.BlockSize)

@@ -5412,7 +5412,7 @@ namespace FEBuilderGBA
         //データが存在するか?
         public Func<int ,uint, bool> IsDataExistsCallback { get; private set; }
         //一覧リストの項目を作る.
-        public Func<int, uint, U.AddrResult> LoopCallback { get; private set; }
+        public Func<int, uint, AddrResult> LoopCallback { get; private set; }
         //次のデータアドレスへ
         public Func<uint, uint> NextAddrCallback { get; private set; }
 
@@ -5470,11 +5470,11 @@ namespace FEBuilderGBA
         }
         public static uint SelectToAddr(ListBox list, int SelectedIndex)
         {
-            if (!(list.Tag is List<U.AddrResult>))
+            if (!(list.Tag is List<AddrResult>))
             {
                 return U.NOT_FOUND;
             }
-            List<U.AddrResult> addresslist = (List<U.AddrResult>)list.Tag;
+            List<AddrResult> addresslist = (List<AddrResult>)list.Tag;
             if (SelectedIndex < 0)
             {
                 return U.NOT_FOUND;
@@ -5485,34 +5485,34 @@ namespace FEBuilderGBA
             }
             return addresslist[SelectedIndex].addr;
         }
-        public static U.AddrResult SelectToAddrResult(ListBox list)
+        public static AddrResult SelectToAddrResult(ListBox list)
         {
             return SelectToAddrResult(list, list.SelectedIndex);
         }
-        public static U.AddrResult SelectToAddrResult(ListBox list, int SelectedIndex)
+        public static AddrResult SelectToAddrResult(ListBox list, int SelectedIndex)
         {
-            if (!(list.Tag is List<U.AddrResult>))
+            if (!(list.Tag is List<AddrResult>))
             {
-                return new U.AddrResult();
+                return new AddrResult();
             }
-            List<U.AddrResult> addresslist = (List<U.AddrResult>)list.Tag;
+            List<AddrResult> addresslist = (List<AddrResult>)list.Tag;
             if (SelectedIndex < 0)
             {
-                return new U.AddrResult();
+                return new AddrResult();
             }
             if (SelectedIndex >= addresslist.Count)
             {
-                return new U.AddrResult();
+                return new AddrResult();
             }
             return addresslist[SelectedIndex];
         }
         public static uint SelectToAddr(ComboBox list, int SelectedIndex)
         {
-            if (!(list.Tag is List<U.AddrResult>))
+            if (!(list.Tag is List<AddrResult>))
             {
                 return U.NOT_FOUND;
             }
-            List<U.AddrResult> addresslist = (List<U.AddrResult>)list.Tag;
+            List<AddrResult> addresslist = (List<AddrResult>)list.Tag;
             if (SelectedIndex < 0)
             {
                 return U.NOT_FOUND;
@@ -5523,32 +5523,32 @@ namespace FEBuilderGBA
             }
             return addresslist[SelectedIndex].addr;
         }
-        public static U.AddrResult SelectToAddrResult(ComboBox list, int SelectedIndex)
+        public static AddrResult SelectToAddrResult(ComboBox list, int SelectedIndex)
         {
-            if (!(list.Tag is List<U.AddrResult>))
+            if (!(list.Tag is List<AddrResult>))
             {
-                return new U.AddrResult();
+                return new AddrResult();
             }
-            List<U.AddrResult> addresslist = (List<U.AddrResult>)list.Tag;
+            List<AddrResult> addresslist = (List<AddrResult>)list.Tag;
             if (SelectedIndex < 0)
             {
-                return new U.AddrResult();
+                return new AddrResult();
             }
             if (SelectedIndex >= addresslist.Count)
             {
-                return new U.AddrResult();
+                return new AddrResult();
             }
             return addresslist[SelectedIndex];
         }
         public static uint AddrToSelect(ListBox list, uint addr)
         {
-            if (!(list.Tag is List<U.AddrResult>))
+            if (!(list.Tag is List<AddrResult>))
             {
                 return U.NOT_FOUND;
             }
 
             addr = U.toOffset(addr);
-            List<U.AddrResult> addresslist = (List<U.AddrResult>)list.Tag;
+            List<AddrResult> addresslist = (List<AddrResult>)list.Tag;
             for (int i = 0; i < addresslist.Count; i++)
             {
                 if (addresslist[i].addr == addr)
@@ -5648,7 +5648,7 @@ namespace FEBuilderGBA
                 , blocksize
                 , (uint addr) => { return addr + blocksize; }
                 , (int i, uint addr) => { return i < 1; }
-                , (int i, uint addr) => { return new U.AddrResult(addr, U.ToHexString(i) ); }
+                , (int i, uint addr) => { return new AddrResult(addr, U.ToHexString(i) ); }
                 );
         }
         public InputFormRef(Form self, String prefix, uint basepointer, uint blocksize
@@ -5661,7 +5661,7 @@ namespace FEBuilderGBA
                 , blocksize
                 , (uint addr) => { return addr + blocksize; }
                 , (int i, uint addr) => { return i < 1; }
-                , (int i, uint addr) => { return new U.AddrResult(addr, loopcallback(i, addr)); }
+                , (int i, uint addr) => { return new AddrResult(addr, loopcallback(i, addr)); }
                 );
         }
     
@@ -5677,7 +5677,7 @@ namespace FEBuilderGBA
                 , blocksize
                 , (uint addr) => { return addr + blocksize; }
                 , isDataExistsCallback
-                , (int i, uint addr) => { return new U.AddrResult(addr, loopcallback(i, addr)); }
+                , (int i, uint addr) => { return new AddrResult(addr, loopcallback(i, addr)); }
                 );
         }
 
@@ -5697,12 +5697,12 @@ namespace FEBuilderGBA
                 , blocksize
                 , (uint addr) => { return addr + blocksize; }
                 , isDataExistsCallback
-                , (int i, uint addr) => { return new U.AddrResult(addr, loopcallback(i, addr)); }
+                , (int i, uint addr) => { return new AddrResult(addr, loopcallback(i, addr)); }
                 );
         }
         public InputFormRef(Form self, String prefix, uint basepointer, uint blocksize
             , Func<int, uint, bool> isDataExistsCallback
-            , Func<int, uint, U.AddrResult> loopcallback
+            , Func<int, uint, AddrResult> loopcallback
             )
         {
             Init(self
@@ -5721,7 +5721,7 @@ namespace FEBuilderGBA
             ,List<String> unionPrefixList
             ,uint basepointer, uint blocksize
             ,Func<int, uint, bool> isDataExistsCallback
-            ,Func<int, uint, U.AddrResult> loopcallback
+            ,Func<int, uint, AddrResult> loopcallback
             )
         {
             Init(self
@@ -5740,7 +5740,7 @@ namespace FEBuilderGBA
             , uint basepointer, uint blocksize
             , Func<uint, uint> nextAddrCallback
             , Func<int, uint, bool> isDataExistsCallback
-            , Func<int, uint, U.AddrResult> loopcallback
+            , Func<int, uint, AddrResult> loopcallback
             )
         {
             Init(self
@@ -5795,7 +5795,7 @@ namespace FEBuilderGBA
             , uint basepointer, uint blocksize
             , Func<uint ,uint > nextAddrCallback
             , Func<int, uint, bool> isDataExistsCallback
-            , Func<int, uint, U.AddrResult> loopcallback
+            , Func<int, uint, AddrResult> loopcallback
             )
         {
             this.BasePointer = U.toOffset(basepointer);
@@ -6672,8 +6672,8 @@ namespace FEBuilderGBA
                 return;
             }
 
-            U.AddrResult a = SelectToAddrResult(this.AddressList, selected);
-            U.AddrResult b;
+            AddrResult a = SelectToAddrResult(this.AddressList, selected);
+            AddrResult b;
             if (isDown)
             {
                 if (selected + 1 >= this.AddressList.Items.Count)
@@ -6735,8 +6735,8 @@ namespace FEBuilderGBA
             {
                 return;
             }
-            U.AddrResult targetAR = SelectToAddrResult(this.AddressList, targetIndex);
-            U.AddrResult startAR = SelectToAddrResult(this.AddressList, startIndex);
+            AddrResult targetAR = SelectToAddrResult(this.AddressList, targetIndex);
+            AddrResult startAR = SelectToAddrResult(this.AddressList, startIndex);
 
             Undo.UndoData undodata = Program.Undo.NewUndoData(this.SelfForm, "D&D");
 
@@ -6803,7 +6803,7 @@ namespace FEBuilderGBA
                 return "";
             }
             uint addr = this.BaseAddress + (id * this.BlockSize);
-            U.AddrResult ar = this.LoopCallback((int)id, addr);
+            AddrResult ar = this.LoopCallback((int)id, addr);
             if (ar.isNULL())
             {
                 return "";
@@ -6907,7 +6907,7 @@ namespace FEBuilderGBA
             }
             //リストボックスで選択した項目からアドレスに変換する表
             //(フィルタがあるので単純計算でも止まらないことがあるので、表を作る.)
-            List<U.AddrResult> selectAddress = new List<U.AddrResult>();
+            List<AddrResult> selectAddress = new List<AddrResult>();
 
             //終端
             uint limitter = (uint)Program.ROM.Data.Length;
@@ -6922,7 +6922,7 @@ namespace FEBuilderGBA
             {//探索する
                 for (int i = 0; i < limitsize; i++)
                 {
-                    U.AddrResult ar = this.LoopCallback(i, addr);
+                    AddrResult ar = this.LoopCallback(i, addr);
                     if (!ar.isNULL())
                     {
                         this.AddressList.Items.Add(ar.name);
@@ -6933,12 +6933,12 @@ namespace FEBuilderGBA
 
                     if (addr >= limitter)
                     {//終端を超えるので探索強制打ち切り.
-                        Log.Error("アドレス({0}+{1})は、終端(2)を超えるので表示できません。", U.To0xHexString(addr), U.To0xHexString(this.BlockSize), U.To0xHexString(limitter));
+                        Log.ErrorF("アドレス({0}+{1})は、終端({2})を超えるので表示できません。", U.To0xHexString(addr), U.To0xHexString(this.BlockSize), U.To0xHexString(limitter));
                         break;
                     }
                     if (i >= 0xffff)
                     {//65535個を超えるので探索強制打ち切り.
-                        Log.Error("アドレス({0}+{1})は、65535個のアイテムがあります。壊れています。", U.To0xHexString(addr), U.To0xHexString(this.BlockSize));
+                        Log.ErrorF("アドレス({0}+{1})は、65535個のアイテムがあります。壊れています。", U.To0xHexString(addr), U.To0xHexString(this.BlockSize));
                         break;
                     }
 
@@ -6961,28 +6961,10 @@ namespace FEBuilderGBA
 
 
         //武器レベル
+        // Delegate to the Core helper so Avalonia + WinForms share one source of truth (#428).
         public static String GetWeaponClass(uint num)
         {
-            if (Program.ROM.RomInfo.version == 6)
-            {
-                if (num <= 0) return "-";
-                if (num <= 50) return "E";
-                if (num <= 100) return "D";
-                if (num <= 150) return "C";
-                if (num <= 200) return "B";
-                if (num <= 250) return "A";
-                return "S";
-            }
-            else
-            {
-                if (num <= 0) return "-";
-                if (num <= 30) return "E";
-                if (num <= 70) return "D";
-                if (num <= 120) return "C";
-                if (num <= 180) return "B";
-                if (num <= 250) return "A";
-                return "S";
-            }
+            return FEBuilderGBA.Core.WeaponRankUtil.GetRankLetter(num, (int)Program.ROM.RomInfo.version);
         }
         public static uint GetWeaponClassRev(string lv)
         {
@@ -8232,6 +8214,14 @@ namespace FEBuilderGBA
             {
                 return SkillConfigFE8NVer2SkillForm.GetSkillText(num);
             }
+            else if (skill == PatchUtil.skill_system_enum.CSkillSys09x)
+            {
+                return SkillConfigCSkillSystem09xForm.GetSkillName(num);
+            }
+            else if (skill == PatchUtil.skill_system_enum.CSkillSys300)
+            {
+                return SkillConfigCSkillSystem09xForm.GetSkillName(num);
+            }
             else
             {
                 return R.Error("スキル拡張がありません");
@@ -8252,6 +8242,10 @@ namespace FEBuilderGBA
             {
                 return SkillConfigFE8NVer2SkillForm.DrawSkillIcon(num);
             }
+            else if (PatchUtil.CheckIsCSkillSys())
+            {
+                return SkillConfigCSkillSystem09xForm.DrawSkillIcon(num);
+            }
             else
             {
                 return ImageUtil.Blank(16, 16);
@@ -8260,52 +8254,13 @@ namespace FEBuilderGBA
 
         public static string GetUNIT_COLOR(uint num)
         {
-            if (num == 0)
-            {
-                return R._("変更せずに元の色で描画する");
-            }
-            string ret = "";
-
-            string color;
-            color = GetUNIT_COLORSub(num & 0xF);
-            if (color != "")
-            {
-                ret += R._("自軍を{0}に", color);
-            }
-            color = GetUNIT_COLORSub((num>>4) & 0xF);
-            if (color != "")
-            {
-                if (ret != "") ret += ",";
-                ret += R._("敵軍を{0}に", color);
-            }
-            color = GetUNIT_COLORSub((num >> 8) & 0xF);
-            if (color != "")
-            {
-                if (ret != "") ret += ",";
-                ret += R._("友軍を{0}に", color);
-            }
-            color = GetUNIT_COLORSub((num >> 12) & 0xF);
-            if (color != "")
-            {
-                if (ret != "") ret += ",";
-                ret += R._("第4軍を{0}に", color);
-            }
-            return ret;
+            // Single source of truth lives in Core (EventUnitColorCore) so the
+            // Avalonia event editor shares the exact same friendly label (#1444).
+            return EventUnitColorCore.GetUNIT_COLOR(num);
         }
         static string GetUNIT_COLORSub(uint num)
         {
-            switch (num)
-            {
-                case 0x01:
-                    return R._("青");
-                case 0x02:
-                    return R._("赤");
-                case 0x03:
-                    return R._("緑");
-                case 0x04:
-                    return R._("セピア");
-            }
-            return "";
+            return EventUnitColorCore.GetUNIT_COLORSub(num);
         }
         public static string GetEARTHQUAKE(uint num)
         {
@@ -11023,7 +10978,7 @@ namespace FEBuilderGBA
             uint a = U.toROMPointer(addr);
             uint add_addr = a + newSize;
 
-            Dictionary<uint, AsmMapFile.AsmMapSt> map = Program.AsmMapFileAsmCache.GetAsmMapFile().GetAsmMap();
+            Dictionary<uint, AsmMapSt> map = Program.AsmMapFileAsmCache.GetAsmMapFile().GetAsmMap();
             foreach (var pair in map)
             {
                 if (pair.Value.IsFreeArea)
@@ -11212,9 +11167,9 @@ namespace FEBuilderGBA
         }
 
         //アイテムリストを得る
-        public List<U.AddrResult> MakeList()
+        public List<AddrResult> MakeList()
         {
-            List<U.AddrResult> ret = new List<U.AddrResult>();
+            List<AddrResult> ret = new List<AddrResult>();
 
             uint addr = (uint)this.BaseAddress;
             int limitsize = (int)this.DataCount;
@@ -11233,7 +11188,7 @@ namespace FEBuilderGBA
 
             for (int i = 0; i < limitsize; i++)
             {
-                U.AddrResult ar = this.LoopCallback(i, addr);
+                AddrResult ar = this.LoopCallback(i, addr);
                 if (!ar.isNULL())
                 {
                     ret.Add(ar);
@@ -11250,9 +11205,9 @@ namespace FEBuilderGBA
             return ret;
         }
         //アイテムリストを得る
-        public List<U.AddrResult> MakeList(Func<uint, bool> condCallback)
+        public List<AddrResult> MakeList(Func<uint, bool> condCallback)
         {
-            List<U.AddrResult> ret = new List<U.AddrResult>();
+            List<AddrResult> ret = new List<AddrResult>();
 
             uint addr = (uint)this.BaseAddress;
             int limitsize = (int)this.DataCount;
@@ -11269,7 +11224,7 @@ namespace FEBuilderGBA
                 bool cr = condCallback(addr);
                 if (cr)
                 {
-                    U.AddrResult ar = this.LoopCallback(i, addr);
+                    AddrResult ar = this.LoopCallback(i, addr);
                     if (!ar.isNULL())
                     {
                         ret.Add(ar);
@@ -11285,9 +11240,9 @@ namespace FEBuilderGBA
             }
             return ret;
         }
-        public List<U.AddrResult> MakeList(Func<U.AddrResult,U.AddrResult> condCallback)
+        public List<AddrResult> MakeList(Func<AddrResult,AddrResult> condCallback)
         {
-            List<U.AddrResult> ret = new List<U.AddrResult>();
+            List<AddrResult> ret = new List<AddrResult>();
 
             uint addr = (uint)this.BaseAddress;
             int limitsize = (int)this.DataCount;
@@ -11301,10 +11256,10 @@ namespace FEBuilderGBA
 
             for (int i = 0; i < limitsize; i++)
             {
-                U.AddrResult ar = this.LoopCallback(i, addr);
+                AddrResult ar = this.LoopCallback(i, addr);
                 if (!ar.isNULL())
                 {
-                    U.AddrResult cr = condCallback(ar);
+                    AddrResult cr = condCallback(ar);
                     if (!cr.isNULL())
                     {
                         ret.Add(cr);
@@ -11321,7 +11276,7 @@ namespace FEBuilderGBA
             return ret;
         }
 
-        public static void AppendNameString(List<U.AddrResult> list
+        public static void AppendNameString(List<AddrResult> list
             , string pre_name,string before_name = "")
         {
             for (int i = 0; i < list.Count; i++)
@@ -12704,94 +12659,102 @@ namespace FEBuilderGBA
 
         public static void MakeEditListboxContextMenu(ListBox listbox, KeyEventHandler keydownfunc)
         {
-            ContextMenu contextMenu = new System.Windows.Forms.ContextMenu();
-            MenuItem menuItem;
-            menuItem = new MenuItem(R._("元に戻す(&Z)"));
-            menuItem.Click += new EventHandler(U.FireKeyDown(listbox,keydownfunc, Keys.Control | Keys.Z));
-            contextMenu.MenuItems.Add(menuItem);
+            // Updated to use ContextMenuStrip instead of ContextMenu
+            ContextMenuStrip contextMenuStrip = new ContextMenuStrip();
+            ToolStripMenuItem menuItem;
 
-            menuItem = new MenuItem("-");
-            contextMenu.MenuItems.Add(menuItem);
+            menuItem = new ToolStripMenuItem(R._("元に戻す(&Z)"));
+            menuItem.ShortcutKeys = Keys.Control | Keys.Z;
+            menuItem.Click += new EventHandler(U.FireKeyDown(listbox, keydownfunc, Keys.Control | Keys.Z));
+            contextMenuStrip.Items.Add(menuItem);
 
-            menuItem = new MenuItem(R._("削除(DEL)"));
-            menuItem.Click += new EventHandler(U.FireKeyDown(listbox,keydownfunc, Keys.Delete));
-            contextMenu.MenuItems.Add(menuItem);
-            menuItem = new MenuItem(R._("コピー(&C)"));
-            menuItem.Click += new EventHandler(U.FireKeyDown(listbox,keydownfunc, Keys.Control | Keys.C));
-            contextMenu.MenuItems.Add(menuItem);
-            menuItem = new MenuItem(R._("貼り付け(&V)"));
-            menuItem.Click += new EventHandler(U.FireKeyDown(listbox,keydownfunc, Keys.Control | Keys.V));
-            contextMenu.MenuItems.Add(menuItem);
+            contextMenuStrip.Items.Add(new ToolStripSeparator());
 
-            menuItem = new MenuItem("-");
-            contextMenu.MenuItems.Add(menuItem);
+            menuItem = new ToolStripMenuItem(R._("削除(DEL)"));
+            menuItem.ShortcutKeys = Keys.Delete;
+            menuItem.Click += new EventHandler(U.FireKeyDown(listbox, keydownfunc, Keys.Delete));
+            contextMenuStrip.Items.Add(menuItem);
 
-            menuItem = new MenuItem(R._("編集画面を出す(ENTER)"));
-            menuItem.Click += new EventHandler(U.FireKeyDown(listbox,keydownfunc, Keys.Control | Keys.Enter));
-            contextMenu.MenuItems.Add(menuItem);
+            menuItem = new ToolStripMenuItem(R._("コピー(&C)"));
+            menuItem.ShortcutKeys = Keys.Control | Keys.C;
+            menuItem.Click += new EventHandler(U.FireKeyDown(listbox, keydownfunc, Keys.Control | Keys.C));
+            contextMenuStrip.Items.Add(menuItem);
 
-            listbox.ContextMenu = contextMenu;
+            menuItem = new ToolStripMenuItem(R._("貼り付け(&V)"));
+            menuItem.ShortcutKeys = Keys.Control | Keys.V;
+            menuItem.Click += new EventHandler(U.FireKeyDown(listbox, keydownfunc, Keys.Control | Keys.V));
+            contextMenuStrip.Items.Add(menuItem);
+
+            contextMenuStrip.Items.Add(new ToolStripSeparator());
+
+            menuItem = new ToolStripMenuItem(R._("編集画面を出す(ENTER)"));
+            menuItem.ShortcutKeys = Keys.Control | Keys.Enter;
+            menuItem.Click += new EventHandler(U.FireKeyDown(listbox, keydownfunc, Keys.Control | Keys.Enter));
+            contextMenuStrip.Items.Add(menuItem);
+
+            listbox.ContextMenuStrip = contextMenuStrip;
         }
 
-        public static void MakeEditListboxContextMenuN(ListBox listbox, KeyEventHandler keydownfunc, KeyEventHandler parentFormKeydownfunc , bool useTemplate)
+        public static void MakeEditListboxContextMenuN(ListBox listbox, KeyEventHandler keydownfunc, KeyEventHandler parentFormKeydownfunc, bool useTemplate)
         {
-            ContextMenu contextMenu = new System.Windows.Forms.ContextMenu();
-            MenuItem menuItem;
-            menuItem = new MenuItem(R._("元に戻す(&Z)"));
-            menuItem.Click += new EventHandler(U.FireKeyDown(listbox,keydownfunc, Keys.Control | Keys.Z));
-            contextMenu.MenuItems.Add(menuItem);
+            // Replacing ContextMenu with ContextMenuStrip as ContextMenu is no longer supported.
+            ContextMenuStrip contextMenuStrip = new ContextMenuStrip();
 
-            menuItem = new MenuItem("-");
-            contextMenu.MenuItems.Add(menuItem);
+            // Replacing MenuItem with ToolStripMenuItem as MenuItem is no longer supported.
+            ToolStripMenuItem menuItem;
 
-            menuItem = new MenuItem(R._("削除(DEL)"));
-            menuItem.Click += new EventHandler(U.FireKeyDown(listbox,keydownfunc, Keys.Delete));
-            contextMenu.MenuItems.Add(menuItem);
-            menuItem = new MenuItem(R._("コピー(&C)"));
-            menuItem.Click += new EventHandler(U.FireKeyDown(listbox,keydownfunc, Keys.Control | Keys.C));
-            contextMenu.MenuItems.Add(menuItem);
-            menuItem = new MenuItem(R._("貼り付け(&V)"));
-            menuItem.Click += new EventHandler(U.FireKeyDown(listbox,keydownfunc, Keys.Control | Keys.V));
-            contextMenu.MenuItems.Add(menuItem);
+            menuItem = new ToolStripMenuItem(R._("元に戻す(&Z)"));
+            menuItem.Click += new EventHandler(U.FireKeyDown(listbox, keydownfunc, Keys.Control | Keys.Z));
+            contextMenuStrip.Items.Add(menuItem);
 
-            menuItem = new MenuItem("-");
-            contextMenu.MenuItems.Add(menuItem);
+            contextMenuStrip.Items.Add(new ToolStripSeparator());
 
-            menuItem = new MenuItem(R._("ジャンプ(&J)"));
-            menuItem.Click += new EventHandler(U.FireKeyDown(listbox,keydownfunc, Keys.Control | Keys.J));
-            contextMenu.MenuItems.Add(menuItem);
+            menuItem = new ToolStripMenuItem(R._("削除(DEL)"));
+            menuItem.Click += new EventHandler(U.FireKeyDown(listbox, keydownfunc, Keys.Delete));
+            contextMenuStrip.Items.Add(menuItem);
 
-            menuItem = new MenuItem(R._("ジャンプ2"));
-            menuItem.Click += new EventHandler(U.FireKeyDown(listbox,keydownfunc, Keys.Alt | Keys.J));
-            contextMenu.MenuItems.Add(menuItem);
+            menuItem = new ToolStripMenuItem(R._("コピー(&C)"));
+            menuItem.Click += new EventHandler(U.FireKeyDown(listbox, keydownfunc, Keys.Control | Keys.C));
+            contextMenuStrip.Items.Add(menuItem);
 
+            menuItem = new ToolStripMenuItem(R._("貼り付け(&V)"));
+            menuItem.Click += new EventHandler(U.FireKeyDown(listbox, keydownfunc, Keys.Control | Keys.V));
+            contextMenuStrip.Items.Add(menuItem);
+
+            contextMenuStrip.Items.Add(new ToolStripSeparator());
+
+            menuItem = new ToolStripMenuItem(R._("ジャンプ(&J)"));
+            menuItem.Click += new EventHandler(U.FireKeyDown(listbox, keydownfunc, Keys.Control | Keys.J));
+            contextMenuStrip.Items.Add(menuItem);
+
+            menuItem = new ToolStripMenuItem(R._("ジャンプ2"));
+            menuItem.Click += new EventHandler(U.FireKeyDown(listbox, keydownfunc, Keys.Alt | Keys.J));
+            contextMenuStrip.Items.Add(menuItem);
 
             if (useTemplate)
             {
-                menuItem = new MenuItem("-");
-                contextMenu.MenuItems.Add(menuItem);
+                contextMenuStrip.Items.Add(new ToolStripSeparator());
 
-                menuItem = new MenuItem(R._("テンプレート(&T)"));
-                menuItem.Click += new EventHandler(U.FireKeyDown(listbox, keydownfunc, Keys.Control | Keys.Alt  | Keys.T));
-                contextMenu.MenuItems.Add(menuItem);
+                menuItem = new ToolStripMenuItem(R._("テンプレート(&T)"));
+                menuItem.Click += new EventHandler(U.FireKeyDown(listbox, keydownfunc, Keys.Control | Keys.Alt | Keys.T));
+                contextMenuStrip.Items.Add(menuItem);
             }
 
-            menuItem = new MenuItem("-");
-            contextMenu.MenuItems.Add(menuItem);
+            contextMenuStrip.Items.Add(new ToolStripSeparator());
 
-            menuItem = new MenuItem(R._("コメント編集(&/)"));
-            menuItem.Click += new EventHandler(U.FireKeyDown(listbox,parentFormKeydownfunc, Keys.Control | Keys.Divide));
-            contextMenu.MenuItems.Add(menuItem);
+            menuItem = new ToolStripMenuItem(R._("コメント編集(&/)"));
+            menuItem.Click += new EventHandler(U.FireKeyDown(listbox, parentFormKeydownfunc, Keys.Control | Keys.Divide));
+            contextMenuStrip.Items.Add(menuItem);
 
-            menuItem = new MenuItem(R._("直接編集(&N)"));
-            menuItem.Click += new EventHandler(U.FireKeyDown(listbox,parentFormKeydownfunc, Keys.Control | Keys.N));
-            contextMenu.MenuItems.Add(menuItem);
+            menuItem = new ToolStripMenuItem(R._("直接編集(&N)"));
+            menuItem.Click += new EventHandler(U.FireKeyDown(listbox, parentFormKeydownfunc, Keys.Control | Keys.N));
+            contextMenuStrip.Items.Add(menuItem);
 
-            menuItem = new MenuItem(R._("編集画面を出す(ENTER)"));
-            menuItem.Click += new EventHandler(U.FireKeyDown(listbox,keydownfunc, Keys.Control | Keys.Enter));
-            contextMenu.MenuItems.Add(menuItem);
+            menuItem = new ToolStripMenuItem(R._("編集画面を出す(ENTER)"));
+            menuItem.Click += new EventHandler(U.FireKeyDown(listbox, keydownfunc, Keys.Control | Keys.Enter));
+            contextMenuStrip.Items.Add(menuItem);
 
-            listbox.ContextMenu = contextMenu;
+            listbox.ContextMenuStrip = contextMenuStrip;
         }
 
         //削除を使える
@@ -12799,32 +12762,36 @@ namespace FEBuilderGBA
 
         public void MakeGeneralAddressListContextMenu(bool useUpDown = true, bool useClear = false, KeyEventHandler keyDown = null)
         {
-            ContextMenu contextMenu = new System.Windows.Forms.ContextMenu();
-            MenuItem menuItem;
+            // Updated to use ContextMenuStrip instead of ContextMenu  
+            ContextMenuStrip contextMenuStrip = new ContextMenuStrip();
+            ToolStripMenuItem menuItem;
+
             if (keyDown == null)
             {
                 keyDown = this.GeneralAddressList_KeyDown;
             }
             this.AddressList.KeyDown += keyDown;
-            
-            menuItem = new MenuItem(R._("コピー(&C)"));
+
+            // Updated to use ToolStripMenuItem instead of MenuItem  
+            menuItem = new ToolStripMenuItem(R._("コピー(&C)"));
             menuItem.Click += new EventHandler(U.FireKeyDown(this.AddressList, keyDown, Keys.Control | Keys.C));
-            contextMenu.MenuItems.Add(menuItem);
-            menuItem = new MenuItem(R._("貼り付け(&V)"));
+            contextMenuStrip.Items.Add(menuItem);
+
+            menuItem = new ToolStripMenuItem(R._("貼り付け(&V)"));
             menuItem.Click += new EventHandler(U.FireKeyDown(this.AddressList, keyDown, Keys.Control | Keys.V));
-            contextMenu.MenuItems.Add(menuItem);
+            contextMenuStrip.Items.Add(menuItem);
 
             if (useUpDown)
             {
-                menuItem = new MenuItem("-");
-                contextMenu.MenuItems.Add(menuItem);
+                contextMenuStrip.Items.Add(new ToolStripSeparator());
 
-                menuItem = new MenuItem(R._("↑データ入れ替え(Ctrl + Up)"));
+                menuItem = new ToolStripMenuItem(R._("↑データ入れ替え(Ctrl + Up)"));
                 menuItem.Click += new EventHandler(U.FireKeyDown(this.AddressList, keyDown, Keys.Control | Keys.Up));
-                contextMenu.MenuItems.Add(menuItem);
-                menuItem = new MenuItem(R._("↓データ入れ替え(Ctrl + Down)"));
+                contextMenuStrip.Items.Add(menuItem);
+
+                menuItem = new ToolStripMenuItem(R._("↓データ入れ替え(Ctrl + Down)"));
                 menuItem.Click += new EventHandler(U.FireKeyDown(this.AddressList, keyDown, Keys.Control | Keys.Down));
-                contextMenu.MenuItems.Add(menuItem);
+                contextMenuStrip.Items.Add(menuItem);
 
                 this.AddressList.AllowDrop = true;
                 this.AddressList.MouseDown += new MouseEventHandler(ListBoxDD_MouseDown);
@@ -12832,19 +12799,19 @@ namespace FEBuilderGBA
                 this.AddressList.DragEnter += new DragEventHandler(ListBoxDD_DragEnter);
                 this.AddressList.DragDrop += new DragEventHandler(ListBoxDD_DragDrop);
             }
+
             if (useClear)
             {
-                menuItem = new MenuItem("-");
-                contextMenu.MenuItems.Add(menuItem);
+                contextMenuStrip.Items.Add(new ToolStripSeparator());
 
-                menuItem = new MenuItem(R._("無効化する(DEL)"));
+                menuItem = new ToolStripMenuItem(R._("無効化する(DEL)"));
                 menuItem.Click += new EventHandler(U.FireKeyDown(this.AddressList, keyDown, Keys.Delete));
-                contextMenu.MenuItems.Add(menuItem);
+                contextMenuStrip.Items.Add(menuItem);
 
                 this.UseMenuDeleteAction = true;
             }
 
-            this.AddressList.ContextMenu = contextMenu;
+            this.AddressList.ContextMenuStrip = contextMenuStrip;
         }
 
         Rectangle DragBoxFromMouseDown = Rectangle.Empty;

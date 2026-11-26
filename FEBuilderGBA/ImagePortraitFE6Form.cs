@@ -3,9 +3,10 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
-
+using System.IO;
 using System.Text;
 using System.Windows.Forms;
+using static FEBuilderGBA.EmulatorMemoryUtil;
 
 namespace FEBuilderGBA
 {
@@ -30,6 +31,9 @@ namespace FEBuilderGBA
 
             U.SetIcon(ExportButton, Properties.Resources.icon_arrow);
             U.SetIcon(ImportButton, Properties.Resources.icon_upload);
+
+            // #1397 — FE-Repo browse button on the SAME ROW as Import/Export.
+            FERepoResourceBrowserForm.AddBrowseButton(ImportButton, ExportButton, FERepoButton_Click);
 
             U.AllowDropFilename(this, ImageFormRef.IMAGE_FILE_FILTER, (string filename) =>
             {
@@ -123,6 +127,18 @@ namespace FEBuilderGBA
             }
 
             X_MAP_PIC.Image = DrawPortraitFE6Map(map_face, palette);
+
+            string filename = Program.ResourceCache.At("Portrait_" + U.ToHexString(this.AddressList.SelectedIndex), "");
+            if (filename.Length > 0 && File.Exists(filename))
+            {
+                this.OpenSourceButton.Show();
+                this.SelectSourceButton.Show();
+            }
+            else
+            {
+                this.OpenSourceButton.Hide();
+                this.SelectSourceButton.Hide();
+            }
         }
 
         //FE6用
@@ -495,7 +511,31 @@ namespace FEBuilderGBA
             {
                 return;
             }
+            ImportFromFilename(imagefilename);
+        }
 
+        // #1397 — FE-Repo button: import a portrait from the FE-Repo
+        // "Portrait Repository" folder, routed through the SAME ImportFromFilename
+        // body (128x112 / 80x80 size handling is unchanged — no second path).
+        private void FERepoButton_Click(object sender, EventArgs e)
+        {
+            if (!InputFormRef.CheckWriteProtectionID00())
+            {
+                return;
+            }
+
+            var folder = FERepoResourceBrowser.GetFERepoFolderForEditor(
+                FERepoResourceBrowser.FERepoEditorKind.Portrait);
+            using (var browser = new FERepoResourceBrowserForm(folder.Category, folder.SubCategory))
+            {
+                if (browser.ShowDialog(this) != DialogResult.OK || string.IsNullOrEmpty(browser.SelectedFilePath))
+                    return;
+                ImportFromFilename(browser.SelectedFilePath);
+            }
+        }
+
+        private void ImportFromFilename(string imagefilename)
+        {
             Bitmap fullColor = ImageUtil.OpenLowBitmap(imagefilename); //bitmapそのものの色で開く.
             if (fullColor == null)
             {
@@ -562,6 +602,10 @@ namespace FEBuilderGBA
 
                 //ポインタの書き込み
                 this.WriteButton.PerformClick();
+
+                Program.ResourceCache.Update("Portrait_" + U.ToHexString(this.AddressList.SelectedIndex), imagefilename);
+                this.OpenSourceButton.Show();
+                this.SelectSourceButton.Show();
             }
             else if (fullColor.Width == 80 &&
                 (fullColor.Height == 80 || fullColor.Height == 72))
@@ -598,6 +642,10 @@ namespace FEBuilderGBA
 
                 //ポインタの書き込み
                 this.WriteButton.PerformClick();
+
+                Program.ResourceCache.Update("Portrait_" + U.ToHexString(this.AddressList.SelectedIndex), imagefilename);
+                this.OpenSourceButton.Show();
+                this.SelectSourceButton.Show();
 
             }
             else
@@ -648,7 +696,7 @@ namespace FEBuilderGBA
             string name = "PortraitFE6";
             {
                 InputFormRef InputFormRef = Init(null);
-                FEBuilderGBA.Address.AddAddress(list, InputFormRef, name, new uint[] { 0 , 4, 8});
+                FEBuilderGBA.AddressWinForms.AddAddress(list, InputFormRef, name, new uint[] { 0 , 4, 8});
 
                 uint addr = InputFormRef.BaseAddress;
                 for (int i = 0; i < InputFormRef.DataCount; i++, addr += InputFormRef.BlockSize)
@@ -698,11 +746,45 @@ namespace FEBuilderGBA
                 }
             }
         }
-        public static List<U.AddrResult> MakeList()
+        public static List<AddrResult> MakeList()
         {
             InputFormRef InputFormRef = Init(null);
             return InputFormRef.MakeList();
         }
 
+        private void OpenSourceButton_Click(object sender, EventArgs e)
+        {
+            string filename = "";
+            if (Program.ResourceCache.TryGetValue("Portrait_" + U.ToHexString(this.AddressList.SelectedIndex), out filename))
+            {
+                if (!U.CanReadFileRetry(filename))
+                {
+                    return;
+                }
+                U.OpenURLOrFile(filename);
+            }
+            else
+            {
+                R.ShowStopError("ソースファイルが記録されません");
+            }
+        }
+
+        private void SelectSourceButton_Click(object sender, EventArgs e)
+        {
+            string filename = "";
+            if (Program.ResourceCache.TryGetValue("Portrait_" + U.ToHexString(this.AddressList.SelectedIndex), out filename))
+            {
+                if (!File.Exists(filename))
+                {
+                    R.ShowStopError("ファイルが見つかりません");
+                    return;
+                }
+                U.SelectFileByExplorer(filename);
+            }
+            else
+            {
+                R.ShowStopError("ソースファイルが記録されません");
+            }
+        }
     }
 }

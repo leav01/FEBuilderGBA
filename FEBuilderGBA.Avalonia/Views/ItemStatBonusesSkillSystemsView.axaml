@@ -1,0 +1,85 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FEBuilderGBA.Avalonia.Controls"
+             x:Class="FEBuilderGBA.Avalonia.Views.ItemStatBonusesSkillSystemsView">
+  <Grid ColumnDefinitions="250,*">
+    <controls:AddressListControl AutomationProperties.AutomationId="ItemStatBonusesSkillSystems_Entry_List" Grid.Column="0" Name="EntryList" Margin="4" />
+
+    <ScrollViewer Grid.Column="1" Margin="4" HorizontalScrollBarVisibility="Auto">
+      <StackPanel Spacing="8" Margin="8">
+        <TextBlock Text="Stat Bonuses (Skill Systems)" FontSize="18" FontWeight="Bold" />
+
+        <Grid ColumnDefinitions="140,*" RowDefinitions="Auto">
+          <TextBlock Grid.Row="0" Grid.Column="0" Text="Address:" VerticalAlignment="Center" />
+          <TextBlock AutomationProperties.AutomationId="ItemStatBonusesSkillSystems_Addr_Label" Grid.Row="0" Grid.Column="1" Name="AddrLabel" VerticalAlignment="Center" />
+        </Grid>
+
+        <!-- Stat Bonuses Row -->
+        <TextBlock Text="Stat Bonuses" FontWeight="Bold" Margin="0,8,0,0" />
+        <Grid Name="StatBonusGrid" ColumnDefinitions="128,128,128,128,128" RowDefinitions="Auto,Auto,Auto,Auto">
+          <TextBlock Grid.Row="0" Grid.Column="0" Text="HP" Width="120" Margin="2" HorizontalAlignment="Center" />
+          <TextBlock Grid.Row="0" Grid.Column="1" Text="Str/Mag" Width="120" Margin="2" HorizontalAlignment="Center" />
+          <TextBlock Grid.Row="0" Grid.Column="2" Text="Skill" Width="120" Margin="2" HorizontalAlignment="Center" />
+          <TextBlock Grid.Row="0" Grid.Column="3" Text="Speed" Width="120" Margin="2" HorizontalAlignment="Center" />
+          <TextBlock Grid.Row="0" Grid.Column="4" Text="Defense" Width="120" Margin="2" HorizontalAlignment="Center" />
+
+          <NumericUpDown AutomationProperties.AutomationId="ItemStatBonusesSkillSystems_HP_Input" FormatString="0" Grid.Row="1" Grid.Column="0" Name="HPBox" Minimum="-128" Maximum="127" Width="120" Margin="2" />
+          <NumericUpDown AutomationProperties.AutomationId="ItemStatBonusesSkillSystems_Str_Input" FormatString="0" Grid.Row="1" Grid.Column="1" Name="StrBox" Minimum="-128" Maximum="127" Width="120" Margin="2" />
+          <NumericUpDown AutomationProperties.AutomationId="ItemStatBonusesSkillSystems_Skill_Input" FormatString="0" Grid.Row="1" Grid.Column="2" Name="SkillBox" Minimum="-128" Maximum="127" Width="120" Margin="2" />
+          <NumericUpDown AutomationProperties.AutomationId="ItemStatBonusesSkillSystems_Speed_Input" FormatString="0" Grid.Row="1" Grid.Column="3" Name="SpeedBox" Minimum="-128" Maximum="127" Width="120" Margin="2" />
+          <NumericUpDown AutomationProperties.AutomationId="ItemStatBonusesSkillSystems_Def_Input" FormatString="0" Grid.Row="1" Grid.Column="4" Name="DefBox" Minimum="-128" Maximum="127" Width="120" Margin="2" />
+
+          <TextBlock Grid.Row="2" Grid.Column="0" Text="Resistance" Width="120" Margin="2" HorizontalAlignment="Center" />
+          <TextBlock Grid.Row="2" Grid.Column="1" Text="Luck" Width="120" Margin="2" HorizontalAlignment="Center" />
+          <TextBlock Grid.Row="2" Grid.Column="2" Text="Move" Width="120" Margin="2" HorizontalAlignment="Center" />
+          <TextBlock Grid.Row="2" Grid.Column="3" Text="Con" Width="120" Margin="2" HorizontalAlignment="Center" />
+          <TextBlock Grid.Row="2" Grid.Column="4" Text="Magic/??" Width="120" Margin="2" HorizontalAlignment="Center" />
+
+          <NumericUpDown AutomationProperties.AutomationId="ItemStatBonusesSkillSystems_Res_Input" FormatString="0" Grid.Row="3" Grid.Column="0" Name="ResBox" Minimum="-128" Maximum="127" Width="120" Margin="2" />
+          <NumericUpDown AutomationProperties.AutomationId="ItemStatBonusesSkillSystems_Luck_Input" FormatString="0" Grid.Row="3" Grid.Column="1" Name="LuckBox" Minimum="-128" Maximum="127" Width="120" Margin="2" />
+          <NumericUpDown AutomationProperties.AutomationId="ItemStatBonusesSkillSystems_Move_Input" FormatString="0" Grid.Row="3" Grid.Column="2" Name="MoveBox" Minimum="-128" Maximum="127" Width="120" Margin="2" />
+          <NumericUpDown AutomationProperties.AutomationId="ItemStatBonusesSkillSystems_Con_Input" FormatString="0" Grid.Row="3" Grid.Column="3" Name="ConBox" Minimum="-128" Maximum="127" Width="120" Margin="2" />
+          <NumericUpDown AutomationProperties.AutomationId="ItemStatBonusesSkillSystems_MagicOrUnknown_Input" FormatString="0" Grid.Row="3" Grid.Column="4" Name="MagicOrUnknownBox" Minimum="-128" Maximum="127" Width="120" Margin="2" />
+        </Grid>
+
+        <!-- Growth Rate Bonuses Row -->
+        <TextBlock Text="Growth Rate Bonuses" FontWeight="Bold" Margin="0,8,0,0" />
+        <Grid Name="GrowthBonusGrid" ColumnDefinitions="128,128,128,128" RowDefinitions="Auto,Auto,Auto,Auto">
+          <TextBlock Grid.Row="0" Grid.Column="0" Text="HP" Width="120" Margin="2" HorizontalAlignment="Center" />
+          <TextBlock Grid.Row="0" Grid.Column="1" Text="Str/Mag" Width="120" Margin="2" HorizontalAlignment="Center" />
+          <TextBlock Grid.Row="0" Grid.Column="2" Text="Skill" Width="120" Margin="2" HorizontalAlignment="Center" />
+          <TextBlock Grid.Row="0" Grid.Column="3" Text="Speed" Width="120" Margin="2" HorizontalAlignment="Center" />
+
+          <NumericUpDown AutomationProperties.AutomationId="ItemStatBonusesSkillSystems_GrowHP_Input" FormatString="0" Grid.Row="1" Grid.Column="0" Name="GrowHPBox" Minimum="-128" Maximum="127" Width="120" Margin="2" />
+          <NumericUpDown AutomationProperties.AutomationId="ItemStatBonusesSkillSystems_GrowStr_Input" FormatString="0" Grid.Row="1" Grid.Column="1" Name="GrowStrBox" Minimum="-128" Maximum="127" Width="120" Margin="2" />
+          <NumericUpDown AutomationProperties.AutomationId="ItemStatBonusesSkillSystems_GrowSkill_Input" FormatString="0" Grid.Row="1" Grid.Column="2" Name="GrowSkillBox" Minimum="-128" Maximum="127" Width="120" Margin="2" />
+          <NumericUpDown AutomationProperties.AutomationId="ItemStatBonusesSkillSystems_GrowSpeed_Input" FormatString="0" Grid.Row="1" Grid.Column="3" Name="GrowSpeedBox" Minimum="-128" Maximum="127" Width="120" Margin="2" />
+
+          <TextBlock Grid.Row="2" Grid.Column="0" Text="Defense" Width="120" Margin="2" HorizontalAlignment="Center" />
+          <TextBlock Grid.Row="2" Grid.Column="1" Text="Resistance" Width="120" Margin="2" HorizontalAlignment="Center" />
+          <TextBlock Grid.Row="2" Grid.Column="2" Text="Luck" Width="120" Margin="2" HorizontalAlignment="Center" />
+          <TextBlock Grid.Row="2" Grid.Column="3" Text="??" Width="120" Margin="2" HorizontalAlignment="Center" />
+
+          <NumericUpDown AutomationProperties.AutomationId="ItemStatBonusesSkillSystems_GrowDef_Input" FormatString="0" Grid.Row="3" Grid.Column="0" Name="GrowDefBox" Minimum="-128" Maximum="127" Width="120" Margin="2" />
+          <NumericUpDown AutomationProperties.AutomationId="ItemStatBonusesSkillSystems_GrowRes_Input" FormatString="0" Grid.Row="3" Grid.Column="1" Name="GrowResBox" Minimum="-128" Maximum="127" Width="120" Margin="2" />
+          <NumericUpDown AutomationProperties.AutomationId="ItemStatBonusesSkillSystems_GrowLuck_Input" FormatString="0" Grid.Row="3" Grid.Column="2" Name="GrowLuckBox" Minimum="-128" Maximum="127" Width="120" Margin="2" />
+          <NumericUpDown AutomationProperties.AutomationId="ItemStatBonusesSkillSystems_GrowUnknown_Input" FormatString="0" Grid.Row="3" Grid.Column="3" Name="GrowUnknownBox" Minimum="-128" Maximum="127" Width="120" Margin="2" />
+        </Grid>
+
+        <!-- Padding Row -->
+        <TextBlock Text="Padding" FontWeight="Bold" Margin="0,8,0,0" />
+        <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto">
+          <TextBlock Grid.Row="0" Grid.Column="0" Text="??" Width="70" Margin="2" HorizontalAlignment="Center" />
+          <TextBlock Grid.Row="0" Grid.Column="1" Text="??" Width="70" Margin="2" HorizontalAlignment="Center" />
+
+          <NumericUpDown AutomationProperties.AutomationId="ItemStatBonusesSkillSystems_Padding1_Input" FormatString="0" Grid.Row="1" Grid.Column="0" Name="Padding1Box" Minimum="-128" Maximum="127" Width="70" Margin="2" />
+          <NumericUpDown AutomationProperties.AutomationId="ItemStatBonusesSkillSystems_Padding2_Input" FormatString="0" Grid.Row="1" Grid.Column="1" Name="Padding2Box" Minimum="-128" Maximum="127" Width="70" Margin="2" />
+        </Grid>
+
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,16,0,0">
+          <Button AutomationProperties.AutomationId="ItemStatBonusesSkillSystems_Write_Button" Content="Write" Click="Write_Click" />
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

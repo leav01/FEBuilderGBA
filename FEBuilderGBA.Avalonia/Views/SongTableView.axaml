@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FEBuilderGBA.Avalonia.Controls"
+             x:Class="FEBuilderGBA.Avalonia.Views.SongTableView">
+  <Grid ColumnDefinitions="250,*">
+    <Grid Grid.Column="0" RowDefinitions="*,Auto">
+      <controls:AddressListControl AutomationProperties.AutomationId="SongTable_Song_List"
+                                   Grid.Row="0"
+                                   Name="SongList"
+                                   Margin="4" />
+      <Button AutomationProperties.AutomationId="SongTable_Expand_Button"
+              Grid.Row="1"
+              Name="SongTable_Expand_Button"
+              Content="Data Expansion"
+              Click="DataExpansion_Click"
+              IsVisible="False"
+              HorizontalAlignment="Stretch"
+              Margin="4" />
+    </Grid>
+
+    <ScrollViewer Grid.Column="1" Margin="4">
+      <StackPanel Spacing="8" Margin="8">
+        <TextBlock Text="Song Table Editor" FontSize="18" FontWeight="Bold" />
+
+        <Grid ColumnDefinitions="180,200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+          <TextBlock Grid.Row="0" Grid.Column="0" Text="Address:" VerticalAlignment="Center" Margin="0,2" />
+          <TextBlock AutomationProperties.AutomationId="SongTable_Addr_Label" Grid.Row="0" Grid.Column="1" Name="AddrLabel" VerticalAlignment="Center" Margin="0,2" />
+
+          <TextBlock Grid.Row="1" Grid.Column="0" Text="Song Header Pointer:" VerticalAlignment="Center" Margin="0,2" />
+          <TextBox AutomationProperties.AutomationId="SongTable_Header_Input" Grid.Row="1" Grid.Column="1" Name="HeaderBox" Width="200" VerticalAlignment="Center" Margin="0,2" />
+
+          <TextBlock Grid.Row="2" Grid.Column="0" Text="Priority (PlayerType):" VerticalAlignment="Center" Margin="0,2" />
+          <NumericUpDown AutomationProperties.AutomationId="SongTable_PlayerType_Input" FormatString="0" Grid.Row="2" Grid.Column="1" Name="PlayerTypeBox" Minimum="0" Maximum="4294967295" VerticalAlignment="Center" Margin="0,2" />
+
+          <TextBlock Grid.Row="3" Grid.Column="0" Text="Track Count:" VerticalAlignment="Center" Margin="0,2" />
+          <TextBlock AutomationProperties.AutomationId="SongTable_TrackCount_Label" Grid.Row="3" Grid.Column="1" Name="TrackCountLabel" VerticalAlignment="Center" Margin="0,2" />
+
+          <TextBlock Grid.Row="4" Grid.Column="0" Text="Header Priority:" VerticalAlignment="Center" Margin="0,2" />
+          <TextBlock AutomationProperties.AutomationId="SongTable_HeaderPriority_Label" Grid.Row="4" Grid.Column="1" Name="HeaderPriorityLabel" VerticalAlignment="Center" Margin="0,2" />
+
+          <TextBlock Grid.Row="5" Grid.Column="0" Text="Header Reverb:" VerticalAlignment="Center" Margin="0,2" />
+          <TextBlock AutomationProperties.AutomationId="SongTable_HeaderReverb_Label" Grid.Row="5" Grid.Column="1" Name="HeaderReverbLabel" VerticalAlignment="Center" Margin="0,2" />
+        </Grid>
+
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,16,0,0">
+          <Button AutomationProperties.AutomationId="SongTable_Write_Button" Content="Write" Click="Write_Click" />
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

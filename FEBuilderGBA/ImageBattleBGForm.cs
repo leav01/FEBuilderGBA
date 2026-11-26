@@ -7,6 +7,7 @@ using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
 using System.IO;
+using static FEBuilderGBA.EmulatorMemoryUtil;
 
 namespace FEBuilderGBA
 {
@@ -19,6 +20,9 @@ namespace FEBuilderGBA
             this.InputFormRef.MakeGeneralAddressListContextMenu(true);
             U.SetIcon(ExportButton, Properties.Resources.icon_arrow);
             U.SetIcon(ImportButton, Properties.Resources.icon_upload);
+
+            // #1397 — FE-Repo browse button on the SAME ROW as Import/Export.
+            FERepoResourceBrowserForm.AddBrowseButton(ImportButton, ExportButton, FERepoButton_Click);
 
             U.AllowDropFilename(this, ImageFormRef.IMAGE_FILE_FILTER, (string filename) =>
             {
@@ -57,6 +61,18 @@ namespace FEBuilderGBA
         {
             X_BG_PIC.Image = DrawBG((uint)D0.Value, (uint)D8.Value, (uint)D4.Value);
             U.ConvertListBox(MapTerrainBGLookupTableForm.MakeListByUseTerrain((uint)this.AddressList.SelectedIndex), ref this.X_REF);
+
+            string filename = Program.ResourceCache.At("BattleBG_" + U.ToHexString(this.AddressList.SelectedIndex), "");
+            if (filename.Length > 0 && File.Exists(filename))
+            {
+                this.OpenSourceButton.Show();
+                this.SelectSourceButton.Show();
+            }
+            else
+            {
+                this.OpenSourceButton.Hide();
+                this.SelectSourceButton.Hide();
+            }
         }
 
         public static Bitmap DrawBG(uint image, uint palette,uint tsa)
@@ -114,7 +130,6 @@ namespace FEBuilderGBA
 
         private void ImportButton_Click(object sender, EventArgs e)
         {
-            int width = 30 * 8;
             int height = 20 * 8;
             int palette_count = 8;
             Bitmap bitmap = ImageUtil.LoadAndConvertDecolorUI(this, null, 0, height, true, palette_count);
@@ -122,6 +137,40 @@ namespace FEBuilderGBA
             {
                 return;
             }
+            ImportBitmap(bitmap);
+        }
+
+        // #1397 — FE-Repo button: import a 240x160 battle background from the
+        // FE-Repo "Battle Frames & Backgrounds" folder, routed through the SAME
+        // ImportBitmap body. The "Battle Frames & Backgrounds" folder is mixed
+        // (240x160 + 256x160 + preview/template strips), so — unlike the lenient
+        // file-picker which loads width=0 and crops anything wider — the FE-Repo
+        // path passes the EXACT 240x160 dimensions to LoadAndConvertDecolorUILow.
+        // ConvertDecolorUI then REJECTS any non-240x160 asset with the existing
+        // size error instead of silently truncating it (Copilot PR #1401 review:
+        // "reject, not corrupt").
+        private void FERepoButton_Click(object sender, EventArgs e)
+        {
+            int width = 30 * 8;
+            int height = 20 * 8;
+            int palette_count = 8;
+            var folder = FERepoResourceBrowser.GetFERepoFolderForEditor(
+                FERepoResourceBrowser.FERepoEditorKind.BattleBackground);
+            using (var browser = new FERepoResourceBrowserForm(folder.Category, folder.SubCategory))
+            {
+                if (browser.ShowDialog(this) != DialogResult.OK || string.IsNullOrEmpty(browser.SelectedFilePath))
+                    return;
+                Bitmap bitmap = ImageUtil.LoadAndConvertDecolorUILow(browser.SelectedFilePath, null, width, height, true, palette_count);
+                if (bitmap == null) return;
+                ImportBitmap(bitmap);
+            }
+        }
+
+        private void ImportBitmap(Bitmap bitmap)
+        {
+            int width = 30 * 8;
+            int height = 20 * 8;
+            int palette_count = 8;
             if (bitmap.Width > width || bitmap.Height > height)
             {//幅サイズが超えていたら削り落とす.
                 Bitmap newBitmap = ImageUtil.Blank(width, height , bitmap);
@@ -153,8 +202,12 @@ namespace FEBuilderGBA
             }
             //ポインタの書き込み
             this.WriteButton.PerformClick();
+
+            Program.ResourceCache.Update("BattleBG_" + U.ToHexString(this.AddressList.SelectedIndex), bitmap.Tag.ToString());
+            this.OpenSourceButton.Show();
+            this.SelectSourceButton.Show();
         }
-        public static List<U.AddrResult> MakeList()
+        public static List<AddrResult> MakeList()
         {
             InputFormRef InputFormRef = Init(null);
             return InputFormRef.MakeList();
@@ -164,7 +217,7 @@ namespace FEBuilderGBA
         {
             string selfname = "BattleBG";
             InputFormRef InputFormRef = Init(null);
-            FEBuilderGBA.Address.AddAddress(list, InputFormRef, selfname, new uint[] { 0 ,4 ,8});
+            FEBuilderGBA.AddressWinForms.AddAddress(list, InputFormRef, selfname, new uint[] { 0 ,4 ,8});
 
             uint p = InputFormRef.BaseAddress;
             for (int i = 0; i < InputFormRef.DataCount; i++, p += InputFormRef.BlockSize)
@@ -243,5 +296,39 @@ namespace FEBuilderGBA
             f.Show();
         }
 
+        private void OpenSourceButton_Click(object sender, EventArgs e)
+        {
+            string filename = "";
+            if (Program.ResourceCache.TryGetValue("BattleBG_" + U.ToHexString(this.AddressList.SelectedIndex), out filename))
+            {
+                if (!U.CanReadFileRetry(filename))
+                {
+                    return;
+                }
+                U.OpenURLOrFile(filename);
+            }
+            else
+            {
+                R.ShowStopError("ソースファイルが記録されません");
+            }
+        }
+
+        private void SelectSourceButton_Click(object sender, EventArgs e)
+        {
+            string filename = "";
+            if (Program.ResourceCache.TryGetValue("BattleBG_" + U.ToHexString(this.AddressList.SelectedIndex), out filename))
+            {
+                if (!File.Exists(filename))
+                {
+                    R.ShowStopError("ファイルが見つかりません");
+                    return;
+                }
+                U.SelectFileByExplorer(filename);
+            }
+            else
+            {
+                R.ShowStopError("ソースファイルが記録されません");
+            }
+        }
     }
 }

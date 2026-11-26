@@ -60,6 +60,52 @@ namespace FEBuilderGBA
                     this.BattleAnimeImportButton_Click(null,null);
                 }
             });
+
+            //#1807 FE-Repoのバトルアニメを直接読み込むボタンを追加する.
+            FERepoResourceBrowserForm.AddBrowseButton(BattleAnimeImportButton, BattleAnimeExportButton, FERepoButton_Click);
+        }
+
+        //#1807 FE-Repoリソースブラウザからバトルアニメを選んでインポートする.
+        private void FERepoButton_Click(object sender, EventArgs e)
+        {
+            if (InputFormRef.IsPleaseWaitDialog(this))
+            {//2重割り込み禁止
+                return;
+            }
+
+            var folder = FERepoResourceBrowser.GetFERepoFolderForEditor(
+                FERepoResourceBrowser.FERepoEditorKind.BattleAnimation);
+            // .gif のみに絞ることで、ネストしたバトルアニメの各武器フォルダが
+            // プレビュー1件ずつ表示される(フレームは .png のため埋もれない).
+            using (var browser = new FERepoResourceBrowserForm(folder.Category, folder.SubCategory, new string[] { ".gif" }))
+            {
+                if (browser.ShowDialog(this) != DialogResult.OK || string.IsNullOrEmpty(browser.SelectedFilePath))
+                {
+                    return;
+                }
+
+                // 選んだプレビュー(.gif)の隣にあるインポート可能ファイルを解決する
+                // (.txt優先、なければ.bin). どちらも無い(アニメではない野良gif)
+                // 場合は、.gifをそのまま拡張子ディスパッチに渡さず明確なエラーを出す.
+                string importFile = FERepoResourceBrowser.ResolveBattleAnimeImportFile(browser.SelectedFilePath);
+                if (string.IsNullOrEmpty(importFile))
+                {
+                    R.ShowStopError(R._("このプレビューの隣にインポート可能な戦闘アニメスクリプト(.txt/.bin)が見つかりません。\r\n{0}"), browser.SelectedFilePath);
+                    return;
+                }
+
+                //OAM最適化パッチ
+                HowDoYouLikePatchForm.CheckAndShowPopupDialog(HowDoYouLikePatchForm.TYPE.AutoGenLeftOAMPatch);
+
+                uint id = (uint)N_AddressList.SelectedIndex + 1;
+                string error = BattleAnimeImportDirect(id, importFile);
+                if (error != "")
+                {
+                    R.ShowStopError(error);
+                    InputFormRef.IfAdditionalErrorMessagesForIdiotsWhoDontKnowHowToUnzipTheZip(importFile);
+                    return;
+                }
+            }
         }
         void PostWriteHandler(object sender, EventArgs e)
         {
@@ -158,6 +204,18 @@ namespace FEBuilderGBA
             U.ForceUpdate(ShowSectionCombo, 0);
             U.ForceUpdate(ShowFrameUpDown, 0);
             DrawSelectedAnime();
+
+            string filename = Program.ResourceCache.At("BattleAnime_" + U.ToHexString((uint)N_AddressList.SelectedIndex + 1), "");
+            if (filename.Length > 0 && File.Exists(filename))
+            {
+                this.OpenSourceButton.Show();
+                this.SelectSourceButton.Show();
+            }
+            else
+            {
+                this.OpenSourceButton.Hide();
+                this.SelectSourceButton.Hide();
+            }
         }
 
         void UpdateLZ77Info(bool errorOver16Anime)
@@ -527,7 +585,7 @@ namespace FEBuilderGBA
            {
                if (addr + 4 > rom_length)
                {
-                   Log.Error("ROM Broken! Address after allocation is out of range. {0}+2/{1}", U.ToHexString8(addr), U.ToHexString8(rom_length));
+                   Log.ErrorF("ROM Broken! Address after allocation is out of range. {0}+2/{1}", U.ToHexString8(addr), U.ToHexString8(rom_length));
                    break;
                }
                if (Program.ROM.u32(addr + 0) == 0)
@@ -545,7 +603,7 @@ namespace FEBuilderGBA
 
        public static string GetBattleAnimeHint(uint search_animeindex)
        {
-           List<U.AddrResult> classlist = ClassForm.MakeClassList();
+           List<AddrResult> classlist = ClassForm.MakeClassList();
            for (int cid = 0; cid < classlist.Count; cid++)
            {
                uint addr = ClassForm.GetBattleAnimeAddrWhereID((uint)cid);
@@ -779,6 +837,10 @@ namespace FEBuilderGBA
                return error;
            }
 
+           Program.ResourceCache.Update("BattleAnime_" + U.ToHexString(id), filename);
+           this.OpenSourceButton.Show();
+           this.SelectSourceButton.Show();
+
            //選択しているところを再選択して画面を再描画
            U.ReSelectList(N_AddressList);
            //書き込み通知
@@ -862,7 +924,7 @@ namespace FEBuilderGBA
            InputFormRef InputFormRef = Init(null);
            InputFormRef.ReInitPointer(battleAnimeSettingPointer);
 
-           FEBuilderGBA.Address.AddAddress(list, InputFormRef
+           FEBuilderGBA.AddressWinForms.AddAddress(list, InputFormRef
                , selfname, new uint[] { });
        }
 
@@ -888,7 +950,7 @@ namespace FEBuilderGBA
            InputFormRef InputFormRef = Init(null);
 
            uint addr;
-           List<U.AddrResult> classList = ClassForm.MakeClassList();
+           List<AddrResult> classList = ClassForm.MakeClassList();
            for (uint cid = 0; cid < classList.Count; cid++)
            {
                uint pointer;
@@ -901,13 +963,13 @@ namespace FEBuilderGBA
                InputFormRef.ReInitPointer(pointer);
 
                selfname = "BattleAnimeSeting:" + U.To0xHexString(cid);
-               FEBuilderGBA.Address.AddAddress(list,InputFormRef
+               FEBuilderGBA.AddressWinForms.AddAddress(list,InputFormRef
                    , selfname, new uint[] { });
            }
 
            selfname = "BattleAnime";
            InputFormRef N_InputFormRef = N_Init(null);
-           FEBuilderGBA.Address.AddAddress(list, N_InputFormRef, selfname, new uint[] {12,16,20,24,28 });
+           FEBuilderGBA.AddressWinForms.AddAddress(list, N_InputFormRef, selfname, new uint[] {12,16,20,24,28 });
 
             //戦闘アニメーションはlz77圧縮の中にポインタがある特殊形式です
             addr = N_InputFormRef.BaseAddress;
@@ -959,7 +1021,7 @@ namespace FEBuilderGBA
                ra.SubRecycle(list);
            }
        }
-       public static List<U.AddrResult> MakeBattleList()
+       public static List<AddrResult> MakeBattleList()
        {
            InputFormRef N_InputFormRef = N_Init(null);
            return N_InputFormRef.MakeList();
@@ -997,8 +1059,8 @@ namespace FEBuilderGBA
        //斧使いが、手斧のモーションを持っているかテストする.
        static void MakeCheckErrorAxs(InputFormRef ifr
            , InputFormRef N_ifr
-           , List<U.AddrResult> axsItems
-           , List<U.AddrResult> classList
+           , List<AddrResult> axsItems
+           , List<AddrResult> classList
            , uint cid
            , List<FELint.ErrorSt> errors)
         {
@@ -1006,7 +1068,7 @@ namespace FEBuilderGBA
             uint axsMotionID = 0;
             List<uint> axsList = new List<uint>();
 
-            List<U.AddrResult> list = ifr.MakeList();
+            List<AddrResult> list = ifr.MakeList();
             for (int i = 0; i < list.Count; i++)
             {
                 uint b0 = Program.ROM.u8(list[i].addr);
@@ -1097,8 +1159,8 @@ namespace FEBuilderGBA
             //そのため、FE7,FE8だけチェックします.
                InputFormRef InputFormRef = Init(null);
 
-               List<U.AddrResult> handAxsItems = ItemForm.MakeItemListByHandAxs();
-               List<U.AddrResult> classList = ClassForm.MakeClassList();
+               List<AddrResult> handAxsItems = ItemForm.MakeItemListByHandAxs();
+               List<AddrResult> classList = ClassForm.MakeClassList();
                for (uint cid = 1; cid < classList.Count; cid++)
                {
                    uint pointer;
@@ -1296,5 +1358,39 @@ namespace FEBuilderGBA
            R.ShowOK("完了しました。\r\n{0}バイトの領域を解放できました。", totalSize);
        }
 
+        private void OpenSourceButton_Click(object sender, EventArgs e)
+        {
+            string filename = "";
+            if (Program.ResourceCache.TryGetValue("BattleAnime_" + U.ToHexString((uint)N_AddressList.SelectedIndex + 1), out filename))
+            {
+                if (!U.CanReadFileRetry(filename))
+                {
+                    return;
+                }
+                U.OpenURLOrFile(filename);
+            }
+            else
+            {
+                R.ShowStopError("ソースファイルが記録されません");
+            }
+        }
+
+        private void SelectSourceButton_Click(object sender, EventArgs e)
+        {
+            string filename = "";
+            if (Program.ResourceCache.TryGetValue("BattleAnime_" + U.ToHexString((uint)N_AddressList.SelectedIndex + 1), out filename))
+            {
+                if (!File.Exists(filename))
+                {
+                    R.ShowStopError("ファイルが見つかりません");
+                    return;
+                }
+                U.SelectFileByExplorer(filename);
+            }
+            else
+            {
+                R.ShowStopError("ソースファイルが記録されません");
+            }
+        }
     }
 }

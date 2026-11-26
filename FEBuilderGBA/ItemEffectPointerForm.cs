@@ -67,13 +67,13 @@ namespace FEBuilderGBA
             string name = "ItemEffectPointer";
 
             InputFormRef InputFormRef = Init(null);
-            FEBuilderGBA.Address.AddAddress(list
+            FEBuilderGBA.AddressWinForms.AddAddress(list
                 , InputFormRef
                 , name
                 , new uint[] { 0 }
                 , FEBuilderGBA.Address.DataTypeEnum.InputFormRef_MIX);
 
-            List<U.AddrResult> arlist = InputFormRef.MakeList();
+            List<AddrResult> arlist = InputFormRef.MakeList();
             int limit = Math.Min((int)Program.ROM.RomInfo.magic_effect_original_data_count
                 , arlist.Count); //0x48以降は魔法テーブルです.
 

@@ -1,0 +1,419 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FEBuilderGBA.Avalonia.Controls"
+             x:Class="FEBuilderGBA.Avalonia.Views.MapStyleEditorView">
+  <!-- Chipset tab hotkeys (#671 acceptance): Alt+T = CopyTile,
+       Alt+C = CopyType, Alt+V = Paste. The actual handler is wired
+       in the code-behind constructor via this.KeyDown += so the
+       same logic stays close to the click handlers. -->
+  <Grid ColumnDefinitions="250,*" RowDefinitions="Auto,*">
+    <!-- Row 0: top selection bar (mirrors WF MapStyle ComboBox + Address) -->
+    <Border Grid.Row="0" Grid.ColumnSpan="2" BorderBrush="Gray" BorderThickness="1" Margin="4">
+      <StackPanel Orientation="Horizontal" Spacing="6" Margin="4">
+        <TextBlock Text="Map Style:" VerticalAlignment="Center" />
+        <ComboBox AutomationProperties.AutomationId="MapStyleEditor_MapStyle_Combo"
+                  Name="MapStyleCombo" Width="380"
+                  VerticalAlignment="Center" />
+        <TextBlock Text="Address:" VerticalAlignment="Center" Margin="16,0,0,0" />
+        <TextBlock AutomationProperties.AutomationId="MapStyleEditor_Addr_Label"
+                   Name="AddrLabel" VerticalAlignment="Center" Width="100"
+                   FontFamily="Consolas" />
+      </StackPanel>
+    </Border>
+
+    <!-- Row 1 col 0: address list (legacy, preserved AutomationId) -->
+    <controls:AddressListControl
+        AutomationProperties.AutomationId="MapStyleEditor_Entry_List"
+        Grid.Row="1" Grid.Column="0" Name="EntryList" Margin="4" />
+
+    <!-- Row 1 col 1: TabControl (3 tabs mirror WF 3-panel layout) -->
+    <TabControl AutomationProperties.AutomationId="MapStyleEditor_Main_TabControl"
+                Grid.Row="1" Grid.Column="1" Margin="4" SelectedIndex="0">
+
+      <!-- ============================================================== -->
+      <!-- Tab 1: Map Style (オブジェクト)                               -->
+      <!-- ============================================================== -->
+      <TabItem AutomationProperties.AutomationId="MapStyleEditor_MapStyle_Tab"
+               Header="Map Style">
+        <ScrollViewer>
+          <StackPanel Spacing="8" Margin="8">
+            <TextBlock Text="Map Style Editor" FontSize="18" FontWeight="Bold" />
+
+            <Grid ColumnDefinitions="180,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+              <TextBlock Grid.Row="0" Grid.Column="0" Text="Object Address:" VerticalAlignment="Center" />
+              <TextBlock Grid.Row="0" Grid.Column="1"
+                         AutomationProperties.AutomationId="MapStyleEditor_ObjAddress_Label"
+                         Name="ObjAddressLabel" VerticalAlignment="Center"
+                         FontFamily="Consolas" />
+
+              <TextBlock Grid.Row="1" Grid.Column="0" Text="Object Address 2:" VerticalAlignment="Center" />
+              <TextBlock Grid.Row="1" Grid.Column="1"
+                         AutomationProperties.AutomationId="MapStyleEditor_ObjAddress2_Label"
+                         Name="ObjAddress2Label" VerticalAlignment="Center"
+                         FontFamily="Consolas" />
+
+              <TextBlock Grid.Row="2" Grid.Column="0" Text="Palette Address:" VerticalAlignment="Center" />
+              <TextBlock Grid.Row="2" Grid.Column="1"
+                         AutomationProperties.AutomationId="MapStyleEditor_PaletteAddress_Label"
+                         Name="PaletteAddressLabel" VerticalAlignment="Center"
+                         FontFamily="Consolas" />
+
+              <TextBlock Grid.Row="3" Grid.Column="0" Text="OBJ Tile Pointer:" VerticalAlignment="Center" />
+              <TextBox AutomationProperties.AutomationId="MapStyleEditor_ObjPtr_Input"
+                       Grid.Row="3" Grid.Column="1" Name="ObjPtrBox" Width="180"
+                       HorizontalAlignment="Left" />
+
+              <TextBlock Grid.Row="4" Grid.Column="0" Text="Config Pointer:" VerticalAlignment="Center" />
+              <TextBlock AutomationProperties.AutomationId="MapStyleEditor_ConfigPtr_Label"
+                         Grid.Row="4" Grid.Column="1" Name="ConfigPtrLabel"
+                         VerticalAlignment="Center" Foreground="Gray"
+                         FontFamily="Consolas" />
+
+              <TextBlock Grid.Row="5" Grid.Column="0" Text="Tileset Type:" VerticalAlignment="Center" />
+              <TextBlock Grid.Row="5" Grid.Column="1"
+                         AutomationProperties.AutomationId="MapStyleEditor_TilesetType_Label"
+                         Name="TilesetTypeLabel" VerticalAlignment="Center" />
+            </Grid>
+
+            <!-- Map Chip Preview (#670). Renders the LZ77-decompressed OBJ
+                 tile sheet using the currently-selected palette index +
+                 fog offset. GbaImageControl has its own internal
+                 ScrollViewer so we deliberately do NOT wrap it in another
+                 one. The fixed 256x128 outer Border + ClipToBounds clips
+                 the oversize sheet to the thumbnail area. A hidden
+                 TextBlock preserves the legacy AutomationId expected by
+                 parity tests. -->
+            <Border BorderBrush="DarkGray" BorderThickness="1" Width="256" Height="128"
+                    HorizontalAlignment="Left" ClipToBounds="True">
+              <Panel>
+                <controls:GbaImageControl AutomationProperties.AutomationId="MapStyleEditor_MapChipPreview_Image"
+                                          Name="MapChipPreviewImage" />
+                <TextBlock AutomationProperties.AutomationId="MapStyleEditor_MapChipPreview_Label"
+                           Text="Map Chip Preview" IsVisible="False" />
+              </Panel>
+            </Border>
+
+            <!-- Object / Map Chip / Undo / Redo / Write button strip -->
+            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,16,0,0">
+              <Button AutomationProperties.AutomationId="MapStyleEditor_ObjExport_Button"
+                      Content="Image Export"
+                      Click="ObjExport_Click" />
+              <Button AutomationProperties.AutomationId="MapStyleEditor_ObjImport_Button"
+                      Name="ObjImportButton"
+                      Content="Image Import"
+                      Click="ObjImport_Click" />
+              <Button AutomationProperties.AutomationId="MapStyleEditor_MapChipExport_Button"
+                      Content="Map Chip Save"
+                      Click="MapChipExport_Click" />
+              <Button AutomationProperties.AutomationId="MapStyleEditor_MapChipImport_Button"
+                      Content="Map Chip Load"
+                      Click="MapChipImport_Click" />
+              <Button AutomationProperties.AutomationId="MapStyleEditor_Undo_Button"
+                      Content="UNDO"
+                      Click="Undo_Click" />
+              <Button AutomationProperties.AutomationId="MapStyleEditor_Redo_Button"
+                      Content="REDO"
+                      Click="Redo_Click" />
+              <Button AutomationProperties.AutomationId="MapStyleEditor_Write_Button"
+                      Name="WriteButton" Content="Write"
+                      Click="Write_Click" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- ============================================================== -->
+      <!-- Tab 2: Palette (パレット)                                       -->
+      <!-- ============================================================== -->
+      <TabItem AutomationProperties.AutomationId="MapStyleEditor_Palette_Tab"
+               Header="Palette">
+        <ScrollViewer>
+          <StackPanel Spacing="8" Margin="8">
+            <TextBlock Text="Palette" FontSize="18" FontWeight="Bold" />
+
+            <!-- Palette selectors -->
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="Palette No:" VerticalAlignment="Center" />
+              <ComboBox AutomationProperties.AutomationId="MapStyleEditor_Palette_Combo"
+                        Name="PaletteCombo" Width="120" VerticalAlignment="Center">
+                <!-- ComboBoxItem string Content doesn't trigger
+                     ViewTranslationHelper; using TextBlock children
+                     ensures ja/zh translations apply (Copilot bot v2
+                     inline review item). -->
+                <ComboBoxItem><TextBlock Text="Palette 1" /></ComboBoxItem>
+                <ComboBoxItem><TextBlock Text="Palette 2" /></ComboBoxItem>
+                <ComboBoxItem><TextBlock Text="Palette 3" /></ComboBoxItem>
+                <ComboBoxItem><TextBlock Text="Palette 4" /></ComboBoxItem>
+                <ComboBoxItem><TextBlock Text="Palette 5" /></ComboBoxItem>
+              </ComboBox>
+              <ComboBox AutomationProperties.AutomationId="MapStyleEditor_PaletteType_Combo"
+                        Name="PaletteTypeCombo" Width="160" VerticalAlignment="Center"
+                        SelectedIndex="0">
+                <ComboBoxItem><TextBlock Text="No Fog" /></ComboBoxItem>
+                <ComboBoxItem><TextBlock Text="Fog" /></ComboBoxItem>
+              </ComboBox>
+            </StackPanel>
+
+            <!-- 16 RGB rows — each row: Color {i} label + R/G/B inputs.
+                 The single-char labels "1".."16", "R", "G", "B" come from
+                 the per-row headers (covers labels-sweep entries). -->
+            <Grid ColumnDefinitions="48,32,72,32,72,32,72,56" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+              <TextBlock Grid.Row="0" Grid.Column="0" Text="No" FontWeight="Bold" HorizontalAlignment="Center" />
+              <TextBlock Grid.Row="0" Grid.Column="1" Text="R" FontWeight="Bold" HorizontalAlignment="Center" />
+              <TextBlock Grid.Row="0" Grid.Column="3" Text="G" FontWeight="Bold" HorizontalAlignment="Center" />
+              <TextBlock Grid.Row="0" Grid.Column="5" Text="B" FontWeight="Bold" HorizontalAlignment="Center" />
+              <TextBlock Grid.Row="0" Grid.Column="7" Text="Color" FontWeight="Bold" HorizontalAlignment="Center" />
+
+              <TextBlock Grid.Row="1" Grid.Column="0" Text="1" HorizontalAlignment="Center" />
+              <NumericUpDown Grid.Row="1" Grid.Column="2" AutomationProperties.AutomationId="MapStyleEditor_Color1_R_Input" Name="Color1_RBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="1" Grid.Column="4" AutomationProperties.AutomationId="MapStyleEditor_Color1_G_Input" Name="Color1_GBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="1" Grid.Column="6" AutomationProperties.AutomationId="MapStyleEditor_Color1_B_Input" Name="Color1_BBox" Minimum="0" Maximum="31" Width="68" />
+              <Rectangle Grid.Row="1" Grid.Column="7" Name="Color1_Swatch" AutomationProperties.AutomationId="MapStyleEditor_Color1_Swatch_Image" Width="40" Height="20" Stroke="Gray" StrokeThickness="1" />
+
+              <TextBlock Grid.Row="2" Grid.Column="0" Text="2" HorizontalAlignment="Center" />
+              <NumericUpDown Grid.Row="2" Grid.Column="2" AutomationProperties.AutomationId="MapStyleEditor_Color2_R_Input" Name="Color2_RBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="2" Grid.Column="4" AutomationProperties.AutomationId="MapStyleEditor_Color2_G_Input" Name="Color2_GBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="2" Grid.Column="6" AutomationProperties.AutomationId="MapStyleEditor_Color2_B_Input" Name="Color2_BBox" Minimum="0" Maximum="31" Width="68" />
+              <Rectangle Grid.Row="2" Grid.Column="7" Name="Color2_Swatch" AutomationProperties.AutomationId="MapStyleEditor_Color2_Swatch_Image" Width="40" Height="20" Stroke="Gray" StrokeThickness="1" />
+
+              <TextBlock Grid.Row="3" Grid.Column="0" Text="3" HorizontalAlignment="Center" />
+              <NumericUpDown Grid.Row="3" Grid.Column="2" AutomationProperties.AutomationId="MapStyleEditor_Color3_R_Input" Name="Color3_RBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="3" Grid.Column="4" AutomationProperties.AutomationId="MapStyleEditor_Color3_G_Input" Name="Color3_GBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="3" Grid.Column="6" AutomationProperties.AutomationId="MapStyleEditor_Color3_B_Input" Name="Color3_BBox" Minimum="0" Maximum="31" Width="68" />
+              <Rectangle Grid.Row="3" Grid.Column="7" Name="Color3_Swatch" AutomationProperties.AutomationId="MapStyleEditor_Color3_Swatch_Image" Width="40" Height="20" Stroke="Gray" StrokeThickness="1" />
+
+              <TextBlock Grid.Row="4" Grid.Column="0" Text="4" HorizontalAlignment="Center" />
+              <NumericUpDown Grid.Row="4" Grid.Column="2" AutomationProperties.AutomationId="MapStyleEditor_Color4_R_Input" Name="Color4_RBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="4" Grid.Column="4" AutomationProperties.AutomationId="MapStyleEditor_Color4_G_Input" Name="Color4_GBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="4" Grid.Column="6" AutomationProperties.AutomationId="MapStyleEditor_Color4_B_Input" Name="Color4_BBox" Minimum="0" Maximum="31" Width="68" />
+              <Rectangle Grid.Row="4" Grid.Column="7" Name="Color4_Swatch" AutomationProperties.AutomationId="MapStyleEditor_Color4_Swatch_Image" Width="40" Height="20" Stroke="Gray" StrokeThickness="1" />
+
+              <TextBlock Grid.Row="5" Grid.Column="0" Text="5" HorizontalAlignment="Center" />
+              <NumericUpDown Grid.Row="5" Grid.Column="2" AutomationProperties.AutomationId="MapStyleEditor_Color5_R_Input" Name="Color5_RBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="5" Grid.Column="4" AutomationProperties.AutomationId="MapStyleEditor_Color5_G_Input" Name="Color5_GBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="5" Grid.Column="6" AutomationProperties.AutomationId="MapStyleEditor_Color5_B_Input" Name="Color5_BBox" Minimum="0" Maximum="31" Width="68" />
+              <Rectangle Grid.Row="5" Grid.Column="7" Name="Color5_Swatch" AutomationProperties.AutomationId="MapStyleEditor_Color5_Swatch_Image" Width="40" Height="20" Stroke="Gray" StrokeThickness="1" />
+
+              <TextBlock Grid.Row="6" Grid.Column="0" Text="6" HorizontalAlignment="Center" />
+              <NumericUpDown Grid.Row="6" Grid.Column="2" AutomationProperties.AutomationId="MapStyleEditor_Color6_R_Input" Name="Color6_RBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="6" Grid.Column="4" AutomationProperties.AutomationId="MapStyleEditor_Color6_G_Input" Name="Color6_GBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="6" Grid.Column="6" AutomationProperties.AutomationId="MapStyleEditor_Color6_B_Input" Name="Color6_BBox" Minimum="0" Maximum="31" Width="68" />
+              <Rectangle Grid.Row="6" Grid.Column="7" Name="Color6_Swatch" AutomationProperties.AutomationId="MapStyleEditor_Color6_Swatch_Image" Width="40" Height="20" Stroke="Gray" StrokeThickness="1" />
+
+              <TextBlock Grid.Row="7" Grid.Column="0" Text="7" HorizontalAlignment="Center" />
+              <NumericUpDown Grid.Row="7" Grid.Column="2" AutomationProperties.AutomationId="MapStyleEditor_Color7_R_Input" Name="Color7_RBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="7" Grid.Column="4" AutomationProperties.AutomationId="MapStyleEditor_Color7_G_Input" Name="Color7_GBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="7" Grid.Column="6" AutomationProperties.AutomationId="MapStyleEditor_Color7_B_Input" Name="Color7_BBox" Minimum="0" Maximum="31" Width="68" />
+              <Rectangle Grid.Row="7" Grid.Column="7" Name="Color7_Swatch" AutomationProperties.AutomationId="MapStyleEditor_Color7_Swatch_Image" Width="40" Height="20" Stroke="Gray" StrokeThickness="1" />
+
+              <TextBlock Grid.Row="8" Grid.Column="0" Text="8" HorizontalAlignment="Center" />
+              <NumericUpDown Grid.Row="8" Grid.Column="2" AutomationProperties.AutomationId="MapStyleEditor_Color8_R_Input" Name="Color8_RBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="8" Grid.Column="4" AutomationProperties.AutomationId="MapStyleEditor_Color8_G_Input" Name="Color8_GBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="8" Grid.Column="6" AutomationProperties.AutomationId="MapStyleEditor_Color8_B_Input" Name="Color8_BBox" Minimum="0" Maximum="31" Width="68" />
+              <Rectangle Grid.Row="8" Grid.Column="7" Name="Color8_Swatch" AutomationProperties.AutomationId="MapStyleEditor_Color8_Swatch_Image" Width="40" Height="20" Stroke="Gray" StrokeThickness="1" />
+
+              <TextBlock Grid.Row="9" Grid.Column="0" Text="9" HorizontalAlignment="Center" />
+              <NumericUpDown Grid.Row="9" Grid.Column="2" AutomationProperties.AutomationId="MapStyleEditor_Color9_R_Input" Name="Color9_RBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="9" Grid.Column="4" AutomationProperties.AutomationId="MapStyleEditor_Color9_G_Input" Name="Color9_GBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="9" Grid.Column="6" AutomationProperties.AutomationId="MapStyleEditor_Color9_B_Input" Name="Color9_BBox" Minimum="0" Maximum="31" Width="68" />
+              <Rectangle Grid.Row="9" Grid.Column="7" Name="Color9_Swatch" AutomationProperties.AutomationId="MapStyleEditor_Color9_Swatch_Image" Width="40" Height="20" Stroke="Gray" StrokeThickness="1" />
+
+              <TextBlock Grid.Row="10" Grid.Column="0" Text="10" HorizontalAlignment="Center" />
+              <NumericUpDown Grid.Row="10" Grid.Column="2" AutomationProperties.AutomationId="MapStyleEditor_Color10_R_Input" Name="Color10_RBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="10" Grid.Column="4" AutomationProperties.AutomationId="MapStyleEditor_Color10_G_Input" Name="Color10_GBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="10" Grid.Column="6" AutomationProperties.AutomationId="MapStyleEditor_Color10_B_Input" Name="Color10_BBox" Minimum="0" Maximum="31" Width="68" />
+              <Rectangle Grid.Row="10" Grid.Column="7" Name="Color10_Swatch" AutomationProperties.AutomationId="MapStyleEditor_Color10_Swatch_Image" Width="40" Height="20" Stroke="Gray" StrokeThickness="1" />
+
+              <TextBlock Grid.Row="11" Grid.Column="0" Text="11" HorizontalAlignment="Center" />
+              <NumericUpDown Grid.Row="11" Grid.Column="2" AutomationProperties.AutomationId="MapStyleEditor_Color11_R_Input" Name="Color11_RBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="11" Grid.Column="4" AutomationProperties.AutomationId="MapStyleEditor_Color11_G_Input" Name="Color11_GBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="11" Grid.Column="6" AutomationProperties.AutomationId="MapStyleEditor_Color11_B_Input" Name="Color11_BBox" Minimum="0" Maximum="31" Width="68" />
+              <Rectangle Grid.Row="11" Grid.Column="7" Name="Color11_Swatch" AutomationProperties.AutomationId="MapStyleEditor_Color11_Swatch_Image" Width="40" Height="20" Stroke="Gray" StrokeThickness="1" />
+
+              <TextBlock Grid.Row="12" Grid.Column="0" Text="12" HorizontalAlignment="Center" />
+              <NumericUpDown Grid.Row="12" Grid.Column="2" AutomationProperties.AutomationId="MapStyleEditor_Color12_R_Input" Name="Color12_RBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="12" Grid.Column="4" AutomationProperties.AutomationId="MapStyleEditor_Color12_G_Input" Name="Color12_GBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="12" Grid.Column="6" AutomationProperties.AutomationId="MapStyleEditor_Color12_B_Input" Name="Color12_BBox" Minimum="0" Maximum="31" Width="68" />
+              <Rectangle Grid.Row="12" Grid.Column="7" Name="Color12_Swatch" AutomationProperties.AutomationId="MapStyleEditor_Color12_Swatch_Image" Width="40" Height="20" Stroke="Gray" StrokeThickness="1" />
+
+              <TextBlock Grid.Row="13" Grid.Column="0" Text="13" HorizontalAlignment="Center" />
+              <NumericUpDown Grid.Row="13" Grid.Column="2" AutomationProperties.AutomationId="MapStyleEditor_Color13_R_Input" Name="Color13_RBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="13" Grid.Column="4" AutomationProperties.AutomationId="MapStyleEditor_Color13_G_Input" Name="Color13_GBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="13" Grid.Column="6" AutomationProperties.AutomationId="MapStyleEditor_Color13_B_Input" Name="Color13_BBox" Minimum="0" Maximum="31" Width="68" />
+              <Rectangle Grid.Row="13" Grid.Column="7" Name="Color13_Swatch" AutomationProperties.AutomationId="MapStyleEditor_Color13_Swatch_Image" Width="40" Height="20" Stroke="Gray" StrokeThickness="1" />
+
+              <TextBlock Grid.Row="14" Grid.Column="0" Text="14" HorizontalAlignment="Center" />
+              <NumericUpDown Grid.Row="14" Grid.Column="2" AutomationProperties.AutomationId="MapStyleEditor_Color14_R_Input" Name="Color14_RBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="14" Grid.Column="4" AutomationProperties.AutomationId="MapStyleEditor_Color14_G_Input" Name="Color14_GBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="14" Grid.Column="6" AutomationProperties.AutomationId="MapStyleEditor_Color14_B_Input" Name="Color14_BBox" Minimum="0" Maximum="31" Width="68" />
+              <Rectangle Grid.Row="14" Grid.Column="7" Name="Color14_Swatch" AutomationProperties.AutomationId="MapStyleEditor_Color14_Swatch_Image" Width="40" Height="20" Stroke="Gray" StrokeThickness="1" />
+
+              <TextBlock Grid.Row="15" Grid.Column="0" Text="15" HorizontalAlignment="Center" />
+              <NumericUpDown Grid.Row="15" Grid.Column="2" AutomationProperties.AutomationId="MapStyleEditor_Color15_R_Input" Name="Color15_RBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="15" Grid.Column="4" AutomationProperties.AutomationId="MapStyleEditor_Color15_G_Input" Name="Color15_GBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="15" Grid.Column="6" AutomationProperties.AutomationId="MapStyleEditor_Color15_B_Input" Name="Color15_BBox" Minimum="0" Maximum="31" Width="68" />
+              <Rectangle Grid.Row="15" Grid.Column="7" Name="Color15_Swatch" AutomationProperties.AutomationId="MapStyleEditor_Color15_Swatch_Image" Width="40" Height="20" Stroke="Gray" StrokeThickness="1" />
+
+              <TextBlock Grid.Row="16" Grid.Column="0" Text="16" HorizontalAlignment="Center" />
+              <NumericUpDown Grid.Row="16" Grid.Column="2" AutomationProperties.AutomationId="MapStyleEditor_Color16_R_Input" Name="Color16_RBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="16" Grid.Column="4" AutomationProperties.AutomationId="MapStyleEditor_Color16_G_Input" Name="Color16_GBox" Minimum="0" Maximum="31" Width="68" />
+              <NumericUpDown Grid.Row="16" Grid.Column="6" AutomationProperties.AutomationId="MapStyleEditor_Color16_B_Input" Name="Color16_BBox" Minimum="0" Maximum="31" Width="68" />
+              <Rectangle Grid.Row="16" Grid.Column="7" Name="Color16_Swatch" AutomationProperties.AutomationId="MapStyleEditor_Color16_Swatch_Image" Width="40" Height="20" Stroke="Gray" StrokeThickness="1" />
+            </Grid>
+
+            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,16,0,0">
+              <Button AutomationProperties.AutomationId="MapStyleEditor_PaletteExport_Button"
+                      Content="Palette Export"
+                      Click="PaletteExport_Click" />
+              <Button AutomationProperties.AutomationId="MapStyleEditor_PaletteImport_Button"
+                      Content="Palette Import"
+                      Click="PaletteImport_Click" />
+              <Button AutomationProperties.AutomationId="MapStyleEditor_PaletteClipboard_Button"
+                      Content="Clipboard"
+                      Click="PaletteClipboard_Click" />
+              <Button AutomationProperties.AutomationId="MapStyleEditor_PaletteWrite_Button"
+                      Content="Palette Write"
+                       Click="PaletteWrite_Click" Name="PaletteWriteButton" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- ============================================================== -->
+      <!-- Tab 3: Chipset (種類)                                          -->
+      <!-- ============================================================== -->
+      <TabItem AutomationProperties.AutomationId="MapStyleEditor_Chipset_Tab"
+               Header="Chipset">
+        <ScrollViewer>
+          <StackPanel Spacing="8" Margin="8">
+            <TextBlock Text="Chipset" FontSize="18" FontWeight="Bold" />
+
+            <!-- Edit-surface help text. The AutomationId is retained so
+                 parity scans that previously asserted this label is gray
+                 keep finding it; the content is now neutral guidance per
+                 v6 plan (KnownGap closure for #671). -->
+            <TextBlock AutomationProperties.AutomationId="MapStyleEditor_ChipsetTSA_KnownGap_Label"
+                       Text="Edit chipset TSA and terrain. Use Config Write to persist changes to ROM."
+                       Foreground="Gray" FontStyle="Italic" TextWrapping="Wrap" />
+
+            <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto">
+              <TextBlock Grid.Row="0" Grid.Column="0" Text="Chipset Config Address:" VerticalAlignment="Center" />
+              <TextBlock Grid.Row="0" Grid.Column="1"
+                         AutomationProperties.AutomationId="MapStyleEditor_ChipsetConfigAddress_Label"
+                         Name="ChipsetConfigAddressLabel" VerticalAlignment="Center"
+                         FontFamily="Consolas" />
+
+              <TextBlock Grid.Row="1" Grid.Column="0" Text="Chipset No:" VerticalAlignment="Center" />
+              <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                <NumericUpDown AutomationProperties.AutomationId="MapStyleEditor_ChipsetNo_Input"
+                               Name="ChipsetNoInput" Minimum="0" Maximum="1023"
+                               Width="120" />
+                <!-- Hidden TextBlock keeps the legacy MapStyleEditor_ConfigNo_Label
+                     AutomationId so parity tests + WF-style scans still find the
+                     control. The visible NUD above is the user-facing editor. -->
+                <TextBlock AutomationProperties.AutomationId="MapStyleEditor_ConfigNo_Label"
+                           Name="ConfigNoLabel" IsVisible="False"
+                           FontFamily="Consolas" />
+              </StackPanel>
+
+              <TextBlock Grid.Row="2" Grid.Column="0" Text="Terrain Type:" VerticalAlignment="Center" />
+              <ComboBox Grid.Row="2" Grid.Column="1"
+                        AutomationProperties.AutomationId="MapStyleEditor_ConfigTerrain_Combo"
+                        Name="ConfigTerrainCombo" Width="200" HorizontalAlignment="Left" />
+            </Grid>
+
+            <!-- 4 tile-slot TSA grids (Top-Left, Top-Right, Bottom-Left, Bottom-Right).
+                 Each grid mirrors WF Config_L_{N}_TSA_{X,Y,PALETTE,FLIP} + Config_W{N}. -->
+
+            <Border BorderBrush="DarkGray" BorderThickness="1" Padding="6">
+              <StackPanel Spacing="4">
+                <TextBlock Text="Top-Left" FontWeight="Bold" />
+                <Grid ColumnDefinitions="Auto,110,Auto,110,Auto,110,Auto,110,Auto,130">
+                  <TextBlock Grid.Column="0" Text="X" VerticalAlignment="Center" Margin="0,0,6,0" />
+                  <NumericUpDown Grid.Column="1" AutomationProperties.AutomationId="MapStyleEditor_Slot0_TSA_X_Input" Name="Slot0_XBox" Minimum="0" Maximum="31" Width="100" />
+                  <TextBlock Grid.Column="2" Text="Y" VerticalAlignment="Center" Margin="8,0,6,0" />
+                  <NumericUpDown Grid.Column="3" AutomationProperties.AutomationId="MapStyleEditor_Slot0_TSA_Y_Input" Name="Slot0_YBox" Minimum="0" Maximum="31" Width="100" />
+                  <TextBlock Grid.Column="4" Text="Palette" VerticalAlignment="Center" Margin="8,0,6,0" />
+                  <NumericUpDown Grid.Column="5" AutomationProperties.AutomationId="MapStyleEditor_Slot0_TSA_PALETTE_Input" Name="Slot0_PALETTEBox" Minimum="0" Maximum="15" Width="100" />
+                  <TextBlock Grid.Column="6" Text="Flip" VerticalAlignment="Center" Margin="8,0,6,0" />
+                  <NumericUpDown Grid.Column="7" AutomationProperties.AutomationId="MapStyleEditor_Slot0_TSA_FLIP_Input" Name="Slot0_FLIPBox" Minimum="0" Maximum="3" Width="100" />
+                  <TextBlock Grid.Column="8" Text="W" VerticalAlignment="Center" Margin="8,0,6,0" />
+                  <NumericUpDown Grid.Column="9" AutomationProperties.AutomationId="MapStyleEditor_Slot0_W_Input" Name="Slot0_WBox" Minimum="0" Maximum="65535" Width="120" />
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <Border BorderBrush="DarkGray" BorderThickness="1" Padding="6">
+              <StackPanel Spacing="4">
+                <TextBlock Text="Top-Right" FontWeight="Bold" />
+                <Grid ColumnDefinitions="Auto,110,Auto,110,Auto,110,Auto,110,Auto,130">
+                  <TextBlock Grid.Column="0" Text="X" VerticalAlignment="Center" Margin="0,0,6,0" />
+                  <NumericUpDown Grid.Column="1" AutomationProperties.AutomationId="MapStyleEditor_Slot2_TSA_X_Input" Name="Slot2_XBox" Minimum="0" Maximum="31" Width="100" />
+                  <TextBlock Grid.Column="2" Text="Y" VerticalAlignment="Center" Margin="8,0,6,0" />
+                  <NumericUpDown Grid.Column="3" AutomationProperties.AutomationId="MapStyleEditor_Slot2_TSA_Y_Input" Name="Slot2_YBox" Minimum="0" Maximum="31" Width="100" />
+                  <TextBlock Grid.Column="4" Text="Palette" VerticalAlignment="Center" Margin="8,0,6,0" />
+                  <NumericUpDown Grid.Column="5" AutomationProperties.AutomationId="MapStyleEditor_Slot2_TSA_PALETTE_Input" Name="Slot2_PALETTEBox" Minimum="0" Maximum="15" Width="100" />
+                  <TextBlock Grid.Column="6" Text="Flip" VerticalAlignment="Center" Margin="8,0,6,0" />
+                  <NumericUpDown Grid.Column="7" AutomationProperties.AutomationId="MapStyleEditor_Slot2_TSA_FLIP_Input" Name="Slot2_FLIPBox" Minimum="0" Maximum="3" Width="100" />
+                  <TextBlock Grid.Column="8" Text="W" VerticalAlignment="Center" Margin="8,0,6,0" />
+                  <NumericUpDown Grid.Column="9" AutomationProperties.AutomationId="MapStyleEditor_Slot2_W_Input" Name="Slot2_WBox" Minimum="0" Maximum="65535" Width="120" />
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <Border BorderBrush="DarkGray" BorderThickness="1" Padding="6">
+              <StackPanel Spacing="4">
+                <TextBlock Text="Bottom-Left" FontWeight="Bold" />
+                <Grid ColumnDefinitions="Auto,110,Auto,110,Auto,110,Auto,110,Auto,130">
+                  <TextBlock Grid.Column="0" Text="X" VerticalAlignment="Center" Margin="0,0,6,0" />
+                  <NumericUpDown Grid.Column="1" AutomationProperties.AutomationId="MapStyleEditor_Slot4_TSA_X_Input" Name="Slot4_XBox" Minimum="0" Maximum="31" Width="100" />
+                  <TextBlock Grid.Column="2" Text="Y" VerticalAlignment="Center" Margin="8,0,6,0" />
+                  <NumericUpDown Grid.Column="3" AutomationProperties.AutomationId="MapStyleEditor_Slot4_TSA_Y_Input" Name="Slot4_YBox" Minimum="0" Maximum="31" Width="100" />
+                  <TextBlock Grid.Column="4" Text="Palette" VerticalAlignment="Center" Margin="8,0,6,0" />
+                  <NumericUpDown Grid.Column="5" AutomationProperties.AutomationId="MapStyleEditor_Slot4_TSA_PALETTE_Input" Name="Slot4_PALETTEBox" Minimum="0" Maximum="15" Width="100" />
+                  <TextBlock Grid.Column="6" Text="Flip" VerticalAlignment="Center" Margin="8,0,6,0" />
+                  <NumericUpDown Grid.Column="7" AutomationProperties.AutomationId="MapStyleEditor_Slot4_TSA_FLIP_Input" Name="Slot4_FLIPBox" Minimum="0" Maximum="3" Width="100" />
+                  <TextBlock Grid.Column="8" Text="W" VerticalAlignment="Center" Margin="8,0,6,0" />
+                  <NumericUpDown Grid.Column="9" AutomationProperties.AutomationId="MapStyleEditor_Slot4_W_Input" Name="Slot4_WBox" Minimum="0" Maximum="65535" Width="120" />
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <Border BorderBrush="DarkGray" BorderThickness="1" Padding="6">
+              <StackPanel Spacing="4">
+                <TextBlock Text="Bottom-Right" FontWeight="Bold" />
+                <Grid ColumnDefinitions="Auto,110,Auto,110,Auto,110,Auto,110,Auto,130">
+                  <TextBlock Grid.Column="0" Text="X" VerticalAlignment="Center" Margin="0,0,6,0" />
+                  <NumericUpDown Grid.Column="1" AutomationProperties.AutomationId="MapStyleEditor_Slot6_TSA_X_Input" Name="Slot6_XBox" Minimum="0" Maximum="31" Width="100" />
+                  <TextBlock Grid.Column="2" Text="Y" VerticalAlignment="Center" Margin="8,0,6,0" />
+                  <NumericUpDown Grid.Column="3" AutomationProperties.AutomationId="MapStyleEditor_Slot6_TSA_Y_Input" Name="Slot6_YBox" Minimum="0" Maximum="31" Width="100" />
+                  <TextBlock Grid.Column="4" Text="Palette" VerticalAlignment="Center" Margin="8,0,6,0" />
+                  <NumericUpDown Grid.Column="5" AutomationProperties.AutomationId="MapStyleEditor_Slot6_TSA_PALETTE_Input" Name="Slot6_PALETTEBox" Minimum="0" Maximum="15" Width="100" />
+                  <TextBlock Grid.Column="6" Text="Flip" VerticalAlignment="Center" Margin="8,0,6,0" />
+                  <NumericUpDown Grid.Column="7" AutomationProperties.AutomationId="MapStyleEditor_Slot6_TSA_FLIP_Input" Name="Slot6_FLIPBox" Minimum="0" Maximum="3" Width="100" />
+                  <TextBlock Grid.Column="8" Text="W" VerticalAlignment="Center" Margin="8,0,6,0" />
+                  <NumericUpDown Grid.Column="9" AutomationProperties.AutomationId="MapStyleEditor_Slot6_W_Input" Name="Slot6_WBox" Minimum="0" Maximum="65535" Width="120" />
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,16,0,0">
+              <Button AutomationProperties.AutomationId="MapStyleEditor_CopyTile_Button"
+                      Name="CopyTileButton" Content="Copy Tile (Alt+T)"
+                      Click="CopyTile_Click" />
+              <Button AutomationProperties.AutomationId="MapStyleEditor_CopyType_Button"
+                      Name="CopyTypeButton" Content="Copy Type (Alt+C)"
+                      Click="CopyType_Click" />
+              <Button AutomationProperties.AutomationId="MapStyleEditor_Paste_Button"
+                      Name="PasteButton" Content="Paste (Alt+V)"
+                      Click="Paste_Click" />
+              <Button AutomationProperties.AutomationId="MapStyleEditor_ConfigWrite_Button"
+                      Name="ConfigWriteButton" Content="Config Write"
+                      Click="ConfigWrite_Click" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+  </Grid>
+</UserControl>

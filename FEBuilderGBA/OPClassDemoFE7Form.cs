@@ -74,7 +74,7 @@ namespace FEBuilderGBA
             N2_InputFormRef.ReInit((uint)this.P28.Value);
         }
 
-        public static List<U.AddrResult> MakeList()
+        public static List<AddrResult> MakeList()
         {
             InputFormRef InputFormRef = Init(null);
             return InputFormRef.MakeList();
@@ -84,7 +84,7 @@ namespace FEBuilderGBA
         {
             {
                 InputFormRef InputFormRef = Init(null);
-                FEBuilderGBA.Address.AddAddress(list, InputFormRef, "OPClassDemo", new uint[] { 0 , 8 ,28});
+                FEBuilderGBA.AddressWinForms.AddAddress(list, InputFormRef, "OPClassDemo", new uint[] { 0 , 8 ,28});
 
                 uint addr = InputFormRef.BaseAddress;
                 for (int i = 0; i < InputFormRef.DataCount; i++, addr += InputFormRef.BlockSize)
@@ -106,7 +106,7 @@ namespace FEBuilderGBA
 
                     InputFormRef N2_InputFormRef = N2_Init(null);
                     N2_InputFormRef.ReInitPointer(addr + 28);
-                    FEBuilderGBA.Address.AddAddress(list, N2_InputFormRef, name + "_Anime", new uint[] { });
+                    FEBuilderGBA.AddressWinForms.AddAddress(list, N2_InputFormRef, name + "_Anime", new uint[] { });
                 }
             }
 

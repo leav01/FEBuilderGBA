@@ -85,7 +85,7 @@ namespace FEBuilderGBA
             return TextForm.Direct(textid);
         }
 
-        public static List<U.AddrResult> MakeList()
+        public static List<AddrResult> MakeList()
         {
             InputFormRef InputFormRef = Init(null);
             return InputFormRef.MakeList();
@@ -129,7 +129,7 @@ namespace FEBuilderGBA
             string name = "SoundRoom";
 
             InputFormRef InputFormRef = Init(null);
-            FEBuilderGBA.Address.AddAddress(list
+            FEBuilderGBA.AddressWinForms.AddAddress(list
                 , InputFormRef
                 , name
                 , new uint[] { 8, 12 }

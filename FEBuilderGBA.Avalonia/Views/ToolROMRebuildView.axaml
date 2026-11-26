@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="FEBuilderGBA.Avalonia.Views.ToolROMRebuildView">
+  <ScrollViewer Margin="8">
+    <StackPanel Spacing="12" Margin="8">
+      <TextBlock Text="ROM Rebuild Tool" FontSize="18" FontWeight="Bold" />
+      <TextBlock AutomationProperties.AutomationId="ToolROMRebuild_Intro_Label" Name="IntroText"
+                 TextWrapping="Wrap" Opacity="0.8" />
+
+      <TextBlock Text="Original (unmodified) ROM:" />
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBox Grid.Column="0" AutomationProperties.AutomationId="ToolROMRebuild_Original_Input"
+                 Name="OriginalRomTextBox" Watermark="Path to the clean ROM" />
+        <Button Grid.Column="1" AutomationProperties.AutomationId="ToolROMRebuild_Select_Button"
+                Name="SelectButton" Content="Select…" Click="Select_Click" Margin="6,0,0,0" />
+      </Grid>
+
+      <TextBlock Text="Rebuild address (hex):" />
+      <TextBox AutomationProperties.AutomationId="ToolROMRebuild_Address_Input"
+               Name="RebuildAddressTextBox" Watermark="08800000" Width="200" HorizontalAlignment="Left" />
+      <TextBlock AutomationProperties.AutomationId="ToolROMRebuild_AddressHelp_Label" Name="AddressHelpText"
+                 TextWrapping="Wrap" Opacity="0.8" />
+
+      <Button AutomationProperties.AutomationId="ToolROMRebuild_Rebuild_Button" Name="RebuildButton"
+              Content="Rebuild ROM…" Click="Rebuild_Click" FontWeight="Bold" />
+      <TextBlock AutomationProperties.AutomationId="ToolROMRebuild_RebuildHelp_Label" Name="RebuildHelpText"
+                 TextWrapping="Wrap" Opacity="0.8" />
+
+      <Button AutomationProperties.AutomationId="ToolROMRebuild_Make_Button" Name="MakeButton"
+              Content="Make ROMRebuild report…" Click="Make_Click" />
+
+      <TextBlock AutomationProperties.AutomationId="ToolROMRebuild_Status_Label" Name="StatusText"
+                 TextWrapping="Wrap" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

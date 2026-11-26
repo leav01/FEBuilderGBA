@@ -13,6 +13,9 @@ namespace FEBuilderGBA
     public partial class FontForm : Form
     {
         byte[] SelectFontBitmapByte = null;
+        Label _verticalOffsetLabel;
+        NumericUpDown _verticalOffsetBox;
+        Button _loadFontFileButton;
 
         public FontForm()
         {
@@ -26,6 +29,14 @@ namespace FEBuilderGBA
 
             UseFontNameTextEdit.Text = UseFontNameTextEdit.Font.FontFamily.ToString();
             AutoGenbutton.AccessibleDescription = R._("ROMに存在しいフォントをPCに存在するフォントから自動的に作成します。\r\nまとめて複数のフォントを一気に作りたい場合は、ROM翻訳ツールから作ることをお勧めします。");
+
+            // Add vertical offset control and font file button below AutoGen
+            int belowY = AutoGenbutton.Bottom + 3;
+            _verticalOffsetLabel = new Label { Text = R._("V.Offset:"), Size = new Size(55, 20), Location = new Point(AutoGenbutton.Left, belowY + 2) };
+            _verticalOffsetBox = new NumericUpDown { Minimum = -8, Maximum = 8, Value = 0, Size = new Size(50, 20), Location = new Point(_verticalOffsetLabel.Right + 2, belowY) };
+            _loadFontFileButton = new Button { Text = R._("Load .ttf/.otf"), Size = new Size(90, 22), Location = new Point(_verticalOffsetBox.Right + 8, belowY) };
+            _loadFontFileButton.Click += LoadFontFileButton_Click;
+            AutoGenbutton.Parent?.Controls.AddRange(new Control[] { _verticalOffsetLabel, _verticalOffsetBox, _loadFontFileButton });
 
             if (Program.ROM.RomInfo.is_multibyte)
             {
@@ -935,7 +946,8 @@ namespace FEBuilderGBA
             bool isItemFont = this.FontType.SelectedIndex == 0;
             bool isSquareFont = false;
             int font_width;
-            Bitmap autogen = ImageUtil.AutoGenerateFont(mojiText, UseFontNameTextEdit.Font, isItemFont, isSquareFont, out font_width);
+            int vOffset = (int)(_verticalOffsetBox?.Value ?? 0);
+            Bitmap autogen = ImageUtil.AutoGenerateFont(mojiText, UseFontNameTextEdit.Font, isItemFont, isSquareFont, vOffset, out font_width);
             if (autogen == null)
             {
                 R.ShowStopError("フォントの自動生成に失敗しました。対応する日本語フォントがありません。");
@@ -965,6 +977,29 @@ namespace FEBuilderGBA
                 {
                     //セリフ
                     ImageFormRef.ExportImage(this, autogen, InputFormRef.MakeSaveImageFilename(this, "Serif_" + mojiText), font_width);
+                }
+            }
+        }
+
+        private void LoadFontFileButton_Click(object sender, EventArgs e)
+        {
+            using (OpenFileDialog dlg = new OpenFileDialog())
+            {
+                dlg.Filter = "Font files (*.ttf;*.otf)|*.ttf;*.otf|All files (*.*)|*.*";
+                dlg.Title = R._("Load Open Source Font");
+                if (dlg.ShowDialog(this) == DialogResult.OK)
+                {
+                    try
+                    {
+                        float currentSize = UseFontNameTextEdit.Font?.Size ?? 12f;
+                        Font loaded = ImageUtil.LoadFontFromFile(dlg.FileName, currentSize);
+                        UseFontNameTextEdit.Font = loaded;
+                        UseFontNameTextEdit.Text = loaded.FontFamily.Name + " (" + Path.GetFileName(dlg.FileName) + ")";
+                    }
+                    catch (Exception ex)
+                    {
+                        R.ShowStopError(R._("Failed to load font: {0}"), ex.Message);
+                    }
                 }
             }
         }
@@ -1128,14 +1163,14 @@ namespace FEBuilderGBA
                 ImageUtil.BlackOutUnnecessaryColors(bitmap, 1);
                 string name = U.escape_filename(a.Info) + "_" + U.ToHexString(hex);
                 string font_filename = Path.Combine(basedir,name + ".png");
-                try
+                /*try
                 {
                     U.BitmapSave(bitmap, font_filename);
                 }
-                catch (Exception)
+                catch (Exception)*/
                 {//このOSではこの文字のファイル名は使えないので削ります
-                    string trimName = U.substr(a.Info, 0, a.Info.Length - 2);
-                    name = trimName + "_" + U.ToHexString(hex);
+                    string trimName = U.substr(a.Info, 0, a.Info.Length - 1);
+                    name = trimName + "_" + BitConverter.ToString(Encoding.UTF8.GetBytes(ch)).Replace("-", "");
                     font_filename = Path.Combine(basedir, name + ".png");
                     U.BitmapSave(bitmap, font_filename);
                 }
@@ -1156,6 +1191,56 @@ namespace FEBuilderGBA
         {
             string a = name.Substring(8);
             return a;
+        }
+        static bool TryResolveMappedBulkImportMoji(
+            string type,
+            string fontFilename,
+            IReadOnlyDictionary<string, uint> mappedSlots,
+            out uint moji)
+        {
+            string key = type + "\n" + Path.GetFileName(fontFilename);
+            moji = 0;
+            return mappedSlots != null
+                && mappedSlots.TryGetValue(key, out moji);
+        }
+        static bool TryLoadBulkImportSlotMappings(
+            string manifestFilename,
+            out Dictionary<string, uint> mappedSlots,
+            out string error)
+        {
+            mappedSlots =
+                new Dictionary<string, uint>(StringComparer.Ordinal);
+            error = "";
+            string directory =
+                Path.GetDirectoryName(manifestFilename);
+            string slotsPath = Path.Combine(directory, "slots.tsv");
+            if (!File.Exists(slotsPath))
+                return true;
+            try
+            {
+                List<FEBuilderGBA.Core.FontLibrarySlotRecord> records =
+                    FEBuilderGBA.Core.FontLibrarySlotTsv.Parse(
+                        File.ReadAllText(slotsPath));
+                foreach (FEBuilderGBA.Core.FontLibrarySlotRecord record
+                    in records)
+                {
+                    string type =
+                        FEBuilderGBA.Core.FontLibraryBuilderCore
+                            .StyleText(record.Style);
+                    string key = type + "\n" + record.Filename;
+                    if (!mappedSlots.TryAdd(key, record.Moji))
+                        throw new InvalidDataException(
+                            "slots.tsv duplicates " + record.Filename);
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                error = R._(
+                    "Invalid strict font package slots.tsv: {0}",
+                    ex.Message);
+                return false;
+            }
         }
 
         private void ImportAllButton_Click(object sender, EventArgs e)
@@ -1207,6 +1292,13 @@ namespace FEBuilderGBA
         static string ImportGlyphFiles(string filename)
         {
             string dir = Path.GetDirectoryName(filename);
+            if (!TryLoadBulkImportSlotMappings(
+                filename,
+                out Dictionary<string, uint> mappedSlots,
+                out string slotsError))
+            {
+                return slotsError;
+            }
             PatchUtil.PRIORITY_CODE priorityCode = PatchUtil.SearchPriorityCode();
             Undo.UndoData undodata = Program.Undo.NewUndoData("FontImportAll");
 
@@ -1232,15 +1324,23 @@ namespace FEBuilderGBA
                 string type = sp[1];
                 uint width = U.atoi(sp[2]);
                 string font_filename = sp[3];
-                font_filename = Path.Combine(dir, font_filename);
 
                 bool isItemFont = (type == "item" ? true : false);
 
-                uint moji = U.ConvertMojiCharToUnit(ch, priorityCode);
-                if (moji < 0x20 || moji == 0x80)
+                bool mappedByFilename =
+                    TryResolveMappedBulkImportMoji(
+                    type,
+                    font_filename,
+                    mappedSlots,
+                    out uint moji);
+                if (!mappedByFilename)
+                    moji = U.ConvertMojiCharToUnit(ch, priorityCode);
+                if (!mappedByFilename
+                    && (moji < 0x20 || moji == 0x80))
                 {//制御文字なので無視
                     continue;
                 }
+                font_filename = Path.Combine(dir, font_filename);
 
                 Color bgcolor = GetFontColor(isItemFont);
                 string errormessage;

@@ -543,13 +543,13 @@ namespace FEBuilderGBA
 
 
         //マップ名List.
-        public static List<U.AddrResult> MakeMapIDList()
+        public static List<AddrResult> MakeMapIDList()
         {
             InputFormRef InputFormRef = Init(null);
             return InputFormRef.MakeList();
         }
         //マップ名List.
-        public static List<U.AddrResult> MakeMapIDList(Func<uint, bool> condCallback)
+        public static List<AddrResult> MakeMapIDList(Func<uint, bool> condCallback)
         {
             InputFormRef InputFormRef = Init(null);
             return InputFormRef.MakeList(condCallback);
@@ -659,7 +659,7 @@ namespace FEBuilderGBA
             string name = "MapSetting";
 
             InputFormRef InputFormRef = Init(null);
-            FEBuilderGBA.Address.AddAddress(list, InputFormRef, name, new uint[] { 0 });
+            FEBuilderGBA.AddressWinForms.AddAddress(list, InputFormRef, name, new uint[] { 0 });
 
             uint addr = InputFormRef.BaseAddress;
             for (int i = 0; i < InputFormRef.DataCount; i++ , addr += InputFormRef.BlockSize)

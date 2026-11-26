@@ -146,7 +146,7 @@ namespace FEBuilderGBA
             return InputFormRef.IDToAddr(song_id);
         }
 
-        public static List<U.AddrResult> MakeItemList()
+        public static List<AddrResult> MakeItemList()
         {
             InputFormRef InputFormRef = Init(null);
             return InputFormRef.MakeList();
@@ -247,7 +247,7 @@ namespace FEBuilderGBA
             string selfname = "SongTable";
             InputFormRef InputFormRef = Init(null);
 
-            FEBuilderGBA.Address.AddAddress(list, InputFormRef, selfname, new uint[] { 0 });
+            FEBuilderGBA.AddressWinForms.AddAddress(list, InputFormRef, selfname, new uint[] { 0 });
             uint songpointer = InputFormRef.BaseAddress;
             for (int i = 0; i < InputFormRef.DataCount; i++, songpointer += InputFormRef.BlockSize)
             {

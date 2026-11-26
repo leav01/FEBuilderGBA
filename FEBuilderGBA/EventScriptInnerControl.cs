@@ -155,7 +155,7 @@ namespace FEBuilderGBA
         bool CheckSystemFunctionalEvent(uint addr)
         {
             List<Address> list = new List<Address>(0x40);
-            EventScript.MakeEventASMMAPList(list, true, "", true);
+            EventScriptWinForms.MakeEventASMMAPList(list, true, "", true);
 
             foreach (Address a in list)
             {
@@ -432,7 +432,7 @@ namespace FEBuilderGBA
         private void AddressList_SelectedIndexChanged(object sender, EventArgs e)
         {
             HideFloatingControlpanel();
-            EventScriptUtil.UpdateRelatedLine(this.AddressList, this.EventAsm);
+            EventScriptUtilWinForms.UpdateRelatedLine(this.AddressList, this.EventAsm);
         }
 
 
@@ -2609,7 +2609,7 @@ namespace FEBuilderGBA
             for(uint mapid = 0 ; mapid < maxcount; mapid++)
             {
                 //イベント命令　一覧の取得
-                List<U.AddrResult> list = EventCondForm.MakeEventScriptPointer(mapid);
+                List<AddrResult> list = EventCondForm.MakeEventScriptPointer(mapid);
                 for (int i = 0; i < list.Count; i++)
                 {
                     if (list[i].addr == addr)
@@ -2621,7 +2621,7 @@ namespace FEBuilderGBA
 
             //ワールドマップイベントの可能性
             {
-                List<U.AddrResult> list = WorldMapEventPointerForm.MakeEventScriptPointer();
+                List<AddrResult> list = WorldMapEventPointerForm.MakeEventScriptPointer();
                 for (int i = 0; i < list.Count; i++)
                 {
                     if (list[i].addr == addr)
