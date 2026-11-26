@@ -964,6 +964,7 @@
     <Compile Include="R.cs" />
     <Compile Include="Rom.cs" />
     <Compile Include="RomAddressSpace.cs" />
+    <Compile Include="LinearRomFile.cs" />
     <Compile Include="LinearRomRebuild.cs" />
     <Compile Include="MgbaRamSession.cs" />
     <EmbeddedResource Include="MgbaRam.lua"><LogicalName>FEBuilderGBA.MgbaRam.lua</LogicalName></EmbeddedResource>
