@@ -109,7 +109,7 @@ def main():
         evidence.append(record)
     args.output.mkdir(exist_ok=True, parents=True)
     with (args.output / "projects.csv").open("w", encoding="utf-8-sig", newline="") as file:
-        writer = csv.DictWriter(file, fieldnames=rows[0].keys())
+        writer = csv.DictWriter(file, fieldnames=rows[0].keys(), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
     summary = dict(unique=len(groups), loose=len(loose["items"]), loose_by_root=Counter(x["root"] for x in loose["items"]),

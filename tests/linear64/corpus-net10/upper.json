@@ -1,0 +1,82 @@
+[
+  {
+    "sha256": "05851eaa6bdb5ca8bdf3f96bdabaed531e340261d7fc7bf825c35a898f8a92bd",
+    "header": "AE7E",
+    "name": "007【FE7】绝路（汉化版）.gba",
+    "record": {
+      "id": 1011,
+      "initial": 67100672,
+      "written": 67100672,
+      "replacement": "A"
+    },
+    "source_sha256": "1002d3510b87dac0ad9a991aec0b3db3b7be74cae9e1bc276a8b6a418737b48f",
+    "renamed_sha256": "726387ee6f3371a189eb252f217797dde8914b45295557e364ea685d1b1ec0d3",
+    "gdb_entry": "0x80000c0",
+    "gdb_step": "0x80000c4",
+    "gdb_text_sha256": "413346a4d07e0a7e778b1f4857f44a8bff23a8c044188963a7e6876f46a5ba69"
+  },
+  {
+    "sha256": "0459e8603952271d09c62101bc68445d0de598d485cf733ea4450d2adb08452b",
+    "header": "AE7J",
+    "name": "010【FE7】烈火特造测试版.gba",
+    "record": {
+      "id": 1016,
+      "initial": 67100672,
+      "written": 67100672,
+      "replacement": "A"
+    },
+    "source_sha256": "2f3a8bd18189dfab12dfd65c654720038e02324c736ed25fe953d2adf1927aeb",
+    "renamed_sha256": "875d572502f864eaeff9377e4b93a7cade4a717c1e2166e41b79cf4ae762e75b",
+    "gdb_entry": "0x80000c0",
+    "gdb_step": "0x80000c4",
+    "gdb_text_sha256": "a7a8daf00a6bad3e8f67ee2d25feac5310376e7448fe9f5ed01d29367fe62107"
+  },
+  {
+    "sha256": "3b36ffa30dce7ad3acf43c2a9579c0d1b07b5448bfd6333444cc0f817cb9806f",
+    "header": "AFEJ",
+    "name": "封印之剑：末世余烬（全汉化）.gba",
+    "record": {
+      "id": 1832,
+      "initial": 67100672,
+      "written": 67100672,
+      "replacement": "A"
+    },
+    "source_sha256": "f2549371a2e9e85c486a99a7dd2e0d8a1023d9b9a7fc3f2764f70c448c65d6f6",
+    "renamed_sha256": "8a1ce45e2f02c15f162783908ffed228133e20b3291748f5317c0ad58e0a6bb6",
+    "gdb_entry": "0x80000c0",
+    "gdb_step": "0x80000c4",
+    "gdb_text_sha256": "760ee3adf5c51e2ed40c1d21d6487709420ca53190dcc2426f5ff7221c0fc8ac"
+  },
+  {
+    "sha256": "0b64fdb034bb3231766cf225c8071d6c148e8f411fac5651f3ebedef8870e28f",
+    "header": "BE8E",
+    "name": "FEBR（1.04 bug修复）.gba",
+    "record": {
+      "id": 852,
+      "initial": 67100672,
+      "written": 67100672,
+      "replacement": "A"
+    },
+    "source_sha256": "aa7af56eae456dc9df5cc9c06b00df32cfe7851691636669ede71533d8876f38",
+    "renamed_sha256": "3c70ebb47ea4dfb35bdf2846cf3ee82efc69d90bb9512783c75be079d59dfc2f",
+    "gdb_entry": "0x80000c0",
+    "gdb_step": "0x80000c4",
+    "gdb_text_sha256": "3a0f4d6b2edaf0ad01ae851a954571a4542eb50b3ed7c374dbb1acd4a743bfe3"
+  },
+  {
+    "sha256": "00489dcda4b57c1795b7efc8cc6490e4246ae6b4e5ee0527ad1e30ff055bfbe6",
+    "header": "BE8J",
+    "name": "033【FE8】花开于漠（普通版困难一章无法通关）.gba",
+    "record": {
+      "id": 731,
+      "initial": 67100672,
+      "written": 67100672,
+      "replacement": "A"
+    },
+    "source_sha256": "8b423592e56f41d19aae58064517e7b6aa04173b74d6515c72c1a2bf75177b58",
+    "renamed_sha256": "875e3ab27358baf8992f0ca79a7618e3c60aa893c0cb44459803a2a21669dd64",
+    "gdb_entry": "0x80000c0",
+    "gdb_step": "0x80000c4",
+    "gdb_text_sha256": "5374630cd3e3600e5fcf0e9ad1e510f1511f6b0b0b00039e86be5517761396b6"
+  }
+]

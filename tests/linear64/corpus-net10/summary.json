@@ -1,0 +1,51 @@
+{
+  "unique": 480,
+  "loose": 537,
+  "loose_by_root": {
+    "0": 232,
+    "1": 305
+  },
+  "archives": 140,
+  "archive_members": 64,
+  "archive_skipped_members": 18,
+  "unreadable_archives": [
+    "dltemp_638938345385935856.zip"
+  ],
+  "counts": {
+    "passed": 425,
+    "editor-unavailable": 18,
+    "open-unavailable": 24,
+    "skip-protection": 5,
+    "skip-unsupported": 8
+  },
+  "bases": {
+    "BE8J": 200,
+    "BE8E": 144,
+    "AE7J": 23,
+    "AE7E": 36,
+    "AFEJ": 22
+  },
+  "editors": {
+    "character-item-icon": 423,
+    "text-list": 2
+  },
+  "input_sizes": {
+    "upTo32": 423,
+    "over32": 2
+  },
+  "source_text": {
+    "huffman": 259,
+    "flagged": 166
+  },
+  "text_writes": 424,
+  "item_writes_with_unavailable_text": 1,
+  "renamed_at_new_address": 108,
+  "binaries": {
+    "FEBuilderGBA.exe": "de77b22bc3a76ba2a5f8424e7f5ad19fdda6560b04dd03edef53ddd902d7c26d",
+    "FEBuilderGBA.dll": "2a9475b3ae6b37264392b037a38dcd024f94d3123f91ee74d0064bb42a3d3d5b",
+    "FEBuilderGBA.Core.dll": "ef224a17326568e96e3aab45b8132cb2d59cb94ed3208e7d3c8b2d7d69dcae5a",
+    "FEBuilderGBA64-Expand.exe": "a8b743ae37460ef89061661d8cbb2bb533436c26833230de40a0e4688e14c57f",
+    "tools/mGBA-rom64/mGBA.exe": "148743efa1f9f0cab1185159a19e4efb3b0904ee256b57aad7b11f25808ee3b2",
+    "FEBuilderGBA.runtimeconfig.json": "f93088763df733474d8df16646186166e13deab5d67f2be583356c75a31207c0"
+  }
+}
