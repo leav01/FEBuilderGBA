@@ -40,6 +40,12 @@ python tests/linear64/portable_checks.py --package dist/FEBuilderGBA64-mGBA-rom6
 
 此前的 `b8093f8c` 版对两处收藏的 423 个正常打开的 ROM 验证了编辑保存与启动。本版便携测试另从空目录运行编辑器、默认 F5 和 Ctrl+F5。[上版逐 ROM 结果](tests/linear64/corpus/README.md)
 
+## 一键扩容
+
+双击包根目录的 `FEBuilderGBA64-Expand.exe` 选取一个正常的火焰纹章 GBA 文件，也可把文件拖到 EXE 图标上。独立工具只需 Windows 的 .NET Framework 4.x。输出位于源文件旁的 `原名_64MiB` 文件夹，内含同名 ROM 和匹配的 `.feb64` 空间记录。新增字节全部填充 FF，FEB 从原长度与 32 MiB 中较大的位置开始按四字节对齐分配。已有同名输出时保留原工程。对于本来就有 64 MiB 的输入，只提示容量已满足。
+
+开发者可用桌面 MSBuild 构建 `tools/ExpandRom64/ExpandRom64.csproj`；产物会放在 FEB 的 Debug 输出目录，再运行上面的打包命令。工具也接受 `FEBuilderGBA64-Expand.exe --convert "Game.gba"` 进行无界面转换。逐版验证包含普通打开、首次自动分配、真实文本重定位和保存重开。[扩容验收](tests/linear64/expand-tool.json)
+
 ## 复现基线检查
 
 在 Windows 上从仓库根目录运行以下命令，将 `--rom` 指向自己的原版文件。脚本按容量、游戏头和 CRC32 核对身份，在临时副本上执行 FEB 的 `--lint`。通过条件为进程退出码 0、输出含 `System ALL GREEN!`、原件及临时副本的 SHA-256 一致。可用 `--report <文件>` 写入 JSON。
