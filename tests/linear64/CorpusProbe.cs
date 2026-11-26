@@ -29,6 +29,7 @@ internal static class CorpusProbe
         try
         {
             string source=Path.GetFullPath(args[1]);
+            if (args.Length==4 && args[3]=="--allocated-text") return VerifyAllocatedText(source,Path.GetFullPath(args[2]));
             if (args.Length==3) return SaveFixture(source,Path.GetFullPath(args[2]));
             return Run(source);
         }
@@ -100,6 +101,33 @@ internal static class CorpusProbe
                         throw new InvalidDataException("Unexpected saved byte at "+pos.ToString("X"));
             }
         }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    static int VerifyAllocatedText(string source, string output)
+    {
+        ROM rom = Open(source);
+        uint slot;
+        string original = Observe(rom, out slot);
+        uint old = rom.u32(slot);
+        uint pointer = old & 0x7fffffff;
+        if (!U.isPointer(pointer)) throw new InvalidDataException("Missing test text pointer");
+        byte[] data = rom.getBinaryData(U.toOffset(pointer), 4096);
+        rom.write_u32(slot, 0);
+        var undo = (Undo.UndoData)typeof(Undo).GetMethod("NewUndoDataLow",BindingFlags.Instance|BindingFlags.NonPublic)
+            .Invoke(new Undo(),new object[]{"Relocate text in expanded project"});
+        uint address = InputFormRef.WriteBinaryDataPointer(null,slot,data,null,undo);
+        if (address < 0x02000000 || address >= 0x04000000 || rom.p32(slot)!=address)
+            throw new InvalidDataException("High allocation failed");
+        rom.write_u32(slot,rom.u32(slot) | (old & 0x80000000));
+        rom.Save(output,false);
+        ROM reopened = Open(output);
+        uint again;
+        if (Observe(reopened,out again)!=original || again!=slot || !reopened.CompareByte(address,data)
+            || reopened.u32(slot)!=((0x08000000+address)|(old & 0x80000000)))
+            throw new InvalidDataException("Reopened text or pointer differs");
+        Console.WriteLine("ALLOCATED " + address.ToString("X8"));
+        return 0;
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]

@@ -1,0 +1,115 @@
+{
+  "passed": true,
+  "converter_sha256": "a8b743ae37460ef89061661d8cbb2bb533436c26833230de40a0e4688e14c57f",
+  "feb_sha256": "38af9c3449e69a0d77a0a36a35a6154c7629dbab194bae4e9a4fd26b92d243a5",
+  "cases": [
+    {
+      "game": "FE6J",
+      "source_bytes": 8388608,
+      "output_bytes": 67108864,
+      "first_allocated_offset": "0x2000000",
+      "text_saved_and_reopened": true
+    },
+    {
+      "game": "FE7J",
+      "source_bytes": 16777216,
+      "output_bytes": 67108864,
+      "first_allocated_offset": "0x2000000",
+      "text_saved_and_reopened": true
+    },
+    {
+      "game": "FE7U",
+      "source_bytes": 16777216,
+      "output_bytes": 67108864,
+      "first_allocated_offset": "0x2000000",
+      "text_saved_and_reopened": true
+    },
+    {
+      "game": "FE8J",
+      "source_bytes": 16777216,
+      "output_bytes": 67108864,
+      "first_allocated_offset": "0x2000000",
+      "text_saved_and_reopened": true
+    },
+    {
+      "game": "FE8U",
+      "source_bytes": 16777216,
+      "output_bytes": 67108864,
+      "first_allocated_offset": "0x2000000",
+      "text_saved_and_reopened": true
+    },
+    {
+      "game": "FE8U",
+      "source_bytes": 33554432,
+      "output_bytes": 67108864,
+      "first_allocated_offset": "0x2000000",
+      "text_saved_and_reopened": true
+    },
+    {
+      "game": "FE8U",
+      "source_bytes": 33554433,
+      "output_bytes": 67108864,
+      "first_allocated_offset": "0x2000004",
+      "text_saved_and_reopened": true
+    },
+    {
+      "game": "FE8U",
+      "source_bytes": 41943040,
+      "output_bytes": 67108864,
+      "first_allocated_offset": "0x2800000",
+      "text_saved_and_reopened": true
+    },
+    {
+      "game": "FE8U",
+      "source_bytes": 50331648,
+      "output_bytes": 67108864,
+      "first_allocated_offset": "0x3000000",
+      "text_saved_and_reopened": true
+    },
+    {
+      "game": "FE8U",
+      "source_bytes": 62914560,
+      "output_bytes": 67108864,
+      "first_allocated_offset": "0x3c00000",
+      "text_saved_and_reopened": true
+    }
+  ],
+  "protected_rejected": true,
+  "race_preserves_winner": true,
+  "unchanged_existing_64": true,
+  "invalid_rejected": true,
+  "windows_ui": {
+    "picker": true,
+    "file_argument": true,
+    "cancel": true,
+    "standalone": true
+  },
+  "projects": [
+    {
+      "game": "马修的噩梦",
+      "base": "FE7U",
+      "input_sha256": "251b216d96d6a08c05e00bcd9d4e1d93c65e0d04f7374c5230e280676f51d272",
+      "input_bytes": 33554808,
+      "output_sha256": "3fa9bb25487a35c1df718dcf28d67b90f034e195989b41e9734c9841f9fb0263",
+      "auto_allocated_text": "0xa000178",
+      "matched_boot_frames": [
+        60,
+        120
+      ],
+      "checked_source": true
+    },
+    {
+      "game": "绯红之章",
+      "base": "FE8J",
+      "input_sha256": "a3c738000088943ce0bfcb8a7efeeaee809b5e87bb5894e9ea4b342da000247d",
+      "input_bytes": 33555056,
+      "output_sha256": "3b5d26df02a8061570b3a9e27f643a465e3540b05802994dd590d645bb3354c7",
+      "auto_allocated_text": "0xa000270",
+      "matched_boot_frames": [
+        60,
+        120
+      ],
+      "checked_source": true
+    }
+  ]
+}
