@@ -43,6 +43,32 @@ internal static class RealProjectProbe
                             Convert.ToHexString(rom.Data, (int)addr, 32))));
                 }
             }
+            // A project can replace both stock record tables yet retain FEB's ordinary text list.
+            // Require two distinct, readable entries from that list before treating it as editable.
+            uint count = Math.Min(TextForm.GetDataCount(), 64u);
+            uint firstSlot = 0;
+            string firstText = null;
+            for (uint id = 1; id < count; id++)
+            {
+                if ((ulong)table + 4UL * id + 4 > (ulong)rom.Data.Length) break;
+                uint field = table + id * 4;
+                uint word = rom.u32(field) & 0x7fffffff;
+                if (!U.isSafetyPointer(word, rom)) continue;
+                string value = TextForm.Direct(id);
+                if (string.IsNullOrWhiteSpace(value) || !System.Linq.Enumerable.Any(value, char.IsLetterOrDigit)) continue;
+                if (firstText == null)
+                {
+                    firstSlot = field;
+                    firstText = value;
+                }
+                else if (value != firstText)
+                {
+                    slot = firstSlot;
+                    editor = "text-list";
+                    return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+                        System.Text.Encoding.UTF8.GetBytes(firstText + "\0" + value)));
+                }
+            }
             throw;
         }
     }
@@ -80,6 +106,52 @@ internal static class RealProjectProbe
             }
             phase = "read-editors";
             string state = Observe(rom, out uint slot, out string editor);
+            if (args[0] == "real-rename")
+            {
+                phase = "rename";
+                uint table = TextForm.GetBaseAddress();
+                uint id = (slot - table) / 4;
+                string before = TextForm.Direct(id);
+                uint initial = (rom.u32(slot) & 0x7fffffff) - Bus;
+                if (!rom.IsLinear64 || initial < 0x02000000 || initial >= rom.Data.Length)
+                    throw new InvalidDataException("The name must already reside in the high window.");
+                string replacement = before == "A" ? "B" : "A";
+                if (CoreState.FETextEncoder.Encode(replacement, out _).Length > 0 && !PatchUtil.SearchAntiHuffmanPatch())
+                {
+                    replacement = "";
+                    // English dictionaries can contain only pairs for common letters.
+                    // Try whole prefixes and existing neighbouring names through the same encoder.
+                    for (int length = 1; length < Math.Min(65, before.Length); length++)
+                    {
+                        string candidate = before.Substring(0, length);
+                        if (candidate.Trim().Length == length && !char.IsControl(candidate[length - 1]) &&
+                            CoreState.FETextEncoder.Encode(candidate, out _).Length == 0)
+                        {
+                            replacement = candidate;
+                            break;
+                        }
+                    }
+                    for (uint other = id + 1; replacement.Length == 0 && other < Math.Min(id + 16, TextForm.GetDataCount()); other++)
+                    {
+                        string candidate = TextForm.Direct(other);
+                        if (candidate.Length > 0 && candidate.Length <= 48 && candidate != before &&
+                            !string.IsNullOrWhiteSpace(candidate) && CoreState.FETextEncoder.Encode(candidate, out _).Length == 0)
+                            replacement = candidate;
+                    }
+                    if (replacement.Length == 0) throw new InvalidDataException("No encodable test name.");
+                }
+                uint written = TextForm.WriteText(table, TextForm.GetDataCount(), id, replacement);
+                if (written < 0x02000000 || written >= rom.Data.Length)
+                    throw new InvalidDataException($"Text editor returned {written:X8} for ID {id:X} of {TextForm.GetDataCount():X}, pointer {rom.u32(slot):X8}, free tail {MoveToFreeSapceForm.SearchFreeSpaceOne(16,false):X8}.");
+                rom.Save(args[3], false);
+                ROM reread = CorpusProbe.Open(args[3]);
+                string observed = Observe(reread, out uint afterSlot, out var afterEditor);
+                if (TextForm.Direct(id) != replacement || (reread.u32(afterSlot) & 0x7fffffff) != Bus + written ||
+                    observed == state || slot != afterSlot || editor != afterEditor)
+                    throw new InvalidDataException("Renamed record did not survive save/reopen.");
+                Console.WriteLine("RENAME_OK " + JsonSerializer.Serialize(new { id, initial, written, replacement }));
+                return 0;
+            }
             uint originalWord = rom.u32(slot);
             uint pointer = originalWord & 0x7fffffff;
             if (pointer < Bus || pointer - Bus >= rom.Data.Length)
@@ -111,6 +183,15 @@ internal static class RealProjectProbe
             if (at < 0x02000000 || (ulong)at + (uint)text.Length > Tail - 4 || high.p32(slot) != at)
                 throw new InvalidDataException("High text allocation failed.");
             high.write_u32(slot, (Bus + at) | (originalWord & 0x80000000), undo);
+            if (args[0] == "real-rename-project")
+            {
+                // Save the ordinary converted project with its verified free-space record.
+                // The separate debugger test deliberately consumes the very last ROM word.
+                CoreState.Undo.Push(undo);
+                string placed = Path.Combine(Path.GetDirectoryName(source), "placed.gba");
+                high.Save(placed, false);
+                return Run(new[] { "real-rename", args[1], placed, args[3] });
+            }
             if (Tail - 4 < rom.Data.Length) throw new InvalidDataException("No isolated end-of-ROM space.");
             high.write_p32(Tail - 4, Tail, undo);
             uint marker = ~high.u32(0x01fffffc);

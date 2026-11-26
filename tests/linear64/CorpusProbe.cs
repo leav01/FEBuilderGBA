@@ -23,7 +23,7 @@ internal static class CorpusProbe
     {
 #if NET10_0_OR_GREATER
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-        if (args.Length > 0 && (args[0] == "real-edit" || args[0] == "real-debug"))
+        if (args.Length > 0 && args[0] is "real-edit" or "real-debug" or "real-rename" or "real-rename-project")
             return RealProjectProbe.Run(args);
         if (args[0] == "debugger" || args[0] == "ram")
         {
